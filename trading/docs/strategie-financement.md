@@ -28,6 +28,9 @@ On s'arrête quand le compte propre atteint **100 000 €**.
 - FTMO : tout ce qui dépasse 10 000 € dans la caisse challenges est **pour toi**.
 - Le compte propre continue de travailler seul, avec ses propres retraits (ci-dessous).
 
+## Option : un compte de secours
+Pour des revenus plus réguliers, une fois les comptes financés : garder **le 50k au repos** (il ne trade pas tant que les autres tradent) ; quand tous les autres sautent, il trade et continue de verser pendant que tu repasses les challenges. Coût : environ 11 % du total sur 24 mois ; gain : environ un mois sans revenu de moins par an et des périodes creuses plus courtes (backtests.md 4 quatervicies). Le compte propre lisse presque autant en construisant du capital : il passe en premier. À vérifier chez FTMO : la règle sur les comptes inactifs.
+
 ## Le compte propre et tes retraits
 - **Courtier** : un courtier régulé avec MT5, l'US100, l'US500 et l'or en CFD, et des spreads proches de ceux de FTMO. Desk Key tourne dessus comme sur FTMO (un MT5 à part, idéalement sur le VPS).
 - **Risque : 1 % du solde par trade** (Desk Key, risque « % du solde »). C'est ton argent : pas de 2,15 % ici. Pire baisse attendue : environ 16 % en médiane sur 3 ans, environ 21 % une fois sur dix. À 0,5 %, environ 8 % de baisse mais moitié moins de gains ; à 1,5 %, 25 à 30 % de baisse.

@@ -547,6 +547,29 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quatervicies. Compte de secours : un compte financé au repos — 28/11/2026
+
+Idée de l'utilisateur : une fois les comptes financés, en garder un qui ne trade pas tant que les autres tradent ; quand tous les autres ont sauté, il prend le relais pendant qu'on repasse les challenges. Moteur : compte « de secours » financé mais au repos tant qu'un autre compte financé trade (aucun trade, versements toujours possibles). Comparaison sur 24 mois, 2 000 parcours (1 × 50k + réserve, puis 100k jusqu'à 400 k$, challenge 1,5 %, financé 2,15 %, coussin 5 %, caisse 10 000 €, versements FTMO).
+
+**FTMO seul, tout pour toi :**
+
+| Variante | Touché en 24 mois | 2e année : touché · mois sans revenu | Plus longue période sans revenu (médiane) |
+|---|---|---|---|
+| 5 comptes qui tradent | 434 k€ | 295 k€ · 4,4 / 12 | 3 mois |
+| **Le 50k en secours** | 388 k€ (−11 %) | 264 k€ · 3,7 / 12 | 2 mois |
+| Un 100k en secours | 341 k€ (−21 %) | 233 k€ · 3,3 / 12 | 2 mois |
+| Un 100k qui trade à 1 % | 383 k€ | 261 k€ · 3,8 / 12 | 2 mois |
+| Un 100k qui trade à 0,5 % | 355 k€ | 242 k€ · 3,9 / 12 | 3 mois |
+
+**Avec le compte propre (70 % de l'excédent jusqu'à 100 k€) :** 5 comptes qui tradent : 379 k€ touchés + 140 k€ de compte propre, 3,5 mois sans revenu la 2e année ; le 50k en secours : 334 k€ + 135 k€, 3,2 mois ; un 100k en secours : 288 k€ + 131 k€, 3,0 mois.
+
+**Avantage réduit de moitié (FTMO seul) :** 5 comptes : 138 k€, 7,8 mois sans revenu la 2e année, plus longue période 6 mois ; un 100k en secours : 113 k€, 6,7 mois, 4 mois.
+
+- Le compte de secours lisse bien les revenus (environ un mois sans revenu de moins par an, périodes creuses plus courtes) : il ne saute jamais avec les autres puisqu'il ne trade pas en même temps. Mieux qu'un compte qui trade à risque réduit, qui tombe souvent avec les autres.
+- Il coûte 11 % (50k) à 21 % (100k) du total : son capital ne travaille que pendant les reconstructions.
+- Le compte propre lisse presque autant tout en construisant du capital : à faire en premier. Le 50k en secours en plus si la régularité des revenus compte plus que le total.
+- À vérifier chez FTMO : la règle sur les comptes inactifs (un compte financé sans aucun trade pendant longtemps peut être fermé) ; si elle existe, un petit trade au lot minimum de temps en temps suffit.
+
 ## 4 trevicies. Rythme des versements FTMO — 28/11/2026
 
 Le simulateur supposait un versement tous les 14 jours. Rythme FTMO indiqué par l'utilisateur : premier versement 14 jours après le passage en compte financé, puis un par mois. Moteur corrigé : versement dès que la date est passée et que le compte est au-dessus du coussin ; le suivant un cycle plus tard.
