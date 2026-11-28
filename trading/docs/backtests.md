@@ -547,6 +547,12 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quinvicies. Part de 90 % après 4 mois de versements (plan d'évolution FTMO) — 28/11/2026
+
+Indiqué par l'utilisateur : la part versée passe de 80 % à 90 % après 4 mois de versements de suite. Moteur : par compte financé, compteur de versements mensuels consécutifs (moins d'un mois et demi d'écart) ; à partir du 5e, 90 % ; un compte perdu puis racheté repart à 80 %. L'augmentation de capital du plan d'évolution (+25 % tous les 4 mois sous conditions) n'est pas simulée.
+
+Stratégie proposée (1 × 50k + réserve, réinvestir en 100k, challenge 1,5 %, financé 2,15 %, coussin 5 %, versements FTMO) : 12 mois 145 k€ au lieu de 140 k€ (+4 %) ; 24 mois 467 k€ au lieu de 441 k€ (+6 %). Stratégie de financement sur 36 mois : 759 k€ touchés et 191 k€ de compte propre (au lieu de 712 k€ et 189 k€) ; avantage réduit de moitié : 196 k€ et 88 k€.
+
 ## 4 quatervicies. Compte de secours : un compte financé au repos — 28/11/2026
 
 Idée de l'utilisateur : une fois les comptes financés, en garder un qui ne trade pas tant que les autres tradent ; quand tous les autres ont sauté, il prend le relais pendant qu'on repasse les challenges. Moteur : compte « de secours » financé mais au repos tant qu'un autre compte financé trade (aucun trade, versements toujours possibles). Comparaison sur 24 mois, 2 000 parcours (1 × 50k + réserve, puis 100k jusqu'à 400 k$, challenge 1,5 %, financé 2,15 %, coussin 5 %, caisse 10 000 €, versements FTMO).

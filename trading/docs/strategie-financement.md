@@ -1,6 +1,6 @@
 # Stratégie de financement : des challenges FTMO au compte propre
 
-*Écrite le 28/11/2026 à partir des simulations (backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous). Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois. Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
+*Écrite le 28/11/2026 à partir des simulations (backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous). Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; part de 80 %, puis 90 % sur un compte après 4 mois de versements de suite (plan d'évolution FTMO). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
 
 ## Principe
 - Les challenges FTMO sont le moteur : pour quelques centaines d'euros, tu trades jusqu'à 400 k$ de capital. C'est de loin ce qui rapporte le plus par euro risqué.
@@ -45,13 +45,13 @@ Pour des revenus plus réguliers, une fois les comptes financés : garder **le 5
 
 | | Avantage du backtest | Avantage réduit de moitié |
 |---|---|---|
-| Argent touché par toi sur 3 ans | 712 k€ (médiane 741 k€) | 185 k€ (médiane 129 k€) |
-| Touché la 3e année | 339 k€, environ 4 mois sur 12 sans rien | 101 k€, environ 7 mois sur 12 sans rien |
-| Compte propre au bout de 3 ans | environ 189 k€ (médiane 197 k€) | environ 87 k€ (médiane 111 k€) |
-| Patrimoine total (médiane) | 949 k€ | 251 k€ |
+| Argent touché par toi sur 3 ans | 759 k€ (médiane 784 k€) | 196 k€ (médiane 134 k€) |
+| Touché la 3e année | 361 k€, environ 4 mois sur 12 sans rien | 107 k€, environ 7 mois sur 12 sans rien |
+| Compte propre au bout de 3 ans | environ 191 k€ (médiane 197 k€) | environ 88 k€ (médiane 112 k€) |
+| Patrimoine total (médiane) | 994 k€ | 258 k€ |
 | Machine FTMO arrêtée faute de caisse | 12 % | 34 % |
 
-Comparé à « tout pour moi, pas de compte propre » (même caisse de 10 000 €) : autant d'argent touché sur 3 ans (715 k€), mais pas de compte propre et plus de mois sans rien la 3e année (4,7 au lieu de 3,6 sur 12). Avec un avantage réduit de moitié, la stratégie avec compte propre fait mieux sur le patrimoine (251 k€ au lieu de 226 k€) et sur la régularité.
+Comparé à « tout pour moi, pas de compte propre » (même caisse de 10 000 €) : autant d'argent touché sur 3 ans (763 k€), mais pas de compte propre et plus de mois sans rien la 3e année (4,7 au lieu de 3,6 sur 12). Avec un avantage réduit de moitié, la stratégie avec compte propre fait mieux sur le patrimoine (258 k€ au lieu de 229 k€) et sur la régularité.
 
 ## Points de contrôle
 - Après 3 à 6 mois de trades réels, comparer avec le backtest (onglet Suivi du test) : si on est plutôt dans la colonne « moitié », garder la même méthode mais relever la caisse challenges et ne pas dépasser 1 % sur le compte propre.
