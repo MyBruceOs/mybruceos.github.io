@@ -80,7 +80,12 @@
         const s = S[i], a = A[i];
         if (s.ph === 0) continue;
         if (s.ph === -1) { if (--s.wait <= 0) { s.ph = s.next; s.eq = 0; s.days = 0; if (s.ph === 3) { s.fT = t; s.nextPay = t + (o.cycle1 || o.cycle) - 1; s.refunded = false; s.funded = true; fundedN++; passT.push(t - s.start); if (ev) ev(t, 'fund', i); if (s.lostAt >= 0) { relaunchT.push(t - s.lostAt); s.lostAt = -1; } } } else continue; }
-        const r = s.ph === 3 ? a.rf : a.rc, g = DG[d] * (1 + o.slip) * r, n = (DNx[d] + DG[d] * o.slip) * r;
+        // compte de secours (a.backup) : financé mais au repos tant qu'un autre compte financé trade
+        let idle = false;
+        if (s.ph === 3 && a.backup) for (let j = 0; j < M; j++) if (j !== i && !A[j].backup && S[j].ph === 3) { idle = true; break; }
+        if (a.backup && s.ph === 3 && idle !== !!s.idle) { s.idle = idle; if (ev) ev(t, idle ? 'rest' : 'wake', i); }
+        if (a.backup && s.ph !== 3) s.idle = false;
+        const r = s.ph === 3 ? (idle ? 0 : a.rf) : a.rc, g = DG[d] * (1 + o.slip) * r, n = (DNx[d] + DG[d] * o.slip) * r;
         if (g <= -5 || s.eq + g <= -10) { if (s.ph === 3) { lost++; s.lostAt = t; } if (ev) ev(t, s.ph === 3 ? 'lost' : 'fail', i, { ph: s.ph, why: g <= -5 ? 'jour' : 'max' }); s.ph = 0; continue; }
         s.eq += n; s.days += DT[d];
         if (s.ph === 1 && s.eq >= 10 && s.days >= 4) { s.ph = -1; s.next = 2; s.wait = o.d1; if (ev) ev(t, 'p1', i); }
@@ -198,7 +203,7 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { /* stockage indisponible */ } };
   // réglages par défaut : la stratégie proposée le 27/11/2026
-  const DEF = { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 2.15, cushion: 5, H: 12, cycle: 'ftmo', split: 80, fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2,
+  const DEF = { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 2.15, cushion: 5, backup: 'none', H: 12, cycle: 'ftmo', split: 80, fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2,
     own: { capital: 10000, risk: 1, compound: 1, withdraw: 0, H: 12, slip: 0, edge: 1 },
     rp: { start: 0, reserve: 10000, own: 70, target: 100000, ownRisk: 1, ownWd: 50 } };
   const saved = load();
@@ -238,6 +243,8 @@
       while (used + +s.reinvest <= cap) { acc.push({ size: +s.reinvest, rc: s.rc, rf: s.rf }); used += +s.reinvest; }
       for (const [size] of E.SIZES.slice().reverse()) if (size < +s.reinvest && used + size <= cap) { acc.push({ size, rc: s.rc, rf: s.rf }); used += size; }
     }
+    if (acc.length >= 2 && s.backup === 'last') acc[acc.length - 1].backup = true;
+    if (acc.length >= 2 && s.backup === 'big') { let b = -1; acc.forEach((x, i) => { if (i > 0 && (b < 0 || x.size >= acc[b].size)) b = i; }); if (b > 0) acc[b].backup = true; }
     return acc;
   }
   const optOf = s => ({ budget: s.budget, fx: s.fx, split: s.split / 100, cycle1: s.cycle === 'ftmo' ? 10 : +s.cycle, cycle: s.cycle === 'ftmo' ? 21 : +s.cycle, d1: +s.d1, d2: +s.d2, cushion: +s.cushion, slip: +s.slip, edge: +s.edge, cap: s.cap * 1000, relaunch: !!+s.relaunch, stagger: !!+s.stagger, n0: +s.n0, accounts: accountsOf(s) });
@@ -280,6 +287,7 @@
       <label class="f">Réinvestir les versements<select id="smRe"><option value="0">non</option><option value="50000">oui, en 50k</option><option value="100000">oui, en 100k</option><option value="200000">oui, en 200k</option></select></label>
       <label class="f">Plafond FTMO (k$ au total)<input type="number" id="smCap" min="10" step="50"></label>
       <label class="f">Après un échec ou un compte perdu<select id="smRel"><option value="1">racheter</option><option value="0">ne pas racheter</option></select></label>
+      <label class="f" title="Financé mais au repos tant qu'un autre compte financé trade ; il prend le relais quand tous les autres ont sauté">Compte de secours (au repos tant que les autres tradent)<select id="smBk"><option value="none">aucun</option><option value="last">le dernier compte (le 50k)</option><option value="big">un compte 100k</option></select></label>
     </div>
     <h3>Risque par trade</h3>
     <div class="fgrid">
@@ -325,7 +333,7 @@
     <div class="verdict" id="rpSum" style="margin-top:0"></div>
     <div class="res" id="rpKpi"></div>
     <div id="rpTl" style="margin-top:16px"></div>
-    <div class="rp-legend"><span><i style="background:rgba(228,162,74,.75)"></i>challenge</span><span><i style="background:var(--bull)"></i>compte financé</span><span><i style="background:#fff;width:2px"></i>versement</span><span><b style="color:var(--bear)">✕</b> challenge raté / compte perdu</span><span><i style="background:var(--info)"></i>compte propre</span><span><i style="background:var(--range)"></i>caisse challenges</span></div>
+    <div class="rp-legend"><span><i style="background:rgba(228,162,74,.75)"></i>challenge</span><span><i style="background:var(--bull)"></i>compte financé</span><span><i style="background:rgba(63,182,139,.38)"></i>⛑ compte de secours au repos</span><span><i style="background:#fff;width:2px"></i>versement</span><span><b style="color:var(--bear)">✕</b> challenge raté / compte perdu</span><span><i style="background:var(--info)"></i>compte propre</span><span><i style="background:var(--range)"></i>caisse challenges</span></div>
     <details style="margin-top:12px"><summary class="hint" style="cursor:pointer;margin:0">Mois par mois : événements et où va l'argent</summary><div class="tbl-wrap sm-tbl" style="margin-top:8px"><table id="rpTab"></table></div></details>
   </div>
   <div class="card c12">
@@ -366,7 +374,7 @@
   }
 
   // ---------- liens formulaire <-> réglages ----------
-  const F = { smBudget: 'budget', smSize0: 'size0', smN0: 'n0', smStag: 'stagger', smRe: 'reinvest', smCap: 'cap', smRel: 'relaunch', smRc: 'rc', smRc2: 'rc2', smRf: 'rf', smCush: 'cushion', smH: 'H', smCycle: 'cycle', smSplit: 'split', smFx: 'fx', smSlip: 'slip', smEdge: 'edge', smD1: 'd1', smD2: 'd2' };
+  const F = { smBudget: 'budget', smSize0: 'size0', smN0: 'n0', smStag: 'stagger', smRe: 'reinvest', smCap: 'cap', smRel: 'relaunch', smBk: 'backup', smRc: 'rc', smRc2: 'rc2', smRf: 'rf', smCush: 'cushion', smH: 'H', smCycle: 'cycle', smSplit: 'split', smFx: 'fx', smSlip: 'slip', smEdge: 'edge', smD1: 'd1', smD2: 'd2' };
   const FO = { soCap: 'capital', soRisk: 'risk', soComp: 'compound', soWd: 'withdraw', soH: 'H', soSlip: 'slip', soEdge: 'edge' };
   const RPF = { rpStart: 'start', rpRes: 'reserve', rpOwn: 'own', rpTarget: 'target', rpRisk: 'ownRisk', rpWd: 'ownWd' };
   function fillRp() { for (const [id, key] of Object.entries(RPF)) $('#' + id).value = ST.rp[key]; }
@@ -379,7 +387,7 @@
     $('#smFtmo').hidden = ST.mode !== 'ftmo'; $('#smOwn').hidden = ST.mode !== 'own';
   }
   function read() {
-    const v = id => { const x = $('#' + id).value; if (id === 'smRc2' || id === 'smCycle') return x; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+    const v = id => { const x = $('#' + id).value; if (id === 'smRc2' || id === 'smCycle' || id === 'smBk') return x; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
     for (const [id, key] of Object.entries(F)) { const x = v(id); if (x !== null) ST[key] = x; }
     for (const [id, key] of Object.entries(FO)) { const x = v(id); if (x !== null) ST.own[key] = x; }
     ST.n0 = Math.max(1, Math.min(4, ST.n0 | 0)); ST.rc = Math.max(0.1, ST.rc); ST.rf = Math.max(0.1, ST.rf); ST.cushion = Math.max(0, ST.cushion); ST.cap = Math.max(10, ST.cap);
@@ -457,10 +465,10 @@
     };
     const res = E.run(pf.P, 0, pf.T, o, null);
     const monthOf = t => { let j = 0; while (j + 1 < H && pf.first[j + 1] <= t) j++; return j; };
-    const acc = o.accounts, lab = i => `C${i + 1} · ${k(acc[i].size)}`;
+    const acc = o.accounts, lab = i => `C${i + 1} · ${k(acc[i].size)}${acc[i].backup ? ' ⛑' : ''}`;
     // par mois : versements et événements
     // par mois : versements et événements, regroupés par type (une ligne chacun)
-    const pays = new Array(H).fill(0), G = Array.from({ length: H }, () => ({ buy: [], p1: [], p2: [], fund: [], pay: new Map(), fail: [], lost: [] }));
+    const pays = new Array(H).fill(0), G = Array.from({ length: H }, () => ({ buy: [], p1: [], p2: [], fund: [], pay: new Map(), fail: [], lost: [], rest: [], wake: [] }));
     for (const e of trace) {
       const j = monthOf(e.t), n = `C${e.i + 1}`, gj = G[j];
       if (e.type === 'pay') { pays[j] += e.x.p; const c = gj.pay.get(n) || { p: 0, rb: 0 }; c.p += e.x.p; c.rb += e.x.rb; gj.pay.set(n, c); }
@@ -476,7 +484,9 @@
       gj.fund.length ? `<b style="color:var(--bull)">Financé</b> : ${gj.fund.join(', ')}` : '',
       gj.pay.size ? `Versements : ${[...gj.pay].map(([n, c]) => `${n} ${eur(c.p)}${c.rb ? ` (dont remb. ${eur(c.rb)})` : ''}`).join(', ')}` : '',
       gj.fail.length ? `<b style="color:var(--bear)">Challenge raté</b> : ${gj.fail.join(', ')}` : '',
-      gj.lost.length ? `<b style="color:var(--bear)">Compte perdu</b> : ${gj.lost.join(', ')}` : ''
+      gj.lost.length ? `<b style="color:var(--bear)">Compte perdu</b> : ${gj.lost.join(', ')}` : '',
+      gj.wake.length ? `<b style="color:var(--info)">Secours en action</b> : ${gj.wake.join(', ')}` : '',
+      gj.rest.length ? `Secours au repos : ${gj.rest.join(', ')}` : ''
     ].filter(Boolean));
     const fundE = trace.find(e => e.type === 'fund'), payE = trace.find(e => e.type === 'pay');
     const totMe = M.reduce((a, x) => a + x.toMe + x.wd, 0), last = M[M.length - 1] || { cash: 0, own: 0 };
@@ -528,6 +538,15 @@
         }
       }
       if (st) seg(t0, pf.T, st === 'f' ? 'f' : 'c', `${lab(i)} : ${st === 'f' ? 'compte financé' : 'challenge en cours'} à la fin`);
+      if (acc[i].backup) {
+        let r0 = null;
+        const restSeg = (a2, b2) => { const x0 = xt(a2), x1 = Math.max(x0 + 2, b2 >= pf.T ? W - rw : xt(b2)); g += `<rect x="${x0}" y="${y + 2}" width="${x1 - x0}" height="${laneH - 4}" rx="3" fill="rgba(16,18,22,.62)"><title>${lab(i)} : compte de secours au repos (ne trade pas)</title></rect>`; };
+        for (const e of trace.filter(e => e.i === i)) {
+          if (e.type === 'rest') r0 = e.t;
+          else if ((e.type === 'wake' || e.type === 'lost') && r0 != null) { restSeg(r0, e.t); r0 = null; }
+        }
+        if (r0 != null) restSeg(r0, pf.T);
+      }
       for (const e of trace.filter(e => e.i === i && e.type === 'pay')) g += `<rect x="${xt(e.t) - 1}" y="${y + 3}" width="2" height="${laneH - 6}" fill="#fff"><title>${lab(i)} : versement ${eur(e.x.p)} (${E.monthLabel(pf.months[monthOf(e.t)])})</title></rect>`;
       y += laneH + gap;
     }
@@ -561,7 +580,7 @@
   let LAST_CMP = null;
   function compare() {
     read();
-    const base = { stagger: 0, reinvest: 0, rc2: '' };
+    const base = { stagger: 0, reinvest: 0, rc2: '', backup: 'none' };
     const P = [
       ['1 × 200k d\'un coup', { size0: 200000, n0: 1 }],
       ['2 × 100k d\'un coup', { size0: 100000, n0: 2 }],
@@ -573,6 +592,8 @@
       ['3 × 50k, puis réinvestir en 50k', { size0: 50000, n0: 3, reinvest: 50000 }],
       ['1 × 100k + réserve, puis réinvestir en 100k', { size0: 100000, n0: 1, reinvest: 100000 }],
       ['1 × 50k + réserve, puis réinvestir en 100k', { size0: 50000, n0: 1, reinvest: 100000 }],
+      ['Idem, avec le dernier 50k en compte de secours', { size0: 50000, n0: 1, reinvest: 100000, backup: 'last' }],
+      ['Idem, avec un 100k en compte de secours', { size0: 50000, n0: 1, reinvest: 100000, backup: 'big' }],
       ['Double challenge 2 × 50k (le 2e à 2,2 %), puis réinvestir en 100k', { size0: 50000, n0: 2, rc2: 2.2, reinvest: 100000 }]
     ];
     const H = +ST.H, out = []; let i = 0;
