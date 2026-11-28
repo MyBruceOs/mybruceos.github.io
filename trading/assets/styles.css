@@ -235,3 +235,46 @@ tr.jdetail td{background:rgba(255,255,255,.02)}
 #simBody details.card > summary{cursor:pointer;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
 .rp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12px;color:var(--muted)}
 .rp-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* ---------- Rejouer l'histoire (poste de pilotage) ---------- */
+#simBody{--c-fee:#e4a24a;--c-cash:#8a93a6;--c-own:#5b9cf0;--c-me:#3fb68b;--c-wd:#9be3c4}
+.rp-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.rp-title h2{margin:0 0 4px}
+.rp-period{font-family:var(--mono);font-size:15px;color:var(--fg)}
+.rp-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rp-pick{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.rp-pick select{width:auto;padding:5px 8px}
+.rp-seg button{padding:7px 12px;font-size:13px}
+.rp-sub{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.rp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.rp-k{background:var(--panel2);border-radius:8px;padding:10px 12px;border-top:3px solid var(--line);position:relative}
+.rp-k.me{border-top-color:var(--c-me)}.rp-k.own{border-top-color:var(--c-own)}.rp-k.cash{border-top-color:var(--c-cash)}
+.rp-k small{display:block;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.rp-k b{font-family:var(--mono);font-size:20px;font-weight:600;display:inline-block;margin-top:2px}
+.rp-k em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.rp-d{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:12px;padding:1px 6px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--muted);vertical-align:middle}
+.rp-d.up{background:rgba(63,182,139,.18);color:var(--bull)}.rp-d.dn{background:rgba(229,83,75,.18);color:var(--bear)}
+.rp-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:14px;margin-top:14px}
+@media (max-width:900px){.rp-grid{grid-template-columns:minmax(0,1fr)}}
+.rp-box{background:var(--panel2);border-radius:8px;padding:12px 14px;min-width:0}
+.rp-box h3{margin:0 0 8px;color:var(--fg)}
+.rp-sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.rp-sl b{font-family:var(--mono);font-size:13px;color:var(--fg);text-align:right;font-weight:600}
+.rp-sl input[type=range]{grid-column:1 / -1;width:100%;accent-color:var(--accent);margin:6px 0 0;height:22px}
+.rp-flow-t{font-size:13px;color:var(--muted);margin-bottom:6px}.rp-flow-t b{color:var(--fg);font-family:var(--mono)}
+.rp-bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.05)}
+.rp-bar i{display:block;height:100%}
+.rp-bar-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--muted)}
+.rp-bar-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rp-bar-leg b{color:var(--fg);font-family:var(--mono);font-weight:600}.rp-bar-leg em{font-style:normal;color:var(--faint);font-size:11px}
+.rp-at{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500;margin-left:6px}
+.rp-scrub{width:100%;accent-color:var(--fg);margin:0 0 8px}
+.rp-g{margin-bottom:10px}
+.rp-g-h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px;color:var(--muted)}
+.rp-g-h b{font-family:var(--mono);color:var(--fg);margin-left:auto}.rp-g-h em{font-style:normal;font-size:12px;color:var(--faint);font-family:var(--mono)}
+.rp-g-bar{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:4px}
+.rp-g-bar i{display:block;height:100%;border-radius:6px;transition:width .25s}
+.rp-miles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;margin-top:6px;font-size:12px;color:var(--muted)}
+.rp-miles div{display:flex;align-items:center;gap:6px}.rp-miles b{margin-left:auto;font-family:var(--mono);color:var(--fg);font-weight:500}
+.rp-miles i{width:8px;height:8px;border-radius:50%;flex:none}.rp-miles .off{opacity:.45}
+@media (max-width:600px){.rp-k b{font-size:17px}.rp-seg button{padding:7px 9px}.rp-period{font-size:13px}}
+@media (max-width:600px){.rp-sl{grid-template-columns:1fr}.rp-sl b{text-align:left}}

@@ -205,7 +205,7 @@
   // réglages par défaut : la stratégie proposée le 27/11/2026
   const DEF = { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 2.15, cushion: 5, backup: 'none', H: 12, cycle: 'ftmo', split: 80, fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2,
     own: { capital: 10000, risk: 1, compound: 1, withdraw: 0, H: 12, slip: 0, edge: 1 },
-    rp: { start: 0, reserve: 10000, own: 70, target: 100000, ownRisk: 1, ownWd: 50 } };
+    rp: { start: 0, H: 24, reserve: 10000, own: 70, target: 100000, ownRisk: 1, ownWd: 50 } };
   const saved = load();
   const ST = Object.assign({}, DEF, saved); ST.own = Object.assign({}, DEF.own, saved.own || {}); ST.rp = Object.assign({}, DEF.rp, saved.rp || {});
   if (!saved.v || saved.v < 2) { ST.cycle = 'ftmo'; ST.v = 2; }   // 28/11 : rythme FTMO (1er versement à 14 jours, puis mensuel)
@@ -320,20 +320,39 @@
     <h3>Comptes financés en même temps (moyenne)</h3>
     <div id="smChart2"></div>
   </div>
-  <div class="card c12" id="smRp">
-    <h2>Rejouer l'histoire : départ à un vrai mois du passé<span class="spacer"></span><select id="rpStart" class="mini">${Array.from({ length: E.MONTHS.length }, (_, i) => `<option value="${i}">départ ${E.monthLabel(i)}</option>`).join('')}</select><button class="btn small" id="rpRand">Mois au hasard</button></h2>
-    <p class="muted" style="margin:0 0 10px;font-size:14px">Ta stratégie (réglages ci-dessus) rejouée sur les vrais mois, dans l'ordre, à partir du mois choisi, sur la durée des hypothèses. Chaque fin de mois, ce qui dépasse la caisse challenges est partagé entre le compte propre et toi.</p>
-    <div class="fgrid" style="margin-bottom:12px">
-      <label class="f">Caisse challenges gardée (€)<input type="number" id="rpRes" min="0" step="500"></label>
-      <label class="f">Vers le compte propre (% de l'excédent)<input type="number" id="rpOwn" min="0" max="100" step="10"></label>
-      <label class="f">Compte propre visé (€, ensuite tout pour toi)<input type="number" id="rpTarget" min="0" step="10000"></label>
-      <label class="f">Risque du compte propre (% du solde)<input type="number" id="rpRisk" min="0.1" max="5" step="0.25"></label>
-      <label class="f">Retrait des gains du compte propre (% au-dessus du plus haut)<input type="number" id="rpWd" min="0" max="100" step="10"></label>
+  <div class="card c12 rp" id="smRp">
+    <div class="rp-head">
+      <div class="rp-title"><h2>Rejouer l'histoire</h2><div class="rp-period" id="rpPeriod"></div></div>
+      <div class="rp-ctl">
+        <label class="rp-pick">Départ<select id="rpStart">${Array.from({ length: E.MONTHS.length }, (_, i) => `<option value="${i}">${E.monthLabel(i)}</option>`).join('')}</select></label>
+        <button class="btn small" id="rpRand" title="Tirer un autre mois de départ">🎲 Au hasard</button>
+        <div class="seg rp-seg" id="rpH" role="group" aria-label="Durée"><button data-h="12">12 mois</button><button data-h="24">24 mois</button><button data-h="36">36 mois</button></div>
+      </div>
     </div>
-    <div class="verdict" id="rpSum" style="margin-top:0"></div>
-    <div class="res" id="rpKpi"></div>
-    <div id="rpTl" style="margin-top:16px"></div>
-    <div class="rp-legend"><span><i style="background:rgba(228,162,74,.75)"></i>challenge</span><span><i style="background:var(--bull)"></i>compte financé</span><span><i style="background:rgba(63,182,139,.38)"></i>⛑ compte de secours au repos</span><span><i style="background:#fff;width:2px"></i>versement</span><span><b style="color:var(--bear)">✕</b> challenge raté / compte perdu</span><span><i style="background:var(--info)"></i>compte propre</span><span><i style="background:var(--range)"></i>caisse challenges</span></div>
+    <p class="rp-sub" id="rpSum"></p>
+    <div class="rp-kpis" id="rpKpi"></div>
+    <div class="rp-grid">
+      <div class="rp-box">
+        <h3>Répartition de l'argent</h3>
+        <p class="hint" style="margin:0 0 10px">Chaque fin de mois, l'argent versé par FTMO remplit d'abord la caisse challenges ; ce qui dépasse est partagé entre le compte propre et toi, jusqu'à l'objectif du compte propre ; ensuite, tout est pour toi. Les curseurs agissent en direct.</p>
+        <label class="rp-sl"><span>Caisse challenges gardée</span><b id="rpResV"></b><input type="range" id="rpRes" min="0" max="20000" step="500"></label>
+        <label class="rp-sl"><span>Partage de l'excédent</span><b id="rpOwnV"></b><input type="range" id="rpOwn" min="0" max="100" step="5"></label>
+        <label class="rp-sl"><span>Objectif du compte propre</span><b id="rpTargetV"></b><input type="range" id="rpTarget" min="0" max="300000" step="10000"></label>
+        <label class="rp-sl"><span>Risque du compte propre</span><b id="rpRiskV"></b><input type="range" id="rpRisk" min="0.25" max="2" step="0.25"></label>
+        <label class="rp-sl"><span>Retraits du compte propre</span><b id="rpWdV"></b><input type="range" id="rpWd" min="0" max="100" step="10"></label>
+      </div>
+      <div class="rp-box">
+        <h3>Où va l'argent sur la période</h3>
+        <div id="rpFlow"></div>
+        <h3 style="margin-top:18px">Les caisses <span class="rp-at" id="rpAt"></span></h3>
+        <input type="range" id="rpScrub" min="1" max="12" step="1" class="rp-scrub" aria-label="Mois affiché">
+        <div id="rpBuckets"></div>
+        <div id="rpMiles" class="rp-miles"></div>
+      </div>
+    </div>
+    <h3 style="margin-top:18px">Frise : les comptes et l'argent, mois par mois</h3>
+    <div id="rpTl"></div>
+    <div class="rp-legend"><span><i style="background:rgba(228,162,74,.8)"></i>challenge</span><span><i style="background:var(--bull)"></i>compte financé</span><span><i style="background:#1f4a3b"></i>⛑ secours au repos</span><span><i style="background:#fff;width:2px"></i>versement</span><span><b style="color:var(--bear)">✕</b> raté / perdu</span><span><i style="background:var(--c-fee)"></i>challenges achetés</span><span><i style="background:var(--c-cash)"></i>caisse</span><span><i style="background:var(--c-own)"></i>compte propre</span><span><i style="background:var(--c-me)"></i>pour toi (FTMO)</span><span><i style="background:var(--c-wd)"></i>pour toi (compte propre)</span></div>
     <details style="margin-top:12px"><summary class="hint" style="cursor:pointer;margin:0">Mois par mois : événements et où va l'argent</summary><div class="tbl-wrap sm-tbl" style="margin-top:8px"><table id="rpTab"></table></div></details>
   </div>
   <div class="card c12">
@@ -377,8 +396,20 @@
   const F = { smBudget: 'budget', smSize0: 'size0', smN0: 'n0', smStag: 'stagger', smRe: 'reinvest', smCap: 'cap', smRel: 'relaunch', smBk: 'backup', smRc: 'rc', smRc2: 'rc2', smRf: 'rf', smCush: 'cushion', smH: 'H', smCycle: 'cycle', smSplit: 'split', smFx: 'fx', smSlip: 'slip', smEdge: 'edge', smD1: 'd1', smD2: 'd2' };
   const FO = { soCap: 'capital', soRisk: 'risk', soComp: 'compound', soWd: 'withdraw', soH: 'H', soSlip: 'slip', soEdge: 'edge' };
   const RPF = { rpStart: 'start', rpRes: 'reserve', rpOwn: 'own', rpTarget: 'target', rpRisk: 'ownRisk', rpWd: 'ownWd' };
-  function fillRp() { for (const [id, key] of Object.entries(RPF)) $('#' + id).value = ST.rp[key]; }
-  function readRp() { for (const [id, key] of Object.entries(RPF)) { const n = parseFloat(String($('#' + id).value).replace(',', '.')); if (isFinite(n)) ST.rp[key] = n; } ST.rp.start = Math.max(0, Math.min(E.MONTHS.length - 1, ST.rp.start | 0)); save(); }
+  function fillRp() {
+    for (const [id, key] of Object.entries(RPF)) $('#' + id).value = ST.rp[key];
+    document.querySelectorAll('#rpH button').forEach(b => b.classList.toggle('on', +b.dataset.h === +ST.rp.H));
+    sliderLabels();
+  }
+  function sliderLabels() {
+    const r = ST.rp;
+    $('#rpResV').textContent = eur(r.reserve);
+    $('#rpOwnV').innerHTML = `<span style="color:var(--c-own)">${nf(r.own)} % compte propre</span> · <span style="color:var(--c-me)">${nf(100 - r.own)} % pour toi</span>`;
+    $('#rpTargetV').textContent = r.target > 0 ? eur(r.target) + ', puis tout pour toi' : 'aucun (partage permanent)';
+    $('#rpRiskV').textContent = nf(r.ownRisk, 2) + ' % par trade';
+    $('#rpWdV').textContent = nf(r.ownWd) + ' % des gains au-dessus du plus haut';
+  }
+  function readRp() { for (const [id, key] of Object.entries(RPF)) { const n = parseFloat(String($('#' + id).value).replace(',', '.')); if (isFinite(n)) ST.rp[key] = n; } ST.rp.start = Math.max(0, Math.min(E.MONTHS.length - 1, ST.rp.start | 0)); save(); sliderLabels(); }
   function fill() {
     for (const [id, key] of Object.entries(F)) $('#' + id).value = ST[key];
     for (const [id, key] of Object.entries(FO)) $('#' + id).value = ST.own[key];
@@ -398,8 +429,12 @@
     document.querySelectorAll('#smMode button').forEach(b => b.onclick = () => { ST.mode = b.dataset.m; save(); fill(); compute(); });
     document.querySelectorAll('#smFtmo input, #smFtmo select, #smOwn input, #smOwn select').forEach(el => el.addEventListener('change', () => { read(); clearTimeout(tm); tm = setTimeout(compute, 120); }));
     $('#smCmp').onclick = compare;
-    $('#rpRand').onclick = () => { let n; do { n = Math.floor(Math.random() * E.MONTHS.length); } while (n === +ST.rp.start && E.MONTHS.length > 1); ST.rp.start = n; save(); fillRp(); replay(); };
-    document.querySelectorAll('#smRp input, #smRp select').forEach(el => el.addEventListener('change', () => { readRp(); replay(); }));
+    $('#rpRand').onclick = () => { let n; do { n = Math.floor(Math.random() * E.MONTHS.length); } while (n === +ST.rp.start && E.MONTHS.length > 1); ST.rp.start = n; save(); fillRp(); replay(true); };
+    $('#rpStart').addEventListener('change', () => { readRp(); replay(true); });
+    document.querySelectorAll('#rpH button').forEach(b => b.onclick = () => { ST.rp.H = +b.dataset.h; save(); fillRp(); replay(true); });
+    let raf = 0;
+    document.querySelectorAll('.rp-sl input').forEach(el => el.addEventListener('input', () => { readRp(); cancelAnimationFrame(raf); raf = requestAnimationFrame(() => replay(false, true)); }));
+    $('#rpScrub').addEventListener('input', () => { if (RPD) { RPD.at = +$('#rpScrub').value - 1; drawBuckets(); drawTimeline(); } });
     $('#smPlanLoad').onclick = () => { Object.assign(ST, { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 2.15, cushion: 5 }); save(); fill(); compute(); $('#smFtmo').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     $('#smCmpT').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-i]'); if (!tr || !LAST_CMP) return; Object.assign(ST, LAST_CMP[+tr.dataset.i].set); save(); fill(); compute(); $('#simBody').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
@@ -439,7 +474,7 @@
     chart($('#smChart'), H, z.concat(cv.med), z.concat(cv.lo), z.concat(cv.hi), v => (Math.abs(v) >= 1000 ? nf(v / 1000) + ' k' : nf(v)) + ' €', m => `Mois ${m} : médiane ${eur(cv.med[m - 1])} · 1 sur 10 ${eur(cv.lo[m - 1])} · 9 sur 10 ${eur(cv.hi[m - 1])}`);
     chart($('#smChart2'), H, z.concat(cv.fund), null, null, v => nf(v, 1), m => `Mois ${m} : ${nf(cv.fund[m - 1], 2)} compte(s) financé(s) en moyenne`);
     challengeTable(o);
-    replay();
+    replay(true);
   }
   let CT_KEY = '';
   function challengeTable(o) {
@@ -450,8 +485,9 @@
   }
 
   // ---------- rejeu de l'histoire ----------
-  function replay() {
-    const H = +ST.H, rp = ST.rp, pf = E.pathFrom(+rp.start, H), trace = [], M = [];
+  let RPD = null, RPPREV = null;   // données du dernier rejeu ; résultat précédent (écarts affichés quand un curseur bouge)
+  function replay(newPeriod, fromSlider) {
+    const H = +ST.rp.H || 12, rp = ST.rp, pf = E.pathFrom(+rp.start, H), trace = [], M = [];
     const own = { bal: 0, hwm: 0 };
     const o = Object.assign({}, E.DEF, optOf(ST), { trace, monthEnd: pf.monthEnd });
     o.onDay = dn => { if (own.bal > 0) own.bal = Math.max(0, own.bal * (1 + dn * rp.ownRisk / 100)); };
@@ -463,117 +499,175 @@
       M.push({ cash: wallet - toOwn - toMe, toOwn, toMe, wd, own: own.bal });
       return toOwn + toMe;
     };
-    const res = E.run(pf.P, 0, pf.T, o, null);
+    E.run(pf.P, 0, pf.T, o, null);
     const monthOf = t => { let j = 0; while (j + 1 < H && pf.first[j + 1] <= t) j++; return j; };
-    const acc = o.accounts, lab = i => `C${i + 1} · ${k(acc[i].size)}${acc[i].backup ? ' ⛑' : ''}`;
-    // par mois : versements et événements
-    // par mois : versements et événements, regroupés par type (une ligne chacun)
-    const pays = new Array(H).fill(0), G = Array.from({ length: H }, () => ({ buy: [], p1: [], p2: [], fund: [], pay: new Map(), fail: [], lost: [], rest: [], wake: [] }));
+    const pays = new Array(H).fill(0), fees = new Array(H).fill(0);
+    for (const e of trace) { if (e.type === 'pay') pays[monthOf(e.t)] += e.x.p; else if (e.type === 'buy') fees[monthOf(e.t)] += e.x; }
+    let cm = 0; const cumMe = M.map(x => (cm += x.toMe + x.wd));
+    const L = j => E.monthLabel(pf.months[j]);
+    const first = f => { for (let j = 0; j < H; j++) if (f(j)) return j; return -1; };
+    const fundE = trace.find(e => e.type === 'fund'), payE = trace.find(e => e.type === 'pay');
+    const miles = {
+      fund: fundE ? monthOf(fundE.t) : -1, pay: payE ? monthOf(payE.t) : -1,
+      cash: rp.reserve > 0 ? first(j => M[j].cash >= rp.reserve - 1) : -1,
+      ownStart: first(j => M[j].toOwn > 0),
+      ownFull: rp.target > 0 ? first(j => M[j].own >= rp.target) : -1,
+      me: first(j => M[j].toMe + M[j].wd > 0)
+    };
+    const tot = {
+      me: cumMe[H - 1] || 0, meF: M.reduce((a, x) => a + x.toMe, 0), wd: M.reduce((a, x) => a + x.wd, 0), dep: M.reduce((a, x) => a + x.toOwn, 0),
+      pay: pays.reduce((a, b) => a + b, 0), fee: fees.reduce((a, b) => a + b, 0), cash: M[H - 1].cash, own: M[H - 1].own,
+      zero: M.filter(x => x.toMe + x.wd <= 0).length,
+      buy: trace.filter(e => e.type === 'buy').length, fund: trace.filter(e => e.type === 'fund').length, lost: trace.filter(e => e.type === 'lost').length
+    };
+    const prev = fromSlider && RPD ? RPD.tot : (newPeriod ? null : RPPREV);
+    RPD = { pf, H, trace, M, pays, fees, cumMe, monthOf, L, miles, tot, acc: o.accounts, at: H - 1, prev };
+    RPPREV = prev;
+    const sc = $('#rpScrub'); sc.max = H; sc.value = H;
+    const wrapAt = pf.months.findIndex((mo, j) => j > 0 && mo === 0);
+    $('#rpPeriod').textContent = (wrapAt > 0 ? `${L(0)} → ${L(wrapAt - 1)} ↺ ${L(wrapAt)} → ${L(H - 1)}` : `${L(0)} → ${L(H - 1)}`) + ` · ${H} mois`;
+    $('#rpPeriod').title = wrapAt > 0 ? 'Les données s\'arrêtent en novembre 2026 : la suite reprend en janvier 2024' : '';
+    $('#rpSum').innerHTML = (miles.fund >= 0 ? `1er compte financé en <b>${L(miles.fund)}</b>, 1er versement en <b>${miles.pay >= 0 ? L(miles.pay) : '—'}</b>. ` : '<b>Aucun challenge réussi</b> sur la période. ')
+      + `${tot.buy} challenge(s) acheté(s), ${tot.fund} compte(s) financé(s), ${tot.lost} perdu(s).`;
+    drawKpis(); drawFlow(); drawBuckets(); drawTimeline(); drawTable();
+  }
+  function delta(v, pv, money, inverse) {
+    if (pv == null || !isFinite(pv)) return '';
+    const d = v - pv; if (Math.abs(d) < (money ? 1 : 0.05)) return '<span class="rp-d">=</span>';
+    const good = inverse ? d < 0 : d > 0;
+    return `<span class="rp-d ${good ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${money ? eur(Math.abs(d)) : nf(Math.abs(d), 0)}</span>`;
+  }
+  function drawKpis() {
+    const { tot, prev, H } = RPD, P = prev || {};
+    const box = (cls, label, val, sub, d) => `<div class="rp-k ${cls}"><small>${label}</small><b>${val}</b>${d || ''}<em>${sub}</em></div>`;
+    $('#rpKpi').innerHTML = [
+      box('me', 'Pour toi', eur(tot.me), `FTMO ${eur(tot.meF)} · compte propre ${eur(tot.wd)}`, delta(tot.me, P.me, true)),
+      box('own', 'Compte propre', eur(tot.own), `${eur(tot.dep)} déposés`, delta(tot.own, P.own, true)),
+      box('cash', 'Caisse challenges', eur(tot.cash), `objectif ${eur(ST.rp.reserve)}`, delta(tot.cash, P.cash, true)),
+      box('', 'Mois sans revenu', `${tot.zero} / ${H}`, 'mois sans rien pour toi', delta(tot.zero, P.zero, false, true)),
+      box('', 'Comptes', `${tot.fund} financés`, `${tot.buy} challenges achetés · ${tot.lost} perdus`, '')
+    ].join('');
+  }
+  function stack(parts, total) {
+    const t = Math.max(1, total);
+    return `<div class="rp-bar">${parts.filter(p => p.v > 0.5).map(p => `<i style="width:${(100 * p.v / t).toFixed(2)}%;background:${p.c}" title="${p.n} : ${eur(p.v)}"></i>`).join('')}</div>`
+      + `<div class="rp-bar-leg">${parts.map(p => `<span><i style="background:${p.c}"></i>${p.n} <b>${eur(p.v)}</b> <em>${nf(100 * p.v / t)} %</em></span>`).join('')}</div>`;
+  }
+  function drawFlow() {
+    const { tot } = RPD, inflow = ST.budget + tot.pay, gain = tot.own + tot.wd - tot.dep;
+    $('#rpFlow').innerHTML =
+      `<div class="rp-flow-t">Versé par FTMO <b>${eur(tot.pay)}</b> <span class="muted">+ budget de départ ${eur(ST.budget)}</span></div>`
+      + stack([{ n: 'challenges achetés', v: tot.fee, c: 'var(--c-fee)' }, { n: 'caisse à la fin', v: tot.cash, c: 'var(--c-cash)' }, { n: 'vers le compte propre', v: tot.dep, c: 'var(--c-own)' }, { n: 'pour toi', v: tot.meF, c: 'var(--c-me)' }], inflow)
+      + `<div class="rp-flow-t" style="margin-top:12px">Compte propre : ${eur(tot.dep)} déposés, <b class="${gain >= 0 ? 'bull' : 'bear'}">${gain >= 0 ? '+' : '−'}${eur(Math.abs(gain))}</b> de gains</div>`
+      + stack([{ n: 'sur le compte à la fin', v: tot.own, c: 'var(--c-own)' }, { n: 'retiré pour toi', v: tot.wd, c: 'var(--c-wd)' }], tot.own + tot.wd);
+  }
+  function gauge(label, color, v, target, note) {
+    const pct = target > 0 ? Math.min(100, 100 * v / target) : 0, full = target > 0 && v >= target - 1;
+    return `<div class="rp-g"><div class="rp-g-h"><span>${label}</span><b>${eur(v)}</b>${target > 0 ? `<em>/ ${eur(target)}${full ? ' · <span style="color:var(--bull)">pleine</span>' : ''}</em>` : ''}</div>`
+      + `<div class="rp-g-bar"><i style="width:${pct.toFixed(1)}%;background:${color}"></i></div>${note ? `<div class="hint" style="margin:3px 0 0">${note}</div>` : ''}</div>`;
+  }
+  function drawBuckets() {
+    const { M, at, L, cumMe, miles, tot, H } = RPD, x = M[at], rp = ST.rp;
+    const meF = M.slice(0, at + 1).reduce((a, y) => a + y.toMe, 0), wdC = M.slice(0, at + 1).reduce((a, y) => a + y.wd, 0);
+    $('#rpAt').textContent = at === H - 1 ? `à la fin (${L(at)})` : `fin ${L(at)}`;
+    $('#rpBuckets').innerHTML =
+      gauge('1 · Caisse challenges', 'var(--c-cash)', x.cash, rp.reserve, x.cash >= rp.reserve - 1 ? 'pleine : l\'excédent part vers le compte propre et toi' : 'se remplit en premier (rachats de challenges)')
+      + gauge('2 · Compte propre', 'var(--c-own)', x.own, rp.target, rp.target > 0 && x.own >= rp.target ? 'objectif atteint : l\'excédent FTMO est tout pour toi' : `reçoit ${nf(rp.own)} % de l'excédent`)
+      + gauge('3 · Pour toi (cumulé)', 'var(--c-me)', cumMe[at], Math.max(1, tot.me), `FTMO ${eur(meF)} · retraits du compte propre ${eur(wdC)}`).replace(/<em>.*?<\/em>/, '');
+    const ml = [
+      ['Compte financé', miles.fund, 'var(--bull)'], ['Premier versement', miles.pay, 'var(--accent)'], ['Caisse pleine', miles.cash, 'var(--c-cash)'],
+      ['Le compte propre commence', miles.ownStart, 'var(--c-own)'], ['Compte propre à l\'objectif', miles.ownFull, 'var(--c-own)'], ['Premier euro pour toi', miles.me, 'var(--c-me)']
+    ];
+    $('#rpMiles').innerHTML = ml.map(([n, j, c]) => `<div class="${j >= 0 && j <= at ? '' : 'off'}"><i style="background:${c}"></i>${n}<b>${j >= 0 ? L(j) : 'non atteint'}</b></div>`).join('');
+  }
+  function drawTimeline() {
+    const { pf, H, trace, M, pays, fees, cumMe, monthOf, acc, at } = RPD, rp = ST.rp;
+    const box = $('#rpTl'), W = Math.max(320, box.clientWidth || 800), narrow = W < 600, lw = narrow ? 70 : 128, rw = 8;
+    const colW = (W - lw - rw) / H, xm = j => lw + j * colW;
+    const xt = t => { const j = monthOf(t), len = (j + 1 < H ? pf.first[j + 1] : pf.T) - pf.first[j]; return xm(j) + colW * (t - pf.first[j]) / len; };
+    const lab = i => `C${i + 1} · ${k(acc[i].size)}${acc[i].backup ? ' ⛑' : ''}`;
+    const used = [...new Set(trace.filter(e => e.type === 'buy').map(e => e.i))].sort((a, b) => a - b);
+    const laneH = narrow ? 16 : 20, gap = 5, top = 22;
+    let y = top, g = '';
+    const stepL = narrow ? (H <= 12 ? 3 : 6) : (H <= 12 ? 1 : H <= 24 ? 2 : 3);
+    for (let j = 0; j < H; j++) {
+      if (j % 2 === 0) g += `<rect x="${xm(j)}" y="${top - 4}" width="${colW}" height="9999" fill="rgba(255,255,255,.025)"/>`;
+      if (j % stepL === 0) g += `<text x="${xm(j) + 2}" y="12" font-size="${narrow ? 9 : 10}" fill="var(--faint)" font-family="var(--mono)">${E.monthLabel(pf.months[j])}</text>`;
+      if (j > 0 && pf.months[j] === 0) g += `<line x1="${xm(j)}" x2="${xm(j)}" y1="${top - 6}" y2="9999" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${xm(j) + 3}" y="${top - 8}" font-size="10" fill="var(--accent)">↺</text>`;
+    }
+    const section = t => { y += 10; g += `<text x="4" y="${y + 10}" font-size="10" letter-spacing=".08em" fill="var(--faint)">${t}</text>`; y += 14; };
+    section('COMPTES');
+    for (const i of used) {
+      g += `<text x="4" y="${y + laneH - 5}" font-size="${narrow ? 10 : 12}" fill="var(--muted)">${lab(i)}</text><rect x="${lw}" y="${y}" width="${W - lw - rw}" height="${laneH}" rx="3" fill="rgba(255,255,255,.03)"/>`;
+      let st = null, t0 = 0;
+      const seg = (a, b, kind, tip) => { const x0 = xt(a), x1 = Math.max(x0 + 2, b >= pf.T ? W - rw : xt(b)); g += `<rect x="${x0}" y="${y + 2}" width="${x1 - x0}" height="${laneH - 4}" rx="3" fill="${kind === 'f' ? 'var(--bull)' : 'rgba(228,162,74,.8)'}"><title>${tip}</title></rect>`; };
+      for (const e of trace.filter(e => e.i === i)) {
+        if (e.type === 'buy') { st = 'c'; t0 = e.t; }
+        else if (e.type === 'fund') { if (st === 'c') seg(t0, e.t, 'c', `${lab(i)} : challenge`); st = 'f'; t0 = e.t; }
+        else if (e.type === 'fail' || e.type === 'lost') { seg(t0, e.t, st === 'f' ? 'f' : 'c', `${lab(i)} : ${st === 'f' ? 'compte financé' : 'challenge'}`); g += `<text x="${xt(e.t)}" y="${y + laneH - 4}" text-anchor="middle" font-size="${laneH - 4}" font-weight="700" fill="var(--bear)">✕<title>${lab(i)} : ${e.type === 'lost' ? 'compte perdu' : 'challenge raté'} (${E.monthLabel(pf.months[monthOf(e.t)])})</title></text>`; st = null; }
+      }
+      if (st) seg(t0, pf.T, st === 'f' ? 'f' : 'c', `${lab(i)} : ${st === 'f' ? 'compte financé' : 'challenge en cours'}`);
+      if (acc[i].backup) {
+        let r0 = null; const rest = (a, b) => { const x0 = xt(a), x1 = Math.max(x0 + 2, b >= pf.T ? W - rw : xt(b)); g += `<rect x="${x0}" y="${y + 2}" width="${x1 - x0}" height="${laneH - 4}" rx="3" fill="rgba(16,18,22,.62)"><title>${lab(i)} : au repos (ne trade pas)</title></rect>`; };
+        for (const e of trace.filter(e => e.i === i)) { if (e.type === 'rest') r0 = e.t; else if ((e.type === 'wake' || e.type === 'lost') && r0 != null) { rest(r0, e.t); r0 = null; } }
+        if (r0 != null) rest(r0, pf.T);
+      }
+      for (const e of trace.filter(e => e.i === i && e.type === 'pay')) g += `<rect x="${xt(e.t) - 1}" y="${y + 3}" width="2" height="${laneH - 6}" fill="#fff"><title>${lab(i)} : versement ${eur(e.x.p)}</title></rect>`;
+      y += laneH + gap;
+    }
+    if (!used.length) { g += `<text x="${lw}" y="${y + 12}" font-size="12" fill="var(--muted)">aucun compte</text>`; y += laneH + gap; }
+    // où va l'argent chaque mois (barres empilées)
+    section('OÙ VA L\'ARGENT CHAQUE MOIS');
+    const bh = narrow ? 64 : 84, cashIn = M.map((x, j) => Math.max(0, x.cash - (j ? M[j - 1].cash : ST.budget)));
+    const parts = j => [[fees[j], 'var(--c-fee)', 'challenges achetés'], [cashIn[j], 'var(--c-cash)', 'mis en caisse'], [M[j].toOwn, 'var(--c-own)', 'vers le compte propre'], [M[j].toMe, 'var(--c-me)', 'pour toi (FTMO)'], [M[j].wd, 'var(--c-wd)', 'pour toi (compte propre)']];
+    const mx = Math.max(1, ...M.map((_, j) => parts(j).reduce((a, p) => a + p[0], 0)));
+    g += `<text x="4" y="${y + 12}" font-size="10" fill="var(--faint)" font-family="var(--mono)">max ${k$(mx)}</text>`;
+    for (let j = 0; j < H; j++) {
+      let yy = y + bh; const tip = `${E.monthLabel(pf.months[j])} : ` + parts(j).filter(p => p[0] > 0.5).map(p => `${p[2]} ${eur(p[0])}`).join(' · ');
+      for (const [v, c] of parts(j)) { if (v <= 0.5) continue; const h = Math.max(1.5, (bh - 4) * v / mx); yy -= h; g += `<rect x="${xm(j) + colW * 0.14}" y="${yy}" width="${colW * 0.72}" height="${h}" fill="${c}"><title>${tip}</title></rect>`; }
+    }
+    g += `<line x1="${lw}" x2="${W - rw}" y1="${y + bh}" y2="${y + bh}" stroke="var(--line)"/>`; y += bh;
+    // caisses (courbes avec objectif en pointillés)
+    const curve = (name, vals, color, target, tipf) => {
+      section(name);
+      const h = narrow ? 44 : 54, mx2 = Math.max(1, target || 0, ...vals) * 1.05, Y = v => y + h - (h - 4) * Math.max(0, v) / mx2;
+      g += `<text x="4" y="${y + 12}" font-size="10" fill="var(--faint)" font-family="var(--mono)">max ${k$(Math.max(...vals, 0))}</text>`;
+      if (target > 0) g += `<line x1="${lw}" x2="${W - rw}" y1="${Y(target)}" y2="${Y(target)}" stroke="${color}" stroke-dasharray="4 4" opacity=".55"/><text x="${W - rw - 2}" y="${Y(target) - 3}" text-anchor="end" font-size="9" fill="${color}" opacity=".85">objectif ${k$(target)}</text>`;
+      const pts = vals.map((v, j) => [xm(j) + colW, Y(v)]);
+      g += `<path d="M${lw},${y + h} L${pts.map(p => p.join(',')).join(' L')} L${xm(H - 1) + colW},${y + h} Z" fill="${color}" opacity=".14"/><path d="M${lw},${Y(j0(vals))} L${pts.map(p => p.join(',')).join(' L')}" fill="none" stroke="${color}" stroke-width="2"/>`;
+      pts.forEach((p, j) => { g += `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="${color}"><title>${tipf(j, vals[j])}</title></circle>`; });
+      g += `<line x1="${lw}" x2="${W - rw}" y1="${y + h}" y2="${y + h}" stroke="var(--line)"/>`; y += h;
+    };
+    const j0 = vals => 0;
+    const Lm = j => E.monthLabel(pf.months[j]);
+    curve('1 · CAISSE CHALLENGES', M.map(x => x.cash), 'var(--c-cash)', rp.reserve, (j, v) => `${Lm(j)} : caisse ${eur(v)}`);
+    curve('2 · COMPTE PROPRE', M.map(x => x.own), 'var(--c-own)', rp.target, (j, v) => `${Lm(j)} : compte propre ${eur(v)}`);
+    curve('3 · POUR TOI (CUMULÉ)', cumMe, 'var(--c-me)', 0, (j, v) => `${Lm(j)} : ${eur(v)} pour toi depuis le départ`);
+    // repère du mois affiché par le curseur des caisses
+    const xa = xm(at) + colW;
+    g += `<line x1="${xa}" x2="${xa}" y1="${top - 4}" y2="${y}" stroke="var(--fg)" stroke-width="1" opacity=".45"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${y + 6}" width="100%" style="display:block" role="img" aria-label="Frise du rejeu">${g.replace(/9999/g, String(y))}</svg>`;
+  }
+  function drawTable() {
+    const { trace, M, pays, fees, monthOf, acc, L, H } = RPD;
+    const G = Array.from({ length: H }, () => ({ buy: [], p1: [], p2: [], fund: [], pay: new Map(), fail: [], lost: [], rest: [], wake: [] }));
     for (const e of trace) {
       const j = monthOf(e.t), n = `C${e.i + 1}`, gj = G[j];
-      if (e.type === 'pay') { pays[j] += e.x.p; const c = gj.pay.get(n) || { p: 0, rb: 0 }; c.p += e.x.p; c.rb += e.x.rb; gj.pay.set(n, c); }
+      if (e.type === 'pay') { const c = gj.pay.get(n) || { p: 0, rb: 0 }; c.p += e.x.p; c.rb += e.x.rb; gj.pay.set(n, c); }
       else if (e.type === 'buy') gj.buy.push(`${n} ${k(acc[e.i].size)} (${eur(e.x)})`);
       else if (e.type === 'fail') gj.fail.push(`${n} (${e.x.why === 'jour' ? 'perte du jour' : 'perte max'}, phase ${e.x.ph})`);
       else if (e.type === 'lost') gj.lost.push(`${n} (${e.x.why === 'jour' ? 'perte du jour' : 'perte max'})`);
       else gj[e.type].push(n);
     }
     const evs = G.map(gj => [
-      gj.buy.length ? `<b>Achat</b> : ${gj.buy.join(', ')}` : '',
-      gj.p1.length ? `Phase 1 réussie : ${gj.p1.join(', ')}` : '',
-      gj.p2.length ? `Phase 2 réussie : ${gj.p2.join(', ')}` : '',
+      gj.buy.length ? `<b>Achat</b> : ${gj.buy.join(', ')}` : '', gj.p1.length ? `Phase 1 réussie : ${gj.p1.join(', ')}` : '', gj.p2.length ? `Phase 2 réussie : ${gj.p2.join(', ')}` : '',
       gj.fund.length ? `<b style="color:var(--bull)">Financé</b> : ${gj.fund.join(', ')}` : '',
       gj.pay.size ? `Versements : ${[...gj.pay].map(([n, c]) => `${n} ${eur(c.p)}${c.rb ? ` (dont remb. ${eur(c.rb)})` : ''}`).join(', ')}` : '',
-      gj.fail.length ? `<b style="color:var(--bear)">Challenge raté</b> : ${gj.fail.join(', ')}` : '',
-      gj.lost.length ? `<b style="color:var(--bear)">Compte perdu</b> : ${gj.lost.join(', ')}` : '',
-      gj.wake.length ? `<b style="color:var(--info)">Secours en action</b> : ${gj.wake.join(', ')}` : '',
-      gj.rest.length ? `Secours au repos : ${gj.rest.join(', ')}` : ''
+      gj.fail.length ? `<b style="color:var(--bear)">Challenge raté</b> : ${gj.fail.join(', ')}` : '', gj.lost.length ? `<b style="color:var(--bear)">Compte perdu</b> : ${gj.lost.join(', ')}` : '',
+      gj.wake.length ? `<b style="color:var(--info)">Secours en action</b> : ${gj.wake.join(', ')}` : '', gj.rest.length ? `Secours au repos : ${gj.rest.join(', ')}` : ''
     ].filter(Boolean));
-    const fundE = trace.find(e => e.type === 'fund'), payE = trace.find(e => e.type === 'pay');
-    const totMe = M.reduce((a, x) => a + x.toMe + x.wd, 0), last = M[M.length - 1] || { cash: 0, own: 0 };
-    const nBuy = trace.filter(e => e.type === 'buy').length, nFund = trace.filter(e => e.type === 'fund').length, nLost = trace.filter(e => e.type === 'lost').length;
-    const L = j => E.monthLabel(pf.months[j]);
-    $('#rpSum').innerHTML = `Départ en <b>${E.monthLabel(+rp.start)}</b>, sur ${H} mois : `
-      + (fundE ? `1er compte financé en <b>${L(monthOf(fundE.t))}</b>, 1er versement en <b>${payE ? L(monthOf(payE.t)) : '—'}</b>. ` : '<b>aucun challenge réussi</b> sur la période. ')
-      + `<b class="${totMe > 0 ? 'bull' : ''}">${eur(totMe)}</b> pour toi, compte propre ${eur(last.own)}, caisse challenges ${eur(last.cash)}. ${nBuy} challenge(s) acheté(s), ${nFund} compte(s) financé(s), ${nLost} perdu(s).`
-      + (pf.months.some((mo, j) => j > 0 && mo === 0) ? ' <span class="muted">(après nov. 26, retour en janv. 24 : repère ↺)</span>' : '');
-    $('#rpKpi').innerHTML = [
-      kpi('Pour toi', eur(totMe), 'FTMO + retraits du compte propre', totMe > 0 ? 'bull' : ''),
-      kpi('Compte propre', eur(last.own), 'à la fin'),
-      kpi('Caisse challenges', eur(last.cash), 'à la fin'),
-      kpi('Challenges achetés', String(nBuy), `${nFund} financés · ${nLost} perdus`),
-      kpi('1er versement', payE ? L(monthOf(payE.t)) : 'aucun', fundE ? '1er financé : ' + L(monthOf(fundE.t)) : ''),
-      kpi('Mois sans rien pour toi', String(M.filter(x => x.toMe + x.wd <= 0).length) + ' / ' + H, '')
-    ].join('');
-    drawTimeline(pf, H, trace, acc, lab, pays, M, monthOf);
-    $('#rpTab').innerHTML = `<thead><tr><th>Mois</th><th>Événements</th><th>Versements FTMO</th><th>Pour toi</th><th>Vers compte propre</th><th>Retrait compte propre</th><th>Caisse</th><th>Compte propre</th></tr></thead><tbody>`
-      + M.map((x, j) => `<tr><td class="mono">${L(j)}</td><td style="min-width:260px;font-size:13px">${evs[j].join('<br>') || '<span class="muted">—</span>'}</td><td class="mono">${pays[j] ? eur(pays[j]) : '—'}</td><td class="mono ${x.toMe > 0 ? 'r-pos' : ''}">${x.toMe ? eur(x.toMe) : '—'}</td><td class="mono">${x.toOwn ? eur(x.toOwn) : '—'}</td><td class="mono ${x.wd > 0 ? 'r-pos' : ''}">${x.wd ? eur(x.wd) : '—'}</td><td class="mono">${eur(x.cash)}</td><td class="mono">${eur(x.own)}</td></tr>`).join('') + '</tbody>';
-  }
-  function drawTimeline(pf, H, trace, acc, lab, pays, M, monthOf) {
-    const box = $('#rpTl'), W = Math.max(320, box.clientWidth || 800), narrow = W < 560, lw = narrow ? 64 : 112, rw = 8;
-    const colW = (W - lw - rw) / H, xm = j => lw + j * colW;
-    const xt = t => { const j = monthOf(t), len = (j + 1 < H ? pf.first[j + 1] : pf.T) - pf.first[j]; return xm(j) + colW * (t - pf.first[j]) / len; };
-    const used = [...new Set(trace.filter(e => e.type === 'buy').map(e => e.i))].sort((a, b) => a - b);
-    const laneH = 20, gap = 6, top = 22, moneyH = 46;
-    let y = top, g = '';
-    // colonnes des mois
-    for (let j = 0; j < H; j++) {
-      if (j % 2 === 0) g += `<rect x="${xm(j)}" y="${top - 4}" width="${colW}" height="9999" fill="rgba(255,255,255,.025)"/>`;
-      const stepL = narrow ? (H <= 12 ? 3 : 6) : (H <= 12 ? 1 : 2);
-      if (j % stepL === 0) g += `<text x="${xm(j) + colW / 2}" y="12" text-anchor="middle" font-size="${narrow ? 9 : 10}" fill="var(--faint)" font-family="var(--mono)">${E.monthLabel(pf.months[j])}</text>`;
-      if (j > 0 && pf.months[j] === 0) g += `<line x1="${xm(j)}" x2="${xm(j)}" y1="${top - 6}" y2="9999" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${xm(j) + 3}" y="${top - 8}" font-size="10" fill="var(--accent)">↺</text>`;
-    }
-    // une ligne par compte
-    for (const i of used) {
-      g += `<text x="4" y="${y + 14}" font-size="${narrow ? 10 : 12}" fill="var(--muted)">${lab(i)}</text>`;
-      g += `<rect x="${lw}" y="${y}" width="${W - lw - rw}" height="${laneH}" rx="3" fill="rgba(255,255,255,.03)"/>`;
-      let st = null, t0 = 0;
-      const seg = (a, b, kind, tip) => { const x0 = xt(a), x1 = Math.max(x0 + 2, b >= pf.T ? W - rw : xt(b)); g += `<rect x="${x0}" y="${y + 2}" width="${x1 - x0}" height="${laneH - 4}" rx="3" fill="${kind === 'f' ? 'var(--bull)' : 'rgba(228,162,74,.75)'}"><title>${tip}</title></rect>`; };
-      for (const e of trace.filter(e => e.i === i)) {
-        if (e.type === 'buy') { st = 'c'; t0 = e.t; }
-        else if (e.type === 'fund') { if (st === 'c') seg(t0, e.t, 'c', `${lab(i)} : challenge du ${E.monthLabel(pf.months[monthOf(t0)])} au ${E.monthLabel(pf.months[monthOf(e.t)])}`); st = 'f'; t0 = e.t; }
-        else if (e.type === 'fail' || e.type === 'lost') {
-          seg(t0, e.t, st === 'f' ? 'f' : 'c', `${lab(i)} : ${st === 'f' ? 'compte financé' : 'challenge'} jusqu'en ${E.monthLabel(pf.months[monthOf(e.t)])}`);
-          g += `<text x="${xt(e.t)}" y="${y + 15}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--bear)">✕<title>${lab(i)} : ${e.type === 'lost' ? 'compte perdu' : 'challenge raté'} en ${E.monthLabel(pf.months[monthOf(e.t)])}</title></text>`;
-          st = null;
-        }
-      }
-      if (st) seg(t0, pf.T, st === 'f' ? 'f' : 'c', `${lab(i)} : ${st === 'f' ? 'compte financé' : 'challenge en cours'} à la fin`);
-      if (acc[i].backup) {
-        let r0 = null;
-        const restSeg = (a2, b2) => { const x0 = xt(a2), x1 = Math.max(x0 + 2, b2 >= pf.T ? W - rw : xt(b2)); g += `<rect x="${x0}" y="${y + 2}" width="${x1 - x0}" height="${laneH - 4}" rx="3" fill="rgba(16,18,22,.62)"><title>${lab(i)} : compte de secours au repos (ne trade pas)</title></rect>`; };
-        for (const e of trace.filter(e => e.i === i)) {
-          if (e.type === 'rest') r0 = e.t;
-          else if ((e.type === 'wake' || e.type === 'lost') && r0 != null) { restSeg(r0, e.t); r0 = null; }
-        }
-        if (r0 != null) restSeg(r0, pf.T);
-      }
-      for (const e of trace.filter(e => e.i === i && e.type === 'pay')) g += `<rect x="${xt(e.t) - 1}" y="${y + 3}" width="2" height="${laneH - 6}" fill="#fff"><title>${lab(i)} : versement ${eur(e.x.p)} (${E.monthLabel(pf.months[monthOf(e.t)])})</title></rect>`;
-      y += laneH + gap;
-    }
-    if (!used.length) { g += `<text x="${lw}" y="${y + 14}" font-size="12" fill="var(--muted)">aucun compte</text>`; y += laneH + gap; }
-    // lignes d'argent
-    const bars = (vals, color, name, tipf) => {
-      const mx = Math.max(1, ...vals); y += 8;
-      g += `<text x="4" y="${y + 14}" font-size="${narrow ? 10 : 12}" fill="var(--muted)">${name}</text><text x="4" y="${y + 28}" font-size="10" fill="var(--faint)" font-family="var(--mono)">max ${k$(mx)}</text>`;
-      vals.forEach((v, j) => { if (v <= 0) return; const h = Math.max(2, (moneyH - 4) * v / mx); g += `<rect x="${xm(j) + colW * 0.15}" y="${y + moneyH - h}" width="${colW * 0.7}" height="${h}" rx="2" fill="${color}"><title>${tipf(j, v)}</title></rect>`; });
-      g += `<line x1="${lw}" x2="${W - rw}" y1="${y + moneyH}" y2="${y + moneyH}" stroke="var(--line)"/>`;
-      y += moneyH;
-    };
-    const line = (vals, color, name, tipf) => {
-      const mx = Math.max(1, ...vals); y += 8;
-      g += `<text x="4" y="${y + 14}" font-size="${narrow ? 10 : 12}" fill="var(--muted)">${name}</text><text x="4" y="${y + 28}" font-size="10" fill="var(--faint)" font-family="var(--mono)">max ${k$(mx)}</text>`;
-      const pts = vals.map((v, j) => [xm(j) + colW, y + moneyH - (moneyH - 4) * Math.max(0, v) / mx]);
-      g += `<path d="M${lw},${y + moneyH} L${pts.map(p => p.join(',')).join(' L')}" fill="none" stroke="${color}" stroke-width="2"/>`;
-      pts.forEach((p, j) => { g += `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${color}"><title>${tipf(j, vals[j])}</title></circle>`; });
-      g += `<line x1="${lw}" x2="${W - rw}" y1="${y + moneyH}" y2="${y + moneyH}" stroke="var(--line)"/>`;
-      y += moneyH;
-    };
-    const L = j => E.monthLabel(pf.months[j]);
-    bars(pays, 'rgba(228,162,74,.85)', narrow ? 'Versem.' : 'Versements FTMO', (j, v) => `${L(j)} : ${eur(v)} versés par FTMO`);
-    bars(M.map(x => x.toMe + x.wd), 'var(--bull)', narrow ? 'Pour toi' : 'Pour toi', (j, v) => `${L(j)} : ${eur(v)} pour toi (FTMO ${eur(M[j].toMe)}, compte propre ${eur(M[j].wd)})`);
-    line(M.map(x => x.cash), 'var(--range)', narrow ? 'Caisse' : 'Caisse challenges', (j, v) => `${L(j)} : caisse challenges ${eur(v)}`);
-    line(M.map(x => x.own), 'var(--info)', narrow ? 'Cpte propre' : 'Compte propre', (j, v) => `${L(j)} : compte propre ${eur(v)}`);
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${y + 6}" width="100%" style="display:block" role="img" aria-label="Frise du rejeu">${g.replace(/9999/g, String(y))}</svg>`;
+    $('#rpTab').innerHTML = `<thead><tr><th>Mois</th><th>Événements</th><th>Versé par FTMO</th><th>Challenges achetés</th><th>Pour toi (FTMO)</th><th>Vers compte propre</th><th>Retrait compte propre</th><th>Caisse</th><th>Compte propre</th></tr></thead><tbody>`
+      + M.map((x, j) => `<tr><td class="mono">${L(j)}</td><td style="min-width:240px;font-size:13px">${evs[j].join('<br>') || '<span class="muted">—</span>'}</td><td class="mono">${pays[j] ? eur(pays[j]) : '—'}</td><td class="mono">${fees[j] ? eur(fees[j]) : '—'}</td><td class="mono ${x.toMe > 0 ? 'r-pos' : ''}">${x.toMe ? eur(x.toMe) : '—'}</td><td class="mono">${x.toOwn ? eur(x.toOwn) : '—'}</td><td class="mono ${x.wd > 0 ? 'r-pos' : ''}">${x.wd ? eur(x.wd) : '—'}</td><td class="mono">${eur(x.cash)}</td><td class="mono">${eur(x.own)}</td></tr>`).join('') + '</tbody>';
   }
 
   // ---------- comparaison ----------
