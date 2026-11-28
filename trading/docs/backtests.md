@@ -547,6 +547,22 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septvicies. Toujours un compte financé au repos (rotation) — 28/11/2026
+
+Demande de l'utilisateur : parmi tous les comptes financés, toujours en laisser un inactif, pour continuer l'activité quand les autres sautent. Règle « rotation » : dès qu'il y a au moins deux comptes financés, le dernier financé ne trade pas ; quand les autres ont tous sauté, il trade ; dès qu'un nouveau compte est financé, c'est lui qui passe au repos. Comparée aux comptes de secours fixes (4 quatervicies), avec la stratégie retenue (financé 1,5 %, plan d'évolution, caisse 10 000 €, le reste pour l'utilisateur, 2 500 parcours) :
+
+| Variante | 36 mois : touché (1 sur 10) | Mois sans revenu, 3e année | Plus longue période sans revenu (médiane · 1 sur 4) | Avantage réduit de moitié, 36 mois : touché · plus longue période (médiane) |
+|---|---|---|---|---|
+| Aucun compte au repos | 936 k€ (334 k€) | 3,5 | 3 · 5 mois | 287 k€ · 7 mois |
+| Le 50k au repos (fixe) | 827 k€ (311 k€), −12 % | 3,2 | 3 · 4 mois | 256 k€ · 5 mois |
+| Un 100k au repos (fixe) | 719 k€ (286 k€), −23 % | 2,9 | 2 · 3 mois | 226 k€ · 4 mois |
+| **Rotation** | 751 k€ (303 k€), −20 % | 2,9 | 2 · 4 mois | 237 k€ · 5 mois |
+
+- La rotation lisse comme un 100k fixe et coûte un peu moins (le compte au repos est le plus récent, donc souvent le moins grossi par le plan d'évolution).
+- À 1,5 % en financé, les comptes sautent moins souvent qu'à 2,15 % : le gain de régularité est plus faible (environ un demi-mois sans revenu de moins par an) pour 12 à 23 % du total. Le compte au repos ne profite pas non plus du plan d'évolution.
+- Utile surtout si la régularité des revenus compte plus que le total, ou si l'avantage réel est plus faible que le backtest (périodes sans revenu de 7 mois ramenées à 4 ou 5).
+- À vérifier chez FTMO : la règle sur les comptes inactifs.
+
 ## 4 sexvicies. Plan d'évolution FTMO, statuts Prime et Supreme — 28/11/2026
 
 Règles retenues (sources tierces recoupées le 28/11, site FTMO non joignable depuis l'environnement de travail : à vérifier chez FTMO) :
