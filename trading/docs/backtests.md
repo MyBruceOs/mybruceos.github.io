@@ -547,6 +547,44 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexvicies. Plan d'évolution FTMO, statuts Prime et Supreme — 28/11/2026
+
+Règles retenues (sources tierces recoupées le 28/11, site FTMO non joignable depuis l'environnement de travail : à vérifier chez FTMO) :
+- **Plan d'évolution** (comptes 2-Step) : tous les 4 mois, si le compte a gagné au moins 10 % sur la période, fait au moins 2 versements et est en gain au bilan, +25 % du capital de départ et part de 90 % ; jusqu'à 2 M$ par compte. Remplace la règle simple « 90 % après 4 mois de versements » (4 quinvicies).
+- **Prime** : 4 versements d'au moins 4 % sur un même compte et aucun compte raté (challenge ou financé) depuis 4 mois → plafond de 600 k$ au lieu de 400 k$, un challenge offert, accès au challenge 400k. Simulé : statut gardé une fois obtenu ; 2 comptes de 100k de plus.
+- **Supreme** : compte de 400k (par exemple deux 200k fusionnés), 3 mois de Prime et environ 3 versements d'au moins 4 % → plafond de 1 M$, plus de perte maximale du jour, versements immédiats. Simulé : 3 mois de Prime et 3 versements d'au moins 4 %, sans la condition du compte de 400k ; 4 comptes de 100k de plus ; plus de perte du jour sur les comptes financés.
+
+**FTMO seul** (1 × 50k + réserve, puis 100k ; challenge 1,5 % ; coussin 5 % ; versements FTMO ; 2 500 parcours ; gain net moyen) :
+
+| Financé | 24 mois : 80 % fixe · plan · + Prime · + Supreme | 36 mois : 80 % fixe · plan · + Prime · + Supreme | 36 mois, 1 sur 10 (avec Supreme) |
+|---|---|---|---|
+| 1 % | 230 · 344 · 383 · 426 k€ | 397 · 709 · 840 · 1 039 k€ | 373 k€ |
+| 1,5 % | 340 · 492 · 581 · 688 k€ | 573 · 954 · 1 206 · 1 602 k€ | 426 k€ |
+| 2,15 % | 436 · 579 · 702 · 854 k€ | 729 · 1 052 · 1 361 · 1 847 k€ | −1 k€ (budget perdu) |
+
+- Prime obtenu dans 77 à 87 % des parcours (vers le 10e à 12e mois), Supreme dans 71 à 84 % (vers le 14e à 15e mois) ; à 1 %, moins souvent (payouts de 4 % plus rares).
+- Avec un avantage réduit de moitié, sur 36 mois : 1,5 % → 294 · 330 · 377 k€ ; 2,15 % → 324 · 378 · 451 k€ ; Prime dans 43 à 48 % des parcours, Supreme dans 39 à 44 %.
+- **Le plan d'évolution récompense les comptes qui durent** : de 80 % fixe au plan, +44 % à 2,15 %, +66 % à 1,5 %, +79 % à 1 % (36 mois).
+
+**Stratégie complète** (caisse 10 000 €, 70 % vers le compte propre jusqu'à 100 k€, compte propre à 1 %, retraits 50 %), 36 mois :
+
+| | Financé 2,15 % | Financé 1,5 % |
+|---|---|---|
+| Plan d'évolution : touché par toi (médiane) | 1 034 k€ (1 006 k€) | 944 k€ (927 k€) |
+| Patrimoine, 1 parcours sur 10 | −1 k€ | 461 k€ |
+| Machine FTMO arrêtée faute de caisse | 12 % | 7 % |
+| Mois sans revenu, 3e année | 3,6 / 12 | 3,0 / 12 |
+| + Prime + Supreme : touché (médiane) | 1 774 k€ (1 655 k€) | 1 575 k€ (1 502 k€) |
+| Avantage réduit de moitié, plan seul : touché (médiane) | 258 k€ (158 k€) | 233 k€ (168 k€) |
+
+- **Avec le plan d'évolution, 1,5 % en financé devient le meilleur compromis** : environ 10 % de moins en moyenne qu'à 2,15 %, mais un pire cas bien meilleur (1 parcours sur 10 : 461 k€ de patrimoine au lieu de rien), deux fois moins de comptes perdus, Prime et Supreme aussi souvent, et sous le seuil de 1,59 % (journée à 3 pertes pleines).
+
+## 4 quinvicies. Part de 90 % après 4 mois de versements (plan d'évolution FTMO) — 28/11/2026
+
+Indiqué par l'utilisateur : la part versée passe de 80 % à 90 % après 4 mois de versements de suite. Moteur : par compte financé, compteur de versements mensuels consécutifs (moins d'un mois et demi d'écart) ; à partir du 5e, 90 % ; un compte perdu puis racheté repart à 80 %. L'augmentation de capital du plan d'évolution (+25 % tous les 4 mois sous conditions) n'est pas simulée.
+
+Stratégie proposée (1 × 50k + réserve, réinvestir en 100k, challenge 1,5 %, financé 2,15 %, coussin 5 %, versements FTMO) : 12 mois 145 k€ au lieu de 140 k€ (+4 %) ; 24 mois 467 k€ au lieu de 441 k€ (+6 %). Stratégie de financement sur 36 mois : 759 k€ touchés et 191 k€ de compte propre (au lieu de 712 k€ et 189 k€) ; avantage réduit de moitié : 196 k€ et 88 k€.
+
 ## 4 quatervicies. Compte de secours : un compte financé au repos — 28/11/2026
 
 Idée de l'utilisateur : une fois les comptes financés, en garder un qui ne trade pas tant que les autres tradent ; quand tous les autres ont sauté, il prend le relais pendant qu'on repasse les challenges. Moteur : compte « de secours » financé mais au repos tant qu'un autre compte financé trade (aucun trade, versements toujours possibles). Comparaison sur 24 mois, 2 000 parcours (1 × 50k + réserve, puis 100k jusqu'à 400 k$, challenge 1,5 %, financé 2,15 %, coussin 5 %, caisse 10 000 €, versements FTMO).
