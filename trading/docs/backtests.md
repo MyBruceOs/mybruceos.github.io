@@ -547,6 +547,56 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 novemvicies. Un risque par actif et par phase, et d'autres leviers — 28/11/2026
+
+Question de l'utilisateur : la faiblesse vient-elle de 2025 ? Peut-on être agressif seulement sur l'or, ou utiliser d'autres leviers ? Méthode : moteur du simulateur avec un risque séparé pour l'US100, le SP500 et l'or, et pour la phase 1, la phase 2, le compte financé et le compte propre (mêmes trades, mêmes frais). Chaque plan est rejoué sur les 35 vrais départs, sur 1 000 parcours au hasard, avec un avantage réduit de moitié, puis sur des parcours faits seulement des mois de janvier 2024 à mai 2025, et seulement de juin 2025 à novembre 2026 (contrôle « une moitié, puis l'autre »).
+
+**Résultats par actif (R nets de frais, janvier 2024 – novembre 2026)**
+
+| | US100 | SP500 | Or |
+|---|---|---|---|
+| Total · par trade | 52 R · 0,37 | 35 R · 0,44 | 101 R · 0,43 |
+| Mois positifs / négatifs | 17 / 12 | 18 / 9 | 23 / 10 |
+| Pire baisse | −10,5 R | −5,6 R | **−17 R** |
+| Janv. 2024 – mai 2025 | +32 R | +14 R | +11 R |
+| Juin 2025 – nov. 2026 | +20 R | +21 R | +90 R |
+
+- **La période faible va de septembre 2024 à juin 2025** : +3 R en 10 mois pour les trois actifs ensemble (l'or −13 R, les indices +16 R, avec un seul bon mois, décembre 2024). Les départs de juin 2024 à janvier 2025 tombent dedans juste au moment des premiers comptes financés.
+- La première moitié des données (janvier 2024 – mai 2025, 3,4 R par mois) ressemble au scénario « avantage réduit de moitié » ; la seconde (7,3 R par mois) au double. Avec la stratégie actuelle, les critères de l'utilisateur sont remplis la 1re année dans 8 % des parcours faits des mois de la première moitié et dans 90 % avec ceux de la seconde. Aucun réglage de risque ne change beaucoup ce premier chiffre (au mieux 13 %).
+- **L'or n'est pas le plus régulier sur 3 ans** : c'est lui qui a la pire baisse (−17 R, de septembre 2024 à juin 2025), et il a peu rapporté jusqu'à mi-2025. Sa très bonne série vient de la seconde moitié. Sa vraie qualité : il ne bouge pas avec les indices (corrélation mensuelle −0,08 ; US100 et SP500 : 0,47). Les actifs se compensent.
+
+**Challenge (une tentative, parcours au hasard ; garde-fou du jour à 4,8 % quand la pire journée possible dépasse 5 %)**
+
+| Risque phase 1 (phase 2) | Les 2 phases | En 2 mois | Médiane | Rejeu réel |
+|---|---|---|---|---|
+| 1,5 % partout (actuel) | 78 % | 43 % | 39 séances | 64 % |
+| Or seul 3 % (2,25 %) | 60 % | 23 % | 49 séances | 47 % |
+| Or 2,5 %, indices 0,5 % (× 0,75) | 73 % | 30 % | 46 séances | 52 % |
+| Or 1,5 %, indices 1 % | 83 % | 34 % | 47 séances | 72 % |
+| Or 1 %, indices 1,5 % (× 0,75) | 86 % | 28 % | 53 séances | 83 % |
+| Agressif 2 % partout (1,5 %) | 67 % | 51 % | 30 séances | 56 % |
+
+- **Agressif seulement sur l'or : moins bon.** Sans les indices, il y a deux fois moins de jours de trade et l'or seul a les plus longues séries de pertes : moins de réussite et pas plus vite.
+- Le plus rapide est d'être agressif sur tout (2 % en phase 1, 1,5 % en phase 2), au prix de plus d'échecs : intéressant pour les challenges rachetés avec la caisse, pas pour le premier.
+- **Pire journée possible** (les trois actifs perdent le même jour, l'or avec ses deux trades : 1,05 R + 1,05 R + 1,58 R) : 5,5 % à 1,5 % partout, au-dessus de la perte du jour FTMO. Jamais arrivé en 3 ans (pire journée −2,21 R), mais possible. Desk Key n'a qu'un avertissement : un **garde-fou du jour** (réduire le lot d'un trade si les pertes possibles de la journée dépasseraient 4,8 %) serait nécessaire pour tout risque plus haut.
+
+**Plan complet (critères de l'utilisateur : premier revenu, jamais plus de 2 mois sans revenu, compte propre à 30 k€, 50 k€ dans l'année ; 1 × 50k, rotation, coussin 0 %, caisse 5 000 €, 70 % vers le compte propre jusqu'à 30 k€)**
+
+| | Actuel (1,5 % partout, rachats 50k) | Proposé (financé : or 1 %, indices 1,5 %, rachats 100k, rachats en challenge agressif) | Proposé + feu rouge or (piste) |
+|---|---|---|---|
+| Vrais départs, 1re · 2e année | 22 · 31 sur 35 | 21 · **34** sur 35 | 20 · 29 sur 35 |
+| Au hasard, 1re · 2e année | 42 % · 65 % | 41 % · 71 % | 45 % · **79 %** |
+| Avantage réduit de moitié | 7 % · 31 % | 8 % · 37 % | 9 % · 49 % |
+| Mois de janv. 2024 – mai 2025 seulement | 8 % · 21 % | 10 % · 29 % | 13 % · 40 % |
+| Pour toi la 1re année (médiane au hasard) | 69 k€ | 55 k€ | 59 k€ |
+| Comptes financés perdus | 62 % | 51 % | 44 % |
+| Machine arrêtée faute de caisse (avantage réduit de moitié) | 30 % | 27 % | 14 % |
+
+- **Financé à 1 % sur l'or et 1,5 % sur les indices** : moins de comptes perdus (l'or a les plus grosses baisses), années suivantes plus sûres, pire journée possible à 4,7 % (sous les 5 % sans garde-fou). Un peu moins d'argent la 1re année.
+- **Challenges rachetés en agressif** (le premier reste à 1,5 %) : petit gain, à condition d'avoir le garde-fou du jour.
+- **Feu rouge sur l'or** (ne pas trader l'or quand ses 10 derniers trades, suivis à blanc, font moins de 0 R) : même gain total, pire baisse de l'or de −17 R à −6 R, meilleurs résultats au hasard. Mais sur le vrai historique, il crée plus souvent 3 mois sans revenu, et le résultat change selon le réglage (8 ou 15 trades, seuil −1 ou +1) : piste à suivre à blanc, pas une règle.
+- Rejetés : pause des rachats après un mois négatif (aucun gain), plus de risque sur l'or en financé (plus de comptes perdus), or seul agressif en challenge.
+
 ## 4 octovicies. Meilleure configuration pour les critères de l'utilisateur, budget 1 200 € — 28/11/2026
 
 Critères de l'utilisateur : versements réguliers quelle que soit la période (plus longue période sans revenu de 2 mois au plus après le premier revenu), compte propre rempli jusqu'à 30 k€, au moins 50 k€ pour lui sur un an. Méthode : 1 152 configurations (départ 1 × 50k, 1 × 100k ou 2 × 50k ; challenge 1,5 / 1,8 / 2,2 % ; financé 1 / 1,5 / 2 / 2,15 % ; rachats en 50k ou 100k ; rotation ou non ; coussin 0 ou 5 % ; caisse 5 000 ou 10 000 € ; 30 ou 70 % de l'excédent vers le compte propre jusqu'à 30 k€, puis tout pour l'utilisateur ; compte propre à 1 %, retraits de 50 % des gains), plan d'évolution, versements FTMO, sans Prime. Chaque configuration est rejouée sur les 35 vrais mois de départ (fenêtres de 24 mois, retour en janvier 2024 après novembre 2026), puis la meilleure est vérifiée sur 2 000 parcours tirés au hasard.
