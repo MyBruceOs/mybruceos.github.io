@@ -36,7 +36,12 @@
     fx: 1.15,       // 1 € = fx $ (versements en $, challenges en €)
     split: 0.8,     // part des gains versée
     split2: 0.9,    // part après up4 versements mensuels de suite (plan d'évolution FTMO)
-    up4: 4,         // 0 = jamais
+    up4: 0,         // 90 % après up4 versements mensuels de suite (règle simple, sans hausse de capital ; 0 = non)
+    scale: false,   // plan d'évolution FTMO : tous les 4 mois, si +10 % et 2 versements, +25 % du capital de départ et 90 % (jusqu'à 2 M$)
+    prime: false,   // statut Prime : 4 versements d'au moins 4 % sur un compte et aucun compte raté depuis 4 mois -> plafond primeCap, un challenge offert
+    primeCap: 600000,
+    supreme: false, // statut Supreme : 3 mois de Prime et 3 versements d'au moins 4 % -> plafond supremeCap, plus de perte du jour sur les comptes financés
+    supremeCap: 1000000,
     cycle1: 10,     // premier versement : 10 séances (14 jours) après le passage en compte financé
     cycle: 21,      // versements suivants : 21 séances (un mois) après le précédent
     d1: 1, d2: 2,   // séances d'attente FTMO après la phase 1, après la phase 2
@@ -55,6 +60,7 @@
     const A = o.accounts, M = A.length, S = [], DNx = dnFor(o.edge);
     for (let i = 0; i < M; i++) S.push({ ph: 0, eq: 0, days: 0, wait: 0, next: 0, fT: 0, start: 0, refunded: true, funded: false, bought: false, lostAt: -1 });
     let wallet = o.budget, fees = 0, paid = 0, bought = 0, fundedN = 0, lost = 0, firstPay = -1, noFund = 0, payMonth = 0, monthsNoPay = 0, gaps = 0, mi = 0;
+    let capNow = o.cap, freeCh = 0, prime = -1, lastBreach = -1, scaled = 0, maxSize = 0, supreme = -1, primePays = 0;
     const ev = o.trace ? (t, type, i, x) => o.trace.push({ t, type, i, x }) : null;   // journal des événements (rejeu de l'histoire)
     const passT = [], relaunchT = [];
     for (let t = 0; t < T; t++) {
@@ -68,10 +74,10 @@
           if (i >= o.n0 && paid <= 0) continue;                       // compte de réinvestissement : après un premier versement
           if (o.stagger && i > 0 && i < o.n0 && !S[i - 1].funded) continue; // décalé : après le financement du précédent
         }
-        const pr = a.price || priceOf(a.size);
-        if (wallet < pr || used + a.size > o.cap) continue;
-        wallet -= pr; fees += pr; bought++; used += a.size;
-        s.ph = 1; s.eq = 0; s.days = 0; s.start = t; s.bought = true;
+        const free = freeCh > 0, pr = free ? 0 : (a.price || priceOf(a.size));   // Prime : un challenge offert
+        if (wallet < pr || used + a.size > capNow) continue;
+        wallet -= pr; fees += pr; bought++; used += a.size; if (free) freeCh--;
+        s.ph = 1; s.eq = 0; s.days = 0; s.start = t; s.bought = true; s.paidPrice = pr;
         if (ev) ev(t, 'buy', i, pr);
       }
       // 2. la séance
@@ -81,17 +87,17 @@
       for (let i = 0; i < M; i++) {
         const s = S[i], a = A[i];
         if (s.ph === 0) continue;
-        if (s.ph === -1) { if (--s.wait <= 0) { s.ph = s.next; s.eq = 0; s.days = 0; if (s.ph === 3) { s.fT = t; s.nextPay = t + (o.cycle1 || o.cycle) - 1; s.streak = 0; s.lastPay = -1; s.refunded = false; s.funded = true; fundedN++; passT.push(t - s.start); if (ev) ev(t, 'fund', i); if (s.lostAt >= 0) { relaunchT.push(t - s.lostAt); s.lostAt = -1; } } } else continue; }
+        if (s.ph === -1) { if (--s.wait <= 0) { s.ph = s.next; s.eq = 0; s.days = 0; if (s.ph === 3) { s.fT = t; s.nextPay = t + (o.cycle1 || o.cycle) - 1; s.streak = 0; s.lastPay = -1; s.size = a.size; s.split90 = false; s.wStart = t; s.wPays = 0; s.wGain = 0; s.pc4 = 0; s.refunded = false; s.funded = true; fundedN++; passT.push(t - s.start); if (ev) ev(t, 'fund', i); if (s.lostAt >= 0) { relaunchT.push(t - s.lostAt); s.lostAt = -1; } } } else continue; }
         // compte de secours (a.backup) : financé mais au repos tant qu'un autre compte financé trade
         let idle = false;
         if (s.ph === 3 && a.backup) for (let j = 0; j < M; j++) if (j !== i && !A[j].backup && S[j].ph === 3) { idle = true; break; }
         if (a.backup && s.ph === 3 && idle !== !!s.idle) { s.idle = idle; if (ev) ev(t, idle ? 'rest' : 'wake', i); }
         if (a.backup && s.ph !== 3) s.idle = false;
         const r = s.ph === 3 ? (idle ? 0 : a.rf) : a.rc, g = DG[d] * (1 + o.slip) * r, n = (DNx[d] + DG[d] * o.slip) * r;
-        if (g <= -5 || s.eq + g <= -10) { if (s.ph === 3) { lost++; s.lostAt = t; } if (ev) ev(t, s.ph === 3 ? 'lost' : 'fail', i, { ph: s.ph, why: g <= -5 ? 'jour' : 'max' }); s.ph = 0; continue; }
-        s.eq += n; s.days += DT[d];
+        if ((g <= -5 && !(supreme >= 0 && s.ph === 3)) || s.eq + g <= -10) { lastBreach = t; if (s.ph === 3) { lost++; s.lostAt = t; } if (ev) ev(t, s.ph === 3 ? 'lost' : 'fail', i, { ph: s.ph, why: g <= -5 ? 'jour' : 'max' }); s.ph = 0; continue; }
+        s.eq += n; s.days += DT[d]; if (s.ph === 3) s.wGain += n;
         if (s.ph === 1 && s.eq >= 10 && s.days >= 4) { s.ph = -1; s.next = 2; s.wait = o.d1; if (ev) ev(t, 'p1', i); }
-        else if (s.ph === 2 && s.eq >= 5 && s.days >= 4) { s.ph = -1; s.next = 3; s.wait = o.d2; if (ev) ev(t, 'p2', i); if (o.d2 <= 0) { s.ph = 3; s.fT = t; s.nextPay = t + (o.cycle1 || o.cycle) - 1; s.streak = 0; s.lastPay = -1; s.refunded = false; s.funded = true; fundedN++; passT.push(t - s.start); if (ev) ev(t, 'fund', i); } }
+        else if (s.ph === 2 && s.eq >= 5 && s.days >= 4) { s.ph = -1; s.next = 3; s.wait = o.d2; if (ev) ev(t, 'p2', i); if (o.d2 <= 0) { s.ph = 3; s.fT = t; s.nextPay = t + (o.cycle1 || o.cycle) - 1; s.streak = 0; s.lastPay = -1; s.size = a.size; s.split90 = false; s.wStart = t; s.wPays = 0; s.wGain = 0; s.pc4 = 0; s.refunded = false; s.funded = true; fundedN++; passT.push(t - s.start); if (ev) ev(t, 'fund', i); } }
         else if (s.ph === 3) {
           nf++;
           // versement dès que la date est passée et que le compte est au-dessus du coussin ; le suivant, un cycle plus tard
@@ -99,12 +105,21 @@
             s.nextPay = t + o.cycle;
             // plan d'évolution FTMO : versements mensuels de suite (moins d'un mois et demi d'écart) ; au-delà de up4, part de split2
             s.streak = s.lastPay >= 0 && t - s.lastPay <= 31 ? s.streak + 1 : 1; s.lastPay = t;
-            const sp = o.up4 > 0 && s.streak > o.up4 ? Math.max(o.split, o.split2) : o.split;
-            let p = (s.eq - o.cushion) * a.size / 100 * sp / o.fx;
-            const rb = !s.refunded ? (a.price || priceOf(a.size)) : 0;
+            const sp = s.split90 || (o.up4 > 0 && s.streak > o.up4) ? Math.max(o.split, o.split2) : o.split;
+            const pct = s.eq - o.cushion; s.pc4 = pct >= 4 ? s.pc4 + 1 : 0; s.wPays++;
+            let p = pct * s.size / 100 * sp / o.fx;
+            const rb = !s.refunded ? (s.paidPrice != null ? s.paidPrice : (a.price || priceOf(a.size))) : 0;
             if (!s.refunded) { p += rb; s.refunded = true; }
             wallet += p; paid += p; payMonth += p; s.eq = o.cushion; if (firstPay < 0) firstPay = t;
             if (ev) ev(t, 'pay', i, { p, rb });
+            if (o.prime && prime < 0 && s.pc4 >= 4 && (lastBreach < 0 || t - lastBreach >= 84)) { prime = t; capNow = Math.max(capNow, o.primeCap); freeCh++; if (ev) ev(t, 'prime', i); }
+            else if (prime >= 0 && pct >= 4) primePays++;
+            if (o.supreme && supreme < 0 && prime >= 0 && t - prime >= 63 && primePays >= 3) { supreme = t; capNow = Math.max(capNow, o.supremeCap); if (ev) ev(t, 'supreme', i); }
+          }
+          // bilan du plan d'évolution tous les 4 mois (84 séances)
+          if (o.scale && t - s.wStart >= 84) {
+            if (s.wGain >= 10 && s.wPays >= 2 && s.eq >= 0) { s.size = Math.min(2e6, s.size + 0.25 * a.size); s.split90 = true; scaled++; if (s.size > maxSize) maxSize = s.size; if (ev) ev(t, 'scale', i, { size: s.size }); }
+            s.wStart = t; s.wPays = 0; s.wGain = 0;
           }
         }
       }
@@ -120,7 +135,7 @@
     }
     let active = 0; for (const s of S) if (s.ph !== 0) active++;
     const minPrice = Math.min(...A.map(a => a.price || priceOf(a.size)));
-    return { net: wallet - o.budget, fees, paid, bought, funded: fundedN, lost, firstPay, monthsNoPay, gaps, noFund: noFund / T, stuck: !active && wallet < minPrice, passT, relaunchT };
+    return { net: wallet - o.budget, fees, paid, bought, funded: fundedN, lost, firstPay, monthsNoPay, gaps, noFund: noFund / T, stuck: !active && wallet < minPrice, passT, relaunchT, prime, supreme, scaled, maxSize };
   }
 
   const q = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : NaN;
@@ -208,12 +223,13 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { /* stockage indisponible */ } };
   // réglages par défaut : la stratégie proposée le 27/11/2026
-  const DEF = { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 2.15, cushion: 5, backup: 'none', H: 12, cycle: 'ftmo', split: 80, up90: 'ftmo', fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2,
+  const DEF = { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 2.15, cushion: 5, backup: 'none', H: 12, cycle: 'ftmo', split: 80, up90: 'scale', stat: 'non', fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2,
     own: { capital: 10000, risk: 1, compound: 1, withdraw: 0, H: 12, slip: 0, edge: 1 },
     rp: { start: 0, H: 24, reserve: 10000, own: 70, target: 100000, ownRisk: 1, ownWd: 50 } };
   const saved = load();
   const ST = Object.assign({}, DEF, saved); ST.own = Object.assign({}, DEF.own, saved.own || {}); ST.rp = Object.assign({}, DEF.rp, saved.rp || {});
-  if (!saved.v || saved.v < 2) { ST.cycle = 'ftmo'; ST.v = 2; }   // 28/11 : rythme FTMO (1er versement à 14 jours, puis mensuel)
+  if (!saved.v || saved.v < 2) { ST.cycle = 'ftmo'; ST.v = 2; }
+  if (ST.up90 === 'ftmo') ST.up90 = 'scale';   // 28/11 : rythme FTMO (1er versement à 14 jours, puis mensuel)
 
   const nf = (v, d = 0) => isFinite(v) ? Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
   const eur = v => isFinite(v) ? (v < 0 ? '−' : '') + nf(Math.abs(v)) + ' €' : '—';
@@ -244,7 +260,7 @@
     const acc = [], rc2 = parseFloat(String(s.rc2).replace(',', '.'));
     for (let i = 0; i < s.n0; i++) acc.push({ size: s.size0, rc: i === 1 && isFinite(rc2) && rc2 > 0 ? rc2 : s.rc, rf: s.rf });
     if (+s.reinvest > 0) {
-      const cap = s.cap * 1000; let used = acc.reduce((a, x) => a + x.size, 0);
+      const cap = Math.max(s.cap * 1000, s.stat === 'supreme' ? 1e6 : s.stat === 'prime' ? 6e5 : 0); let used = acc.reduce((a, x) => a + x.size, 0);   // au-delà de 400 k$ : comptes ouverts seulement avec Prime / Supreme
       while (used + +s.reinvest <= cap) { acc.push({ size: +s.reinvest, rc: s.rc, rf: s.rf }); used += +s.reinvest; }
       for (const [size] of E.SIZES.slice().reverse()) if (size < +s.reinvest && used + size <= cap) { acc.push({ size, rc: s.rc, rf: s.rf }); used += size; }
     }
@@ -252,7 +268,7 @@
     if (acc.length >= 2 && s.backup === 'big') { let b = -1; acc.forEach((x, i) => { if (i > 0 && (b < 0 || x.size >= acc[b].size)) b = i; }); if (b > 0) acc[b].backup = true; }
     return acc;
   }
-  const optOf = s => ({ budget: s.budget, fx: s.fx, split: s.split / 100, split2: 0.9, up4: s.up90 === 'non' ? 0 : 4, cycle1: s.cycle === 'ftmo' ? 10 : +s.cycle, cycle: s.cycle === 'ftmo' ? 21 : +s.cycle, d1: +s.d1, d2: +s.d2, cushion: +s.cushion, slip: +s.slip, edge: +s.edge, cap: s.cap * 1000, relaunch: !!+s.relaunch, stagger: !!+s.stagger, n0: +s.n0, accounts: accountsOf(s) });
+  const optOf = s => ({ budget: s.budget, fx: s.fx, split: s.split / 100, split2: 0.9, up4: s.up90 === 'up4' ? 4 : 0, scale: s.up90 === 'scale', prime: s.stat === 'prime' || s.stat === 'supreme', supreme: s.stat === 'supreme', cycle1: s.cycle === 'ftmo' ? 10 : +s.cycle, cycle: s.cycle === 'ftmo' ? 21 : +s.cycle, d1: +s.d1, d2: +s.d2, cushion: +s.cushion, slip: +s.slip, edge: +s.edge, cap: s.cap * 1000, relaunch: !!+s.relaunch, stagger: !!+s.stagger, n0: +s.n0, accounts: accountsOf(s) });
 
   // ---------- gabarit ----------
   const sizeOpts = E.SIZES.map(([s, p]) => `<option value="${s}">${k(s)} (${p} €)</option>`).join('');
@@ -270,8 +286,8 @@
     <div><b>3 · Compte propre</b> : chaque fin de mois, ce qui dépasse 10 000 € : 70 % sur le compte propre, 30 % pour toi, jusqu'à 100 000 € sur le compte propre. Ensuite, tout l'excédent FTMO est pour toi.</div>
     <div><b>4 · Retraits du compte propre</b> : risque 1 % du solde par trade (jamais 2,15 % : c'est ton argent). Le 1er du mois : si le compte est au-dessus de son plus haut, retirer 50 % de ce qui dépasse ; sinon ne rien retirer. Ne jamais toucher au capital déposé. Mettre de côté une part pour les impôts.</div>
     <div class="tbl-wrap sm-tbl"><table><thead><tr><th>Sur 3 ans</th><th>Avantage du backtest</th><th>Avantage réduit de moitié</th></tr></thead><tbody>
-      <tr><td>Argent touché par toi</td><td class="mono">≈ 759 k€</td><td class="mono">≈ 196 k€</td></tr>
-      <tr><td>Compte propre à la fin</td><td class="mono">≈ 191 k€</td><td class="mono">≈ 88 k€</td></tr>
+      <tr><td>Argent touché par toi</td><td class="mono">≈ 1 034 k€</td><td class="mono">≈ 258 k€</td></tr>
+      <tr><td>Compte propre à la fin</td><td class="mono">≈ 195 k€</td><td class="mono">≈ 91 k€</td></tr>
       <tr><td>Mois sans revenu, 3e année</td><td class="mono">≈ 4 sur 12</td><td class="mono">≈ 7 sur 12</td></tr>
     </tbody></table></div>
     <div class="row"><button class="btn small primary" id="smPlanLoad">Charger ces réglages dans le simulateur</button><a href="docs/strategie-financement.md" target="_blank" rel="noopener" style="font-size:13px">document complet</a></div>
@@ -306,7 +322,8 @@
       <label class="f">Durée<select id="smH"><option value="12">12 mois</option><option value="24">24 mois</option></select></label>
       <label class="f">Versements<select id="smCycle"><option value="ftmo">1er à 14 jours, puis tous les mois (FTMO)</option><option value="10">tous les 14 jours</option><option value="21">tous les mois</option></select></label>
       <label class="f">Part des gains versée (%)<input type="number" id="smSplit" min="10" max="100" step="5"></label>
-      <label class="f" title="Plan d'évolution FTMO : après 4 mois de suite avec un versement, la part passe à 90 % sur ce compte ; un compte perdu repart à 80 %">Passage à 90 %<select id="smUp"><option value="ftmo">après 4 mois de versements de suite (FTMO)</option><option value="non">jamais</option></select></label>
+      <label class="f" title="Tous les 4 mois, si le compte a gagné au moins 10 % et fait au moins 2 versements : +25 % du capital de départ et part de 90 % (jusqu'à 2 M$)">Plan d'évolution FTMO<select id="smUp"><option value="scale">oui : +25 % et 90 % tous les 4 mois</option><option value="up4">seulement 90 % après 4 mois de versements</option><option value="non">non</option></select></label>
+      <label class="f" title="Prime : 4 versements d'au moins 4 % sur un compte et aucun compte raté depuis 4 mois → plafond 600 k$ et un challenge offert. Supreme : 3 mois de Prime et 3 versements d'au moins 4 % → plafond 1 M$ et plus de perte du jour sur les comptes financés">Statut Prime / Supreme<select id="smStat"><option value="non">non</option><option value="prime">Prime (600 k$) si les conditions sont remplies</option><option value="supreme">Prime puis Supreme (1 M$)</option></select></label>
       <label class="f">1 € = … $<input type="number" id="smFx" min="0.5" max="2" step="0.01"></label>
       <label class="f">Pertes plus grosses qu'en backtest<select id="smSlip"><option value="0">non</option><option value="0.02">+2 %</option><option value="0.05">+5 %</option></select></label>
       <label class="f">Avantage gardé en réel<select id="smEdge"><option value="1">100 % (comme le backtest)</option><option value="0.75">75 %</option><option value="0.5">50 %</option></select></label>
@@ -314,7 +331,7 @@
       <label class="f">Attente FTMO avant le compte financé (séances)<input type="number" id="smD2" min="0" max="20" step="1"></label>
     </div>
     <div id="smWarn" class="stack" style="margin-top:12px"></div>
-    <p class="hint">« Avantage gardé en réel » : les gains des jours gagnants sont réduits pour que le total des 3 ans soit multiplié par 75 % ou 50 % ; les pertes restent les mêmes (scénario prudent : en réel, une règle réglée sur le passé rapporte souvent moins). Prix FTMO 2-Step (en €) ; versement des gains en $, converti en €. Rythme FTMO : premier versement 14 jours après le passage en compte financé, puis un par mois (versé dès que la date est passée et que le compte est au-dessus du coussin). Plan d'évolution FTMO : après 4 mois de versements de suite, la part de ce compte passe à 90 % (un compte perdu repart à 80 %). Le prix du challenge est remboursé avec le premier versement de chaque compte financé. Un challenge n'est racheté que si la caisse (budget + versements reçus) le permet. Avec « réinvestir », de nouveaux challenges sont achetés dès le premier versement reçu, tant que la caisse et le plafond le permettent.</p>
+    <p class="hint">« Avantage gardé en réel » : les gains des jours gagnants sont réduits pour que le total des 3 ans soit multiplié par 75 % ou 50 % ; les pertes restent les mêmes (scénario prudent : en réel, une règle réglée sur le passé rapporte souvent moins). Prix FTMO 2-Step (en €) ; versement des gains en $, converti en €. Rythme FTMO : premier versement 14 jours après le passage en compte financé, puis un par mois (versé dès que la date est passée et que le compte est au-dessus du coussin). Plan d'évolution FTMO : tous les 4 mois, si le compte a gagné au moins 10 % et fait au moins 2 versements, +25 % du capital de départ et part de 90 % (jusqu'à 2 M$ ; un compte perdu repart de zéro). Prime / Supreme : plafond 600 k$ puis 1 M$, comptes supplémentaires de 100k ouverts seulement avec le statut (conditions lues sur des sources tierces, à vérifier chez FTMO). Le prix du challenge est remboursé avec le premier versement de chaque compte financé. Un challenge n'est racheté que si la caisse (budget + versements reçus) le permet. Avec « réinvestir », de nouveaux challenges sont achetés dès le premier versement reçu, tant que la caisse et le plafond le permettent.</p>
   </div>
   <div class="card c7">
     <h2>Résultat<span class="spacer"></span><span class="hint" id="smInfo" style="margin:0;text-transform:none;letter-spacing:0"></span></h2>
@@ -358,7 +375,7 @@
     </div>
     <h3 style="margin-top:18px">Frise : les comptes et l'argent, mois par mois</h3>
     <div id="rpTl"></div>
-    <div class="rp-legend"><span><i style="background:rgba(228,162,74,.8)"></i>challenge</span><span><i style="background:var(--bull)"></i>compte financé</span><span><i style="background:#1f4a3b"></i>⛑ secours au repos</span><span><i style="background:#fff;width:2px"></i>versement</span><span><b style="color:var(--bear)">✕</b> raté / perdu</span><span><i style="background:var(--c-fee)"></i>challenges achetés</span><span><i style="background:var(--c-cash)"></i>caisse</span><span><i style="background:var(--c-own)"></i>compte propre</span><span><i style="background:var(--c-me)"></i>pour toi (FTMO)</span><span><i style="background:var(--c-wd)"></i>pour toi (compte propre)</span></div>
+    <div class="rp-legend"><span><i style="background:rgba(228,162,74,.8)"></i>challenge</span><span><i style="background:var(--bull)"></i>compte financé</span><span><i style="background:#1f4a3b"></i>⛑ secours au repos</span><span><i style="background:#fff;width:2px"></i>versement</span><span><b style="color:var(--accent)">▲</b> plan d'évolution (+25 %)</span><span><b style="color:var(--bear)">✕</b> raté / perdu</span><span><i style="background:var(--c-fee)"></i>challenges achetés</span><span><i style="background:var(--c-cash)"></i>caisse</span><span><i style="background:var(--c-own)"></i>compte propre</span><span><i style="background:var(--c-me)"></i>pour toi (FTMO)</span><span><i style="background:var(--c-wd)"></i>pour toi (compte propre)</span></div>
     <details style="margin-top:12px"><summary class="hint" style="cursor:pointer;margin:0">Mois par mois : événements et où va l'argent</summary><div class="tbl-wrap sm-tbl" style="margin-top:8px"><table id="rpTab"></table></div></details>
   </div>
   <div class="card c12">
@@ -399,7 +416,7 @@
   }
 
   // ---------- liens formulaire <-> réglages ----------
-  const F = { smBudget: 'budget', smSize0: 'size0', smN0: 'n0', smStag: 'stagger', smRe: 'reinvest', smCap: 'cap', smRel: 'relaunch', smBk: 'backup', smRc: 'rc', smRc2: 'rc2', smRf: 'rf', smCush: 'cushion', smH: 'H', smCycle: 'cycle', smSplit: 'split', smUp: 'up90', smFx: 'fx', smSlip: 'slip', smEdge: 'edge', smD1: 'd1', smD2: 'd2' };
+  const F = { smBudget: 'budget', smSize0: 'size0', smN0: 'n0', smStag: 'stagger', smRe: 'reinvest', smCap: 'cap', smRel: 'relaunch', smBk: 'backup', smRc: 'rc', smRc2: 'rc2', smRf: 'rf', smCush: 'cushion', smH: 'H', smCycle: 'cycle', smSplit: 'split', smUp: 'up90', smStat: 'stat', smFx: 'fx', smSlip: 'slip', smEdge: 'edge', smD1: 'd1', smD2: 'd2' };
   const FO = { soCap: 'capital', soRisk: 'risk', soComp: 'compound', soWd: 'withdraw', soH: 'H', soSlip: 'slip', soEdge: 'edge' };
   const RPF = { rpStart: 'start', rpRes: 'reserve', rpOwn: 'own', rpTarget: 'target', rpRisk: 'ownRisk', rpWd: 'ownWd' };
   function fillRp() {
@@ -424,7 +441,7 @@
     $('#smFtmo').hidden = ST.mode !== 'ftmo'; $('#smOwn').hidden = ST.mode !== 'own';
   }
   function read() {
-    const v = id => { const x = $('#' + id).value; if (id === 'smRc2' || id === 'smCycle' || id === 'smBk' || id === 'smUp') return x; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+    const v = id => { const x = $('#' + id).value; if (id === 'smRc2' || id === 'smCycle' || id === 'smBk' || id === 'smUp' || id === 'smStat') return x; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
     for (const [id, key] of Object.entries(F)) { const x = v(id); if (x !== null) ST[key] = x; }
     for (const [id, key] of Object.entries(FO)) { const x = v(id); if (x !== null) ST.own[key] = x; }
     ST.n0 = Math.max(1, Math.min(4, ST.n0 | 0)); ST.rc = Math.max(0.1, ST.rc); ST.rf = Math.max(0.1, ST.rf); ST.cushion = Math.max(0, ST.cushion); ST.cap = Math.max(10, ST.cap);
@@ -518,13 +535,14 @@
       cash: rp.reserve > 0 ? first(j => M[j].cash >= rp.reserve - 1) : -1,
       ownStart: first(j => M[j].toOwn > 0),
       ownFull: rp.target > 0 ? first(j => M[j].own >= rp.target) : -1,
-      me: first(j => M[j].toMe + M[j].wd > 0)
+      me: first(j => M[j].toMe + M[j].wd > 0),
+      prime: (e => e ? monthOf(e.t) : -1)(trace.find(e => e.type === 'prime')), supreme: (e => e ? monthOf(e.t) : -1)(trace.find(e => e.type === 'supreme'))
     };
     const tot = {
       me: cumMe[H - 1] || 0, meF: M.reduce((a, x) => a + x.toMe, 0), wd: M.reduce((a, x) => a + x.wd, 0), dep: M.reduce((a, x) => a + x.toOwn, 0),
       pay: pays.reduce((a, b) => a + b, 0), fee: fees.reduce((a, b) => a + b, 0), cash: M[H - 1].cash, own: M[H - 1].own,
       zero: M.filter(x => x.toMe + x.wd <= 0).length,
-      buy: trace.filter(e => e.type === 'buy').length, fund: trace.filter(e => e.type === 'fund').length, lost: trace.filter(e => e.type === 'lost').length
+      buy: trace.filter(e => e.type === 'buy').length, fund: trace.filter(e => e.type === 'fund').length, lost: trace.filter(e => e.type === 'lost').length, scaleN: trace.filter(e => e.type === 'scale').length
     };
     const prev = fromSlider && RPD ? RPD.tot : (newPeriod ? null : RPPREV);
     RPD = { pf, H, trace, M, pays, fees, cumMe, monthOf, L, miles, tot, acc: o.accounts, at: H - 1, prev };
@@ -534,7 +552,9 @@
     $('#rpPeriod').textContent = (wrapAt > 0 ? `${L(0)} → ${L(wrapAt - 1)} ↺ ${L(wrapAt)} → ${L(H - 1)}` : `${L(0)} → ${L(H - 1)}`) + ` · ${H} mois`;
     $('#rpPeriod').title = wrapAt > 0 ? 'Les données s\'arrêtent en novembre 2026 : la suite reprend en janvier 2024' : '';
     $('#rpSum').innerHTML = (miles.fund >= 0 ? `1er compte financé en <b>${L(miles.fund)}</b>, 1er versement en <b>${miles.pay >= 0 ? L(miles.pay) : '—'}</b>. ` : '<b>Aucun challenge réussi</b> sur la période. ')
-      + `${tot.buy} challenge(s) acheté(s), ${tot.fund} compte(s) financé(s), ${tot.lost} perdu(s).`;
+      + `${tot.buy} challenge(s) acheté(s), ${tot.fund} compte(s) financé(s), ${tot.lost} perdu(s).`
+      + (tot.scaleN ? ` ${tot.scaleN} hausse(s) de capital (plan d'évolution).` : '')
+      + (miles.prime >= 0 ? ` <b style="color:var(--accent)">Prime</b> en ${L(miles.prime)}.` : '') + (miles.supreme >= 0 ? ` <b style="color:var(--accent)">Supreme</b> en ${L(miles.supreme)}.` : '');
     drawKpis(); drawFlow(); drawBuckets(); drawTimeline(); drawTable();
   }
   function delta(v, pv, money, inverse) {
@@ -583,7 +603,7 @@
     const ml = [
       ['Compte financé', miles.fund, 'var(--bull)'], ['Premier versement', miles.pay, 'var(--accent)'], ['Caisse pleine', miles.cash, 'var(--c-cash)'],
       ['Le compte propre commence', miles.ownStart, 'var(--c-own)'], ['Compte propre à l\'objectif', miles.ownFull, 'var(--c-own)'], ['Premier euro pour toi', miles.me, 'var(--c-me)']
-    ];
+    ].concat(ST.stat !== 'non' ? [['Statut Prime (600 k$)', miles.prime, 'var(--accent)']] : []).concat(ST.stat === 'supreme' ? [['Statut Supreme (1 M$)', miles.supreme, 'var(--accent)']] : []);
     $('#rpMiles').innerHTML = ml.map(([n, j, c]) => `<div class="${j >= 0 && j <= at ? '' : 'off'}"><i style="background:${c}"></i>${n}<b>${j >= 0 ? L(j) : 'non atteint'}</b></div>`).join('');
   }
   function drawTimeline() {
@@ -619,6 +639,7 @@
         if (r0 != null) rest(r0, pf.T);
       }
       for (const e of trace.filter(e => e.i === i && e.type === 'pay')) g += `<rect x="${xt(e.t) - 1}" y="${y + 3}" width="2" height="${laneH - 6}" fill="#fff"><title>${lab(i)} : versement ${eur(e.x.p)}</title></rect>`;
+      for (const e of trace.filter(e => e.i === i && e.type === 'scale')) g += `<text x="${xt(e.t)}" y="${y + laneH - 4}" text-anchor="middle" font-size="${laneH - 6}" font-weight="700" fill="var(--accent)">▲<title>${lab(i)} : plan d'évolution, le compte passe à ${k(e.x.size)} et la part à 90 % (${E.monthLabel(pf.months[monthOf(e.t)])})</title></text>`;
       y += laneH + gap;
     }
     if (!used.length) { g += `<text x="${lw}" y="${y + 12}" font-size="12" fill="var(--muted)">aucun compte</text>`; y += laneH + gap; }
@@ -649,6 +670,7 @@
     curve('1 · CAISSE CHALLENGES', M.map(x => x.cash), 'var(--c-cash)', rp.reserve, (j, v) => `${Lm(j)} : caisse ${eur(v)}`);
     curve('2 · COMPTE PROPRE', M.map(x => x.own), 'var(--c-own)', rp.target, (j, v) => `${Lm(j)} : compte propre ${eur(v)}`);
     curve('3 · POUR TOI (CUMULÉ)', cumMe, 'var(--c-me)', 0, (j, v) => `${Lm(j)} : ${eur(v)} pour toi depuis le départ`);
+    for (const e of trace.filter(e => e.type === 'prime' || e.type === 'supreme')) { const xs = xt(e.t); g += `<line x1="${xs}" x2="${xs}" y1="${top - 4}" y2="${y}" stroke="var(--accent)" stroke-width="1.5" opacity=".8"/><text x="${xs + 3}" y="${top + 6}" font-size="10" font-weight="700" fill="var(--accent)">${e.type === 'prime' ? 'PRIME' : 'SUPREME'}<title>${e.type === 'prime' ? 'Statut Prime : plafond 600 k$, un challenge offert' : 'Statut Supreme : plafond 1 M$, plus de perte du jour'}</title></text>`; }
     // repère du mois affiché par le curseur des caisses
     const xa = xm(at) + colW;
     g += `<line x1="${xa}" x2="${xa}" y1="${top - 4}" y2="${y}" stroke="var(--fg)" stroke-width="1" opacity=".45"/>`;
@@ -656,16 +678,19 @@
   }
   function drawTable() {
     const { trace, M, pays, fees, monthOf, acc, L, H } = RPD;
-    const G = Array.from({ length: H }, () => ({ buy: [], p1: [], p2: [], fund: [], pay: new Map(), fail: [], lost: [], rest: [], wake: [] }));
+    const G = Array.from({ length: H }, () => ({ buy: [], p1: [], p2: [], fund: [], pay: new Map(), fail: [], lost: [], rest: [], wake: [], scale: [], prime: [], supreme: [] }));
     for (const e of trace) {
       const j = monthOf(e.t), n = `C${e.i + 1}`, gj = G[j];
       if (e.type === 'pay') { const c = gj.pay.get(n) || { p: 0, rb: 0 }; c.p += e.x.p; c.rb += e.x.rb; gj.pay.set(n, c); }
       else if (e.type === 'buy') gj.buy.push(`${n} ${k(acc[e.i].size)} (${eur(e.x)})`);
       else if (e.type === 'fail') gj.fail.push(`${n} (${e.x.why === 'jour' ? 'perte du jour' : 'perte max'}, phase ${e.x.ph})`);
       else if (e.type === 'lost') gj.lost.push(`${n} (${e.x.why === 'jour' ? 'perte du jour' : 'perte max'})`);
+      else if (e.type === 'scale') gj.scale.push(`${n} → ${k(e.x.size)}`);
       else gj[e.type].push(n);
     }
     const evs = G.map(gj => [
+      gj.prime.length ? '<b style="color:var(--accent)">Statut Prime</b> : plafond 600 k$, un challenge offert' : '', gj.supreme.length ? '<b style="color:var(--accent)">Statut Supreme</b> : plafond 1 M$, plus de perte du jour' : '',
+      gj.scale.length ? `<b style="color:var(--accent)">Plan d'évolution</b> : ${gj.scale.join(', ')} (part 90 %)` : '',
       gj.buy.length ? `<b>Achat</b> : ${gj.buy.join(', ')}` : '', gj.p1.length ? `Phase 1 réussie : ${gj.p1.join(', ')}` : '', gj.p2.length ? `Phase 2 réussie : ${gj.p2.join(', ')}` : '',
       gj.fund.length ? `<b style="color:var(--bull)">Financé</b> : ${gj.fund.join(', ')}` : '',
       gj.pay.size ? `Versements : ${[...gj.pay].map(([n, c]) => `${n} ${eur(c.p)}${c.rb ? ` (dont remb. ${eur(c.rb)})` : ''}`).join(', ')}` : '',

@@ -1,6 +1,6 @@
 # Stratégie de financement : des challenges FTMO au compte propre
 
-*Écrite le 28/11/2026 à partir des simulations (backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous). Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; part de 80 %, puis 90 % sur un compte après 4 mois de versements de suite (plan d'évolution FTMO). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
+*Écrite le 28/11/2026 à partir des simulations (backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous). Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; plan d'évolution FTMO (tous les 4 mois, si +10 % et 2 versements : +25 % de capital et part de 90 %). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
 
 ## Principe
 - Les challenges FTMO sont le moteur : pour quelques centaines d'euros, tu trades jusqu'à 400 k$ de capital. C'est de loin ce qui rapporte le plus par euro risqué.
@@ -28,6 +28,11 @@ On s'arrête quand le compte propre atteint **100 000 €**.
 - FTMO : tout ce qui dépasse 10 000 € dans la caisse challenges est **pour toi**.
 - Le compte propre continue de travailler seul, avec ses propres retraits (ci-dessous).
 
+## Plan d'évolution, Prime et Supreme (à décider)
+- Le plan d'évolution de FTMO fait grossir de 25 % les comptes qui durent (tous les 4 mois). Avec lui, **un compte financé à 1,5 % au lieu de 2,15 %** gagne environ 10 % de moins en moyenne sur 3 ans, mais le pire cas est bien meilleur (1 parcours sur 10 : 461 k€ de patrimoine au lieu de rien), il y a deux fois moins de comptes perdus, et on reste sous le seuil de 1,59 % (journée à 3 pertes pleines). Recommandation : **passer le compte financé à 1,5 %** (décision de l'utilisateur).
+- **Prime** (plafond 600 k$, un challenge offert) puis **Supreme** (1 M$, plus de perte du jour) : atteints dans environ 8 parcours sur 10 vers le 12e et le 15e mois si la règle garde son avantage ; ils ouvrent 2 puis 4 comptes de 100k de plus. Sur 3 ans, la stratégie à 1,5 % passe alors de 944 k€ à 1 575 k€ touchés. Conditions à vérifier chez FTMO (sources tierces) ; Supreme demande un compte de 400k (par exemple deux 200k fusionnés).
+- Détails : backtests.md 4 sexvicies.
+
 ## Option : un compte de secours
 Pour des revenus plus réguliers, une fois les comptes financés : garder **le 50k au repos** (il ne trade pas tant que les autres tradent) ; quand tous les autres sautent, il trade et continue de verser pendant que tu repasses les challenges. Coût : environ 11 % du total sur 24 mois ; gain : environ un mois sans revenu de moins par an et des périodes creuses plus courtes (backtests.md 4 quatervicies). Le compte propre lisse presque autant en construisant du capital : il passe en premier. À vérifier chez FTMO : la règle sur les comptes inactifs.
 
@@ -45,10 +50,10 @@ Pour des revenus plus réguliers, une fois les comptes financés : garder **le 5
 
 | | Avantage du backtest | Avantage réduit de moitié |
 |---|---|---|
-| Argent touché par toi sur 3 ans | 759 k€ (médiane 784 k€) | 196 k€ (médiane 134 k€) |
-| Touché la 3e année | 361 k€, environ 4 mois sur 12 sans rien | 107 k€, environ 7 mois sur 12 sans rien |
-| Compte propre au bout de 3 ans | environ 191 k€ (médiane 197 k€) | environ 88 k€ (médiane 112 k€) |
-| Patrimoine total (médiane) | 994 k€ | 258 k€ |
+| Argent touché par toi sur 3 ans | 1 034 k€ (médiane 1 006 k€) | 258 k€ (médiane 158 k€) |
+| Touché la 3e année | 517 k€, environ 4 mois sur 12 sans rien | 143 k€, environ 7 mois sur 12 sans rien |
+| Compte propre au bout de 3 ans | environ 195 k€ (médiane 203 k€) | environ 91 k€ (médiane 115 k€) |
+| Patrimoine total (médiane) | 1 225 k€ | 294 k€ |
 | Machine FTMO arrêtée faute de caisse | 12 % | 34 % |
 
 Comparé à « tout pour moi, pas de compte propre » (même caisse de 10 000 €) : autant d'argent touché sur 3 ans (763 k€), mais pas de compte propre et plus de mois sans rien la 3e année (4,7 au lieu de 3,6 sur 12). Avec un avantage réduit de moitié, la stratégie avec compte propre fait mieux sur le patrimoine (258 k€ au lieu de 229 k€) et sur la régularité.
