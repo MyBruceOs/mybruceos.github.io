@@ -547,6 +547,24 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 octovicies. Meilleure configuration pour les critères de l'utilisateur, budget 1 200 € — 28/11/2026
+
+Critères de l'utilisateur : versements réguliers quelle que soit la période (plus longue période sans revenu de 2 mois au plus après le premier revenu), compte propre rempli jusqu'à 30 k€, au moins 50 k€ pour lui sur un an. Méthode : 1 152 configurations (départ 1 × 50k, 1 × 100k ou 2 × 50k ; challenge 1,5 / 1,8 / 2,2 % ; financé 1 / 1,5 / 2 / 2,15 % ; rachats en 50k ou 100k ; rotation ou non ; coussin 0 ou 5 % ; caisse 5 000 ou 10 000 € ; 30 ou 70 % de l'excédent vers le compte propre jusqu'à 30 k€, puis tout pour l'utilisateur ; compte propre à 1 %, retraits de 50 % des gains), plan d'évolution, versements FTMO, sans Prime. Chaque configuration est rejouée sur les 35 vrais mois de départ (fenêtres de 24 mois, retour en janvier 2024 après novembre 2026), puis la meilleure est vérifiée sur 2 000 parcours tirés au hasard.
+
+**Meilleure configuration** : 1 challenge 50k à 1,5 % (le reste du budget pour deux autres essais) · financé 1,5 % · rachats en **50k** jusqu'à 400 k$ · **rotation** (toujours un compte au repos) · **coussin 0 %** · **caisse 5 000 €** · 70 % de l'excédent vers le compte propre jusqu'à 30 k€, puis tout pour l'utilisateur.
+
+| | 1re année | 2e année |
+|---|---|---|
+| Départs réels où les 4 critères sont remplis | **22 / 35** | **31 / 35** |
+| Parcours au hasard (avantage du backtest) | 41 % | 65 % |
+| Parcours au hasard (avantage réduit de moitié) | 6 % | 32 % |
+| Pour l'utilisateur, médiane des départs réels | 93 k€ | 239 k€ |
+
+Premier revenu vers le 5e mois (médiane des départs réels), compte propre à 30 k€ vers le 10e mois, plus longue période sans revenu : 2 mois en médiane, 6 au pire.
+
+- **Impossible la 1re année, quelle que soit la configuration**, pour les départs de mai 2024 à janvier 2025 et d'octobre 2026 (10 départs sur 35) : la 2e moitié de 2024 et le début de 2025 ont été faibles, les challenges passent tard ou échouent, et le budget de 1 200 € ne permet pas assez d'essais. De juin 2024 à janvier 2025, aucune configuration n'atteint même 50 k€ la 1re année (au mieux 8 à 50 k€). Ces départs remplissent les critères la 2e année.
+- Comparée à la stratégie actuelle (rachats 100k, pas de rotation, coussin 5 %, caisse 10 000 €) : plus régulière (la stratégie actuelle dépasse souvent 2 mois sans revenu : 13 départs réussis la 1re année au lieu de 22), mais environ 30 % de moins la 2e année en médiane sur les parcours au hasard (253 k€ au lieu de 366 k€).
+
 ## 4 septvicies. Toujours un compte financé au repos (rotation) — 28/11/2026
 
 Demande de l'utilisateur : parmi tous les comptes financés, toujours en laisser un inactif, pour continuer l'activité quand les autres sautent. Règle « rotation » : dès qu'il y a au moins deux comptes financés, le dernier financé ne trade pas ; quand les autres ont tous sauté, il trade ; dès qu'un nouveau compte est financé, c'est lui qui passe au repos. Comparée aux comptes de secours fixes (4 quatervicies), avec la stratégie retenue (financé 1,5 %, plan d'évolution, caisse 10 000 €, le reste pour l'utilisateur, 2 500 parcours) :
