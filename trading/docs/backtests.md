@@ -547,6 +547,31 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 untricies. Combien d'actifs trader ? Et lesquels tester ensuite — 29/11/2026
+
+Données disponibles : M1 et M5 sur 3 ans pour US100, SP500, US30 et or seulement (les sources publiques ne sont pas joignables depuis l'environnement de calcul). Méthode : challenge (une tentative, 4 000 parcours au hasard, garde-fou du jour à 4,8 %) et compte financé 100k sur 12 mois (versements FTMO, part 80 %), avec les actifs réels, puis en ajoutant aux trois actifs actuels des **actifs fictifs indépendants** : un de nos actifs décalé dans le temps (mêmes trades, d'autres jours ; corrélation mensuelle avec l'original ≈ 0,1), aussi bon que les nôtres ou deux fois moins bon.
+
+| Actifs | Trades / an | Challenge à 1,5 % : réussi en 2 mois | Meilleur risque avec 90 / 90 / 80 % : réussi en 2 mois | Financé : versé en 12 mois (au plus 20 % de comptes perdus) |
+|---|---|---|---|---|
+| Or seul | 79 | 12 % | 7 % (1,25 %) | 27 % du compte |
+| US100 + SP500 | 74 | 13 % | 6 % (1 %) | 17 % |
+| **US100 + SP500 + or (actuel)** | 153 | 43 % | 34 % (1,25 %) | 36 % |
+| + US30 (réel) | 199 | 50 % | 30 % (1 %) | 28 % |
+| 4 actifs (le 4e aussi bon, indépendant) | 231 | 59 % | 45 % (1 %) | 57 % |
+| 5 actifs | 279 | 64 % | 62 % (1,25 %) | 66 % |
+| 6 actifs | 305 | 71 % | 68 % (1,25 %) | 72 % |
+| 8 actifs | 431 | 76 % | 78 % (1 %) | 101 % |
+| 4 · 5 · 6 · 8 actifs, ajoutés deux fois moins bons | | 54 · 56 · 59 · 67 % | 39 · 47 · 47 · 42 % | 46 · 51 · 37 · 46 % |
+
+- **Le plus gros gain vient du mélange** : un ou deux actifs seuls réussissent le challenge en 2 mois une fois sur huit ; les trois ensemble, plus d'une fois sur trois. Leurs résultats bougent peu ensemble (corrélation mensuelle : US100–SP500 0,47, or–indices −0,1, US30–autres 0,1 à 0,2).
+- **L'US30 n'aide pas** : il ajoute des trades mais rapporte peu (0,15 R par trade après frais, contre 0,37 à 0,44 pour les autres ; pire baisse −11 R) et prend une part de la perte du jour. Il reste rejeté.
+- **Au-delà de 5 actifs, le gain s'aplatit**, et dès 5 si les actifs ajoutés sont moins bons. La limite vient de la perte du jour FTMO (5 %) : tous les trades tombent entre 10:00 et 11:00 NY ; à 1,5 %, trois pertes pleines remplissent la journée, et les trades suivants doivent être réduits ou sautés. Avec 8 actifs, jusqu'à 6 trades le même jour.
+- **Nombre idéal : 4 à 5 actifs**, si chaque nouvel actif tient la méthode « une moitié, puis l'autre » sur 3 ans et bouge peu avec les autres. En exécution manuelle (touche K), 5 graphiques à surveiller dans la même heure est déjà beaucoup.
+
+**Candidats à exporter puis tester** (noms probables chez FTMO, à vérifier dans l'Observation du marché de MT5) : `US2000.cash` (Russell 2000, même ouverture que les indices US), `XAGUSD` (argent, proche de l'or), `USOIL.cash` (pétrole, séance de New York), `EURUSD`, `GBPUSD`, `USDJPY` (annonces de 8:30 et clôture de Londres pendant la fenêtre), `BTCUSD` (actif à l'ouverture US, spread élevé), `GER40.cash` ou `EU50.cash` avec une version « ouverture de Francfort » (9:00 Paris, autre moment de la journée, demanderait des règles à part). Exclus : les indices asiatiques (la nuit à Paris).
+
+Pour exporter, sans recompiler : propriétés du robot DeskUS_Bridge (F7), `InpHistExtra` = la liste des symboles séparés par des virgules (ceux qui n'existent pas sont ignorés), `InpHistDaysM1` = 1100 pour 3 ans, puis OK. L'export se fait en arrière-plan ; les séries déjà envoyées sont sautées.
+
 ## 4 tricies. Viser 1 M€ « sur le papier » en 24 mois (retraits + compte propre), budget 1 200 € — 29/11/2026
 
 Objectif de l'utilisateur : en 24 mois, tout ce qu'il a retiré plus le solde du compte propre ≥ 1 M€. Méthode : 3 840 plans rejoués sur les 35 vrais départs (risques par actif et par phase, rachats 100k ou 200k, plafond 400 k$ ou Prime / Supreme, rotation, caisse 5 ou 10 k€, part et plafond du compte propre, risque du compte propre 1 / 1,5 / 2 %, retraits du compte propre 0 ou 50 %), puis les meilleurs sur 1 000 parcours au hasard, avec un avantage réduit de moitié, et sur les mois de chaque moitié des données.
