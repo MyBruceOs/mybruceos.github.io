@@ -547,6 +547,29 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 tricies. Viser 1 M€ « sur le papier » en 24 mois (retraits + compte propre), budget 1 200 € — 29/11/2026
+
+Objectif de l'utilisateur : en 24 mois, tout ce qu'il a retiré plus le solde du compte propre ≥ 1 M€. Méthode : 3 840 plans rejoués sur les 35 vrais départs (risques par actif et par phase, rachats 100k ou 200k, plafond 400 k$ ou Prime / Supreme, rotation, caisse 5 ou 10 k€, part et plafond du compte propre, risque du compte propre 1 / 1,5 / 2 %, retraits du compte propre 0 ou 50 %), puis les meilleurs sur 1 000 parcours au hasard, avec un avantage réduit de moitié, et sur les mois de chaque moitié des données.
+
+**Ce qui fait le million** : laisser grossir le compte propre. Au-delà d'une caisse challenges de 10 000 €, 90 % de l'argent part sur le compte propre, sans plafond ; le compte propre trade à 2 % du solde et on n'en retire rien pendant 24 mois. Ensuite : Prime / Supreme (plafonds 600 k$ puis 1 M$) et les rachats en 100k. La rotation coûte du total : on la retire.
+
+| | Plan million (financé 1,5 %, propre 2 %) | Variante max (financé 2,15 %, rachats agressifs) | Variante prudente (propre 1 %) |
+|---|---|---|---|
+| ≥ 1 M€ en 24 mois, vrais départs | **20 / 35** | 23 / 35 | 17 / 35 |
+| ≥ 1 M€, au hasard | **48 %** | 53 % | 36 % |
+| ≥ 500 k€, au hasard | 72 % | 72 % | 64 % |
+| Médiane à 24 mois · 1 sur 4 sous | 951 k€ · 433 k€ | 1 061 k€ · 434 k€ | 716 k€ · 358 k€ |
+| Au 12e mois (médiane) | 123 k€ | 144 k€ | 116 k€ |
+| ≥ 1 M€ avec un avantage réduit de moitié | 3 % | 4 % | 2 % |
+| ≥ 1 M€, mois de janv. 2024 – mai 2025 · de juin 2025 – nov. 2026 | 8 % · 97 % | 9 % · 97 % | 5 % · 91 % |
+| Pire baisse du compte propre (médiane · 1 sur 10) | −20 % · −29 % | −20 % · −30 % | −10 % · −16 % |
+| Comptes financés perdus · machine arrêtée | 59 % · 10 % | 77 % · 18 % | 59 % · 10 % |
+
+- Sur les vrais départs, le million est surtout le compte propre (médiane : environ 1,1 M€ sur le compte propre et 80 k€ retirés).
+- Sans Prime / Supreme : 45 % au hasard (financé 2,15 %, caisse 5 000 €).
+- La variante max demande un garde-fou du jour dans Desk Key (pire journée possible à 7,9 % sur un compte financé à 2,15 %). Le plan million à 1,5 % reste avec la règle « plus de trade si la journée est déjà à −3 % ».
+- À vérifier : les conditions Prime / Supreme chez FTMO (sources tierces) ; l'effet de levier maximum du courtier pour le compte propre (en Europe, souvent 1:20 sur les indices), qui peut limiter les lots quand le compte devient gros et le stop serré ; les impôts sur les gains.
+
 ## 4 novemvicies. Un risque par actif et par phase, et d'autres leviers — 28/11/2026
 
 Question de l'utilisateur : la faiblesse vient-elle de 2025 ? Peut-on être agressif seulement sur l'or, ou utiliser d'autres leviers ? Méthode : moteur du simulateur avec un risque séparé pour l'US100, le SP500 et l'or, et pour la phase 1, la phase 2, le compte financé et le compte propre (mêmes trades, mêmes frais). Chaque plan est rejoué sur les 35 vrais départs, sur 1 000 parcours au hasard, avec un avantage réduit de moitié, puis sur des parcours faits seulement des mois de janvier 2024 à mai 2025, et seulement de juin 2025 à novembre 2026 (contrôle « une moitié, puis l'autre »).
