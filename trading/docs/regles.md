@@ -75,6 +75,32 @@ Même mécanique que les indices (section 1 : liquidité du pré-marché 8:00–
 
 À ne pas faire sur l'or : entrer entre 9:30 et 10:00 NY (23 % de gagnants), trader la séance de Londres, sortir à 12:00. Second trade sur l'US100 ou le SP500 : non (trop rare ou neutre, et aggrave le creux).
 
+## 3 ter. PO3 sur le DAX (GER40) et le FTSE (UK100) — candidat, pas encore validé
+
+*Ajouté le 29/11/2026. Testé sur 6 mois seulement (données gratuites Dukascopy, 02/06 – 27/11/2026, 129 séances). **Ne pas le trader en réel avant la confirmation sur 3 ans aux prix FTMO.** Chiffres et variantes : progress.md (indices européens).*
+
+PO3 (« Power of Three ») : accumulation avant l'ouverture, manipulation du mauvais côté, puis départ dans le bon sens. Toutes les heures sont en **heure de Paris** (Paris et Londres changent d'heure le même jour).
+
+| Étape | Règle |
+|---|---|
+| Ouverture de référence | **DAX** : prix d'ouverture de la bougie de **minuit New York** (6:00 Paris, 5:00 pendant les semaines de décalage horaire). **FTSE** : prix d'ouverture de la bougie de **8:00 Paris** (7:00 Londres). |
+| Pré-marché | Haut et bas entre 8:00 et 9:00 Paris. |
+| Sens du jour | **DAX : H4 et Daily d'accord** (mêmes définitions que le SP500), lus avant 9:00 Paris ; sinon, pas de trade. **FTSE : aucun filtre**, achat ou vente selon la manipulation. |
+| Manipulation | Achat : depuis 8:00 Paris, le prix passe **sous l'ouverture de référence** et, après 9:00, **sous le bas du pré-marché**. Vente : au-dessus de l'ouverture et du haut du pré-marché. |
+| Déclencheur | Entre **9:00 et 11:00 Paris**, une bougie **M1 clôture de nouveau au-dessus de l'ouverture de référence** (achat) en la traversant : la clôture précédente était en dessous, ou la bougie elle-même est passée en dessous. Inverse pour une vente. |
+| Entrée | Au marché, à la clôture de cette bougie. Seulement le premier signal du jour. |
+| Stop | Au-delà de l'extrême de la manipulation (plus bas depuis 8:00 pour un achat), marge de **0,015 % du prix** (environ 4 points sur le DAX, 1,5 point sur le FTSE). Stop plus court que 3 fois le spread : on ignore ce signal et on attend le suivant. |
+| Objectif | **2R**. |
+| Sortie | TP, SL ou **14:30 Paris**. |
+| Fréquence | Un trade par indice et par jour au maximum. |
+| Résultats sur 6 mois (2R, spread compté) | **DAX** : 27 trades (4 à 5 par mois), 74 % atteignent 1R, 52 % au TP, +22,3 R, pire creux −2,1 R, aucun mois négatif. **FTSE** : 80 trades (environ 13 par mois), 51 % atteignent 1R, 33 % au TP, +30,1 R, pire creux −4,9 R, 6 mois positifs sur 6. Les deux ensemble : +50,4 R, pire creux −4,7 R, résultats non corrélés. |
+
+Avant de s'en servir :
+1. **Confirmer sur 3 ans aux prix FTMO** : le Bridge exporte GER40.cash et UK100.cash (1100 jours en M1), puis on rejoue exactement ces règles avec les vrais spreads.
+2. Si c'est confirmé : un **profil PO3 par actif dans Desk Key** (un actif = un profil = un graphique), alertes Telegram, mode auto désactivé par défaut, journal dans l'application.
+
+À ne pas faire : notre règle Judas + cassure sur le DAX (elle perd sur 6 mois : −2,7 R, pire creux −21 R) ; le PO3 DAX sans filtre de tendance (il perd) ; le PO3 sur l'US100, le SP500 ou l'or (il ne fait pas mieux que nos règles).
+
 ## 4. Ce qu'il faut attendre (simulations)
 
 > **Configuration retenue le 27/11/2026 (3 ans, backtests.md 4 terdecies)** : US100 et SP500 avec **feu rouge** (pas de trade sur un indice quand la somme de ses 10 derniers setups est négative ; la règle continue d'être suivie, retour automatique au vert), or avec second trade et **sans** feu rouge. Résultat 2024 / 2025 / 2026 : +69,7 / +41,9 / +99,7 R, pire creux −13,6 R, 29 mois positifs sur 36. **Risque : 0,5 % par trade** (5 % de risque de toucher −10 % dans l'année ; pire creux réel −7,4 %) ; 0,33 % pour une sécurité maximale.

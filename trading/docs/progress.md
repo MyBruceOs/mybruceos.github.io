@@ -37,7 +37,10 @@
 
 - **2025 analysé** (backtests.md 4 duodecies) : ni le sens, ni la volatilité, ni le biais H4 ne l'expliquent ; seul le résultat récent de la règle le détecte. **Feu rouge par actif** (pause si les 10 derniers setups < 0 R, la règle continue d'être suivie) : 3 ans +98 R au lieu de +92 R, creux −11,7 R au lieu de −29 R, 2025 −6 R au lieu de −22 R. À valider sur l'or, puis à ajouter dans Desk Key et l'application.
 
+- **PO3 sur le DAX et le FTSE à exploiter (décision de l'utilisateur, 29/11)** : règles écrites dans regles.md (section 3 ter, candidat) : DAX avec ouverture de minuit New York, H4 et Daily d'accord ; FTSE avec ouverture de 8:00 Paris, sans filtre ; manipulation qui balaie le pré-marché, reclôture M1 au-delà de l'ouverture entre 9:00 et 11:00 Paris, TP 2R, sortie 14:30. Étapes : confirmation sur 3 ans aux prix FTMO (export GER40.cash et UK100.cash par le Bridge), puis profils PO3 dans Desk Key et l'application.
+
 ## À faire par l'utilisateur
+- [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.
 - [ ] Mettre Desk Key 1.09 sur 3 graphiques M1 : US100, SP500 et XAUUSD (le profil or se choisit tout seul).
 - [x] Installer Desk Key 1.07 sur les deux graphiques (vu en ligne le 27/11 à 2:01 Paris).
