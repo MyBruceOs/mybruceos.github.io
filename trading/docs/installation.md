@@ -1,6 +1,6 @@
 # Installer Desk US sur un nouvel ordinateur
 
-*Version du 30 novembre 2026 (Desk Key 1.11, DeskUS_Bridge 1.07). Pour le challenge FTMO 50k en direct. Compter environ 45 minutes, à faire **la veille** du premier jour de trading, pas le matin même. Les mêmes étapes valent pour le VPS.*
+*Version du 30 novembre 2026 (Desk Key 1.12, DeskUS_Bridge 1.07). Pour le challenge FTMO 50k en direct. Compter environ 45 minutes, à faire **la veille** du premier jour de trading, pas le matin même. Les mêmes étapes valent pour le VPS.*
 
 ---
 
@@ -90,6 +90,7 @@ Glisser Desk Key sur le graphique **US100.cash** :
 | Réglage | Valeur pour le challenge 50k |
 |---|---|
 | Profil | Automatique (d'après le nom du symbole) |
+| Taille du panneau | 0 (s'adapte à l'écran) |
 | Calcul du lot | Montant fixe (devise du compte) |
 | Risque par trade | **750** (1,5 % de 50 000 $) |
 | FTMO : perte max du jour / totale | 5 / 10 |
@@ -156,6 +157,7 @@ Quand le PO3 sera confirmé sur 3 ans avec l'export FTMO : nouvelle version de D
 | Problème | À vérifier |
 |---|---|
 | Application : « Robot silencieux » | MT5 fermé, Bridge retiré du graphique, ou adresse Supabase absente de la liste WebRequest |
+| Textes du panneau Desk Key qui se chevauchent | Écran agrandi par Windows (125 %, 150 %) : Desk Key 1.12 s'adapte tout seul. Si c'est encore mal réglé : paramètre « Taille du panneau » (1, 1.25, 1.5…) |
 | Desk Key ne démarre pas | Le symbole du graphique ne correspond à aucun profil ; « Autoriser le trading algorithmique » pas coché ; bouton Algo Trading pas vert |
 | « M1 disponible : N séances » dans le panneau | Barres max = Illimité (étape 3), redémarrer MT5, faire défiler le graphique M1 vers la gauche |
 | Telegram : refusé | Jeton ou identifiant faux, ou `/start` pas envoyé au bot. Desk Key passe tout seul par le relais du serveur si MT5 n'arrive pas à joindre Telegram |

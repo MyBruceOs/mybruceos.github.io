@@ -171,6 +171,10 @@ Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
   - la position est fermée à 13:00 NY (réglage modifiable).
 - Chaque profil a son **numéro magique** : US100 = 7710100, SP500 = 7710500, or = 7710900 (second trade de l'or : 7710901). Le commentaire de l'ordre indique le profil (« DeskKey US100 3R », « DeskKey XAUUSD 2e »), pour le suivi dans le journal.
 
+### Écran agrandi par Windows — Desk Key 1.12
+- Windows peut agrandir l'affichage (125 %, 150 %, souvent sur les portables). MT5 agrandit alors les textes mais pas les positions en pixels, et les lignes du panneau se chevauchent. Desk Key 1.12 lit cette mise à l'échelle et agrandit tout le panneau d'autant.
+- Réglage « Taille du panneau » : 0 = automatique ; sinon une valeur fixe (1, 1.25, 1.5…) si le panneau est encore trop grand ou trop petit.
+
 ### Feu rouge (US100, SP500) — Desk Key 1.09
 - Chaque matin, Desk Key additionne le résultat des **10 derniers setups** de l'indice (entrées touchées dans la fenêtre, à 3R, pris ou non), calculé sur l'historique M1 (environ 120 séances de plus que la période affichée).
 - Somme **négative** : **feu rouge**. La touche K, le bouton et le mode AUTO ne placent pas d'ordre ; le setup est suivi et dessiné à blanc, et envoyé à l'application. Somme positive ou nulle (ou moins de 10 setups connus) : feu vert. Le retour au vert est automatique.

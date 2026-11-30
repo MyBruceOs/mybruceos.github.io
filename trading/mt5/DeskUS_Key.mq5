@@ -24,12 +24,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.11"
+#property version   "1.12"
 #property description "Règle A Desk US (US100 / SP500 / or) : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.11"
+#define DK_VERSION "1.12"
 
 enum ENUM_DK_PROFIL
   {
@@ -84,6 +84,7 @@ input bool           InpEnvoyer     = true;            // Envoyer les setups à 
 input string         InpKey         = "";              // Clé Desk US (vide = reprise du robot DeskUS_Bridge)
 input ENUM_DK_HEURE  InpHeure       = HEURE_AUTO;      // Heure du serveur
 input int            InpCoin        = 0;               // Coin du panneau (0 = haut gauche, 1 = haut droit)
+input double         InpEchelle     = 0;               // Taille du panneau (0 = selon la mise à l'échelle de l'écran ; sinon 1, 1.25, 1.5…)
 input group          "Notifications"
 input bool           InpNotifPush   = true;            // Notification sur le téléphone (application MT5, MetaQuotes ID)
 input bool           InpNotifTout   = false;           // Aussi le sens du jour et le Judas (sinon : setup prêt, ordre, entrée, sortie)
@@ -1946,6 +1947,11 @@ void AllerAuJour(int i)
 //| Panneau                                                          |
 //+------------------------------------------------------------------+
 int PX0 = 10, PY0 = 22, PW = 560;
+// MT5 agrandit les polices selon la mise à l'échelle de Windows (125 %, 150 %…) mais pas les positions en pixels :
+// toutes les positions et tailles du panneau sont donc multipliées par la même échelle (1.12).
+double g_k = 1.0;
+void Echelle() { int dpi = (int)TerminalInfoInteger(TERMINAL_SCREEN_DPI); g_k = InpEchelle > 0 ? InpEchelle : (dpi > 96 ? dpi / 96.0 : 1.0); g_k = MathMax(0.5, MathMin(3.0, g_k)); }
+int Ech(int v) { return (int)MathRound(v * g_k); }
 int RowY(int row) { return row == 0 ? PY0 + 6 : PY0 + 14 + row * 17; }
 void Lbl(int row, string text, color c, int size = 9, string font = "Arial")
   {
@@ -1953,7 +1959,7 @@ void Lbl(int row, string text, color c, int size = 9, string font = "Arial")
    if(ObjectFind(0, n) < 0) ObjectCreate(0, n, OBJ_LABEL, 0, 0, 0);
    ObjectSetInteger(0, n, OBJPROP_CORNER, InpCoin == 1 ? CORNER_RIGHT_UPPER : CORNER_LEFT_UPPER);
    ObjectSetInteger(0, n, OBJPROP_ANCHOR, InpCoin == 1 ? ANCHOR_RIGHT_UPPER : ANCHOR_LEFT_UPPER);
-   ObjectSetInteger(0, n, OBJPROP_XDISTANCE, PX0 + 10); ObjectSetInteger(0, n, OBJPROP_YDISTANCE, RowY(row));
+   ObjectSetInteger(0, n, OBJPROP_XDISTANCE, Ech(PX0 + 10)); ObjectSetInteger(0, n, OBJPROP_YDISTANCE, Ech(RowY(row)));
    ObjectSetString(0, n, OBJPROP_TEXT, text); ObjectSetString(0, n, OBJPROP_FONT, font);
    ObjectSetInteger(0, n, OBJPROP_FONTSIZE, size); ObjectSetInteger(0, n, OBJPROP_COLOR, c); ObjectSetInteger(0, n, OBJPROP_SELECTABLE, false);
   }
@@ -1962,8 +1968,8 @@ void Btn(string id, int x, int y, int w, string text, color bg, color fg, int si
    string n = PFX + "B" + id;
    if(ObjectFind(0, n) < 0) ObjectCreate(0, n, OBJ_BUTTON, 0, 0, 0);
    ObjectSetInteger(0, n, OBJPROP_CORNER, InpCoin == 1 ? CORNER_RIGHT_UPPER : CORNER_LEFT_UPPER);
-   ObjectSetInteger(0, n, OBJPROP_XDISTANCE, InpCoin == 1 ? PX0 + PW - 10 - x : PX0 + 10 + x); ObjectSetInteger(0, n, OBJPROP_YDISTANCE, y);
-   ObjectSetInteger(0, n, OBJPROP_XSIZE, w); ObjectSetInteger(0, n, OBJPROP_YSIZE, 24);
+   ObjectSetInteger(0, n, OBJPROP_XDISTANCE, Ech(InpCoin == 1 ? PX0 + PW - 10 - x : PX0 + 10 + x)); ObjectSetInteger(0, n, OBJPROP_YDISTANCE, Ech(y));
+   ObjectSetInteger(0, n, OBJPROP_XSIZE, Ech(w)); ObjectSetInteger(0, n, OBJPROP_YSIZE, Ech(24));
    ObjectSetString(0, n, OBJPROP_TEXT, text); ObjectSetString(0, n, OBJPROP_FONT, "Arial Bold"); ObjectSetInteger(0, n, OBJPROP_FONTSIZE, size);
    ObjectSetInteger(0, n, OBJPROP_BGCOLOR, bg); ObjectSetInteger(0, n, OBJPROP_COLOR, fg); ObjectSetInteger(0, n, OBJPROP_BORDER_COLOR, clrDimGray);
    ObjectSetInteger(0, n, OBJPROP_STATE, false); ObjectSetInteger(0, n, OBJPROP_SELECTABLE, false);
@@ -1976,8 +1982,8 @@ void Edit(string id, int x, int y, int w, string text)
    bool neuf = ObjectFind(0, n) < 0;
    if(neuf) ObjectCreate(0, n, OBJ_EDIT, 0, 0, 0);
    ObjectSetInteger(0, n, OBJPROP_CORNER, InpCoin == 1 ? CORNER_RIGHT_UPPER : CORNER_LEFT_UPPER);
-   ObjectSetInteger(0, n, OBJPROP_XDISTANCE, InpCoin == 1 ? PX0 + PW - 10 - x : PX0 + 10 + x); ObjectSetInteger(0, n, OBJPROP_YDISTANCE, y);
-   ObjectSetInteger(0, n, OBJPROP_XSIZE, w); ObjectSetInteger(0, n, OBJPROP_YSIZE, 24);
+   ObjectSetInteger(0, n, OBJPROP_XDISTANCE, Ech(InpCoin == 1 ? PX0 + PW - 10 - x : PX0 + 10 + x)); ObjectSetInteger(0, n, OBJPROP_YDISTANCE, Ech(y));
+   ObjectSetInteger(0, n, OBJPROP_XSIZE, Ech(w)); ObjectSetInteger(0, n, OBJPROP_YSIZE, Ech(24));
    ObjectSetString(0, n, OBJPROP_FONT, "Arial Bold"); ObjectSetInteger(0, n, OBJPROP_FONTSIZE, 10);
    ObjectSetInteger(0, n, OBJPROP_ALIGN, ALIGN_CENTER);
    ObjectSetInteger(0, n, OBJPROP_BGCOLOR, clrWhite); ObjectSetInteger(0, n, OBJPROP_COLOR, clrBlack); ObjectSetInteger(0, n, OBJPROP_BORDER_COLOR, clrDimGray);
@@ -2034,8 +2040,8 @@ void Panneau()
    int nh = MathMin(ArraySize(g_hLab), 7);
    if(ObjectFind(0, bg) < 0) ObjectCreate(0, bg, OBJ_RECTANGLE_LABEL, 0, 0, 0);
    ObjectSetInteger(0, bg, OBJPROP_CORNER, InpCoin == 1 ? CORNER_RIGHT_UPPER : CORNER_LEFT_UPPER);
-   ObjectSetInteger(0, bg, OBJPROP_XDISTANCE, InpCoin == 1 ? PX0 + PW : PX0); ObjectSetInteger(0, bg, OBJPROP_YDISTANCE, PY0);
-   ObjectSetInteger(0, bg, OBJPROP_XSIZE, PW); ObjectSetInteger(0, bg, OBJPROP_YSIZE, RowY(rows) - PY0 + (g_reduit ? 34 : (nh > 0 ? 130 : 100)));
+   ObjectSetInteger(0, bg, OBJPROP_XDISTANCE, Ech(InpCoin == 1 ? PX0 + PW : PX0)); ObjectSetInteger(0, bg, OBJPROP_YDISTANCE, Ech(PY0));
+   ObjectSetInteger(0, bg, OBJPROP_XSIZE, Ech(PW)); ObjectSetInteger(0, bg, OBJPROP_YSIZE, Ech(RowY(rows) - PY0 + (g_reduit ? 34 : (nh > 0 ? 130 : 100))));
    ObjectSetInteger(0, bg, OBJPROP_BGCOLOR, (color)0x1C1712); ObjectSetInteger(0, bg, OBJPROP_BORDER_TYPE, BORDER_FLAT);
    ObjectSetInteger(0, bg, OBJPROP_COLOR, P.couleur); ObjectSetInteger(0, bg, OBJPROP_SELECTABLE, false);
    bool pret = S.etape == E_PRET && ord == 0 && pos == 0 && !g_tradeFait && now < G.tF && !FeuBloque();
@@ -2223,6 +2229,7 @@ void Tick()
 
 int OnInit()
   {
+   Echelle();   // taille du panneau selon la mise à l'échelle de Windows
    if(!ChoisirProfil()) return INIT_PARAMETERS_INCORRECT;
    trade.SetExpertMagicNumber(P.magic);
    trade.SetTypeFillingBySymbol(_Symbol);
