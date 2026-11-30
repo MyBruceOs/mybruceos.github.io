@@ -47,7 +47,7 @@
 
 - **DeskUS_Bridge 1.07 et application (30/11, en ligne : demande de fusion n° 25)** : le Bridge envoie le numéro du compte MT5 avec le compte et chaque trade clôturé ; l'application (Mon compte, trades hors Desk Key) ne compte que les trades du compte connecté (avec un Bridge plus ancien, rien ne change) ; le journal garde le lien setup → trade réel. Export par défaut : GER40.cash et UK100.cash d'abord, 1100 jours, sans réexporter l'US100 et le SP500 (nouveau réglage « Exporter aussi les symboles suivis », désactivé). Lien vers le guide d'installation dans Réglages. Testé dans le navigateur avec des données simulées (deux comptes, et sans numéro de compte). Desk Key inchangé (1.11).
 
-- **Desk Key 1.12 (30/11, sur la branche, à valider)** : sur le nouvel ordinateur (Windows à 125 – 150 %), les textes du panneau se chevauchaient. Le panneau suit maintenant la mise à l'échelle de l'écran (positions et tailles multipliées par le même facteur que les polices) ; réglage « Taille du panneau » pour forcer une valeur. Aucun changement de règle ni d'exécution.
+- **Desk Key 1.12 (30/11, en ligne : demande de fusion n° 26)** : sur le nouvel ordinateur (Windows à 125 – 150 %), les textes du panneau se chevauchaient. Le panneau suit maintenant la mise à l'échelle de l'écran (positions et tailles multipliées par le même facteur que les polices) ; réglage « Taille du panneau » pour forcer une valeur. Aucun changement de règle ni d'exécution.
 
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
