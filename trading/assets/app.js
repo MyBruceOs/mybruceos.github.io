@@ -224,7 +224,7 @@
     if (d.dir) {
       steps.push(d.judas ? stepRow(true, 'Judas', `à ${hmP(d.judas.t)} · extrême <span class="mono">${fmtP(d.judas.ext)}</span> à ${hmP(d.judas.text)}`)
         : stepRow(null, 'Judas', `attendre un passage ${d.dir > 0 ? 'sous le bas' : 'au-dessus du haut'} du pré-marché`));
-      const rule = r.judasAfterMin ? `fond du Judas après 9:50 NY` : r.breakMinR ? `cassure nette (≥ ${Math.round(r.breakMinR * 100)} % du risque)${r.fvg ? ' + FVG M1' : ''}` : '';
+      const rule = r.judasAfterMin ? `fond du Judas au moins ${r.judasAfterMin} min après le début de la séance` : r.breakMinR ? `cassure nette (≥ ${Math.round(r.breakMinR * 100)} % du risque)${r.fvg ? ' + FVG M1' : ''}` : '';
       steps.push(d.mss ? stepRow(true, 'Cassure M1', `à ${hmP(d.mss.t)} · niveau <span class="mono">${fmtP(d.mss.niveau)}</span>${r.breakMinR ? ` · +${fmtN(d.mss.pts, 1)} pts` : ''}${d.mss.fvg ? ' · FVG' : ''}`)
         : stepRow(d.info ? false : null, 'Cassure M1', esc(d.info || rule)));
       if (d.entry) {
@@ -593,7 +593,7 @@
         <li>Somme négative : <b>feu rouge</b>, pas de trade sur cet indice ; la règle continue d'être suivie à blanc. Somme positive ou nulle : feu vert. Le retour au vert est automatique.</li>
         <li>Pas de feu rouge sur l'or : sur 3 ans, il lui fait perdre plus qu'il ne protège.</li>
         <li>Désactivable dans Desk Key (bouton FEU ROUGE ou paramètre) : Desk Key prévient alors seulement.</li></ul>
-        <p class="hint">Backtest 3 ans : US100 +53 → +59 R, pire creux −24,7 → −10,0 R ; SP500 +39 → +39 R, creux −10,5 → −5,1 R. Le journal indique pour chaque jour si l'indice était sous feu vert ou rouge.</p></div>` +
+        <p class="hint">Backtest 3 ans (Desk Key 1.15) : US100 +69 → +75 R, pire creux −22,0 → −12,0 R ; SP500 +39 → +39 R, creux −10,5 → −5,1 R. Le journal indique pour chaque jour si l'indice était sous feu vert ou rouge.</p></div>` +
       PROFILES.map(p => `<div class="card c6"><h2><span class="dotc" style="background:${pColor(p)}"></span>${esc(p.name)}<span class="spacer"></span><span class="muted mono" style="text-transform:none;letter-spacing:0">${esc((p.symbols || []).join(' · '))}</span></h2>
         <ul class="stack" style="margin:0;padding-left:18px;font-size:14px">${((p.rules && p.rules.items) || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
         ${(p.rules && p.rules.options && p.rules.options.length) ? `<p class="hint">Options : ${p.rules.options.map(esc).join(' · ')}</p>` : ''}
