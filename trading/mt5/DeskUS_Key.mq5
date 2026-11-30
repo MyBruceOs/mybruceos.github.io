@@ -24,12 +24,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.12"
+#property version   "1.13"
 #property description "Règle A Desk US (US100 / SP500 / or) : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.12"
+#define DK_VERSION "1.13"
 
 enum ENUM_DK_PROFIL
   {
@@ -55,8 +55,9 @@ enum ENUM_DK_VENTE
 
 enum ENUM_DK_HEURE
   {
-   HEURE_AUTO = 0, // Automatique (compte réel ou démo)
-   HEURE_NY7  = 1  // Serveur = New York + 7 h (pour le testeur de stratégie)
+   HEURE_AUTO = 0, // Automatique : change d'heure avec New York (FTMO)
+   HEURE_NY7  = 1, // Serveur = New York + 7 h (pour le testeur de stratégie)
+   HEURE_FIXE = 2  // Serveur sans changement d'heure (décalage fixe)
   };
 
 input ENUM_DK_PROFIL InpProfil      = PROFIL_AUTO;     // Profil (un graphique = un actif)
@@ -288,7 +289,25 @@ void UpdateServerOffset()
    g_srvOff = (long)MathRound((double)(srv - gmt) / 900.0) * 900;
   }
 long     NowUtc()        { return (long)TimeTradeServer() - g_srvOff; }
-datetime ToSrv(long utc) { return (datetime)(utc + g_srvOff); }
+// 1.13 : décalage du serveur À LA DATE de chaque bougie. Le serveur FTMO est à New York + 7 h : il change d'heure avec New York
+// (UTC+2 en hiver, UTC+3 pendant l'heure d'été américaine). Avant 1.13, le décalage du jour était appliqué à toutes les bougies :
+// les jours passés de l'autre saison (historique, feu rouge, dessins, envoi à l'application) étaient décalés d'une heure.
+bool UsSummerC(long utc)   // UsSummer mis en cache par jour UTC (appelé pour chaque bougie)
+  {
+   static long cDay = -1; static bool cVal = false;
+   long day = utc / 86400;
+   if(day != cDay) { cDay = day; cVal = UsSummer(day * 86400 + 12 * 3600); }
+   return cVal;
+  }
+long SrvOff(long utc)
+  {
+   if(InpHeure == HEURE_NY7) return (UsSummerC(utc) ? 3 : 2) * 3600;
+   if(InpHeure == HEURE_FIXE) return g_srvOff;
+   long now = (long)TimeTradeServer() - g_srvOff;
+   return g_srvOff + ((UsSummerC(utc) ? 1 : 0) - (UsSummer(now) ? 1 : 0)) * 3600;
+  }
+datetime ToSrv(long utc)   { return (datetime)(utc + SrvOff(utc)); }
+long     FromSrv(long srv) { return srv - SrvOff(srv - g_srvOff); }
 
 //+------------------------------------------------------------------+
 //| Outils                                                           |
@@ -324,7 +343,7 @@ int LoadM1(long fromUtc, long toUtc, Bar &out[])
    ArrayResize(out, got);
    for(int i = 0; i < got; i++)
      {
-      out[i].t = (long)r[i].time - g_srvOff;
+      out[i].t = FromSrv((long)r[i].time);
       out[i].o = r[i].open; out[i].h = r[i].high; out[i].l = r[i].low; out[i].c = r[i].close;
      }
    return got;
@@ -370,11 +389,12 @@ int Aggregate(Bar &m[], int n, long secs, long off, long fin, Bar &out[], int ke
    int cnt = 0; long curK = -1;
    for(int i = 0; i < n && m[i].t < fin; i++)
      {
-      long k = (long)MathFloor((double)(m[i].t + off) / (double)secs);
+      long o = off < 0 ? SrvOff(m[i].t) : off;   // off < 0 : bougies alignées sur l'heure du serveur à cette date (H4 comme dans MT5)
+      long k = (long)MathFloor((double)(m[i].t + o) / (double)secs);
       if(k != curK)
         {
          cnt++; ArrayResize(tmp, cnt, 4096);
-         tmp[cnt - 1].t = k * secs - off; tmp[cnt - 1].o = m[i].o; tmp[cnt - 1].h = m[i].h; tmp[cnt - 1].l = m[i].l; tmp[cnt - 1].c = m[i].c;
+         tmp[cnt - 1].t = k * secs - o; tmp[cnt - 1].o = m[i].o; tmp[cnt - 1].h = m[i].h; tmp[cnt - 1].l = m[i].l; tmp[cnt - 1].c = m[i].c;
          curK = k;
         }
       else
@@ -432,7 +452,7 @@ void BuildCtx(Bar &m[], int n, int y, int mo, int d, Ctx &c)
    c.t10  = NyToUtc(y, mo, d, 10, 0); c.t11  = NyToUtc(y, mo, d, 11, 0); c.t12 = NyToUtc(y, mo, d, 12, 0); c.t13  = NyToUtc(y, mo, d, 13, 0);
    c.tF   = NyToUtc(y, mo, d, P.finH, P.finM);
    Bar h4[], h1[];
-   int n4 = Aggregate(m, n, 14400, 7200, c.t925, h4, 60);
+   int n4 = Aggregate(m, n, 14400, -1, c.t925, h4, 60);
    int n1 = Aggregate(m, n, 3600, 0, c.t925, h1, 60);
    c.h4 = TrendOf(h4, n4);
    c.h1 = TrendOf(h1, n1);
@@ -1824,7 +1844,7 @@ void Historique(bool envoyer)
    if(n < 1000) { Print("Desk Key ", P.nom, " : historique M1 insuffisant (", n, " bougies) — Outils > Options > Graphiques > Barres max = Illimité"); return; }
    // agrégats H4 / H1 et clôtures journalières, calculés une seule fois
    Bar a4[], a1[];
-   int n4 = Aggregate(m, n, 14400, 7200, (long)9e15, a4, 10000000);
+   int n4 = Aggregate(m, n, 14400, -1, (long)9e15, a4, 10000000);
    int n1 = Aggregate(m, n, 3600, 0, (long)9e15, a1, 10000000);
    long dT[]; double dC[]; int nd = 0, lastDay = -1;
    for(int i = 0; i < n; i++)
@@ -2213,7 +2233,7 @@ void Tick()
    if(cur != g_lastBar)
      {
       g_lastBar = cur;
-      g_n = LoadM1(G.t800 - 90 * 60, (long)cur - g_srvOff - 1, B);
+      g_n = LoadM1(G.t800 - 90 * 60, FromSrv((long)cur) - 1, B);
       ScanDay(B, g_n, G, now, S);
       DessinerJour();
      }

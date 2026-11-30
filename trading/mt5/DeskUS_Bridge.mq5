@@ -5,7 +5,7 @@
 //|  Le robot ne passe AUCUN ordre : il lit et il envoie, c'est tout.|
 //+------------------------------------------------------------------+
 #property copyright   "Desk US"
-#property version     "1.07"
+#property version     "1.08"
 #property description "Pont MT5 -> Desk US. Lecture seule : aucun ordre n'est passé."
 
 //--- paramètres (onglet « Entrées »)
@@ -23,8 +23,9 @@ input bool   InpHistSuivis  = false;  // Exporter aussi les symboles suivis (US1
 input int    InpHistDaysM5  = 1095;   // Profondeur de l'export M5 (jours)
 input bool   InpHistRestart = false;  // Recommencer l'export depuis le début
 input string InpHistUrl     = "https://xakrdapoxthvvqpyjuji.supabase.co/rest/v1/rpc/desk_hist_push"; // Adresse de l'export
+input bool   InpDstUs       = true;   // Le serveur change d'heure avec New York (FTMO : oui)
 
-#define EA_VERSION "1.07"
+#define EA_VERSION "1.08"
 
 string   g_syms[];
 string   g_hsyms[];   // symboles exportés (suivis + export seul)
@@ -68,7 +69,35 @@ void UpdateServerOffset()
    if(srv <= 0 || gmt <= 0) return;
    g_srvOff = (long)MathRound((double)(srv - gmt) / 900.0) * 900;
   }
-long ToUtc(datetime serverTime) { return (long)serverTime - g_srvOff; }
+// 1.08 : décalage du serveur À LA DATE de chaque bougie ou de chaque trade. Le serveur FTMO est à New York + 7 h : il change
+// d'heure avec New York (UTC+2 en hiver, UTC+3 pendant l'heure d'été américaine). Avant 1.08, le décalage du jour de l'envoi était
+// appliqué à tout : un historique exporté en hiver avait ses bougies d'été décalées d'une heure (heure réelle + 1 h).
+long NthSundayUtc(int y, int mo, int n, int hh)
+  {
+   MqlDateTime t; t.year = y; t.mon = mo; t.day = 1; t.hour = 0; t.min = 0; t.sec = 0;
+   datetime d1 = StructToTime(t);
+   MqlDateTime w; TimeToStruct(d1, w);
+   int first = (7 - w.day_of_week) % 7;
+   return (long)d1 + (long)(first + 7 * (n - 1)) * 86400 + hh * 3600;
+  }
+// heure d'été américaine : du 2e dimanche de mars 7:00 UTC au 1er dimanche de novembre 6:00 UTC (2:00 à New York)
+bool UsDst(long utc)
+  {
+   static long cDay = -1; static bool cVal = false;   // mis en cache par jour (appelé pour chaque bougie)
+   long day = utc / 86400;
+   if(day == cDay) return cVal;
+   long noon = day * 86400 + 12 * 3600;
+   MqlDateTime t; TimeToStruct((datetime)noon, t);
+   cDay = day; cVal = noon >= NthSundayUtc(t.year, 3, 2, 7) && noon < NthSundayUtc(t.year, 11, 1, 6);
+   return cVal;
+  }
+long SrvOffAt(long serverTime)
+  {
+   if(!InpDstUs) return g_srvOff;
+   long now = (long)TimeGMT();
+   return g_srvOff + ((UsDst(serverTime - g_srvOff) ? 1 : 0) - (UsDst(now) ? 1 : 0)) * 3600;
+  }
+long ToUtc(datetime serverTime) { return (long)serverTime - SrvOffAt((long)serverTime); }
 
 // Dernier dimanche du mois à 01:00 UTC (changement d'heure européen)
 datetime LastSundayUtc(int year, int month)

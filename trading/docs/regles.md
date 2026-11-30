@@ -171,6 +171,12 @@ Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
   - la position est fermée à 13:00 NY (réglage modifiable).
 - Chaque profil a son **numéro magique** : US100 = 7710100, SP500 = 7710500, or = 7710900 (second trade de l'or : 7710901). Le commentaire de l'ordre indique le profil (« DeskKey US100 3R », « DeskKey XAUUSD 2e »), pour le suivi dans le journal.
 
+### Heure d'été — Desk Key 1.13 et DeskUS_Bridge 1.08
+- Le serveur FTMO est à l'heure de New York + 7 h : UTC+2 en hiver, **UTC+3 pendant l'heure d'été américaine** (de mi-mars à début novembre). Jusqu'à Desk Key 1.12 et Bridge 1.07, l'heure du jour était appliquée à toutes les bougies : les jours passés de l'autre saison étaient décalés d'une heure (historique, feu rouge, dessins, envoi à l'application, export pour les backtests). Le trading du jour n'était pas touché.
+- Desk Key 1.13 et Bridge 1.08 convertissent chaque bougie et chaque trade avec l'heure **de sa propre date**. Les bougies H4 de Desk Key sont alignées sur celles du graphique MT5 toute l'année.
+- Réglage « Heure du serveur » de Desk Key : Automatique (change d'heure avec New York, cas de FTMO), New York + 7 h (testeur de stratégie), ou sans changement d'heure (autre courtier). Bridge : « Le serveur change d'heure avec New York » (oui pour FTMO).
+- Détail et conséquences sur les backtests : backtests.md 4 quatertricies.
+
 ### Écran agrandi par Windows — Desk Key 1.12
 - Windows peut agrandir l'affichage (125 %, 150 %, souvent sur les portables). MT5 agrandit alors les textes mais pas les positions en pixels, et les lignes du panneau se chevauchent. Desk Key 1.12 lit cette mise à l'échelle et agrandit tout le panneau d'autant.
 - Réglage « Taille du panneau » : 0 = automatique ; sinon une valeur fixe (1, 1.25, 1.5…) si le panneau est encore trop grand ou trop petit.
