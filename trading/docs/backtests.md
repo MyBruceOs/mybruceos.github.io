@@ -580,6 +580,7 @@ Méthode :
 - **Perte du jour** : aucun échec. La pire journée US sur 3 ans est −2,21 R ; avec une perte du DAX le matin (−1,09 R au pire), on arriverait à −3,3 R, soit −4,95 % à 1,5 % par trade : juste sous la limite de 5 %.
 - Variante « H4 seul » (38 trades) : 86 % / 80 % / 71 % de réussite des 2 phases (DAX comme testé / à moitié / sans avantage).
 - En pratique : une séance de plus à suivre, le matin (9:00 – 11:00 Paris), pour 4 à 5 trades par mois.
+- **Couper la journée après une perte du DAX le matin** (idée de l'utilisateur, 30/11) : ne change presque rien au résultat, car le DAX ne perd qu'environ 1 séance sur 16 et ces jours-là ont rarement un trade US (1 fois sur 8 pertes en 6 mois réels : le 02/11, −1,33 R évité). DAX comme testé : 2 phases réussies 92 % au lieu de 91 %, gain du financé sur 12 mois −2 % ; avec 1 % au lieu de 1,5 % sur les trades US après une perte DAX : 92 %, gain inchangé, un peu moins de comptes perdus. Intérêt principal : la pire journée reste loin des 5 % (−1,65 % si on coupe, environ −3,9 % à 1 %).
 
 ## 4 untricies. Combien d'actifs trader ? Et lesquels tester ensuite — 29/11/2026
 
