@@ -56,6 +56,8 @@
 
 - **Quelle heure retenir (30/11, backtests.md 4 quatertricies)** : 7 façons de caler l'heure testées sur 3 ans avec les données corrigées. US100 : fenêtre de 9h NY (Judas sur les chiffres de 8:30) +57,9 R, la seule cohérente qui tient dans les deux saisons ; or : règle actuelle (10h NY) +42,1 R, positive chaque année et chaque saison ; SP500 : rien ne tient. Ignorer le changement d'heure (UTC fixe) est moins bon. Proposé : US100 à 9h + or à 10h (+100 R sur 3 ans, pire creux −20 R), SP500 arrêté, risque à refaire.
 
+- **SP500, 120 versions autour de l'ouverture (30/11)** : aucune positive les 3 années ni dans les deux saisons (toutes perdent en 2025 et l'hiver). La règle mécanique ne tient pas sur le SP500 ; prochaine étape proposée : analyser l'historique réel des trades SP500 de l'utilisateur pour retrouver sa vraie règle.
+
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.

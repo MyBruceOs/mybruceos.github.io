@@ -599,6 +599,14 @@ Question de l'utilisateur : les trades de l'ancien backtest ont réellement eu l
 - **SP500** : aucune version ne tient dans les deux saisons.
 - US100 à 9h + or à 10h : 360 trades, +100,1 R sur 3 ans (2024 +36,7 / 2025 +4,4 / 2026 +59,0), 12 mois négatifs sur 35, pire creux −20,2 R. Les filtres (FVG, cassure nette, H4…) ont été choisis sur les anciennes données : à revérifier sur les données justes.
 
+### SP500 : 120 versions autour de l'ouverture (30/11/2026, données corrigées)
+
+L'utilisateur trade l'ouverture de New York dans la vraie vie, et le SP500 est son actif le plus rentable. Testé avec les bonnes heures : 8 réglages d'heure (9h NY avec Judas après 8:30 ; 9h30 ; 10h ; Judas dès l'ouverture avec entrée 9:30 – 10:00, 9:30 – 10:30 ou 9:30 – 11:00 ; avec FVG ; Judas après 9:40) × 5 filtres de tendance (aucun, H4, H4 + Daily, H1 + H4, Daily) × 3 objectifs (2R, 2,5R, 3R) = 120 versions.
+- 20 versions positives sur 3 ans, **aucune positive les 3 années, aucune positive dans les deux saisons** : toutes perdent en 2025 et l'hiver.
+- Meilleure : 9h NY, H4, 3R : 163 trades, +23,1 R (2024 +10,4 / 2025 −8,5 / 2026 +21,2 ; hiver −4,7, été +27,7).
+- L'été est positif pour la plupart des versions, l'hiver négatif ; avec 3 hivers seulement, impossible de dire si c'est un vrai effet de saison.
+- Conclusion : la version mécanique de la stratégie (Judas sur le pré-marché, cassure M1, limite au 50 %, stop derrière le Judas, objectif fixe) n'a pas d'avantage démontré sur le SP500. Si l'utilisateur gagne sur le SP500 en réel, sa façon de faire diffère du code : partir de son historique réel de trades pour retrouver la règle.
+
 ## 4 tretricies. Le FTSE (PO3) en 5e actif, après le DAX — 30/11/2026
 
 Question de l'utilisateur. FTSE : PO3 « ouverture 8:00 Paris, sans filtre, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 80 trades sur 6 mois (02/06 – 27/11/2026), +30,1 R, les 6 mois positifs ; stop médian 25 points ; avec 3 points de spread et de glissement au lieu de 1 : +22,4 R. Même méthode que la section 4 duotricies ; le DAX et le FTSE sont tirés **ensemble** (même date) pour garder leur lien. Corrélations quotidiennes sur 6 mois : FTSE / US 0,14, FTSE / DAX 0,10. Risque de 1,5 % par trade partout.
