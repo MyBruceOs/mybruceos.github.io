@@ -1,6 +1,6 @@
 # Installer Desk US sur un nouvel ordinateur
 
-*Version du 30 novembre 2026 (Desk Key 1.12, DeskUS_Bridge 1.07). Pour le challenge FTMO 50k en direct. Compter environ 45 minutes, à faire **la veille** du premier jour de trading, pas le matin même. Les mêmes étapes valent pour le VPS.*
+*Version du 30 novembre 2026 (Desk Key 1.15, DeskUS_Bridge 1.08). Pour le challenge FTMO 50k en direct. Compter environ 45 minutes, à faire **la veille** du premier jour de trading, pas le matin même. Les mêmes étapes valent pour le VPS.*
 
 ---
 
@@ -91,6 +91,9 @@ Glisser Desk Key sur le graphique **US100.cash** :
 |---|---|
 | Profil | Automatique (d'après le nom du symbole) |
 | Taille du panneau | 0 (s'adapte à l'écran) |
+| Heure du serveur | Automatique (FTMO change d'heure avec New York) |
+| Été américain : séance avancée d'une heure | true (comme le backtest de référence) |
+| US100 : séance de 9:00 NY toute l'année | true |
 | Calcul du lot | Montant fixe (devise du compte) |
 | Risque par trade | **750** (1,5 % de 50 000 $) |
 | FTMO : perte max du jour / totale | 5 / 10 |

@@ -171,6 +171,32 @@ Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
   - la position est fermée à 13:00 NY (réglage modifiable).
 - Chaque profil a son **numéro magique** : US100 = 7710100, SP500 = 7710500, or = 7710900 (second trade de l'or : 7710901). Le commentaire de l'ordre indique le profil (« DeskKey US100 3R », « DeskKey XAUUSD 2e »), pour le suivi dans le journal.
 
+### Séance d'été avancée d'une heure — Desk Key 1.14, US100 à 9:00 toute l'année — Desk Key 1.15
+- Choix de l'utilisateur (30/11) : trader **exactement comme le backtest de référence** (US100 +43,1R, SP500 +30,6R, or +101,2R sur 3 ans, feu rouge compris).
+- Ce backtest avait été fait sur un historique dont les bougies d'été portaient l'heure réelle + 1 h. Sans le savoir, il testait donc la séance **avancée d'une heure pendant l'heure d'été américaine** (deuxième dimanche de mars → premier dimanche de novembre) et la séance normale l'hiver.
+- Desk Key 1.14 fait la même chose, volontairement, avec le réglage « Été américain : séance avancée d'une heure » (activé par défaut) :
+
+| Heure de New York | Hiver | Été américain |
+|---|---|---|
+| Pré-marché (niveau de liquidité) | 8:00 – 9:30 | 7:00 – 8:30 |
+| Sens du jour fixé | 9:25 | 8:25 |
+| Début du Judas | 9:30 (+ délai du profil : 9:50 au SP500) | 8:30 (8:50 au SP500) |
+| Entrées | 10:00 – 11:00 (or : 12:00) | 9:00 – 10:00 (or : 11:00) |
+| Second trade de l'or | jusqu'à 12:00 | jusqu'à 11:00 |
+| Sortie | 13:00 | 12:00 |
+| Clôture journalière (tendance Daily) | 16:00 | 15:00 |
+
+- **Desk Key 1.15 : l'US100 garde la colonne « été américain » toute l'année** (réglage « US100 : séance de 9:00 NY toute l'année », activé par défaut). La séance de 9:00 est meilleure pour l'US100 l'hiver comme l'été (+57,9R sur 3 ans contre +43,1R). SP500 et or : tableau ci-dessus. Détail : backtests.md 4 sexatricies.
+- Les annonces économiques (protection FTMO) gardent leur vraie heure. Le panneau, les lignes du graphique et les notifications affichent les vraies heures de la séance du jour.
+- En heure de Paris : entrées 16:00 – 17:00 l'hiver, 15:00 – 16:00 l'été (14:00 – 15:00 pendant les semaines où New York a changé d'heure et pas Paris).
+- Pourquoi l'été fonctionne avancé : backtests.md 4 quintricies ; explication en images : https://claude.ai/artifact/URGCWnojZk5gJFAvMy7qum
+
+### Heure d'été — Desk Key 1.13 et DeskUS_Bridge 1.08
+- Le serveur FTMO est à l'heure de New York + 7 h : UTC+2 en hiver, **UTC+3 pendant l'heure d'été américaine** (de mi-mars à début novembre). Jusqu'à Desk Key 1.12 et Bridge 1.07, l'heure du jour était appliquée à toutes les bougies : les jours passés de l'autre saison étaient décalés d'une heure (historique, feu rouge, dessins, envoi à l'application, export pour les backtests). Le trading du jour n'était pas touché.
+- Desk Key 1.13 et Bridge 1.08 convertissent chaque bougie et chaque trade avec l'heure **de sa propre date**. Les bougies H4 de Desk Key sont alignées sur celles du graphique MT5 toute l'année.
+- Réglage « Heure du serveur » de Desk Key : Automatique (change d'heure avec New York, cas de FTMO), New York + 7 h (testeur de stratégie), ou sans changement d'heure (autre courtier). Bridge : « Le serveur change d'heure avec New York » (oui pour FTMO).
+- Détail et conséquences sur les backtests : backtests.md 4 quatertricies.
+
 ### Écran agrandi par Windows — Desk Key 1.12
 - Windows peut agrandir l'affichage (125 %, 150 %, souvent sur les portables). MT5 agrandit alors les textes mais pas les positions en pixels, et les lignes du panneau se chevauchent. Desk Key 1.12 lit cette mise à l'échelle et agrandit tout le panneau d'autant.
 - Réglage « Taille du panneau » : 0 = automatique ; sinon une valeur fixe (1, 1.25, 1.5…) si le panneau est encore trop grand ou trop petit.
