@@ -15,6 +15,9 @@
 //|  - 1.11 : alertes pour passer l'ordre soi-même depuis le         |
 //|    téléphone quand Desk Key n'a pas d'ordre (niveaux, 50 %       |
 //|    déplacé, entrée touchée, fin de fenêtre, 13:00 NY).           |
+//|  - 1.14 : séance avancée d'une heure pendant l'heure d'été       |
+//|    américaine (pré-marché 7:00, entrées 9:00, sortie 12:00 NY),  |
+//|    comme le backtest de référence. Réglage « Été américain ».    |
 //|  - Détecte le setup en direct, exactement comme le backtest :    |
 //|    tendance -> Judas sur le pré-marché -> cassure M1 -> limite   |
 //|    au 50 % (Fibo retracé) -> SL derrière le Judas -> TP en R.    |
@@ -24,12 +27,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.13"
+#property version   "1.14"
 #property description "Règle A Desk US (US100 / SP500 / or) : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.13"
+#define DK_VERSION "1.14"
 
 enum ENUM_DK_PROFIL
   {
@@ -67,14 +70,14 @@ input double         InpFtmoJour    = 5;               // FTMO : perte max du jo
 input double         InpFtmoMax     = 10;              // FTMO : perte max totale (% du capital de départ)
 input double         InpCapital     = 0;               // Capital de départ (0 = lu dans les dépôts du compte)
 input double         InpTP          = 3.0;             // Objectif en R (2, 2.5 ou 3)
-input string         InpTouche      = "K";             // Touche : placer l'ordre (ou l'armer avant 10:00 NY)
+input string         InpTouche      = "K";             // Touche : placer l'ordre (ou l'armer avant le début des entrées)
 input string         InpToucheAnnul = "X";             // Touche : annuler l'ordre en attente
 input bool           InpAuto        = false;           // Mode automatique (place l'ordre sans vous)
 input bool           InpSuivreFibo  = true;            // Déplacer l'ordre quand la jambe s'allonge (comme le backtest)
 input bool           InpRattrapage  = true;            // Achats : 50 % touché sur le graphique mais ordre non rempli (spread) -> achat au marché
 input double         InpRattrapMaxR = 0.10;            // Achats : prix maximal accepté au-dessus du 50 %, en R (0,10 = 10 % du risque)
 input ENUM_DK_VENTE  InpVenteSpread = VENTE_AUTO;      // Ventes : stop et objectif décalés du spread (sortie quand le graphique les touche)
-input bool           InpSortie13h   = true;            // Fermer la position à 13:00 NY (19:00 Paris)
+input bool           InpSortie13h   = true;            // Fermer la position à l'heure de sortie (13:00 NY ; 12:00 NY l'été si séance avancée)
 input bool           InpFiltreH1    = false;           // US100 : pas de trade si le H1 va contre (filtre optionnel)
 input bool           InpFeuRouge    = true;            // US100, SP500 : feu rouge (pas de trade si les 10 derniers setups < 0 R) · bouton FEU
 input bool           InpSecond      = true;            // Or : second trade de continuation (stop du trade 1 remonté) · bouton 2e TRADE
@@ -84,6 +87,7 @@ input int            InpHistJours   = 7;               // Historique : nombre de
 input bool           InpEnvoyer     = true;            // Envoyer les setups à l'application Desk US
 input string         InpKey         = "";              // Clé Desk US (vide = reprise du robot DeskUS_Bridge)
 input ENUM_DK_HEURE  InpHeure       = HEURE_AUTO;      // Heure du serveur
+input bool           InpEteAvance   = true;            // Été américain (mi-mars → début nov.) : séance avancée d'une heure, comme le backtest
 input int            InpCoin        = 0;               // Coin du panneau (0 = haut gauche, 1 = haut droit)
 input double         InpEchelle     = 0;               // Taille du panneau (0 = selon la mise à l'échelle de l'écran ; sinon 1, 1.25, 1.5…)
 input group          "Notifications"
@@ -272,6 +276,12 @@ long NyToUtc(int y, int mo, int d, int h, int mi)
    long off  = UsSummer(noon) ? -4 * 3600 : -5 * 3600;
    return (long)MkTime(y, mo, d, h, mi) - off;
   }
+// 1.14 : heure de SÉANCE. Pendant l'heure d'été américaine (deuxième dimanche de mars → premier dimanche de novembre),
+// toute la séance est avancée d'une heure : pré-marché 7:00 – 8:30, Judas après 8:30 (+ délai du profil), entrées à partir de 9:00,
+// fin des entrées et sortie une heure plus tôt, clôture journalière de 15:00 NY. C'est exactement ce que testait le backtest de
+// référence (historique exporté en hiver, bougies d'été notées une heure plus tard). Les annonces économiques gardent leur vraie heure.
+long AvanceEte(int y, int mo, int d) { return (InpEteAvance && UsSummer((long)MkTime(y, mo, d, 12, 0))) ? 3600 : 0; }
+long SessT(int y, int mo, int d, int h, int mi) { return NyToUtc(y, mo, d, h, mi) - AvanceEte(y, mo, d); }
 long NyLocal(long utc)    { return utc + (UsSummer(utc) ? -4 * 3600 : -5 * 3600); }
 long ParisLocal(long utc) { return utc + (EuSummer(utc) ? 2 * 3600 : 3600); }
 string Hm(long localT)    { return TimeToString((datetime)localT, TIME_MINUTES); }
@@ -448,9 +458,9 @@ void Direction(Ctx &c, int nc)
 void BuildCtx(Bar &m[], int n, int y, int mo, int d, Ctx &c)
   {
    c.y = y; c.mo = mo; c.d = d;
-   c.t800 = NyToUtc(y, mo, d, 8, 0);  c.t930 = NyToUtc(y, mo, d, 9, 30); c.t925 = c.t930 - 300; c.t950 = c.t930 + 20 * 60;
-   c.t10  = NyToUtc(y, mo, d, 10, 0); c.t11  = NyToUtc(y, mo, d, 11, 0); c.t12 = NyToUtc(y, mo, d, 12, 0); c.t13  = NyToUtc(y, mo, d, 13, 0);
-   c.tF   = NyToUtc(y, mo, d, P.finH, P.finM);
+   c.t800 = SessT(y, mo, d, 8, 0);  c.t930 = SessT(y, mo, d, 9, 30); c.t925 = c.t930 - 300; c.t950 = c.t930 + 20 * 60;
+   c.t10  = SessT(y, mo, d, 10, 0); c.t11  = SessT(y, mo, d, 11, 0); c.t12 = SessT(y, mo, d, 12, 0); c.t13  = SessT(y, mo, d, 13, 0);
+   c.tF   = SessT(y, mo, d, P.finH, P.finM);
    Bar h4[], h1[];
    int n4 = Aggregate(m, n, 14400, -1, c.t925, h4, 60);
    int n1 = Aggregate(m, n, 3600, 0, c.t925, h1, 60);
@@ -465,7 +475,7 @@ void BuildCtx(Bar &m[], int n, int y, int mo, int d, Ctx &c)
       if(key == lastDay) continue;
       lastDay = key;
       if(t.day_of_week == 0 || t.day_of_week == 6) continue;
-      long o930 = NyToUtc(t.year, t.mon, t.day, 9, 30), o16 = NyToUtc(t.year, t.mon, t.day, 16, 0);
+      long o930 = SessT(t.year, t.mon, t.day, 9, 30), o16 = SessT(t.year, t.mon, t.day, 16, 0);
       if(o930 >= c.t930) continue;
       int a = Lb(m, n, o930);
       if(a >= n || m[a].t != o930) continue;
@@ -500,9 +510,9 @@ int TrendDe(Bar &a[], int na, long secs, long fin)
 void BuildCtxFast(Bar &m[], int n, Bar &a4[], int n4, Bar &a1[], int n1, long &dT[], double &dC[], int nd, int y, int mo, int d, Ctx &c)
   {
    c.y = y; c.mo = mo; c.d = d;
-   c.t800 = NyToUtc(y, mo, d, 8, 0);  c.t930 = NyToUtc(y, mo, d, 9, 30); c.t925 = c.t930 - 300; c.t950 = c.t930 + 20 * 60;
-   c.t10  = NyToUtc(y, mo, d, 10, 0); c.t11  = NyToUtc(y, mo, d, 11, 0); c.t12 = NyToUtc(y, mo, d, 12, 0); c.t13  = NyToUtc(y, mo, d, 13, 0);
-   c.tF   = NyToUtc(y, mo, d, P.finH, P.finM);
+   c.t800 = SessT(y, mo, d, 8, 0);  c.t930 = SessT(y, mo, d, 9, 30); c.t925 = c.t930 - 300; c.t950 = c.t930 + 20 * 60;
+   c.t10  = SessT(y, mo, d, 10, 0); c.t11  = SessT(y, mo, d, 11, 0); c.t12 = SessT(y, mo, d, 12, 0); c.t13  = SessT(y, mo, d, 13, 0);
+   c.tF   = SessT(y, mo, d, P.finH, P.finM);
    c.h4 = TrendDe(a4, n4, 14400, c.t925);
    c.h1 = TrendDe(a1, n1, 3600, c.t925);
    int nc = 0; while(nc < nd && dT[nc] < c.t930) nc++;
@@ -591,7 +601,7 @@ void Second(Bar &E[], int n, int k, int d, double e1, double sl1, double far1, C
          continue;
         }
       // phase 3 : limite au 50 % de la nouvelle jambe, retracée si la jambe s'allonge, remplie avant 12:00 NY
-      if(E[j].t >= c.t12) { s.s2etat = 6; s.s2info = "second trade : pas de remplissage avant 12:00 NY"; return; }
+      if(E[j].t >= c.t12) { s.s2etat = 6; s.s2info = "second trade : pas de remplissage avant " + HnY(c.t12); return; }
       if(d > 0 ? E[j].l <= e2 : E[j].h >= e2)
         {
          double risk2 = MathAbs(e2 - sl2);
@@ -619,8 +629,8 @@ void Second(Bar &E[], int n, int k, int d, double e1, double sl1, double far1, C
         }
       if(d > 0 ? fav > legX : fav < legX) { legX = fav; ext = legX; e2 = PL + (legX - PL) * 0.5; s.s2e = e2; s.s2rr = MathAbs(e2 - sl2) > 0 ? (tp1 - e2) * d / MathAbs(e2 - sl2) : 0; }
      }
-   if(s.s2etat == 4 && now >= c.t12) { s.s2etat = 6; s.s2info = "second trade : pas de remplissage avant 12:00 NY"; }
-   if(s.s2etat >= 1 && s.s2etat <= 3 && now >= c.t12) { s.s2etat = 6; s.s2info = "pas de second trade (pas de continuation avant 12:00 NY)"; }
+   if(s.s2etat == 4 && now >= c.t12) { s.s2etat = 6; s.s2info = "second trade : pas de remplissage avant " + HnY(c.t12); }
+   if(s.s2etat >= 1 && s.s2etat <= 3 && now >= c.t12) { s.s2etat = 6; s.s2info = "pas de second trade (pas de continuation avant " + HnY(c.t12) + ")"; }
   }
 // résultat de la règle au TP choisi : trade 1, plus le second trade de l'or s'il a été rempli
 double ResRegle(Setup &s)
@@ -1228,7 +1238,7 @@ void SuivreNotifs()
       else
          NotifierUneFois(N_PRET, "SETUP PRÊT · " + (G.dir > 0 ? "ACHAT" : "VENTE") + " limite " + Px(e) + " · SL " + Px(sl) + " · TP " + Px(NormPx(TpPrix(S, G.dir, g_tp))) + " (" + Fr(g_tp, 1) + "R) · "
                          + Fr(lots, 2) + " lot · risque " + Fr(RisqueArgent(e, sl, lots), 0) + " " + AccountInfoString(ACCOUNT_CURRENCY) + " · "
-                         + (now < G.t10 ? "départ 10:00 NY (" + Hm(ParisLocal(G.t10)) + " Paris) · " : "") + "entrées jusqu'à " + HnY(G.tF) + " · " + ModeTexte()
+                         + (now < G.t10 ? "départ " + HnYP(G.t10) + " · " : "") + "entrées jusqu'à " + HnY(G.tF) + " · " + ModeTexte()
                          + (g_protect ? " · protection annonces ON" : "") + (P.feu && g_feuRouge && !g_feuOn ? " · feu rouge désactivé" : ""), true);
      }
    if(S.etape == E_PRET && now < G.tF && !FeuBloque() && DejaNotifie(N_PRET) && Manuel())
@@ -1256,7 +1266,7 @@ void SuivreNotifs()
    if(S.etape == E_TOUCHE && DejaNotifie(N_PRET) && !FeuBloque() && Manuel() && now >= G.t13 && now < G.t13 + 3600 && S.exitT >= G.t13)
       NotifierUneFois(N_M_13H, HnYP(G.t13) + " : ferme ta position si elle est encore ouverte (sortie de la règle)", true);
    if(S.etape == E_IGNORE && DejaNotifie(N_PRET))
-      NotifierUneFois(N_AVANT10, "setup annulé : le 50 % a été touché avant 10:00 NY (pas de trade, comme le backtest) · annule ton ordre s'il est placé", false);
+      NotifierUneFois(N_AVANT10, "setup annulé : le 50 % a été touché avant " + HnY(G.t10) + " (pas de trade, comme le backtest) · annule ton ordre s'il est placé", false);
    ulong pos = MaPosition(), ord = MonOrdre();
    if(ord != 0) g_ordSuivi = ord;
    else if(g_ordSuivi != 0 && pos == 0)
@@ -1285,7 +1295,7 @@ void SuivreNotifs()
             if(HistoryDealGetInteger(tk, DEAL_ENTRY) == DEAL_ENTRY_OUT)
               {
                long rs = HistoryDealGetInteger(tk, DEAL_REASON);
-               why = rs == DEAL_REASON_TP ? "TP touché" : (rs == DEAL_REASON_SL ? "stop touché" : (rs == DEAL_REASON_EXPERT ? "fermée par Desk Key (13:00 NY)" : "fermée à la main"));
+               why = rs == DEAL_REASON_TP ? "TP touché" : (rs == DEAL_REASON_SL ? "stop touché" : (rs == DEAL_REASON_EXPERT ? "fermée par Desk Key (" + HnY(G.t13) + ")" : "fermée à la main"));
               }
            }
       NotifierUneFois(N_SORTIE, "SORTIE · " + why + " · résultat " + (net >= 0 ? "+" : "") + Fr(net, 0) + " " + AccountInfoString(ACCOUNT_CURRENCY)
@@ -1310,7 +1320,7 @@ void SuivreNotifs2(long now, ulong pos1)
       double e = NormPx(S.s2e), sl = NormPx(S.s2sl), lots = Lot(e, sl);
       NotifierUneFois(N_S2PRET, "SECOND TRADE PRÊT · " + (G.dir > 0 ? "ACHAT" : "VENTE") + " limite " + Px(e) + " · SL " + Px(sl) + " · TP " + Px(NormPx(S.s2tp)) + " (le TP du trade 1, " + Fr(S.s2rr, 1) + "R) · "
                       + Fr(lots, 2) + " lot · au remplissage, le stop du trade 1 passe à " + Px(sl) + " · "
-                      + (g_auto ? "AUTO : l'ordre part tout seul" : "touche " + InpTouche + " pour le placer") + " · jusqu'à 12:00 NY", true);
+                      + (g_auto ? "AUTO : l'ordre part tout seul" : "touche " + InpTouche + " pour le placer") + " · jusqu'à " + HnY(G.t12), true);
      }
    ulong p2 = MaPosition2();
    if(p2 != 0 && g_pos2Suivie == 0)
@@ -1339,7 +1349,7 @@ bool Placer()
    long now = NowUtc();
    if(S.etape != E_PRET) { Msg("pas de setup prêt"); return false; }
    if(FeuBloque()) { g_arme = false; Msg("FEU ROUGE : pas d'ordre aujourd'hui sur " + P.nom + " (bouton FEU pour le désactiver)"); return false; }
-   if(now < G.t10) { g_arme = true; Msg("armé : l'ordre partira à 10:00 NY s'il est encore valide"); return false; }
+   if(now < G.t10) { g_arme = true; Msg("armé : l'ordre partira à " + HnY(G.t10) + " s'il est encore valide"); return false; }
    if(now >= G.tF) { Msg("fenêtre d'entrée terminée (" + HnY(G.tF) + ")"); return false; }
    if(g_tradeFait || MaPosition() != 0) { Msg("déjà un trade aujourd'hui sur " + P.nom); return false; }
    int ev;
@@ -1401,8 +1411,8 @@ bool PlacerT2()
    long now = NowUtc();
    if(!P.second || !g_second) return false;
    if(S.s2etat == 5 || S.s2etat == 6) { Msg("second trade : " + (S.s2info != "" ? S.s2info : "pas de setup possible aujourd'hui")); return false; }
-   if(S.s2etat != 4) { g_arme2 = true; Msg("second trade armé : l'ordre partira dès que le setup sera prêt (avant 12:00 NY)"); return false; }
-   if(now >= G.t12) { Msg("second trade : fenêtre terminée (12:00 NY)"); return false; }
+   if(S.s2etat != 4) { g_arme2 = true; Msg("second trade armé : l'ordre partira dès que le setup sera prêt (avant " + HnY(G.t12) + ")"); return false; }
+   if(now >= G.t12) { Msg("second trade : fenêtre terminée (" + HnY(G.t12) + ")"); return false; }
    if(MaPosition() == 0) { Msg("second trade : seulement pendant que le trade 1 est ouvert"); return false; }
    if(g_t2Fait || MaPosition2() != 0 || MonOrdre2() != 0) { Msg("second trade déjà pris aujourd'hui"); return false; }
    int ev;
@@ -1435,7 +1445,7 @@ bool PlacerT2()
       g_arme2 = false;
       Msg("second trade : " + (G.dir > 0 ? "achat" : "vente") + " " + Fr(lots, 2) + " lot à " + Px(entry) + " · SL " + Px(sl) + " · TP " + Px(tp));
       NotifierUneFois(N_S2ORDRE, "SECOND TRADE PLACÉ · " + (G.dir > 0 ? "achat" : "vente") + " limite " + Px(entry) + " · " + Fr(lots, 2) + " lot · SL " + Px(sl) + " · TP " + Px(tp)
-                      + (expire ? " · expire chez FTMO à 12:00 NY" : " · annulé par Desk Key à 12:00 NY"), false);
+                      + (expire ? " · expire chez FTMO à " + HnY(G.t12) : " · annulé par Desk Key à " + HnY(G.t12)), false);
       return true;
      }
    Msg("second trade refusé par le serveur : " + trade2.ResultRetcodeDescription());
@@ -1469,7 +1479,7 @@ void GererT2()
    long now = NowUtc();
    ulong pos1 = MaPosition(), ord2 = MonOrdre2(), pos2 = MaPosition2();
    if(pos2 != 0) g_t2Fait = true;
-   if(pos2 != 0 && InpSortie13h && now >= G.t13 && now < G.t13 + 6 * 3600) { if(trade2.PositionClose(pos2)) Msg("second trade fermé à 13:00 NY"); return; }
+   if(pos2 != 0 && InpSortie13h && now >= G.t13 && now < G.t13 + 6 * 3600) { if(trade2.PositionClose(pos2)) Msg("second trade fermé à " + HnY(G.t13)); return; }
    // au remplissage du second trade : stop du trade 1 remonté au stop du second trade
    if(pos2 != 0 && pos1 != 0 && PositionSelectByTicket(pos2))
      {
@@ -1488,7 +1498,7 @@ void GererT2()
      }
    if(ord2 != 0)
      {
-      if(now >= G.t12) { Annuler2("12:00 NY sans remplissage"); return; }
+      if(now >= G.t12) { Annuler2(HnY(G.t12) + " sans remplissage"); return; }
       if(pos1 == 0) { Annuler2("trade 1 fermé"); return; }
       if(!g_second || S.s2etat == 6) { Annuler2("setup du second trade plus valide"); return; }
       if(InpSuivreFibo && S.s2etat == 4 && OrderSelect(ord2))
@@ -1551,7 +1561,7 @@ void Gerer()
    ulong ord = MonOrdre(), pos = MaPosition();
    if(pos != 0) g_tradeFait = true;
    if(pos != 0 && InpSortie13h && now >= G.t13 && now < G.t13 + 6 * 3600)
-     { if(trade.PositionClose(pos)) Msg("position fermée à 13:00 NY"); return; }
+     { if(trade.PositionClose(pos)) Msg("position fermée à " + HnY(G.t13)); return; }
    if(ord != 0)
      {
       if(now >= G.tF) { Annuler(HnY(G.tF) + " sans remplissage"); return; }
@@ -1798,7 +1808,7 @@ void DessinerSetup(string p, Ctx &c, Setup &s, bool complet)
       Efface(p + "bw"); Efface(p + "bl");
       if(!complet)
         {
-         string lab = s.etape == E_IGNORE ? "touché avant 10:00 NY : pas de trade" : "pas de remplissage avant " + HnY(c.tF);
+         string lab = s.etape == E_IGNORE ? "touché avant " + HnY(c.t10) + " : pas de trade" : "pas de remplissage avant " + HnY(c.tF);
          Txt(p + "res", tEnd, s.entry, lab, clrGray, 8, ANCHOR_LEFT);
         }
       else Efface(p + "res");
@@ -1819,11 +1829,11 @@ void DessinerJour()
   {
    if(!G.ok) return;
    g_clair = FondClair();
-   VLine("v930", G.t930, clrGray, "9:30 NY");
-   VLine("v10", G.t10, clrGoldenrod, "10:00 NY : début des entrées");
+   VLine("v930", G.t930, clrGray, HnY(G.t930) + (G.t930 != NyToUtc(G.y, G.mo, G.d, 9, 30) ? " (séance d'été avancée d'une heure)" : ""));
+   VLine("v10", G.t10, clrGoldenrod, HnY(G.t10) + " : début des entrées");
    VLine("v11", G.tF, clrGoldenrod, HnY(G.tF) + " : fin des entrées" + (P.second ? " (et du second trade)" : ""));
-   VLine("v13", G.t13, clrIndianRed, "13:00 NY : sortie");
-   if(P.judasMin > 0) VLine("v950", G.t950, clrOrange, "9:50 NY : Judas valable après"); else Efface("v950");
+   VLine("v13", G.t13, clrIndianRed, HnY(G.t13) + " : sortie");
+   if(P.judasMin > 0) VLine("v950", G.t950, clrOrange, HnY(G.t950) + " : Judas valable après"); else Efface("v950");
    DessinerSetup("J_", G, S, true);
    ChartRedraw();
   }
@@ -1854,7 +1864,7 @@ void Historique(bool envoyer)
       if(key == lastDay) continue;
       lastDay = key;
       if(t.day_of_week == 0 || t.day_of_week == 6) continue;
-      long o930 = NyToUtc(t.year, t.mon, t.day, 9, 30), o16 = NyToUtc(t.year, t.mon, t.day, 16, 0);
+      long o930 = SessT(t.year, t.mon, t.day, 9, 30), o16 = SessT(t.year, t.mon, t.day, 16, 0);
       int a = Lb(m, n, o930);
       if(a >= n || m[a].t != o930) continue;
       int z = Lb(m, n, o16) - 1;
@@ -1870,7 +1880,7 @@ void Historique(bool envoyer)
       if(scanned >= g_histN && (extra == 0 || neOld >= 10 || scanned >= g_histN + extra)) break;
       MqlDateTime t; TimeToStruct((datetime)(ny0 - (long)back * 86400), t);
       if(t.day_of_week == 0 || t.day_of_week == 6) continue;
-      long o930 = NyToUtc(t.year, t.mon, t.day, 9, 30);
+      long o930 = SessT(t.year, t.mon, t.day, 9, 30);
       int a = Lb(m, n, o930);
       if(a >= n || m[a].t != o930) continue;   // jour sans séance
       Ctx c; BuildCtxFast(m, n, a4, n4, a1, n1, dT, dC, nd, t.year, t.mon, t.day, c);
@@ -1887,7 +1897,7 @@ void Historique(bool envoyer)
       if(g_histo)
         {
          DessinerSetup(p, c, s, false);
-         VLine(p + "v", c.t930, g_clair ? clrSilver : (color)0x505050, StringFormat("%02d/%02d · 9:30 NY", t.day, t.mon));
+         VLine(p + "v", c.t930, g_clair ? clrSilver : (color)0x505050, StringFormat("%02d/%02d · ", t.day, t.mon) + HnY(c.t930));
         }
       // résumé pour le panneau
       string lab = StringFormat("%02d/%02d ", t.day, t.mon); color col = clrDimGray;
@@ -1898,7 +1908,7 @@ void Historique(bool envoyer)
          lab += (rr > 0 ? "+" : "") + Fr(rr, 1) + "R"; col = rr > 0 ? clrForestGreen : clrFireBrick;
         }
       else if(s.etape == E_EXPIRE) { lab += "manqué"; nMiss++; } // setup valide, 50 % pas touché
-      else if(s.etape == E_IGNORE) lab += "< 10h";        // 50 % touché avant 10:00 NY
+      else if(s.etape == E_IGNORE) lab += "trop tôt";     // 50 % touché avant le début des entrées
       else if(s.etape == E_PAS_TRADE) lab += "tendance";  // pas de sens du jour
       else lab += "rien";                                  // pas de Judas ou pas de cassure valide
       int k = ArraySize(g_hLab);
@@ -2023,12 +2033,12 @@ string EtatTexte(color &ce)
       ce = clrDeepSkyBlue;
       if(P.second && g_second)
         {
-         if(MaPosition2() != 0) return "EN POSITION · 2 trades (stop du trade 1 remonté) · sortie TP, SL ou 13:00 NY";
-         if(MonOrdre2() != 0) return "EN POSITION · second trade placé (jusqu'à 12:00 NY)";
+         if(MaPosition2() != 0) return "EN POSITION · 2 trades (stop du trade 1 remonté) · sortie TP, SL ou " + HnY(G.t13);
+         if(MonOrdre2() != 0) return "EN POSITION · second trade placé (jusqu'à " + HnY(G.t12) + ")";
          if(S.s2etat == 4 && now < G.t12) { ce = clrLimeGreen; return g_auto ? "EN POSITION · second trade : placement en cours" : "SECOND TRADE PRÊT · appuyez sur " + InpTouche; }
          if(S.s2etat >= 1 && S.s2etat <= 3 && now < G.t12) return "EN POSITION · attente d'une continuation pour le second trade";
         }
-      return "EN POSITION · sortie TP, SL ou 13:00 NY";
+      return "EN POSITION · sortie TP, SL ou " + HnY(G.t13);
      }
    if(ord != 0) { ce = clrDeepSkyBlue; return "ORDRE PLACÉ · annulé à " + HnY(G.tF) + " s'il n'est pas rempli"; }
    if(g_tradeFait) return "TERMINÉ · trade du jour déjà pris";
@@ -2040,10 +2050,10 @@ string EtatTexte(color &ce)
       case E_JUDAS:     return "ATTENTE DU JUDAS";
       case E_CASSURE:   ce = clrGold; return "ATTENTE DE LA CASSURE";
       case E_PRET:
-         if(now < G.t10) { ce = clrGold; return g_arme || g_auto ? "ARMÉ · l'ordre partira à 10:00 NY" : "SETUP PRÊT · " + InpTouche + " pour l'armer (départ 10:00 NY)"; }
+         if(now < G.t10) { ce = clrGold; return g_arme || g_auto ? "ARMÉ · l'ordre partira à " + HnY(G.t10) : "SETUP PRÊT · " + InpTouche + " pour l'armer (départ " + HnY(G.t10) + ")"; }
          ce = clrLimeGreen; return g_auto ? "AUTO · placement en cours" : "PRÊT · appuyez sur " + InpTouche + " pour placer l'ordre";
       case E_TOUCHE:    return "NIVEAU TOUCHÉ à " + Hm(ParisLocal(S.fillT)) + " Paris (sans ordre de votre part)";
-      case E_IGNORE:    return "IGNORÉ · le 50 % a été touché avant 10:00 NY";
+      case E_IGNORE:    return "IGNORÉ · le 50 % a été touché avant " + HnY(G.t10);
       case E_EXPIRE:    return "EXPIRÉ · pas de remplissage avant " + HnY(G.tF);
      }
    return "PAS DE SETUP AUJOURD'HUI";
@@ -2101,7 +2111,7 @@ void Panneau()
       string t2 = !g_second ? "Second trade : désactivé (bouton 2e TRADE)" : "Second trade : " ;
       if(g_second)
         {
-         if(S.s2etat == 0) t2 += "après l'entrée du trade 1, si le prix continue (avant 12:00 NY)";
+         if(S.s2etat == 0) t2 += "après l'entrée du trade 1, si le prix continue (avant " + HnY(G.t12) + ")";
          else if(S.s2etat == 1) t2 += "attente d'une impulsion au-delà de la jambe du trade 1";
          else if(S.s2etat == 2) t2 += "impulsion faite · attente d'un repli (au-dessus du stop 1)";
          else if(S.s2etat == 3) t2 += "repli à " + Px(S.s2PL) + " · attente d'une clôture au-delà de " + Px(S.s2SH);
@@ -2213,11 +2223,11 @@ void Tick()
    long ny = NyLocal(now);
    MqlDateTime t; TimeToStruct((datetime)ny, t);
    string jour = StringFormat("%04d-%02d-%02d", t.year, t.mon, t.day);
-   string cle = jour + (ny >= (long)MkTime(t.year, t.mon, t.day, 9, 26) ? "F" : "P");
+   string cle = jour + (now >= SessT(t.year, t.mon, t.day, 9, 26) ? "F" : "P");
    if(cle != g_jour)
      {
       g_jour = cle;
-      long t930 = NyToUtc(t.year, t.mon, t.day, 9, 30);
+      long t930 = SessT(t.year, t.mon, t.day, 9, 30);
       Bar m[];
       int n = LoadM1(t930 - 300 - 40 * 86400, t930 - 301, m);
       BuildCtx(m, n, t.year, t.mon, t.day, G);

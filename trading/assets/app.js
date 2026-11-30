@@ -134,7 +134,7 @@
   const ETAT = {
     avant: ['off', 'Avant l\'ouverture'], pas_de_trade: ['off', 'Pas de trade aujourd\'hui'], judas: ['off', 'Attente du Judas'],
     cassure: ['warn', 'Judas fait · attente de la cassure'], pret: ['live', 'Setup prêt · ordre limite au 50 %'],
-    rempli: ['info', 'Entrée touchée'], ignore: ['off', 'Touché avant 10:00 NY · pas de trade'],
+    rempli: ['info', 'Entrée touchée'], ignore: ['off', 'Touché avant le début des entrées · pas de trade'],
     expire: ['off', 'Pas de remplissage dans la fenêtre'], pas_de_setup: ['off', 'Pas de setup']
   };
   const etatOf = d => ETAT[d.etat] || ['off', d.etat || '—'];
@@ -165,7 +165,7 @@
     if (s.etat === 'impulsion') return 'attente d\'une impulsion au-delà de la jambe du trade 1';
     if (s.etat === 'repli') return 'impulsion faite · attente d\'un repli au-dessus du stop 1';
     if (s.etat === 'cassure') return `repli à <span class="mono">${fmtP(s.pl)}</span> · attente d'une clôture au-delà de <span class="mono">${fmtP(s.sh)}</span>`;
-    if (s.etat === 'pret') return 'prêt · ' + lv + ' · rempli avant 12:00 NY · au remplissage, le stop du trade 1 passe à <span class="mono">' + fmtP(s.sl) + '</span>';
+    if (s.etat === 'pret') return 'prêt · ' + lv + ' · rempli avant la fin de la fenêtre · au remplissage, le stop du trade 1 passe à <span class="mono">' + fmtP(s.sl) + '</span>';
     if (s.etat === 'rempli') return `rempli à ${hmP(s.fill)} · ${lv} · second trade <b class="${cls(num(s.r))}">${fmtR(num(s.r))}</b> · trade 1 avec stop remonté <b class="${cls(num(s.t1))}">${fmtR(num(s.t1))}</b>${s.fini ? '' : ' (en cours)'}`;
     return esc(s.info || 'pas de second trade');
   }
@@ -565,12 +565,12 @@
       <h3>Courbe de la règle en R (${PREF.tp}R)</h3>
       ${equitySvg(stats.slice().sort((x, y) => (y.g.id === '_all') - (x.g.id === '_all')).map(s => ({ pts: s.pts, color: s.g.color, w: s.g.id === '_all' ? 3 : 1.8, op: s.g.id === '_all' ? 0.45 : 1 })))}
       <p class="hint" style="margin-top:0">${stats.map(s => `<span class="dotc" style="background:${s.g.color}"></span>${esc(s.g.name)}`).join(' &nbsp; ')} · axe horizontal : entrées successives de chaque groupe.</p>
-      <p class="hint">« Entrées » = jours où le 50 % a été touché dans la fenêtre d'entrée (10:00–11:00 NY, 12:00 NY pour l'or ; résultat simulé par Desk Key, comme le backtest, que vous ayez pris le trade ou non ; or : trade 1 avec stop remonté + second trade). Les entrées sous feu rouge restent comptées ici (c'est la règle elle-même qu'on surveille) ; « tradé » = sans elles. Bornes « normal » et « alarme » : simulations de 10 000 années à partir du backtest sur 3 ans (1 année sur 10 et 1 sur 100). Un creux ou une série dans la zone normale ne remet pas la règle en cause.</p>`;
+      <p class="hint">« Entrées » = jours où le 50 % a été touché dans la fenêtre d'entrée (10:00–11:00 NY, 12:00 NY pour l'or, une heure plus tôt l'été américain ; résultat simulé par Desk Key, comme le backtest, que vous ayez pris le trade ou non ; or : trade 1 avec stop remonté + second trade). Les entrées sous feu rouge restent comptées ici (c'est la règle elle-même qu'on surveille) ; « tradé » = sans elles. Bornes « normal » et « alarme » : simulations de 10 000 années à partir du backtest sur 3 ans (1 année sur 10 et 1 sur 100). Un creux ou une série dans la zone normale ne remet pas la règle en cause.</p>`;
   }
   $('#sHist').addEventListener('change', e => { PREF.includeHist = e.target.checked; savePref(); renderSuivi(); });
 
   /* ================= Règles ================= */
-  const COMMON = ['Toujours en heure de New York : ouverture 9:30 NY (15:30 Paris, 14:30 pendant les semaines de décalage horaire).',
+  const COMMON = ['Toujours en heure de New York. Les heures ci-dessous sont celles de l\'hiver. Pendant l\'heure d\'été américaine (deuxième dimanche de mars → premier dimanche de novembre), Desk Key 1.14 avance toute la séance d\'une heure, comme le backtest de référence : pré-marché 7:00–8:30, Judas après 8:30, entrées 9:00–10:00 (11:00 pour l\'or), sortie 12:00 NY. En heure de Paris : entrées 16:00–17:00 l\'hiver, 15:00–16:00 l\'été (14:00–15:00 pendant les semaines où New York est déjà ou encore à l\'heure d\'été et pas Paris).',
     'Liquidité : haut et bas du pré-marché (8:00–9:30 NY). Un seul sens par jour, fixé à 9:25 NY par la tendance du profil.',
     'Judas : après 9:30 NY, passage sous le bas (achat) ou au-dessus du haut (vente) du pré-marché.',
     'Cassure M1 : clôture au-delà du dernier sommet (creux) pivot de 2 bougies formé avant l\'extrême du Judas.',

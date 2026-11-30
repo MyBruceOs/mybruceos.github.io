@@ -547,6 +547,24 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quintricies. Ce que faisait l'ancien calcul, et la séance d'été avancée — 30/11/2026
+
+Question de l'utilisateur : pourquoi le SP500 était-il gagnant et régulier dans l'ancien calcul ? Explication en images : https://claude.ai/artifact/URGCWnojZk5gJFAvMy7qum
+
+**Ce que faisait l'ancien calcul.** Bougies d'été notées une heure trop tard : quand il croyait entrer à 10:00 – 11:00, il entrait en vrai à 9:00 – 10:00 (niveau 7:00 – 8:30, Judas après 8:50 au SP500, sortie 12:00). L'hiver, heures justes. Été 2026 : 21 des 22 anciens trades du SP500 sont retrouvés à l'identique (même minute, même résultat) par la règle de l'ouverture recalculée aux bonnes heures ; la règle de 10:00 ne trade que 2 de ces 22 jours.
+
+| SP500, 3 ans, 3R, frais compris | Hiver | Été | Total | 2024 / 2025 / 2026 |
+|---|---|---|---|---|
+| Règle de 10:00 toute l'année | +8,0R (33) | −8,0R (60) | 0,0R | +0,7 / −7,3 / +6,5 |
+| Règle de l'ouverture (9:00) toute l'année | −2,7R (28) | +19,7R (69) | +16,9R | +4,3 / −8,5 / +21,2 |
+| Ancien calcul | +8,0R (33) | +22,6R (70) | +30,6R | +18,4 / −6,8 / +19,0 |
+
+L'ancien calcul prenait la meilleure fenêtre de chaque saison, par accident ; il n'était pas si régulier (2025 négative, 15 mois perdants sur 35). Même mécanisme sur l'US100 (hiver −4,1R, été +47,2R) et l'or (hiver +29,7R, été +71,5R).
+
+**Décision de l'utilisateur : trader comme le backtest de référence.** Desk Key 1.14 avance toute la séance d'une heure pendant l'heure d'été américaine (regles.md, « Séance d'été avancée »). Avec les bougies aux bonnes heures, c'est exactement la séance que testait l'ancien calcul sur les bougies décalées (mêmes bornes de pré-marché, de Judas, d'entrée, de sortie et de clôture journalière ; les bougies H4 de MT5 tombent aux mêmes heures). Les résultats de référence (US100 +43,1R, SP500 +30,6R, or +101,2R, feu rouge, simulateur, plan FTMO) restent donc ceux de la règle tradée. Limite connue : le choix de la saison vient des données elles-mêmes ; aucune raison de marché connue ne l'explique, et chaque hiver ne compte qu'une trentaine de trades par actif. Pour l'US100, la séance de 9:00 toute l'année faisait mieux (+57,9R).
+
+**À la mise en ligne** : si l'historique de la base est corrigé (bougies d'été − 1 h), les moteurs de backtest devront avancer la séance d'été eux aussi (paramètre à ajouter) pour continuer à tester la règle de Desk Key 1.14.
+
 ## 4 quatertricies. Heure d'été : l'historique exporté était décalé d'une heure — 30/11/2026
 
 **Découverte.** Le serveur FTMO est à l'heure de New York + 7 h (UTC+2 en hiver, UTC+3 pendant l'heure d'été américaine, de mi-mars à début novembre). DeskUS_Bridge (1.07 et avant) convertit toutes les bougies exportées avec le décalage **du jour de l'export**. Tout l'historique a été exporté fin novembre, en heure d'hiver : chaque bougie de l'heure d'été porte donc l'heure réelle **+ 1 h**. Desk Key a le même défaut quand il recalcule les jours passés (historique, feu rouge, envoi à l'application) : il applique le décalage du jour à toutes les bougies. Le trading du jour, lui, est juste.
