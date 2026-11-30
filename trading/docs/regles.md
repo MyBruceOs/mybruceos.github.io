@@ -75,6 +75,32 @@ Même mécanique que les indices (section 1 : liquidité du pré-marché 8:00–
 
 À ne pas faire sur l'or : entrer entre 9:30 et 10:00 NY (23 % de gagnants), trader la séance de Londres, sortir à 12:00. Second trade sur l'US100 ou le SP500 : non (trop rare ou neutre, et aggrave le creux).
 
+## 3 ter. PO3 sur le DAX (GER40) et le FTSE (UK100) — candidat, pas encore validé
+
+*Ajouté le 29/11/2026. Testé sur 6 mois seulement (données gratuites Dukascopy, 02/06 – 27/11/2026, 129 séances). **Ne pas le trader en réel avant la confirmation sur 3 ans aux prix FTMO.** Chiffres et variantes : progress.md (indices européens).*
+
+PO3 (« Power of Three ») : accumulation avant l'ouverture, manipulation du mauvais côté, puis départ dans le bon sens. Toutes les heures sont en **heure de Paris** (Paris et Londres changent d'heure le même jour).
+
+| Étape | Règle |
+|---|---|
+| Ouverture de référence | **DAX** : prix d'ouverture de la bougie de **minuit New York** (6:00 Paris, 5:00 pendant les semaines de décalage horaire). **FTSE** : prix d'ouverture de la bougie de **8:00 Paris** (7:00 Londres). |
+| Pré-marché | Haut et bas entre 8:00 et 9:00 Paris. |
+| Sens du jour | **DAX : H4 et Daily d'accord** (mêmes définitions que le SP500), lus avant 9:00 Paris ; sinon, pas de trade. **FTSE : aucun filtre**, achat ou vente selon la manipulation. |
+| Manipulation | Achat : depuis 8:00 Paris, le prix passe **sous l'ouverture de référence** et, après 9:00, **sous le bas du pré-marché**. Vente : au-dessus de l'ouverture et du haut du pré-marché. |
+| Déclencheur | Entre **9:00 et 11:00 Paris**, une bougie **M1 clôture de nouveau au-dessus de l'ouverture de référence** (achat) en la traversant : la clôture précédente était en dessous, ou la bougie elle-même est passée en dessous. Inverse pour une vente. |
+| Entrée | Au marché, à la clôture de cette bougie. Seulement le premier signal du jour. |
+| Stop | Au-delà de l'extrême de la manipulation (plus bas depuis 8:00 pour un achat), marge de **0,015 % du prix** (environ 4 points sur le DAX, 1,5 point sur le FTSE). Stop plus court que 3 fois le spread : on ignore ce signal et on attend le suivant. |
+| Objectif | **2R**. |
+| Sortie | TP, SL ou **14:30 Paris**. |
+| Fréquence | Un trade par indice et par jour au maximum. |
+| Résultats sur 6 mois (2R, spread compté) | **DAX** : 27 trades (4 à 5 par mois), 74 % atteignent 1R, 52 % au TP, +22,3 R, pire creux −2,1 R, aucun mois négatif. **FTSE** : 80 trades (environ 13 par mois), 51 % atteignent 1R, 33 % au TP, +30,1 R, pire creux −4,9 R, 6 mois positifs sur 6. Les deux ensemble : +50,4 R, pire creux −4,7 R, résultats non corrélés. |
+
+Avant de s'en servir :
+1. **Confirmer sur 3 ans aux prix FTMO** : le Bridge exporte GER40.cash et UK100.cash (1100 jours en M1), puis on rejoue exactement ces règles avec les vrais spreads.
+2. Si c'est confirmé : un **profil PO3 par actif dans Desk Key** (un actif = un profil = un graphique), alertes Telegram, mode auto désactivé par défaut, journal dans l'application.
+
+À ne pas faire : notre règle Judas + cassure sur le DAX (elle perd sur 6 mois : −2,7 R, pire creux −21 R) ; le PO3 DAX sans filtre de tendance (il perd) ; le PO3 sur l'US100, le SP500 ou l'or (il ne fait pas mieux que nos règles).
+
 ## 4. Ce qu'il faut attendre (simulations)
 
 > **Configuration retenue le 27/11/2026 (3 ans, backtests.md 4 terdecies)** : US100 et SP500 avec **feu rouge** (pas de trade sur un indice quand la somme de ses 10 derniers setups est négative ; la règle continue d'être suivie, retour automatique au vert), or avec second trade et **sans** feu rouge. Résultat 2024 / 2025 / 2026 : +69,7 / +41,9 / +99,7 R, pire creux −13,6 R, 29 mois positifs sur 36. **Risque : 0,5 % par trade** (5 % de risque de toucher −10 % dans l'année ; pire creux réel −7,4 %) ; 0,33 % pour une sécurité maximale.
@@ -110,6 +136,8 @@ Avec l'or en plus (les 3 actifs sur le même compte, si l'or est validé) :
 Fichier : `trading/mt5/DeskUS_Key.mq5`.
 
 ### Installation
+Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
+
 1. MT5 → **Fichier → Ouvrir le dossier des données** → `MQL5/Experts`. Copier `DeskUS_Key.mq5`, puis l'ouvrir avec MetaEditor et cliquer sur **Compiler**.
 2. Ouvrir **un graphique M1 de US100.cash** et **un graphique M1 de US500.cash** (deux graphiques séparés).
 3. Glisser Desk Key sur chaque graphique. Le profil se choisit tout seul d'après le symbole. Il refuse de démarrer si le profil ne correspond pas au symbole.
@@ -209,6 +237,7 @@ Le bouton **TESTER LES NOTIFS** du panneau envoie un message de test sur tous le
 ### Envoi vers l'application
 - Desk Key envoie chaque setup (pré-marché, Judas, cassure, entrée, SL, TP 2R / 2,5R / 3R, lot, état, résultat simulé) à l'application Desk US : le jour même en direct, les jours de la période au démarrage, et toute la période à chaque changement avec le bouton PÉRIODE (envoi par paquets de 25 jours). Le Journal de l'application peut ainsi remonter jusqu'à un an.
 - La clé est reprise automatiquement du robot **DeskUS_Bridge 1.05** (fichier commun `DeskUS\cle.txt`) ; sinon, la coller dans le réglage « Clé Desk US » de Desk Key.
+- **DeskUS_Bridge 1.07** : envoie le numéro du compte MT5 ; l'application ne compte que les trades du compte connecté (un nouveau challenge ne se mélange pas à l'ancien compte). Il exporte d'abord les symboles d'export seul (par défaut `GER40.cash,UK100.cash`, 1100 jours), et ne réexporte les symboles suivis que si « Exporter aussi les symboles suivis » est activé.
 - Les trades pris avec Desk Key sont reliés à leur setup dans le journal (résultat réel à côté du résultat de la règle).
 
 ## 7. L'application Desk US
@@ -229,7 +258,7 @@ Le bouton **TESTER LES NOTIFS** du panneau envoie un message de test sur tous le
   - *Challenge FTMO* : budget, taille et nombre de comptes au départ (en même temps ou l'un après l'autre), rachat après un échec, réinvestissement des versements jusqu'au plafond FTMO, risque en challenge (et pour le 2e compte), risque en financé, coussin, versements tous les 14 jours ou tous les mois, part versée, taux €/$, pertes plus grosses qu'en backtest, attentes FTMO. Résultat : gain encaissé net (moyenne, médiane, 1 parcours sur 10), part des parcours sans aucun versement, premier versement, mois sans versement, comptes financés perdus et temps pour revenir au financé, réussite du challenge ; courbes mois par mois ; comparaison de 11 stratégies en un clic ; tableau de réussite du challenge selon le risque. Tous les comptes d'un parcours prennent les mêmes trades le même jour.
   - *Compte propre* : capital, risque par trade (sur le solde ou sur le capital de départ), retrait mensuel des gains : gain, pire baisse, part des parcours perdants.
   - *Plan d'évolution FTMO* (réglage, activé par défaut) : tous les 4 mois, si le compte a gagné au moins 10 % et fait au moins 2 versements, +25 % du capital de départ et part de 90 %, jusqu'à 2 M$ (▲ sur la frise du rejeu). *Statut Prime / Supreme* (réglage, désactivé par défaut) : plafond 600 k$ puis 1 M$, comptes de 100k supplémentaires, un challenge offert (Prime), plus de perte du jour sur les comptes financés (Supreme) ; repères PRIME et SUPREME sur la frise (backtests.md 4 sexvicies).
-  - *Compte de secours* (réglage « Compte de secours ») : le dernier compte (le 50k) ou un 100k reste financé mais au repos tant qu'un autre compte financé trade, et prend le relais quand tous les autres ont sauté (backtests.md 4 quatervicies). Sur la frise du rejeu : ⛑ et vert foncé quand il est au repos.
+  - *Compte de secours* (réglage « Compte de secours ») : un compte financé reste au repos tant qu'un autre compte financé trade, et prend le relais quand tous les autres ont sauté. Trois choix : **rotation** (dès qu'il y a au moins deux comptes financés, le dernier financé reste au repos), le 50k toujours le même, ou un 100k toujours le même (backtests.md 4 quatervicies et 4 septvicies). Sur la frise du rejeu : vert foncé quand un compte est au repos (⛑ pour un secours fixe).
   - *Rejouer l'histoire* (poste de pilotage) : départ à un vrai mois (ou au hasard), durée 12 / 24 / 36 mois ; au-delà de novembre 2026, retour en janvier 2024 (↺ dans la période). Curseurs en direct (caisse challenges, partage compte propre / toi, objectif du compte propre, risque et retraits du compte propre) avec l'écart par rapport au réglage précédent sur les chiffres clés. « Où va l'argent » : ce que FTMO a versé (challenges achetés, caisse, compte propre, pour toi) et ce qu'est devenu le compte propre (gardé, retiré). « Les caisses » : jauges de la caisse challenges, du compte propre et de ce qui est pour toi, à n'importe quel mois (curseur de temps), et dates clés (compte financé, premier versement, caisse pleine, début et objectif du compte propre, premier euro pour toi). Frise : comptes (challenge, financé, versements, ✕, secours au repos), barres « où va l'argent chaque mois », courbes des trois caisses avec leur objectif. Tableau mois par mois.
 - **Or dans l'application** : carte du jour avec l'étape du second trade ; journal : résultat de la règle = trade 1 avec stop remonté + second trade (mention « 2 trades »), détail des deux trades réels.
 

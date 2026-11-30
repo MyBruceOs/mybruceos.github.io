@@ -5,7 +5,7 @@
 //|  Le robot ne passe AUCUN ordre : il lit et il envoie, c'est tout.|
 //+------------------------------------------------------------------+
 #property copyright   "Desk US"
-#property version     "1.06"
+#property version     "1.07"
 #property description "Pont MT5 -> Desk US. Lecture seule : aucun ordre n'est passé."
 
 //--- paramètres (onglet « Entrées »)
@@ -17,13 +17,14 @@ input int    InpDays     = 60;                       // Trades clôturés envoy�
 input string InpUrl      = "https://xakrdapoxthvvqpyjuji.supabase.co/rest/v1/rpc/desk_push"; // Adresse du service
 input string InpApiKey   = "sb_publishable_Hzn2bTrae-TflG_HCzLVWg_QYF4l0ec";                 // Clé publique du service
 input bool   InpHistExport  = true;   // Exporter l'historique (une seule fois) pour les backtests
-input int    InpHistDaysM1  = 365;    // Profondeur de l'export M1 (jours)
-input string InpHistExtra   = "US30.cash,XAUUSD"; // Symboles à exporter seulement pour les backtests (pas suivis en direct)
+input int    InpHistDaysM1  = 1100;   // Profondeur de l'export M1 (jours)
+input string InpHistExtra   = "GER40.cash,UK100.cash"; // Symboles à exporter seulement pour les backtests (pas suivis en direct), exportés en premier
+input bool   InpHistSuivis  = false;  // Exporter aussi les symboles suivis (US100 et SP500 sont déjà exportés sur 3 ans)
 input int    InpHistDaysM5  = 1095;   // Profondeur de l'export M5 (jours)
 input bool   InpHistRestart = false;  // Recommencer l'export depuis le début
 input string InpHistUrl     = "https://xakrdapoxthvvqpyjuji.supabase.co/rest/v1/rpc/desk_hist_push"; // Adresse de l'export
 
-#define EA_VERSION "1.06"
+#define EA_VERSION "1.07"
 
 string   g_syms[];
 string   g_hsyms[];   // symboles exportés (suivis + export seul)
@@ -141,6 +142,7 @@ string AccountJson()
    string s = "{";
    s += "\"cur\":" + Q(AccountInfoString(ACCOUNT_CURRENCY));
    s += ",\"server\":" + Q(AccountInfoString(ACCOUNT_SERVER));
+   s += ",\"login\":" + I(AccountInfoInteger(ACCOUNT_LOGIN));   // l'application ne montre que les trades de ce compte
    s += ",\"bal\":" + N(bal, 2);
    s += ",\"eq\":" + N(eq, 2);
    s += ",\"pl\":" + N(AccountInfoDouble(ACCOUNT_PROFIT), 2);
@@ -359,6 +361,7 @@ string TradesJson()
       a[idx].swap   += HistoryDealGetDouble(tk, DEAL_SWAP);
       a[idx].fee    += HistoryDealGetDouble(tk, DEAL_FEE);
      }
+   string acc = I(AccountInfoInteger(ACCOUNT_LOGIN));
    string s = "[";
    int n = 0;
    for(int j = 0; j < ArraySize(a); j++)
@@ -386,6 +389,7 @@ string TradesJson()
       s += ",\"sw\":" + N(a[j].swap, 2);
       s += ",\"fee\":" + N(a[j].fee, 2);
       s += ",\"net\":" + N(a[j].profit + a[j].comm + a[j].swap + a[j].fee, 2);
+      s += ",\"acc\":" + acc;
       s += "}";
      }
    s += "]";
@@ -607,8 +611,9 @@ int OnInit()
    ArrayCopy(g_qsyms, g_syms);
    // nouvel export à chaque démarrage : un symbole ajouté à la liste est exporté
    // (les séries déjà finies sont sautées tout de suite grâce aux variables globales du terminal)
+   // ordre : les symboles d'export seul d'abord (validation d'un nouvel actif), puis les symboles suivis si demandé
    g_histDone = false; g_histFail = 0; g_histSent = 0;
-   ArrayCopy(g_hsyms, g_syms);
+   ArrayResize(g_hsyms, 0);
    string xparts[];
    int xn = StringSplit(InpHistExtra, ',', xparts);
    for(int i = 0; i < xn; i++)
@@ -625,6 +630,16 @@ int OnInit()
       ArrayResize(g_hsyms, k + 1);
       g_hsyms[k] = s;
      }
+   if(InpHistSuivis)
+      for(int i = 0; i < ArraySize(g_syms); i++)
+        {
+         bool deja = false;
+         for(int j = 0; j < ArraySize(g_hsyms); j++) if(g_hsyms[j] == g_syms[i]) deja = true;
+         if(deja) continue;
+         int k = ArraySize(g_hsyms);
+         ArrayResize(g_hsyms, k + 1);
+         g_hsyms[k] = g_syms[i];
+        }
    string mparts[];
    int mn = StringSplit(InpMacro, ',', mparts);
    for(int i = 0; i < mn; i++)

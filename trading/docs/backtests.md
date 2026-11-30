@@ -547,6 +547,201 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 tretricies. Le FTSE (PO3) en 5e actif, après le DAX — 30/11/2026
+
+Question de l'utilisateur. FTSE : PO3 « ouverture 8:00 Paris, sans filtre, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 80 trades sur 6 mois (02/06 – 27/11/2026), +30,1 R, les 6 mois positifs ; stop médian 25 points ; avec 3 points de spread et de glissement au lieu de 1 : +22,4 R. Même méthode que la section 4 duotricies ; le DAX et le FTSE sont tirés **ensemble** (même date) pour garder leur lien. Corrélations quotidiennes sur 6 mois : FTSE / US 0,14, FTSE / DAX 0,10. Risque de 1,5 % par trade partout.
+
+Le FTSE trade le même créneau que le DAX (9:00 – 11:00 Paris) et souvent (environ 13 trades par mois, 6 séances sur 10) : il y a au moins une perte le matin une séance sur trois, et les deux perdent le même matin environ 1 fois sur 25. Sans règle, la pire journée atteint −6,5 % et 4 % des challenges échouent par la perte du jour. **Règle du matin** testée : après une perte le matin, les trades US du jour à 1 % ; après deux pertes (DAX et FTSE), on coupe la journée.
+
+| 3 ans, parcours au hasard | 3 actifs | + DAX | + DAX + FTSE, sans règle | + DAX + FTSE, règle du matin |
+|---|---|---|---|---|
+| Les 2 phases réussies | 77 % | 91 % | 85 % | 90 % |
+| … en 1 mois / en 2 mois | 6 % / 43 % | 20 % / 67 % | 47 % / 81 % | 45 % / 84 % |
+| Durée médiane des 2 phases | 39 séances | 29 | 20 | 22 |
+| Échec par la perte du jour | 0 % | 0 % | 4 % | 0 % |
+| Pire journée | −3,3 % | −4,9 % | −6,5 % | −4,0 % |
+| Plan, gain net à 12 mois (médiane) | 106 k€ | 329 k€ | 574 k€ | 601 k€ |
+| Plan, gain net à 24 mois (médiane) | 495 k€ | 1 174 k€ | 1 692 k€ | 1 914 k€ |
+
+| Si l'avantage européen ne tient pas | + DAX | + DAX + FTSE, règle du matin |
+|---|---|---|
+| À moitié : 2 phases réussies, en 1 mois | 85 %, 13 % | 84 %, 28 % |
+| À moitié : plan à 12 / 24 mois | 217 k€ / 839 k€ | 334 k€ / 1 138 k€ |
+| Sans avantage : 2 phases réussies | 75 % | 65 % |
+| Sans avantage : plan à 12 / 24 mois | 108 k€ / 495 k€ | 77 k€ / 361 k€ |
+
+- **Le FTSE accélère surtout les challenges** : réussis en un mois 45 % du temps au lieu de 20 %, durée médiane 22 séances au lieu de 29, pour la même réussite (90 % contre 91 %) ; le plan gagne encore environ 80 % à 12 mois.
+- **La règle du matin est indispensable** avec le FTSE. Couper dès la première perte du matin donne 92 % de réussite mais supprime les trades US une séance sur trois (plan 551 k€ au lieu de 601 k€, et bien pire si l'avantage européen ne tient pas) ; ne couper qu'après deux pertes laisse une pire journée de −5,1 %.
+- **C'est un pari plus gros que le DAX** : s'il n'a pas d'avantage, le FTSE coûte 10 points de réussite (65 % au lieu de 75 %) parce qu'il trade beaucoup. Son résultat sur 6 mois est plus régulier que celui du DAX (80 trades, aucun mois négatif), mais il doit passer la même confirmation sur 3 ans aux prix FTMO.
+- En pratique : deux graphiques à suivre en même temps le matin (DAX et FTSE), puis la séance US.
+
+## 4 duotricies. Le DAX (PO3) en 4e actif : challenges plus vite, plus rentable ? — 30/11/2026
+
+Question de l'utilisateur. DAX : PO3 « minuit New York, H4 et Daily d'accord, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 27 trades sur 6 mois de données Dukascopy (02/06 – 27/11/2026), +22,3 R. Même risque que les autres actifs : 1,5 % par trade, en challenge comme en financé. Le DAX trade le matin (9:00 – 11:00 Paris), avant les actifs US.
+
+Méthode :
+- **A, 6 mois réels communs** (02/06 – 25/11/2026, 127 séances), un départ de challenge à chaque séance.
+- **B, 3 ans** : séances US réelles (2024 – 2026) et, pour chaque séance, un jour DAX tiré au hasard parmi ses 129 séances (avec ou sans trade), 20 tirages. La corrélation quotidienne DAX / US mesurée sur les 6 mois est de −0,11 : on suppose les deux indépendants. Parcours faits de mois réels tirés au hasard, comme dans le simulateur. Avantage du DAX : tel que testé, réduit de moitié, ou nul (gains réduits, pertes inchangées).
+- **Plan** : réglages « Ma stratégie » de l'application (1 200 €, challenge 50k à 1,5 %, financé 1,5 %, rachats 100k jusqu'à 400 k$, coussin 5 %, plan d'évolution FTMO), 1 000 parcours × 10 tirages.
+
+| 6 mois réels (A) | 3 actifs | 4 actifs (+ DAX) |
+|---|---|---|
+| Total | +52,6 R (+79 %) | +73,1 R (+110 %) |
+| Les 2 phases réussies en 1 mois / en 2 mois | 9 % / 72 % | 31 % / 99 % |
+| Durée médiane des 2 phases | 34 séances | 25 séances |
+
+| 3 ans, parcours au hasard (B) | 3 actifs | + DAX comme testé | + DAX à moitié | + DAX sans avantage |
+|---|---|---|---|---|
+| Phase 1 réussie | 90 % | 96 % | 94 % | 88 % |
+| Les 2 phases réussies | 77 % | 91 % | 85 % | 75 % |
+| … en 1 mois / en 2 mois | 6 % / 43 % | 20 % / 67 % | 13 % / 56 % | 8 % / 45 % |
+| Durée médiane des 2 phases | 39 séances | 29 | 34 | 37 |
+| Les 2 phases, départs aux vraies dates | 64 % | 89 % | 81 % | 64 % |
+| Échec par la perte du jour | 0 % | 0 % | 0 % | 0 % |
+| Plan, gain net à 12 mois (médiane) | 106 k€ | 329 k€ | 217 k€ | 108 k€ |
+| … 1 parcours sur 10 en dessous de | 0 k€ | 146 k€ | 51 k€ | −1 k€ |
+| Plan, gain net à 24 mois (médiane) | 495 k€ | 1 174 k€ | 839 k€ | 495 k€ |
+| Premier versement (médiane) | mois 4 | mois 3 | mois 3 | mois 4 |
+
+- **Oui, si le DAX garde au moins la moitié de son avantage** : environ 8 points de réussite en plus sur les 2 phases, un mois de moins pour les valider, et un gain du plan à 12 mois multiplié par 2. Le DAX ajoute environ 3,7 R par mois (tel que testé) aux 5,4 R par mois des 3 actifs US sur 3 ans, sans être lié à eux ; un challenge validé plus tôt fait aussi grossir plus vite les comptes et le plan d'évolution.
+- **S'il n'a pas d'avantage**, il ne rapporte rien et coûte un peu (75 % de réussite au lieu de 77 % ; 71 % avec la variante « H4 seul », qui trade plus). Le vrai risque est donc que les 6 mois testés ne se répètent pas : l'essentiel des gains vient de septembre à novembre 2026. D'où la confirmation sur 3 ans aux prix FTMO avant de l'ajouter.
+- **Perte du jour** : aucun échec. La pire journée US sur 3 ans est −2,21 R ; avec une perte du DAX le matin (−1,09 R au pire), on arriverait à −3,3 R, soit −4,95 % à 1,5 % par trade : juste sous la limite de 5 %.
+- Variante « H4 seul » (38 trades) : 86 % / 80 % / 71 % de réussite des 2 phases (DAX comme testé / à moitié / sans avantage).
+- En pratique : une séance de plus à suivre, le matin (9:00 – 11:00 Paris), pour 4 à 5 trades par mois.
+- **Couper la journée après une perte du DAX le matin** (idée de l'utilisateur, 30/11) : ne change presque rien au résultat, car le DAX ne perd qu'environ 1 séance sur 16 et ces jours-là ont rarement un trade US (1 fois sur 8 pertes en 6 mois réels : le 02/11, −1,33 R évité). DAX comme testé : 2 phases réussies 92 % au lieu de 91 %, gain du financé sur 12 mois −2 % ; avec 1 % au lieu de 1,5 % sur les trades US après une perte DAX : 92 %, gain inchangé, un peu moins de comptes perdus. Intérêt principal : la pire journée reste loin des 5 % (−1,65 % si on coupe, environ −3,9 % à 1 %).
+
+## 4 untricies. Combien d'actifs trader ? Et lesquels tester ensuite — 29/11/2026
+
+Données disponibles : M1 et M5 sur 3 ans pour US100, SP500, US30 et or seulement (les sources publiques ne sont pas joignables depuis l'environnement de calcul). Méthode : challenge (une tentative, 4 000 parcours au hasard, garde-fou du jour à 4,8 %) et compte financé 100k sur 12 mois (versements FTMO, part 80 %), avec les actifs réels, puis en ajoutant aux trois actifs actuels des **actifs fictifs indépendants** : un de nos actifs décalé dans le temps (mêmes trades, d'autres jours ; corrélation mensuelle avec l'original ≈ 0,1), aussi bon que les nôtres ou deux fois moins bon.
+
+| Actifs | Trades / an | Challenge à 1,5 % : réussi en 2 mois | Meilleur risque avec 90 / 90 / 80 % : réussi en 2 mois | Financé : versé en 12 mois (au plus 20 % de comptes perdus) |
+|---|---|---|---|---|
+| Or seul | 79 | 12 % | 7 % (1,25 %) | 27 % du compte |
+| US100 + SP500 | 74 | 13 % | 6 % (1 %) | 17 % |
+| **US100 + SP500 + or (actuel)** | 153 | 43 % | 34 % (1,25 %) | 36 % |
+| + US30 (réel) | 199 | 50 % | 30 % (1 %) | 28 % |
+| 4 actifs (le 4e aussi bon, indépendant) | 231 | 59 % | 45 % (1 %) | 57 % |
+| 5 actifs | 279 | 64 % | 62 % (1,25 %) | 66 % |
+| 6 actifs | 305 | 71 % | 68 % (1,25 %) | 72 % |
+| 8 actifs | 431 | 76 % | 78 % (1 %) | 101 % |
+| 4 · 5 · 6 · 8 actifs, ajoutés deux fois moins bons | | 54 · 56 · 59 · 67 % | 39 · 47 · 47 · 42 % | 46 · 51 · 37 · 46 % |
+
+- **Le plus gros gain vient du mélange** : un ou deux actifs seuls réussissent le challenge en 2 mois une fois sur huit ; les trois ensemble, plus d'une fois sur trois. Leurs résultats bougent peu ensemble (corrélation mensuelle : US100–SP500 0,47, or–indices −0,1, US30–autres 0,1 à 0,2).
+- **L'US30 n'aide pas** : il ajoute des trades mais rapporte peu (0,15 R par trade après frais, contre 0,37 à 0,44 pour les autres ; pire baisse −11 R) et prend une part de la perte du jour. Il reste rejeté.
+- **Au-delà de 5 actifs, le gain s'aplatit**, et dès 5 si les actifs ajoutés sont moins bons. La limite vient de la perte du jour FTMO (5 %) : tous les trades tombent entre 10:00 et 11:00 NY ; à 1,5 %, trois pertes pleines remplissent la journée, et les trades suivants doivent être réduits ou sautés. Avec 8 actifs, jusqu'à 6 trades le même jour.
+- **Nombre idéal : 4 à 5 actifs**, si chaque nouvel actif tient la méthode « une moitié, puis l'autre » sur 3 ans et bouge peu avec les autres. En exécution manuelle (touche K), 5 graphiques à surveiller dans la même heure est déjà beaucoup.
+
+**Candidats à exporter puis tester** (noms probables chez FTMO, à vérifier dans l'Observation du marché de MT5) : `US2000.cash` (Russell 2000, même ouverture que les indices US), `XAGUSD` (argent, proche de l'or), `USOIL.cash` (pétrole, séance de New York), `EURUSD`, `GBPUSD`, `USDJPY` (annonces de 8:30 et clôture de Londres pendant la fenêtre), `BTCUSD` (actif à l'ouverture US, spread élevé), `GER40.cash` ou `EU50.cash` avec une version « ouverture de Francfort » (9:00 Paris, autre moment de la journée, demanderait des règles à part). Exclus : les indices asiatiques (la nuit à Paris).
+
+Pour exporter, sans recompiler : propriétés du robot DeskUS_Bridge (F7), `InpHistExtra` = la liste des symboles séparés par des virgules (ceux qui n'existent pas sont ignorés), `InpHistDaysM1` = 1100 pour 3 ans, puis OK. L'export se fait en arrière-plan ; les séries déjà envoyées sont sautées.
+
+## 4 tricies. Viser 1 M€ « sur le papier » en 24 mois (retraits + compte propre), budget 1 200 € — 29/11/2026
+
+Objectif de l'utilisateur : en 24 mois, tout ce qu'il a retiré plus le solde du compte propre ≥ 1 M€. Méthode : 3 840 plans rejoués sur les 35 vrais départs (risques par actif et par phase, rachats 100k ou 200k, plafond 400 k$ ou Prime / Supreme, rotation, caisse 5 ou 10 k€, part et plafond du compte propre, risque du compte propre 1 / 1,5 / 2 %, retraits du compte propre 0 ou 50 %), puis les meilleurs sur 1 000 parcours au hasard, avec un avantage réduit de moitié, et sur les mois de chaque moitié des données.
+
+**Ce qui fait le million** : laisser grossir le compte propre. Au-delà d'une caisse challenges de 10 000 €, 90 % de l'argent part sur le compte propre, sans plafond ; le compte propre trade à 2 % du solde et on n'en retire rien pendant 24 mois. Ensuite : Prime / Supreme (plafonds 600 k$ puis 1 M$) et les rachats en 100k. La rotation coûte du total : on la retire.
+
+| | Plan million (financé 1,5 %, propre 2 %) | Variante max (financé 2,15 %, rachats agressifs) | Variante prudente (propre 1 %) |
+|---|---|---|---|
+| ≥ 1 M€ en 24 mois, vrais départs | **20 / 35** | 23 / 35 | 17 / 35 |
+| ≥ 1 M€, au hasard | **48 %** | 53 % | 36 % |
+| ≥ 500 k€, au hasard | 72 % | 72 % | 64 % |
+| Médiane à 24 mois · 1 sur 4 sous | 951 k€ · 433 k€ | 1 061 k€ · 434 k€ | 716 k€ · 358 k€ |
+| Au 12e mois (médiane) | 123 k€ | 144 k€ | 116 k€ |
+| ≥ 1 M€ avec un avantage réduit de moitié | 3 % | 4 % | 2 % |
+| ≥ 1 M€, mois de janv. 2024 – mai 2025 · de juin 2025 – nov. 2026 | 8 % · 97 % | 9 % · 97 % | 5 % · 91 % |
+| Pire baisse du compte propre (médiane · 1 sur 10) | −20 % · −29 % | −20 % · −30 % | −10 % · −16 % |
+| Comptes financés perdus · machine arrêtée | 59 % · 10 % | 77 % · 18 % | 59 % · 10 % |
+
+- Sur les vrais départs, le million est surtout le compte propre (médiane : environ 1,1 M€ sur le compte propre et 80 k€ retirés).
+- Sans Prime / Supreme : 45 % au hasard (financé 2,15 %, caisse 5 000 €).
+- La variante max demande un garde-fou du jour dans Desk Key (pire journée possible à 7,9 % sur un compte financé à 2,15 %). Le plan million à 1,5 % reste avec la règle « plus de trade si la journée est déjà à −3 % ».
+- À vérifier : les conditions Prime / Supreme chez FTMO (sources tierces) ; l'effet de levier maximum du courtier pour le compte propre (en Europe, souvent 1:20 sur les indices), qui peut limiter les lots quand le compte devient gros et le stop serré ; les impôts sur les gains.
+
+## 4 novemvicies. Un risque par actif et par phase, et d'autres leviers — 28/11/2026
+
+Question de l'utilisateur : la faiblesse vient-elle de 2025 ? Peut-on être agressif seulement sur l'or, ou utiliser d'autres leviers ? Méthode : moteur du simulateur avec un risque séparé pour l'US100, le SP500 et l'or, et pour la phase 1, la phase 2, le compte financé et le compte propre (mêmes trades, mêmes frais). Chaque plan est rejoué sur les 35 vrais départs, sur 1 000 parcours au hasard, avec un avantage réduit de moitié, puis sur des parcours faits seulement des mois de janvier 2024 à mai 2025, et seulement de juin 2025 à novembre 2026 (contrôle « une moitié, puis l'autre »).
+
+**Résultats par actif (R nets de frais, janvier 2024 – novembre 2026)**
+
+| | US100 | SP500 | Or |
+|---|---|---|---|
+| Total · par trade | 52 R · 0,37 | 35 R · 0,44 | 101 R · 0,43 |
+| Mois positifs / négatifs | 17 / 12 | 18 / 9 | 23 / 10 |
+| Pire baisse | −10,5 R | −5,6 R | **−17 R** |
+| Janv. 2024 – mai 2025 | +32 R | +14 R | +11 R |
+| Juin 2025 – nov. 2026 | +20 R | +21 R | +90 R |
+
+- **La période faible va de septembre 2024 à juin 2025** : +3 R en 10 mois pour les trois actifs ensemble (l'or −13 R, les indices +16 R, avec un seul bon mois, décembre 2024). Les départs de juin 2024 à janvier 2025 tombent dedans juste au moment des premiers comptes financés.
+- La première moitié des données (janvier 2024 – mai 2025, 3,4 R par mois) ressemble au scénario « avantage réduit de moitié » ; la seconde (7,3 R par mois) au double. Avec la stratégie actuelle, les critères de l'utilisateur sont remplis la 1re année dans 8 % des parcours faits des mois de la première moitié et dans 90 % avec ceux de la seconde. Aucun réglage de risque ne change beaucoup ce premier chiffre (au mieux 13 %).
+- **L'or n'est pas le plus régulier sur 3 ans** : c'est lui qui a la pire baisse (−17 R, de septembre 2024 à juin 2025), et il a peu rapporté jusqu'à mi-2025. Sa très bonne série vient de la seconde moitié. Sa vraie qualité : il ne bouge pas avec les indices (corrélation mensuelle −0,08 ; US100 et SP500 : 0,47). Les actifs se compensent.
+
+**Challenge (une tentative, parcours au hasard ; garde-fou du jour à 4,8 % quand la pire journée possible dépasse 5 %)**
+
+| Risque phase 1 (phase 2) | Les 2 phases | En 2 mois | Médiane | Rejeu réel |
+|---|---|---|---|---|
+| 1,5 % partout (actuel) | 78 % | 43 % | 39 séances | 64 % |
+| Or seul 3 % (2,25 %) | 60 % | 23 % | 49 séances | 47 % |
+| Or 2,5 %, indices 0,5 % (× 0,75) | 73 % | 30 % | 46 séances | 52 % |
+| Or 1,5 %, indices 1 % | 83 % | 34 % | 47 séances | 72 % |
+| Or 1 %, indices 1,5 % (× 0,75) | 86 % | 28 % | 53 séances | 83 % |
+| Agressif 2 % partout (1,5 %) | 67 % | 51 % | 30 séances | 56 % |
+
+- **Agressif seulement sur l'or : moins bon.** Sans les indices, il y a deux fois moins de jours de trade et l'or seul a les plus longues séries de pertes : moins de réussite et pas plus vite.
+- Le plus rapide est d'être agressif sur tout (2 % en phase 1, 1,5 % en phase 2), au prix de plus d'échecs : intéressant pour les challenges rachetés avec la caisse, pas pour le premier.
+- **Pire journée possible** (les trois actifs perdent le même jour, l'or avec ses deux trades : 1,05 R + 1,05 R + 1,58 R) : 5,5 % à 1,5 % partout, au-dessus de la perte du jour FTMO. Jamais arrivé en 3 ans (pire journée −2,21 R), mais possible. Desk Key n'a qu'un avertissement : un **garde-fou du jour** (réduire le lot d'un trade si les pertes possibles de la journée dépasseraient 4,8 %) serait nécessaire pour tout risque plus haut.
+
+**Plan complet (critères de l'utilisateur : premier revenu, jamais plus de 2 mois sans revenu, compte propre à 30 k€, 50 k€ dans l'année ; 1 × 50k, rotation, coussin 0 %, caisse 5 000 €, 70 % vers le compte propre jusqu'à 30 k€)**
+
+| | Actuel (1,5 % partout, rachats 50k) | Proposé (financé : or 1 %, indices 1,5 %, rachats 100k, rachats en challenge agressif) | Proposé + feu rouge or (piste) |
+|---|---|---|---|
+| Vrais départs, 1re · 2e année | 22 · 31 sur 35 | 21 · **34** sur 35 | 20 · 29 sur 35 |
+| Au hasard, 1re · 2e année | 42 % · 65 % | 41 % · 71 % | 45 % · **79 %** |
+| Avantage réduit de moitié | 7 % · 31 % | 8 % · 37 % | 9 % · 49 % |
+| Mois de janv. 2024 – mai 2025 seulement | 8 % · 21 % | 10 % · 29 % | 13 % · 40 % |
+| Pour toi la 1re année (médiane au hasard) | 69 k€ | 55 k€ | 59 k€ |
+| Comptes financés perdus | 62 % | 51 % | 44 % |
+| Machine arrêtée faute de caisse (avantage réduit de moitié) | 30 % | 27 % | 14 % |
+
+- **Financé à 1 % sur l'or et 1,5 % sur les indices** : moins de comptes perdus (l'or a les plus grosses baisses), années suivantes plus sûres, pire journée possible à 4,7 % (sous les 5 % sans garde-fou). Un peu moins d'argent la 1re année.
+- **Challenges rachetés en agressif** (le premier reste à 1,5 %) : petit gain, à condition d'avoir le garde-fou du jour.
+- **Feu rouge sur l'or** (ne pas trader l'or quand ses 10 derniers trades, suivis à blanc, font moins de 0 R) : même gain total, pire baisse de l'or de −17 R à −6 R, meilleurs résultats au hasard. Mais sur le vrai historique, il crée plus souvent 3 mois sans revenu, et le résultat change selon le réglage (8 ou 15 trades, seuil −1 ou +1) : piste à suivre à blanc, pas une règle.
+- Rejetés : pause des rachats après un mois négatif (aucun gain), plus de risque sur l'or en financé (plus de comptes perdus), or seul agressif en challenge.
+
+## 4 octovicies. Meilleure configuration pour les critères de l'utilisateur, budget 1 200 € — 28/11/2026
+
+Critères de l'utilisateur : versements réguliers quelle que soit la période (plus longue période sans revenu de 2 mois au plus après le premier revenu), compte propre rempli jusqu'à 30 k€, au moins 50 k€ pour lui sur un an. Méthode : 1 152 configurations (départ 1 × 50k, 1 × 100k ou 2 × 50k ; challenge 1,5 / 1,8 / 2,2 % ; financé 1 / 1,5 / 2 / 2,15 % ; rachats en 50k ou 100k ; rotation ou non ; coussin 0 ou 5 % ; caisse 5 000 ou 10 000 € ; 30 ou 70 % de l'excédent vers le compte propre jusqu'à 30 k€, puis tout pour l'utilisateur ; compte propre à 1 %, retraits de 50 % des gains), plan d'évolution, versements FTMO, sans Prime. Chaque configuration est rejouée sur les 35 vrais mois de départ (fenêtres de 24 mois, retour en janvier 2024 après novembre 2026), puis la meilleure est vérifiée sur 2 000 parcours tirés au hasard.
+
+**Meilleure configuration** : 1 challenge 50k à 1,5 % (le reste du budget pour deux autres essais) · financé 1,5 % · rachats en **50k** jusqu'à 400 k$ · **rotation** (toujours un compte au repos) · **coussin 0 %** · **caisse 5 000 €** · 70 % de l'excédent vers le compte propre jusqu'à 30 k€, puis tout pour l'utilisateur.
+
+| | 1re année | 2e année |
+|---|---|---|
+| Départs réels où les 4 critères sont remplis | **22 / 35** | **31 / 35** |
+| Parcours au hasard (avantage du backtest) | 41 % | 65 % |
+| Parcours au hasard (avantage réduit de moitié) | 6 % | 32 % |
+| Pour l'utilisateur, médiane des départs réels | 93 k€ | 239 k€ |
+
+Premier revenu vers le 5e mois (médiane des départs réels), compte propre à 30 k€ vers le 10e mois, plus longue période sans revenu : 2 mois en médiane, 6 au pire.
+
+- **Impossible la 1re année, quelle que soit la configuration**, pour les départs de mai 2024 à janvier 2025 et d'octobre 2026 (10 départs sur 35) : la 2e moitié de 2024 et le début de 2025 ont été faibles, les challenges passent tard ou échouent, et le budget de 1 200 € ne permet pas assez d'essais. De juin 2024 à janvier 2025, aucune configuration n'atteint même 50 k€ la 1re année (au mieux 8 à 50 k€). Ces départs remplissent les critères la 2e année.
+- Comparée à la stratégie actuelle (rachats 100k, pas de rotation, coussin 5 %, caisse 10 000 €) : plus régulière (la stratégie actuelle dépasse souvent 2 mois sans revenu : 13 départs réussis la 1re année au lieu de 22), mais environ 30 % de moins la 2e année en médiane sur les parcours au hasard (253 k€ au lieu de 366 k€).
+
+## 4 septvicies. Toujours un compte financé au repos (rotation) — 28/11/2026
+
+Demande de l'utilisateur : parmi tous les comptes financés, toujours en laisser un inactif, pour continuer l'activité quand les autres sautent. Règle « rotation » : dès qu'il y a au moins deux comptes financés, le dernier financé ne trade pas ; quand les autres ont tous sauté, il trade ; dès qu'un nouveau compte est financé, c'est lui qui passe au repos. Comparée aux comptes de secours fixes (4 quatervicies), avec la stratégie retenue (financé 1,5 %, plan d'évolution, caisse 10 000 €, le reste pour l'utilisateur, 2 500 parcours) :
+
+| Variante | 36 mois : touché (1 sur 10) | Mois sans revenu, 3e année | Plus longue période sans revenu (médiane · 1 sur 4) | Avantage réduit de moitié, 36 mois : touché · plus longue période (médiane) |
+|---|---|---|---|---|
+| Aucun compte au repos | 936 k€ (334 k€) | 3,5 | 3 · 5 mois | 287 k€ · 7 mois |
+| Le 50k au repos (fixe) | 827 k€ (311 k€), −12 % | 3,2 | 3 · 4 mois | 256 k€ · 5 mois |
+| Un 100k au repos (fixe) | 719 k€ (286 k€), −23 % | 2,9 | 2 · 3 mois | 226 k€ · 4 mois |
+| **Rotation** | 751 k€ (303 k€), −20 % | 2,9 | 2 · 4 mois | 237 k€ · 5 mois |
+
+- La rotation lisse comme un 100k fixe et coûte un peu moins (le compte au repos est le plus récent, donc souvent le moins grossi par le plan d'évolution).
+- À 1,5 % en financé, les comptes sautent moins souvent qu'à 2,15 % : le gain de régularité est plus faible (environ un demi-mois sans revenu de moins par an) pour 12 à 23 % du total. Le compte au repos ne profite pas non plus du plan d'évolution.
+- Utile surtout si la régularité des revenus compte plus que le total, ou si l'avantage réel est plus faible que le backtest (périodes sans revenu de 7 mois ramenées à 4 ou 5).
+- À vérifier chez FTMO : la règle sur les comptes inactifs.
+
 ## 4 sexvicies. Plan d'évolution FTMO, statuts Prime et Supreme — 28/11/2026
 
 Règles retenues (sources tierces recoupées le 28/11, site FTMO non joignable depuis l'environnement de travail : à vérifier chez FTMO) :
