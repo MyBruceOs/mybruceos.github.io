@@ -58,6 +58,8 @@
 
 - **SP500, 120 versions autour de l'ouverture (30/11)** : aucune positive les 3 années ni dans les deux saisons (toutes perdent en 2025 et l'hiver). La règle mécanique ne tient pas sur le SP500 ; prochaine étape proposée : analyser l'historique réel des trades SP500 de l'utilisateur pour retrouver sa vraie règle.
 
+- **Pourquoi le SP500 perd (30/11, page https://claude.ai/artifact/3wJ6kzLgLShmCT7VhAp7Jh)** : règle actuelle, 93 trades sur 3 ans. Les stops directs (sans +0,5R) sont aussi nombreux qu'au Nasdaq (28 sur 100) ; la différence vient du stop, 17 % de l'amplitude d'une journée contre 10 % pour le Nasdaq à 9h (jambes de cassure plus longues entre 10:00 et 11:00). Résultat : 3R touché 13 fois sur 100 (Nasdaq 27) et total nul quel que soit l'objectif. Entrée plus profonde (stop plus court), même règle : 61,8 % → +12,1R, 70,5 % → +10,7R (positive chaque année : +6,2 / +1,0 / +3,4), 78,6 % → −6,0R ; mais toutes les versions gagnent l'hiver et perdent l'été américain (70,5 % : +21,3R / −10,6R). Pas encore de règle SP500 à trader. En cours : entrée profonde sur la fenêtre de l'ouverture 9:30 (runs oa62_s, oa70_s).
+
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.
