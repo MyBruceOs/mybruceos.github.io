@@ -49,6 +49,9 @@
 
 - **Desk Key 1.12 (30/11, en ligne : demande de fusion n° 26)** : sur le nouvel ordinateur (Windows à 125 – 150 %), les textes du panneau se chevauchaient. Le panneau suit maintenant la mise à l'échelle de l'écran (positions et tailles multipliées par le même facteur que les polices) ; réglage « Taille du panneau » pour forcer une valeur. Aucun changement de règle ni d'exécution.
 
+- **⚠ Historique décalé d'une heure en été (30/11, backtests.md 4 quatertricies)** : l'export du Bridge et l'historique de Desk Key appliquent le décalage horaire du jour à toutes les bougies ; exporté en hiver, l'heure d'été est décalée d'une heure. Avec les bonnes heures, sur 3 ans : US100 +3,4 R (au lieu de +43,1), SP500 0,0 R (au lieu de +30,6), or +42,1 R (au lieu de +101,2). La règle « avancée d'une heure » (entrée 9:00 – 10:00 NY), que l'ancien calcul testait en été, ne tient sur les hivers que pour l'US100 (+10,8 R sur 73 trades). **Challenge 50k suspendu.** À faire : Bridge et Desk Key corrigés, nouvelle recherche sur données justes (choix sur 2024 – 2025, contrôle sur 2026), simulateur et application recalculés.
+- **PO3 DAX et FTSE sur 3 ans, prix FTMO, heures corrigées (30/11)** : non validés. DAX (minuit NY, H4 et Daily) −9,0 / −5,4 / +15,4 R (2024 / 2025 / 2026) ; FTSE (8:00, sans filtre) −21,5 / −22,1 / +2,9 R ; les 6 mois étudiés étaient une période exceptionnelle.
+
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.

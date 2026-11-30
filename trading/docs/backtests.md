@@ -547,6 +547,38 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quatertricies. Heure d'été : l'historique exporté était décalé d'une heure — 30/11/2026
+
+**Découverte.** Le serveur FTMO est à l'heure de New York + 7 h (UTC+2 en hiver, UTC+3 pendant l'heure d'été américaine, de mi-mars à début novembre). DeskUS_Bridge (1.07 et avant) convertit toutes les bougies exportées avec le décalage **du jour de l'export**. Tout l'historique a été exporté fin novembre, en heure d'hiver : chaque bougie de l'heure d'été porte donc l'heure réelle **+ 1 h**. Desk Key a le même défaut quand il recalcule les jours passés (historique, feu rouge, envoi à l'application) : il applique le décalage du jour à toutes les bougies. Le trading du jour, lui, est juste.
+
+**Preuves.** DAX : les bougies FTMO de juillet correspondent minute par minute à celles de Dukascopy (UTC) une heure plus tôt, celles de novembre à la même heure. US100, 15/07/2026 : les bougies notées 13:30 et 14:30 dans l'historique sont celles de 12:30 et 13:30 UTC chez Dukascopy (chiffres de 8:30 NY et ouverture de 9:30 NY). Profil de volatilité de l'US100 : en juillet comme en novembre, l'ouverture apparaît à 14:30 UTC, alors qu'en juillet elle a lieu à 13:30 UTC.
+
+**Correction et contrôle.** Moteurs `desk-bt-m1` v15 et `desk-po3eu` v2 : paramètre `dst=1` qui retire une heure aux bougies de l'heure d'été américaine et aligne les bougies H4 sur l'heure du serveur. Sans ce paramètre, `desk-bt-m1` redonne exactement les anciens résultats (73 lignes sur 73). Avec la correction, les mois d'hiver sont identiques à l'ancien calcul (ils étaient justes) ; seuls les mois d'été changent.
+
+**Règles US sur 3 ans avec les bonnes heures** (22/12/2023 – 20/11/2026, TP 3R, frais 0,05 R, sans feu rouge ; or avec second trade) :
+
+| | Ancien calcul | Règle actuelle, heures justes | 2024 / 2025 / 2026 |
+|---|---|---|---|
+| US100 (H4, FVG, cassure nette) | 206 trades, +43,1 R | 177 trades, **+3,4 R** | +0,7 / −11,8 / +14,4 |
+| SP500 (H4 + Daily, Judas après 9:50) | 103 trades, +30,6 R | 93 trades, **0,0 R** | −2,2 / −5,3 / +7,5 |
+| Or (H4 ou H1, 10:00 – 12:00) | 194 trades, +101,2 R | 132 trades, **+42,1 R** | +0,4 / +8,4 / +33,3 |
+
+Pendant l'heure d'été, l'ancien calcul testait sans le savoir la **même règle avancée d'une heure** (pré-marché 7:00 – 8:30 NY, Judas après 8:30, entrée 9:00 – 10:00 NY, sortie 12:00). C'est elle qui faisait les gains : US100 +47,2 R, SP500 +22,6 R, or +71,5 R sur les étés.
+
+**La règle avancée d'une heure, testée sur les hivers** (heures justes, jamais vus par l'ancien calcul) :
+
+| Règle avancée d'une heure | 3 ans | Étés (déjà vus) | Hivers (jamais vus) | 2024 / 2025 / 2026 |
+|---|---|---|---|---|
+| US100 | 228 trades, +57,9 R | +47,2 R | 73 trades, **+10,8 R** | +36,2 / −4,0 / +25,7 |
+| SP500 | 97 trades, +16,9 R | +19,7 R | 28 trades, **−2,7 R** | +4,3 / −8,5 / +21,2 |
+| Or | 261 trades, +72,2 R | +76,5 R | 79 trades, **−4,3 R** | +0,4 / +40,7 / +31,0 |
+
+**Conclusions.**
+- Les règles telles que Desk Key les trade n'ont **pas d'avantage démontré** sur l'US100 et le SP500 sur 3 ans. L'or reste positif mais repose surtout sur 2026.
+- La règle avancée d'une heure ne tient vraiment, hors échantillon, que sur l'US100 (+0,15 R par trade sur les hivers), et ses filtres ont été choisis sur les données décalées : c'est une piste, pas une règle validée.
+- Tout ce qui découle des anciens chiffres est à refaire : filtres retenus, feu rouge, simulateur, plan FTMO, risque par trade, statistiques de l'application, journal sur 3 ans.
+- À corriger dans les outils : Bridge (heure de chaque bougie selon sa date), Desk Key (historique et feu rouge), données déjà exportées (ou correction systématique dans les moteurs).
+
 ## 4 tretricies. Le FTSE (PO3) en 5e actif, après le DAX — 30/11/2026
 
 Question de l'utilisateur. FTSE : PO3 « ouverture 8:00 Paris, sans filtre, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 80 trades sur 6 mois (02/06 – 27/11/2026), +30,1 R, les 6 mois positifs ; stop médian 25 points ; avec 3 points de spread et de glissement au lieu de 1 : +22,4 R. Même méthode que la section 4 duotricies ; le DAX et le FTSE sont tirés **ensemble** (même date) pour garder leur lien. Corrélations quotidiennes sur 6 mois : FTSE / US 0,14, FTSE / DAX 0,10. Risque de 1,5 % par trade partout.
