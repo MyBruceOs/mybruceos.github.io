@@ -1,6 +1,6 @@
 # Installer Desk US sur un nouvel ordinateur
 
-*Version du 30 novembre 2026 (Desk Key 1.11, DeskUS_Bridge 1.06). Pour le challenge FTMO 50k en direct. Compter environ 45 minutes, à faire **la veille** du premier jour de trading, pas le matin même. Les mêmes étapes valent pour le VPS.*
+*Version du 30 novembre 2026 (Desk Key 1.11, DeskUS_Bridge 1.07). Pour le challenge FTMO 50k en direct. Compter environ 45 minutes, à faire **la veille** du premier jour de trading, pas le matin même. Les mêmes étapes valent pour le VPS.*
 
 ---
 
@@ -78,8 +78,8 @@ Glisser DeskUS_Bridge sur le graphique :
 - onglet **Commun** : cocher « Autoriser le trading algorithmique » ;
 - onglet **Paramètres d'entrée** :
   - **Clé Desk US** = la clé `dk_…` ;
-  - Symboles à suivre : laisser `US100.cash,US500.cash` ;
-  - **Exporter l'historique** = `true`, **Symboles à exporter seulement** = `GER40.cash,UK100.cash`, **Profondeur de l'export M1** = `1100` (validation du PO3 sur 3 ans ; si l'export est déjà fait ailleurs, mettre `false`).
+  - tout le reste par défaut : le Bridge 1.07 suit `US100.cash,US500.cash` et exporte d'abord `GER40.cash` et `UK100.cash` sur 1100 jours (validation du PO3 sur 3 ans), sans réexporter l'US100 et le SP500, déjà en base ;
+  - si l'export du DAX et du FTSE est déjà fait (par un autre ordinateur), mettre **Exporter l'historique** = `false`.
 - Vérifier dans l'application → **Réglages** : **« Robot connecté »**. L'onglet **Experts** de la Boîte à outils affiche l'avancement de l'export (laisser MT5 ouvert jusqu'à « export terminé », environ 2 h).
 
 ### Desk Key (les 3 graphiques M1)
@@ -121,7 +121,7 @@ Vérifier sur chaque graphique :
 - Préférences d'affichage → **Risque par trade pour les montants** : 750 (repris de Desk Key dès qu'il envoie le setup du jour) ;
 - Règles FTMO → Phase **Challenge**, perte max du jour **5**, perte max totale **10**, objectif **10** ; capital initial : vide (lu dans MT5 : 50 000 $).
 
-**Aujourd'hui** doit montrer le compte 50 000 $ et les cartes US100, SP500 et or.
+**Aujourd'hui** doit montrer le compte 50 000 $ et les cartes US100, SP500 et or. **Mon compte** ne compte que les trades du compte connecté (numéro de compte envoyé par le Bridge 1.07) : ceux de l'ancien compte démo n'y sont plus mêlés.
 
 ## 9. Le premier jour : liste de contrôle
 

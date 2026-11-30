@@ -237,6 +237,7 @@ Le bouton **TESTER LES NOTIFS** du panneau envoie un message de test sur tous le
 ### Envoi vers l'application
 - Desk Key envoie chaque setup (pré-marché, Judas, cassure, entrée, SL, TP 2R / 2,5R / 3R, lot, état, résultat simulé) à l'application Desk US : le jour même en direct, les jours de la période au démarrage, et toute la période à chaque changement avec le bouton PÉRIODE (envoi par paquets de 25 jours). Le Journal de l'application peut ainsi remonter jusqu'à un an.
 - La clé est reprise automatiquement du robot **DeskUS_Bridge 1.05** (fichier commun `DeskUS\cle.txt`) ; sinon, la coller dans le réglage « Clé Desk US » de Desk Key.
+- **DeskUS_Bridge 1.07** : envoie le numéro du compte MT5 ; l'application ne compte que les trades du compte connecté (un nouveau challenge ne se mélange pas à l'ancien compte). Il exporte d'abord les symboles d'export seul (par défaut `GER40.cash,UK100.cash`, 1100 jours), et ne réexporte les symboles suivis que si « Exporter aussi les symboles suivis » est activé.
 - Les trades pris avec Desk Key sont reliés à leur setup dans le journal (résultat réel à côté du résultat de la règle).
 
 ## 7. L'application Desk US

@@ -90,6 +90,8 @@
   function liveAge() { const d = LIVE.data; if (!d || !d.updated_at) return Infinity; return (d.now - d.updated_at) + (Date.now() - LIVE.readAt) / 1000; }
   const liveOn = () => liveAge() < 30;
   const account = () => (LIVE.data && LIVE.data.account) || null;
+  // trades clôturés du compte MT5 connecté (Bridge 1.07 et plus) : un ancien compte (démo, challenge raté) ne se mélange pas au compte en cours
+  const accTrades = () => { const a = account(), lg = a && a.login ? String(a.login) : ''; return LIVE.trades.map(r => r.data).filter(t => t && (!lg || String(t.acc) === lg)); };
   const quoteFor = p => { const q = LIVE.data && LIVE.data.quotes; if (!q) return null; for (const s of p.symbols || []) if (q[s]) return q[s]; return null; };
   const profileForSym = sym => PROFILES.find(p => (p.symbols || []).some(s => s.toLowerCase() === String(sym).toLowerCase())) || null;
   const pColor = p => (p.rules && p.rules.color) || 'var(--accent)';
@@ -337,7 +339,7 @@
     const F = ftmoNumbers();
     if (!F) { box.innerHTML = `<div class="card c12"><p class="muted" style="margin:0">En attente des données du robot DeskUS_Bridge… ${esc(LIVE.err)}</p></div>`; return; }
     const a = F.a, init = F.init, total = a.eq - init, now = Date.now() / 1000;
-    const trades = LIVE.trades.map(r => r.data).filter(t => t && isFinite(t.tc)).sort((x, y) => x.tc - y.tc);
+    const trades = accTrades().filter(t => isFinite(t.tc)).sort((x, y) => x.tc - y.tc);
     const linked = takenIds();
     const dkT = trades.filter(t => linked.has(String(t.id))), hoT = trades.filter(t => !linked.has(String(t.id)));
     const sum = (arr, f) => arr.reduce((x, y) => x + (f(y) || 0), 0);
@@ -350,7 +352,7 @@
       <div class="res" style="margin-top:0">${kpi('Capital de départ', fmtE(init))}${kpi('Équité', fmtE(a.eq))}${kpi('Total réel', fmtM(total) + ' <small>' + pctOf(total) + '</small>', cls(total))}${kpi('Résultat du jour', fmtM(a.eq - F.dayStart), cls(a.eq - F.dayStart))}</div>
       <h3>D'où vient le total</h3>
       <div class="res" style="margin-top:6px">${kpi('Trades Desk Key (' + dkT.length + ')', fmtM(dkNet), cls(dkNet))}${kpi('Trades hors Desk Key (' + hoT.length + ')', fmtM(hoNet), cls(hoNet))}${kpi('Flottant', fmtM(a.pl || 0), cls(a.pl))}${Math.abs(other) >= 1 ? kpi('Avant le suivi / ajustements', fmtM(other), cls(other)) : ''}</div>
-      <p class="hint">Total réel = équité − capital de départ : il compte tout (trades Desk Key, trades à la main, frais, swaps). « Avant le suivi » = trades plus anciens que l'historique envoyé par DeskUS_Bridge.</p></div>`;
+      <p class="hint">Total réel = équité − capital de départ : il compte tout (trades Desk Key, trades à la main, frais, swaps). « Avant le suivi » = trades plus anciens que l'historique envoyé par DeskUS_Bridge.${a.login ? ` Seuls les trades du compte n° ${esc(String(a.login))} sont comptés.` : ''}</p></div>`;
     // --- objectif et marges, au risque actuel
     const r = R.usd, need = F.target > 0 ? Math.max(0, init + F.target - a.bal) : NaN;
     const wins = r > 0 && isFinite(need) ? Math.ceil(need / (r * PREF.tp)) : NaN, losses = r > 0 ? Math.floor(F.maxLeft / r) : NaN, dayL = r > 0 ? Math.floor(F.dayLeft / r) : NaN;
@@ -484,7 +486,7 @@
       : '<tbody><tr><td class="muted">Aucun setup sur cette période. Desk Key envoie les 7 derniers jours dès son installation, puis chaque séance.</td></tr></tbody>';
     // trades MT5 hors Desk Key
     const linked = takenIds();
-    const others = LIVE.trades.map(r => r.data).filter(t => t && !linked.has(String(t.id))).slice(0, 50);
+    const others = accTrades().filter(t => !linked.has(String(t.id))).slice(0, 50);
     $('#otherTradesCard').innerHTML = `<h2>Trades MT5 hors Desk Key</h2>` + (others.length ? `<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Symbole</th><th>Sens</th><th>Lots</th><th>Entrée</th><th>Sortie</th><th>SL</th><th>Net</th></tr></thead><tbody>${others.map(t => {
       const p = partsIn(TZP, new Date(t.to * 1000));
       return `<tr><td class="mono">${pad(p.d)}/${pad(p.m)} ${pad(p.h)}:${pad(p.mi)}</td><td>${esc(t.sym)}</td><td>${dirTag(t.dir)}</td><td class="mono">${t.vol}</td><td class="mono">${fmtP(t.pi)}</td><td class="mono">${fmtP(t.px)}</td><td class="mono">${t.sl ? fmtP(t.sl) : '—'}</td><td class="${t.net >= 0 ? 'r-pos' : 'r-neg'}">${fmtM(t.net)}</td></tr>`;
@@ -610,7 +612,8 @@
         <div class="row"><input type="text" id="mt5Code" placeholder="Code d'activation" style="max-width:240px" autocomplete="off"><button class="btn primary" id="mt5Activate">Activer</button></div>
         <p class="hint">Autre appareil déjà configuré ? Collez votre clé :</p>
         <div class="row"><input type="text" id="mt5KeyIn" placeholder="dk_…" style="max-width:360px" autocomplete="off"><button class="btn" id="mt5UseKey">Utiliser cette clé</button></div>
-        <p class="hint" id="mt5Msg"></p>`;
+        <p class="hint" id="mt5Msg"></p>
+        <p class="hint">Nouvel ordinateur ou VPS : <a href="docs/installation.md" target="_blank" rel="noopener">guide d'installation pas à pas</a>.</p>`;
       return;
     }
     const d = LIVE.data, a = account();
@@ -625,6 +628,7 @@
         <li>Robot <a href="mt5/DeskUS_Bridge.mq5" download>DeskUS_Bridge</a> sur un graphique, clé collée dans « Clé Desk US » (onglet Données d'entrée). Il envoie compte, cours et trades, et transmet la clé à Desk Key.</li>
         <li><a href="mt5/DeskUS_Key.mq5" download>Desk Key</a> sur un graphique M1 par actif (US100, SP500, XAUUSD).</li>
       </ol>
+      <p class="hint">Nouvel ordinateur ou VPS : <a href="docs/installation.md" target="_blank" rel="noopener">guide d'installation pas à pas</a>.</p>
       <div class="row" style="margin-top:10px"><button class="btn small danger" id="mt5Forget">Oublier la clé sur cet appareil</button></div>`;
   }
   $('#mt5Box').addEventListener('click', async ev => {
