@@ -39,6 +39,8 @@
 
 - **PO3 sur le DAX et le FTSE à exploiter (décision de l'utilisateur, 29/11)** : règles écrites dans regles.md (section 3 ter, candidat) : DAX avec ouverture de minuit New York, H4 et Daily d'accord ; FTSE avec ouverture de 8:00 Paris, sans filtre ; manipulation qui balaie le pré-marché, reclôture M1 au-delà de l'ouverture entre 9:00 et 11:00 Paris, TP 2R, sortie 14:30. Étapes : confirmation sur 3 ans aux prix FTMO (export GER40.cash et UK100.cash par le Bridge), puis profils PO3 dans Desk Key et l'application.
 
+- **Le DAX (PO3) en 4e actif (30/11, backtests.md 4 duotricies)** : sur 3 ans (US réels, DAX tiré au hasard dans ses 6 mois), challenge réussi (2 phases) 91 % au lieu de 77 %, en 29 séances au lieu de 39 (médianes), réussi en 2 mois 67 % au lieu de 43 % ; plan de l'application à 12 mois : 329 k€ au lieu de 106 k€ (médiane). Avec l'avantage du DAX réduit de moitié : 85 %, 34 séances, 217 k€ ; sans avantage : 75 %, 108 k€. Aucun échec par la perte du jour. À confirmer sur 3 ans aux prix FTMO avant de l'ajouter.
+
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.

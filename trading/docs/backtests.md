@@ -547,6 +547,40 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 duotricies. Le DAX (PO3) en 4e actif : challenges plus vite, plus rentable ? — 30/11/2026
+
+Question de l'utilisateur. DAX : PO3 « minuit New York, H4 et Daily d'accord, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 27 trades sur 6 mois de données Dukascopy (02/06 – 27/11/2026), +22,3 R. Même risque que les autres actifs : 1,5 % par trade, en challenge comme en financé. Le DAX trade le matin (9:00 – 11:00 Paris), avant les actifs US.
+
+Méthode :
+- **A, 6 mois réels communs** (02/06 – 25/11/2026, 127 séances), un départ de challenge à chaque séance.
+- **B, 3 ans** : séances US réelles (2024 – 2026) et, pour chaque séance, un jour DAX tiré au hasard parmi ses 129 séances (avec ou sans trade), 20 tirages. La corrélation quotidienne DAX / US mesurée sur les 6 mois est de −0,11 : on suppose les deux indépendants. Parcours faits de mois réels tirés au hasard, comme dans le simulateur. Avantage du DAX : tel que testé, réduit de moitié, ou nul (gains réduits, pertes inchangées).
+- **Plan** : réglages « Ma stratégie » de l'application (1 200 €, challenge 50k à 1,5 %, financé 1,5 %, rachats 100k jusqu'à 400 k$, coussin 5 %, plan d'évolution FTMO), 1 000 parcours × 10 tirages.
+
+| 6 mois réels (A) | 3 actifs | 4 actifs (+ DAX) |
+|---|---|---|
+| Total | +52,6 R (+79 %) | +73,1 R (+110 %) |
+| Les 2 phases réussies en 1 mois / en 2 mois | 9 % / 72 % | 31 % / 99 % |
+| Durée médiane des 2 phases | 34 séances | 25 séances |
+
+| 3 ans, parcours au hasard (B) | 3 actifs | + DAX comme testé | + DAX à moitié | + DAX sans avantage |
+|---|---|---|---|---|
+| Phase 1 réussie | 90 % | 96 % | 94 % | 88 % |
+| Les 2 phases réussies | 77 % | 91 % | 85 % | 75 % |
+| … en 1 mois / en 2 mois | 6 % / 43 % | 20 % / 67 % | 13 % / 56 % | 8 % / 45 % |
+| Durée médiane des 2 phases | 39 séances | 29 | 34 | 37 |
+| Les 2 phases, départs aux vraies dates | 64 % | 89 % | 81 % | 64 % |
+| Échec par la perte du jour | 0 % | 0 % | 0 % | 0 % |
+| Plan, gain net à 12 mois (médiane) | 106 k€ | 329 k€ | 217 k€ | 108 k€ |
+| … 1 parcours sur 10 en dessous de | 0 k€ | 146 k€ | 51 k€ | −1 k€ |
+| Plan, gain net à 24 mois (médiane) | 495 k€ | 1 174 k€ | 839 k€ | 495 k€ |
+| Premier versement (médiane) | mois 4 | mois 3 | mois 3 | mois 4 |
+
+- **Oui, si le DAX garde au moins la moitié de son avantage** : environ 8 points de réussite en plus sur les 2 phases, un mois de moins pour les valider, et un gain du plan à 12 mois multiplié par 2. Le DAX ajoute environ 3,7 R par mois (tel que testé) aux 5,4 R par mois des 3 actifs US sur 3 ans, sans être lié à eux ; un challenge validé plus tôt fait aussi grossir plus vite les comptes et le plan d'évolution.
+- **S'il n'a pas d'avantage**, il ne rapporte rien et coûte un peu (75 % de réussite au lieu de 77 % ; 71 % avec la variante « H4 seul », qui trade plus). Le vrai risque est donc que les 6 mois testés ne se répètent pas : l'essentiel des gains vient de septembre à novembre 2026. D'où la confirmation sur 3 ans aux prix FTMO avant de l'ajouter.
+- **Perte du jour** : aucun échec. La pire journée US sur 3 ans est −2,21 R ; avec une perte du DAX le matin (−1,09 R au pire), on arriverait à −3,3 R, soit −4,95 % à 1,5 % par trade : juste sous la limite de 5 %.
+- Variante « H4 seul » (38 trades) : 86 % / 80 % / 71 % de réussite des 2 phases (DAX comme testé / à moitié / sans avantage).
+- En pratique : une séance de plus à suivre, le matin (9:00 – 11:00 Paris), pour 4 à 5 trades par mois.
+
 ## 4 untricies. Combien d'actifs trader ? Et lesquels tester ensuite — 29/11/2026
 
 Données disponibles : M1 et M5 sur 3 ans pour US100, SP500, US30 et or seulement (les sources publiques ne sont pas joignables depuis l'environnement de calcul). Méthode : challenge (une tentative, 4 000 parcours au hasard, garde-fou du jour à 4,8 %) et compte financé 100k sur 12 mois (versements FTMO, part 80 %), avec les actifs réels, puis en ajoutant aux trois actifs actuels des **actifs fictifs indépendants** : un de nos actifs décalé dans le temps (mêmes trades, d'autres jours ; corrélation mensuelle avec l'original ≈ 0,1), aussi bon que les nôtres ou deux fois moins bon.
