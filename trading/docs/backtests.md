@@ -579,6 +579,26 @@ Pendant l'heure d'été, l'ancien calcul testait sans le savoir la **même règl
 - Tout ce qui découle des anciens chiffres est à refaire : filtres retenus, feu rouge, simulateur, plan FTMO, risque par trade, statistiques de l'application, journal sur 3 ans.
 - À corriger dans les outils : Bridge (heure de chaque bougie selon sa date), Desk Key (historique et feu rouge), données déjà exportées (ou correction systématique dans les moteurs).
 
+### Toutes les façons de caler l'heure (30/11/2026, données corrigées)
+
+Question de l'utilisateur : les trades de l'ancien backtest ont réellement eu lieu, alors quelle heure faut-il retenir ? Même règle (tendance, Judas, cassure M1, 50 %, stop, 3R), seule l'heure change. Fenêtres en heure de New York (elles suivent l'heure d'été de New York), sauf « UTC fixe » (même heure UTC toute l'année, sans changement d'heure). Hybride = ce que l'ancien backtest testait sans le savoir (9h l'été, 10h l'hiver).
+
+| Fenêtre d'entrée | US100 | SP500 | Or (avec 2e trade) |
+|---|---|---|---|
+| 9h NY (pré-marché 7:00 – 8:30, Judas après les chiffres de 8:30) | **+57,9 R** · 2024 +36,2 / 2025 −4,0 / 2026 +25,7 · hiver +10,8 / été +47,2 | +16,9 R · +4,3 / −8,5 / +21,2 · hiver −2,7 / été +19,7 | +72,2 R · +0,4 / +40,7 / +31,0 · hiver −4,3 / été +76,5 |
+| 9h30 NY | +5,2 R · hiver −2,1 / été +7,3 | −4,8 R | +34,8 R · +7,5 / +1,8 / +25,6 · hiver +8,8 / été +26,0 |
+| 10h NY (règle actuelle) | +3,4 R · hiver −4,1 / été +7,5 | 0,0 R | **+42,1 R** · +0,4 / +8,4 / +33,3 · hiver +29,7 / été +12,4 |
+| 11h NY | −20,3 R | — | — |
+| Hybride (ancien backtest) | +43,1 R · +38,2 / −23,0 / +27,9 | +27,6 R · +12,5 / −5,8 / +21,0 | +106,2 R · +11,7 / +37,2 / +57,3 |
+| UTC fixe 14:00 (9h NY l'hiver, 10h l'été) | +18,3 R | −10,7 R | +8,1 R |
+| UTC fixe 15:00 (10h NY l'hiver, 11h l'été) | −12,6 R | — | — |
+
+- **Ignorer le changement d'heure (UTC fixe) est moins bon** : ce qui compte, ce sont les événements de New York (chiffres de 8:30, ouverture de 9:30), qui suivent l'heure de New York.
+- **US100** : la fenêtre de 9h (Judas sur les chiffres de 8:30, entrée autour de l'ouverture) est la meilleure **dans les deux saisons**. C'est la seule version cohérente toute l'année qui tient l'hiver (que l'ancien backtest n'avait jamais vu pour elle).
+- **Or** : la règle actuelle (10h) est positive les 3 années et les deux saisons, avec le plus petit creux (−9,7 R). L'hybride fait plus (+106 R) mais il prend la meilleure saison de chaque version sans raison de marché (pire creux −20,9 R).
+- **SP500** : aucune version ne tient dans les deux saisons.
+- US100 à 9h + or à 10h : 360 trades, +100,1 R sur 3 ans (2024 +36,7 / 2025 +4,4 / 2026 +59,0), 12 mois négatifs sur 35, pire creux −20,2 R. Les filtres (FVG, cassure nette, H4…) ont été choisis sur les anciennes données : à revérifier sur les données justes.
+
 ## 4 tretricies. Le FTSE (PO3) en 5e actif, après le DAX — 30/11/2026
 
 Question de l'utilisateur. FTSE : PO3 « ouverture 8:00 Paris, sans filtre, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 80 trades sur 6 mois (02/06 – 27/11/2026), +30,1 R, les 6 mois positifs ; stop médian 25 points ; avec 3 points de spread et de glissement au lieu de 1 : +22,4 R. Même méthode que la section 4 duotricies ; le DAX et le FTSE sont tirés **ensemble** (même date) pour garder leur lien. Corrélations quotidiennes sur 6 mois : FTSE / US 0,14, FTSE / DAX 0,10. Risque de 1,5 % par trade partout.

@@ -54,6 +54,8 @@
 
 - **Desk Key 1.13 et DeskUS_Bridge 1.08 (30/11, sur la branche, à valider)** : chaque bougie et chaque trade sont convertis avec l'heure de leur propre date (serveur FTMO = New York + 7 h, UTC+3 l'été américain) ; Desk Key aligne ses H4 sur celles du graphique MT5 ; nouveau choix « sans changement d'heure » pour un autre courtier. Logique vérifiée par un test (été / hiver, export en été / en hiver). À la mise en ligne : correction unique de l'historique déjà exporté (bougies de l'heure d'été − 1 h, essai à blanc conforme à Dukascopy), puis moteurs de backtest sans correction. Pas encore refait : statistiques de l'application, simulateur, journal sur 3 ans (après la nouvelle recherche).
 
+- **Quelle heure retenir (30/11, backtests.md 4 quatertricies)** : 7 façons de caler l'heure testées sur 3 ans avec les données corrigées. US100 : fenêtre de 9h NY (Judas sur les chiffres de 8:30) +57,9 R, la seule cohérente qui tient dans les deux saisons ; or : règle actuelle (10h NY) +42,1 R, positive chaque année et chaque saison ; SP500 : rien ne tient. Ignorer le changement d'heure (UTC fixe) est moins bon. Proposé : US100 à 9h + or à 10h (+100 R sur 3 ans, pire creux −20 R), SP500 arrêté, risque à refaire.
+
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.
