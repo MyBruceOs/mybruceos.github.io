@@ -18,6 +18,8 @@
 //|  - 1.14 : séance avancée d'une heure pendant l'heure d'été       |
 //|    américaine (pré-marché 7:00, entrées 9:00, sortie 12:00 NY),  |
 //|    comme le backtest de référence. Réglage « Été américain ».    |
+//|  - 1.15 : US100 à la séance de 9:00 NY toute l'année (meilleure  |
+//|    dans les deux saisons). SP500 et or : comme 1.14.             |
 //|  - Détecte le setup en direct, exactement comme le backtest :    |
 //|    tendance -> Judas sur le pré-marché -> cassure M1 -> limite   |
 //|    au 50 % (Fibo retracé) -> SL derrière le Judas -> TP en R.    |
@@ -27,12 +29,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.14"
+#property version   "1.15"
 #property description "Règle A Desk US (US100 / SP500 / or) : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.14"
+#define DK_VERSION "1.15"
 
 enum ENUM_DK_PROFIL
   {
@@ -88,6 +90,7 @@ input bool           InpEnvoyer     = true;            // Envoyer les setups à 
 input string         InpKey         = "";              // Clé Desk US (vide = reprise du robot DeskUS_Bridge)
 input ENUM_DK_HEURE  InpHeure       = HEURE_AUTO;      // Heure du serveur
 input bool           InpEteAvance   = true;            // Été américain (mi-mars → début nov.) : séance avancée d'une heure, comme le backtest
+input bool           InpUs100Neuf   = true;            // US100 : séance de 9:00 NY toute l'année (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00)
 input int            InpCoin        = 0;               // Coin du panneau (0 = haut gauche, 1 = haut droit)
 input double         InpEchelle     = 0;               // Taille du panneau (0 = selon la mise à l'échelle de l'écran ; sinon 1, 1.25, 1.5…)
 input group          "Notifications"
@@ -118,6 +121,7 @@ struct Profil
    bool              feu;        // feu rouge appliqué à ce profil
    bool              second;     // second trade de continuation
    bool              venteSpread;// ventes : stop et objectif décalés du spread (1.10, réglage « selon l'actif »)
+   bool              avanceToujours; // 1.15 : séance avancée d'une heure toute l'année (US100 : séance de 9:00 NY)
    string            unite;      // unité de prix affichée (pts, $)
    long              magic;
    color             couleur;
@@ -280,7 +284,13 @@ long NyToUtc(int y, int mo, int d, int h, int mi)
 // toute la séance est avancée d'une heure : pré-marché 7:00 – 8:30, Judas après 8:30 (+ délai du profil), entrées à partir de 9:00,
 // fin des entrées et sortie une heure plus tôt, clôture journalière de 15:00 NY. C'est exactement ce que testait le backtest de
 // référence (historique exporté en hiver, bougies d'été notées une heure plus tard). Les annonces économiques gardent leur vraie heure.
-long AvanceEte(int y, int mo, int d) { return (InpEteAvance && UsSummer((long)MkTime(y, mo, d, 12, 0))) ? 3600 : 0; }
+// 1.15 : l'US100 garde la séance avancée toute l'année (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00 NY), meilleure
+// l'hiver comme l'été dans le backtest (backtests.md 4 sexatricies). SP500 et or : avancée seulement pendant l'heure d'été américaine.
+long AvanceEte(int y, int mo, int d)
+  {
+   if(P.avanceToujours) return 3600;
+   return (InpEteAvance && UsSummer((long)MkTime(y, mo, d, 12, 0))) ? 3600 : 0;
+  }
 long SessT(int y, int mo, int d, int h, int mi) { return NyToUtc(y, mo, d, h, mi) - AvanceEte(y, mo, d); }
 long NyLocal(long utc)    { return utc + (UsSummer(utc) ? -4 * 3600 : -5 * 3600); }
 long ParisLocal(long utc) { return utc + (EuSummer(utc) ? 2 * 3600 : 3600); }
@@ -1829,7 +1839,7 @@ void DessinerJour()
   {
    if(!G.ok) return;
    g_clair = FondClair();
-   VLine("v930", G.t930, clrGray, HnY(G.t930) + (G.t930 != NyToUtc(G.y, G.mo, G.d, 9, 30) ? " (séance d'été avancée d'une heure)" : ""));
+   VLine("v930", G.t930, clrGray, HnY(G.t930) + (G.t930 != NyToUtc(G.y, G.mo, G.d, 9, 30) ? " (séance avancée d'une heure)" : ""));
    VLine("v10", G.t10, clrGoldenrod, HnY(G.t10) + " : début des entrées");
    VLine("v11", G.tF, clrGoldenrod, HnY(G.tF) + " : fin des entrées" + (P.second ? " (et du second trade)" : ""));
    VLine("v13", G.t13, clrIndianRed, HnY(G.t13) + " : sortie");
@@ -2204,9 +2214,9 @@ bool ChoisirProfil()
    if(pf == PROFIL_US100 && !isNq) { Alert("Desk Key : le profil US100 ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_SP500 && !isSp) { Alert("Desk Key : le profil SP500 ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_OR && !isAu)    { Alert("Desk Key : le profil or ne peut pas tourner sur ", _Symbol); return false; }
-   P.finH = 11; P.finM = 0; P.feu = false; P.second = false; P.unite = "pts"; P.tendance = 0; P.venteSpread = false;
+   P.finH = 11; P.finM = 0; P.feu = false; P.second = false; P.unite = "pts"; P.tendance = 0; P.venteSpread = false; P.avanceToujours = false;
    if(pf == PROFIL_US100)
-     { P.nom = "US100"; P.fvg = true;  P.marge = 3.0; P.cassureMin = 0.05; P.judasMin = 0;  P.daily = false; P.magic = 7710100; P.couleur = clrDodgerBlue; P.feu = true; }
+     { P.nom = "US100"; P.fvg = true;  P.marge = 3.0; P.cassureMin = 0.05; P.judasMin = 0;  P.daily = false; P.magic = 7710100; P.couleur = clrDodgerBlue; P.feu = true; P.avanceToujours = InpUs100Neuf; }
    else if(pf == PROFIL_SP500)
      { P.nom = "SP500"; P.fvg = false; P.marge = 2.0; P.cassureMin = 0;    P.judasMin = 20; P.daily = true;  P.tendance = 1; P.magic = 7710500; P.couleur = clrDarkOrange; P.feu = true; P.venteSpread = true; }
    else if(pf == PROFIL_OR)   // validé sur 3 ans (backtests.md 4 terdecies) : séance de New York, H4 ou H1 sans conflit, entrées 10:00–12:00 NY

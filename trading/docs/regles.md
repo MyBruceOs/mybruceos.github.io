@@ -171,7 +171,7 @@ Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
   - la position est fermée à 13:00 NY (réglage modifiable).
 - Chaque profil a son **numéro magique** : US100 = 7710100, SP500 = 7710500, or = 7710900 (second trade de l'or : 7710901). Le commentaire de l'ordre indique le profil (« DeskKey US100 3R », « DeskKey XAUUSD 2e »), pour le suivi dans le journal.
 
-### Séance d'été avancée d'une heure — Desk Key 1.14
+### Séance d'été avancée d'une heure — Desk Key 1.14, US100 à 9:00 toute l'année — Desk Key 1.15
 - Choix de l'utilisateur (30/11) : trader **exactement comme le backtest de référence** (US100 +43,1R, SP500 +30,6R, or +101,2R sur 3 ans, feu rouge compris).
 - Ce backtest avait été fait sur un historique dont les bougies d'été portaient l'heure réelle + 1 h. Sans le savoir, il testait donc la séance **avancée d'une heure pendant l'heure d'été américaine** (deuxième dimanche de mars → premier dimanche de novembre) et la séance normale l'hiver.
 - Desk Key 1.14 fait la même chose, volontairement, avec le réglage « Été américain : séance avancée d'une heure » (activé par défaut) :
@@ -186,6 +186,7 @@ Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
 | Sortie | 13:00 | 12:00 |
 | Clôture journalière (tendance Daily) | 16:00 | 15:00 |
 
+- **Desk Key 1.15 : l'US100 garde la colonne « été américain » toute l'année** (réglage « US100 : séance de 9:00 NY toute l'année », activé par défaut). La séance de 9:00 est meilleure pour l'US100 l'hiver comme l'été (+57,9R sur 3 ans contre +43,1R). SP500 et or : tableau ci-dessus. Détail : backtests.md 4 sexatricies.
 - Les annonces économiques (protection FTMO) gardent leur vraie heure. Le panneau, les lignes du graphique et les notifications affichent les vraies heures de la séance du jour.
 - En heure de Paris : entrées 16:00 – 17:00 l'hiver, 15:00 – 16:00 l'été (14:00 – 15:00 pendant les semaines où New York a changé d'heure et pas Paris).
 - Pourquoi l'été fonctionne avancé : backtests.md 4 quintricies ; explication en images : https://claude.ai/artifact/URGCWnojZk5gJFAvMy7qum

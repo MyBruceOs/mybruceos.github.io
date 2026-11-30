@@ -547,6 +547,24 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexatricies. Volatilité hiver contre été, et l'US100 à 9:00 toute l'année — 30/11/2026
+
+Question de l'utilisateur : d'où vient l'écart entre l'hiver et l'été, et pourquoi l'US100 fait mieux à 9:00 ? Page : https://claude.ai/artifact/Hsu8WULvMHZaMmhFTDNyEf
+
+**Volatilité.** Bougie M1 moyenne par tranche de 10 minutes, heure de New York, M1 FTMO 3 ans aux heures corrigées, divisée par la moyenne de la séance 9:30 – 16:00 de la même saison. Les pics de 8:30, 9:30 et 10:00 (et l'ouverture du COMEX à 8:20 pour l'or) tombent à la même minute l'hiver et l'été : la correction d'heure est bonne. Sur l'US100 et le SP500, la forme de la journée est la même dans les deux saisons. Seul l'or a un surcroît d'agitation à 13:00 UTC (8:00 NY l'hiver, 9:00 NY l'été), réglé sur l'heure mondiale ; origine non identifiée.
+
+**Écart entre la séance de 9:00 et celle de 10:00** (3R, frais compris ; « bruit » = variation due au hasard pour ce nombre de trades, séances supposées indépendantes) :
+
+| | Hiver : 9:00 / 10:00 | Écart / bruit | Été : 9:00 / 10:00 | Écart / bruit |
+|---|---|---|---|---|
+| US100 | +10,8R (73) / −4,1R (51) | 9:00, 0,85 | +47,2R (155) / +7,5R (126) | 9:00, 1,42 |
+| SP500 | −2,7R (28) / +8,0R (33) | 10:00, 0,85 | +19,7R (69) / −8,0R (60) | 9:00, 1,49 |
+| Or | −4,3R (79) / +29,7R (41) | 10:00, 1,85 | +76,5R (182) / +12,4R (91) | 9:00, 2,09 |
+
+**Lecture.** US100 : 9:00 meilleur dans les deux saisons, pas d'effet de saison (l'hiver à 10:00 n'atteint 3R que dans 6 % des trades, contre 25 % à 9:00 ; chacun des 3 hivers est négatif à 10:00 et positif à 9:00). SP500 : l'avantage de 10:00 l'hiver reste dans le bruit. Or : seul vrai effet de saison.
+
+**Décision de l'utilisateur : Desk Key 1.15**, US100 à la séance de 9:00 toute l'année (+57,9R sur 3 ans, 2024 / 2025 / 2026 = +33,1 / +1,3 / +23,6) ; SP500 et or comme 1.14 (séance avancée seulement l'été américain). Les chiffres de référence de l'US100 passent de +43,1R à +57,9R : simulateur, plan FTMO et risque par trade à refaire.
+
 ## 4 quintricies. Ce que faisait l'ancien calcul, et la séance d'été avancée — 30/11/2026
 
 Question de l'utilisateur : pourquoi le SP500 était-il gagnant et régulier dans l'ancien calcul ? Explication en images : https://claude.ai/artifact/URGCWnojZk5gJFAvMy7qum

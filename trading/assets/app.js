@@ -570,7 +570,7 @@
   $('#sHist').addEventListener('change', e => { PREF.includeHist = e.target.checked; savePref(); renderSuivi(); });
 
   /* ================= Règles ================= */
-  const COMMON = ['Toujours en heure de New York. Les heures ci-dessous sont celles de l\'hiver. Pendant l\'heure d\'été américaine (deuxième dimanche de mars → premier dimanche de novembre), Desk Key 1.14 avance toute la séance d\'une heure, comme le backtest de référence : pré-marché 7:00–8:30, Judas après 8:30, entrées 9:00–10:00 (11:00 pour l\'or), sortie 12:00 NY. En heure de Paris : entrées 16:00–17:00 l\'hiver, 15:00–16:00 l\'été (14:00–15:00 pendant les semaines où New York est déjà ou encore à l\'heure d\'été et pas Paris).',
+  const COMMON = ['Toujours en heure de New York. Les heures ci-dessous sont celles de l\'hiver. Pendant l\'heure d\'été américaine (deuxième dimanche de mars → premier dimanche de novembre), Desk Key 1.14 avance toute la séance d\'une heure, comme le backtest de référence : pré-marché 7:00–8:30, Judas après 8:30, entrées 9:00–10:00 (11:00 pour l\'or), sortie 12:00 NY. Desk Key 1.15 : l\'US100 garde cette séance de 9:00 toute l\'année (meilleure dans les deux saisons). En heure de Paris : entrées 16:00–17:00 l\'hiver, 15:00–16:00 l\'été, US100 15:00–16:00 toute l\'année (14:00–15:00 pendant les semaines où New York est déjà ou encore à l\'heure d\'été et pas Paris).',
     'Liquidité : haut et bas du pré-marché (8:00–9:30 NY). Un seul sens par jour, fixé à 9:25 NY par la tendance du profil.',
     'Judas : après 9:30 NY, passage sous le bas (achat) ou au-dessus du haut (vente) du pré-marché.',
     'Cassure M1 : clôture au-delà du dernier sommet (creux) pivot de 2 bougies formé avant l\'extrême du Judas.',
