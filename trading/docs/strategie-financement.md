@@ -1,6 +1,6 @@
 # Stratégie de financement : des challenges FTMO au compte propre
 
-*Écrite le 28/11/2026 à partir des simulations (backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous). Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; plan d'évolution FTMO (tous les 4 mois, si +10 % et 2 versements : +25 % de capital et part de 90 %). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
+*Écrite le 28/11/2026, **chiffres refaits le 30/11/2026 avec Desk Key 1.15** (US100 à la séance de 9:00 NY toute l'année, SP500 et or à 10:00 NY l'hiver et 9:00 NY l'été ; backtests.md 4 septtricies). Simulations : backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous. Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; plan d'évolution FTMO (tous les 4 mois, si +10 % et 2 versements : +25 % de capital et part de 90 %). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
 
 ## Principe
 - Les challenges FTMO sont le moteur : pour quelques centaines d'euros, tu trades jusqu'à 400 k$ de capital. C'est de loin ce qui rapporte le plus par euro risqué.
@@ -9,14 +9,14 @@
 
 ## Phase 1 · Démarrage (budget 1 200 €)
 1. Acheter **un seul challenge 50k** (345 €). Garder les 855 € restants : deux autres essais en cas d'échec.
-2. Challenge à **1,5 %** par trade (1,8 % pour aller plus vite, réussite plus faible). Compte financé à **1,5 %** (décidé le 28/11 avec le plan d'évolution FTMO), coussin de **5 %** laissé à chaque versement (si FTMO l'autorise).
+2. Challenge à **1,5 %** par trade : les deux phases réussies dans 81 % des parcours, en 1,9 mois en médiane (1,8 % pour aller plus vite : 75 %, 1,7 mois). Compte financé à **1,5 %** (décidé le 28/11 avec le plan d'évolution FTMO), coussin de **5 %** laissé à chaque versement (si FTMO l'autorise).
 3. Ne rien acheter d'autre avant le premier versement (vers le 3e mois en médiane).
 
 ## Phase 2 · Montée en charge (à partir du premier versement)
 1. Chaque versement va dans la **caisse challenges**.
 2. Dès que la caisse le permet, acheter un **challenge 100k** à 1,5 %, jusqu'à **400 k$** au total (50k + 3 × 100k + 50k).
 3. Compte perdu ou challenge raté : racheter tout de suite, au même risque.
-4. **Ne rien sortir de la caisse tant qu'elle n'a pas 10 000 €.** C'est de quoi relancer quatre fois tous les challenges. Avec 2 500 € de caisse, la machine s'arrête faute d'argent dans 65 % des parcours sur 3 ans ; avec 10 000 €, dans 12 %.
+4. **Ne rien sortir de la caisse tant qu'elle n'a pas 10 000 €.** C'est de quoi relancer quatre fois tous les challenges. Avec 2 500 € de caisse, la machine s'arrête faute d'argent dans 12 % des parcours sur 3 ans ; avec 10 000 €, dans 4 %.
 
 ## Phase 3 · Construire le compte propre
 Chaque fin de mois, ce qui dépasse 10 000 € dans la caisse challenges :
@@ -29,16 +29,16 @@ On s'arrête quand le compte propre atteint **100 000 €**.
 - Le compte propre continue de travailler seul, avec ses propres retraits (ci-dessous).
 
 ## Plan d'évolution, Prime et Supreme
-- Le plan d'évolution de FTMO fait grossir de 25 % les comptes qui durent (tous les 4 mois). Avec lui, **un compte financé à 1,5 % au lieu de 2,15 %** gagne environ 10 % de moins en moyenne sur 3 ans, mais le pire cas est bien meilleur (1 parcours sur 10 : 461 k€ de patrimoine au lieu de rien), il y a deux fois moins de comptes perdus, et on reste sous le seuil de 1,59 % (journée à 3 pertes pleines). **Retenu par l'utilisateur le 28/11 : compte financé à 1,5 %.**
-- **Prime** (plafond 600 k$, un challenge offert) puis **Supreme** (1 M$, plus de perte du jour) : atteints dans environ 8 parcours sur 10 vers le 12e et le 15e mois si la règle garde son avantage ; ils ouvrent 2 puis 4 comptes de 100k de plus. Sur 3 ans, la stratégie à 1,5 % passe alors de 944 k€ à 1 575 k€ touchés. Conditions à vérifier chez FTMO (sources tierces) ; Supreme demande un compte de 400k (par exemple deux 200k fusionnés).
+- Le plan d'évolution de FTMO fait grossir de 25 % les comptes qui durent (tous les 4 mois). Avec lui, **un compte financé à 1,5 % au lieu de 2,15 %** gagne même un peu plus en moyenne sur 3 ans (1 168 k€ contre 1 123 k€ touchés), avec un pire cas bien meilleur (1 parcours sur 10 : 570 k€ touchés au lieu de 382 k€), moins de comptes perdus, et on reste sous la perte du jour FTMO (pire journée des 3 ans : −2,38R, soit −3,6 % à 1,5 %). **Retenu par l'utilisateur le 28/11 : compte financé à 1,5 %.**
+- **Prime** (plafond 600 k$, un challenge offert) puis **Supreme** (1 M$, plus de perte du jour) : atteints dans environ 8 parcours sur 10 vers le 12e et le 15e mois si la règle garde son avantage ; ils ouvrent 2 puis 4 comptes de 100k de plus. Sur 3 ans, la stratégie à 1,5 % passe alors de 1 168 k€ à 2 015 k€ touchés (médiane 1 966 k€, 1 parcours sur 10 : 731 k€). Conditions à vérifier chez FTMO (sources tierces) ; Supreme demande un compte de 400k (par exemple deux 200k fusionnés).
 - Détails : backtests.md 4 sexvicies.
 
 ## Option : toujours un compte au repos
-Pour des revenus plus réguliers : parmi les comptes financés, **toujours en garder un au repos** (réglage « Compte de secours » du simulateur, choix « rotation » : dès qu'il y a au moins deux comptes financés, le dernier financé ne trade pas ; quand les autres sautent, il prend le relais). Avec la stratégie à 1,5 % sur 3 ans : environ 20 % de moins au total (751 k€ au lieu de 936 k€, FTMO seul), environ un demi-mois sans revenu de moins par an, périodes creuses plus courtes ; si l'avantage réel n'est que la moitié du backtest, la plus longue période sans revenu passe de 7 à 5 mois. Le 50k toujours au repos coûte moins (−12 %) et lisse un peu moins. Le compte propre lisse aussi, en construisant du capital : il passe en premier. À vérifier chez FTMO : la règle sur les comptes inactifs. Détails : backtests.md 4 quatervicies et 4 septvicies.
+Pour des revenus plus réguliers : parmi les comptes financés, **toujours en garder un au repos** (réglage « Compte de secours » du simulateur, choix « rotation » : dès qu'il y a au moins deux comptes financés, le dernier financé ne trade pas ; quand les autres sautent, il prend le relais). Avec la stratégie à 1,5 % sur 3 ans : environ 21 % de moins au total (916 k€ au lieu de 1 161 k€, FTMO seul), environ un tiers de mois sans revenu de moins par an, périodes creuses plus courtes ; si l'avantage réel n'est que la moitié du backtest, la plus longue période sans revenu passe de 5 à 3 mois en médiane. Le 50k toujours au repos coûte moins (−12 %) et lisse un peu moins. Le compte propre lisse aussi, en construisant du capital : il passe en premier. À vérifier chez FTMO : la règle sur les comptes inactifs. Détails : backtests.md 4 quatervicies et 4 septvicies.
 
 ## Le compte propre et tes retraits
 - **Courtier** : un courtier régulé avec MT5, l'US100, l'US500 et l'or en CFD, et des spreads proches de ceux de FTMO. Desk Key tourne dessus comme sur FTMO (un MT5 à part, idéalement sur le VPS).
-- **Risque : 1 % du solde par trade** (Desk Key, risque « % du solde »). C'est ton argent : moins que sur FTMO. Pire baisse attendue : environ 16 % en médiane sur 3 ans, environ 21 % une fois sur dix. À 0,5 %, environ 8 % de baisse mais moitié moins de gains ; à 1,5 %, 25 à 30 % de baisse.
+- **Risque : 1 % du solde par trade** (Desk Key, risque « % du solde »). C'est ton argent : moins que sur FTMO. Pire baisse attendue : environ 15 % en médiane sur 3 ans, environ 19 % une fois sur dix. À 0,5 %, environ 8 % de baisse mais moitié moins de gains ; à 1,5 %, 25 à 30 % de baisse.
 - **Retraits, le 1er de chaque mois** :
   - si le solde est **au-dessus de son plus haut** (les dépôts venant de FTMO montent le plus haut d'autant), retirer **50 % de l'écart** ; le plus haut devient le solde après retrait ;
   - si le solde est **sous son plus haut** : **ne rien retirer**, laisser remonter ;
@@ -50,13 +50,13 @@ Pour des revenus plus réguliers : parmi les comptes financés, **toujours en ga
 
 | | Avantage du backtest | Avantage réduit de moitié |
 |---|---|---|
-| Argent touché par toi sur 3 ans | 944 k€ (médiane 927 k€) | 233 k€ (médiane 168 k€) |
-| Touché la 3e année | 519 k€, environ 3 mois sur 12 sans rien | 143 k€, environ 6 mois sur 12 sans rien |
-| Compte propre au bout de 3 ans | environ 192 k€ (médiane 194 k€) | environ 93 k€ (médiane 115 k€) |
-| Patrimoine total (médiane) · 1 parcours sur 10 | 1 133 k€ · 461 k€ | 290 k€ · rien |
-| Machine FTMO arrêtée faute de caisse | 7 % | 26 % |
+| Argent touché par toi sur 3 ans | 1 170 k€ (médiane 1 180 k€) | 297 k€ (médiane 251 k€) |
+| Touché la 3e année | 644 k€, environ 2 mois sur 12 sans rien | 187 k€, environ 5 mois sur 12 sans rien |
+| Compte propre au bout de 3 ans | environ 213 k€ (médiane 213 k€) | environ 108 k€ (médiane 125 k€) |
+| Patrimoine total (médiane) · 1 parcours sur 10 | 1 396 k€ · 757 k€ | 389 k€ · rien |
+| Machine FTMO arrêtée faute de caisse | 4 % | 18 % |
 
-Comparé à « tout pour moi, pas de compte propre » (même caisse de 10 000 €) : à peu près autant d'argent touché sur 3 ans (953 k€), mais pas de compte propre et un peu plus de mois sans rien la 3e année (3,4 au lieu de 3,0 sur 12). Avec un avantage réduit de moitié, la stratégie avec compte propre fait mieux sur le patrimoine (290 k€ au lieu de 261 k€) et sur la régularité (6,4 mois sans rien au lieu de 6,9).
+Comparé à « tout pour moi, pas de compte propre » (même caisse de 10 000 €) : à peu près autant d'argent touché sur 3 ans (1 164 k€), mais pas de compte propre et un peu plus de mois sans rien la 3e année (2,3 au lieu de 2,0 sur 12). Avec un avantage réduit de moitié, la stratégie avec compte propre fait mieux sur le patrimoine (389 k€ au lieu de 341 k€) et sur la régularité (5,3 mois sans rien au lieu de 5,8).
 
 ## Points de contrôle
 - Après 3 à 6 mois de trades réels, comparer avec le backtest (onglet Suivi du test) : si on est plutôt dans la colonne « moitié », garder la même méthode mais relever la caisse challenges et ne pas dépasser 1 % sur le compte propre.

@@ -547,6 +547,31 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septtricies. Simulateur et plan FTMO refaits avec Desk Key 1.15 — 30/11/2026
+
+**Données du simulateur** (`assets/sim.js`, 750 séances de janvier 2024 au 25/11/2026, frais 0,05 R par trade, feu rouge sur l'US100 et le SP500, or avec second trade). La reconstruction à partir des trades redonne exactement l'ancienne série (0 écart sur 750 séances). Le SP500 et l'or gardent leurs trades d'origine : ce sont exactement ceux de Desk Key 1.15 (séance avancée l'été). L'US100 est remplacé par la séance de 9:00 NY toute l'année (run `e_u`).
+
+| Tel que tradé (feu rouge compris) | US100 | SP500 | Or | Total |
+|---|---|---|---|---|
+| Avant (US100 à 10:00 l'hiver) | 141 trades, +51,9R | 79 trades, +35,1R | 234 trades, +101,2R | +188,1R |
+| Desk Key 1.15 | 155 trades, **+67,2R** (2024 +37,8 / 2025 +7,2 / 2026 +22,1) | idem | idem | **+203,5R** |
+
+Le feu rouge aide l'US100 à 9:00 : +67,2R contre +57,9R sans lui (2025 : +7,2R contre +1,2R). Pire journée des 3 ans : −2,38R (−2,21R avant), soit −3,6 % à 1,5 % par trade.
+
+**Challenge** (les deux phases, 5 000 parcours) : à 1,5 %, 81 % de réussite (77 % avant), 1,9 mois en médiane, 45 % en 2 mois ; à 1,4 %, 84 % ; à 1,8 %, 75 %.
+
+**Plan complet sur 36 mois** (50k puis 100k jusqu'à 400 k$, challenge et financé à 1,5 %, coussin 5 %, plan d'évolution, caisse 10 000 €, 70 % vers le compte propre jusqu'à 100 k€) :
+
+| | Avant | Desk Key 1.15 | Avant, avantage ÷ 2 | 1.15, avantage ÷ 2 |
+|---|---|---|---|---|
+| Touché sur 3 ans (médiane) | 944 k€ (927) | **1 170 k€ (1 180)** | 233 k€ (168) | 297 k€ (251) |
+| Touché la 3e année · mois sans rien | 519 k€ · 3,0 | 644 k€ · 2,0 | 143 k€ · 6,4 | 187 k€ · 5,3 |
+| Compte propre à la fin | 192 k€ | 213 k€ | 93 k€ | 108 k€ |
+| Patrimoine médian · 1 parcours sur 10 | 1 133 k€ · 461 k€ | 1 396 k€ · 757 k€ | 290 k€ · rien | 389 k€ · rien |
+| Machine arrêtée faute de caisse | 7 % | 4 % | 26 % | 18 % |
+
+Variantes (1.15) : financé à 2,15 % : 1 123 k€ (1 sur 10 : 382 k€), donc 1,5 % reste le meilleur choix, désormais aussi en moyenne ; Prime + Supreme : 2 015 k€ (médiane 1 966 k€) ; toujours un compte au repos : 916 k€ au lieu de 1 161 k€ (FTMO seul) ; caisse de 2 500 € : machine arrêtée dans 12 % des parcours (4 % avec 10 000 €). Premier versement vers le 3e mois en médiane. Sur 12 mois : 143 k€ en moyenne (120 k€ avant), sur 24 mois : 592 k€ (498 k€ avant).
+
 ## 4 sexatricies. Volatilité hiver contre été, et l'US100 à 9:00 toute l'année — 30/11/2026
 
 Question de l'utilisateur : d'où vient l'écart entre l'hiver et l'été, et pourquoi l'US100 fait mieux à 9:00 ? Page : https://claude.ai/artifact/Hsu8WULvMHZaMmhFTDNyEf
