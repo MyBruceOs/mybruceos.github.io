@@ -547,6 +547,45 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 octotricies. PO3 DAX et FTSE année par année, et comment valider sur le long terme — 30/11/2026
+
+Demande de l'utilisateur : analyser le DAX et le FTSE année par année et voir comment rendre l'échantillon valide sur le long terme.
+
+**Données** : prix FTMO GER40.cash et UK100.cash, 22/12/2023 – 27/11/2026, heures corrigées (moteur `desk-po3eu` v2), 48 variantes par indice (ouverture de référence minuit NY / 8:00 / 9:00 Paris × filtre aucun / H4 / H4 + Daily / H1 et H4 d'accord × manipulation qui passe l'ouverture ou qui balaie le pré-marché × déclencheur M1 ou M5), objectifs 1R à 3R, sortie 14:30 Paris, spread compté. Années de trading : 22/12 → 21/12.
+
+**Les candidats du 29/11 (choisis sur 6 mois de 2026) ne tiennent pas :**
+
+| 2R, R nets | 2024 | 2025 | 2026 | 3 ans |
+|---|---|---|---|---|
+| DAX : minuit NY, H4 + Daily, balaie le pré-marché, M1 | −6,7 (36 trades) | −6,0 (51) | +13,5 (47) | +0,8 |
+| FTSE : 8:00, sans filtre, balaie le pré-marché, M1 | −20,0 (145) | −23,3 (139) | +4,3 (141) | −39,0 |
+
+Le résultat de 6 mois venait d'une seule période favorable (2026), pas d'un avantage durable.
+
+**FTSE : rien ne tient.** Aucune des 48 variantes n'est positive en 2024 et en 2025 ; la meilleure fait 0,0R sur 3 ans. PO3 FTSE abandonné.
+
+**DAX : une famille de variantes positive chaque année**, toutes avec l'ouverture de **8:00 Paris** et un filtre de tendance :
+
+| Variante (ouverture 8:00 Paris) | Trades | 2R : 2024 / 2025 / 2026 · total | 3R : 2024 / 2025 / 2026 · total |
+|---|---|---|---|
+| H1 et H4 d'accord, passe l'ouverture, M1 | 250 | +1,2 / +7,7 / +20,2 · **+29,1** | +6,5 / +1,9 / +29,4 · **+37,8** |
+| H1 et H4 d'accord, passe l'ouverture, M5 | 227 | +7,0 / +5,4 / +4,2 · +16,6 | +11,7 / +5,4 / +5,3 · +22,4 |
+| H4 + Daily, passe l'ouverture, M1 | 244 | +6,1 / +4,3 / +5,8 · +16,2 | +15,6 / +1,7 / +14,5 · +31,8 |
+| H4 + Daily, balaie le pré-marché, M1 | 159 | +1,2 / +2,9 / +8,7 · +12,8 | +4,7 / −0,6 / 0,0 · +4,1 |
+
+À 1R, toutes perdent : le PO3 du DAX ne marche qu'en laissant courir (2R ou 3R).
+
+**Pourquoi ce n'est pas encore une preuve.** Sur 48 variantes tirées au hasard, environ 1 sur 8 serait positive 3 années de suite par simple chance (6 sur 48) ; on en trouve 4 à 2R. La famille « 8:00 + filtre de tendance » est cohérente (M1 et M5, deux filtres voisins) et fait environ +0,12R par trade, mais elle a été choisie en regardant ces 3 ans.
+
+**Méthode retenue pour valider sur le long terme :**
+1. Règle figée maintenant, avant de voir de nouvelles données : les 4 variantes ci-dessus, à 2R et 3R.
+2. Test sur l'historique Dukascopy du DAX de **2014 à 2023** (10 années jamais vues), sans rien changer.
+3. Critères fixés d'avance : positive sur les 10 ans, au moins 7 années sur 10 positives, aucune année pire que −10R, toujours positive sans sa meilleure année, et les voisines (M1 / M5, H1 et H4 / H4 + Daily) positives elles aussi.
+4. Si c'est validé : profil Desk Key « à blanc » (alertes, journal, pas d'ordre) pendant 3 mois avant tout argent réel.
+5. Même méthode pour toute nouvelle idée : choisir sur une période, juger sur une autre qu'on n'a pas regardée.
+
+Téléchargement de l'historique 2014 – 2023 en cours (Dukascopy limite le débit : environ 6 heures pour le DAX).
+
 ## 4 septtricies. Simulateur et plan FTMO refaits avec Desk Key 1.15 — 30/11/2026
 
 **Données du simulateur** (`assets/sim.js`, 750 séances de janvier 2024 au 25/11/2026, frais 0,05 R par trade, feu rouge sur l'US100 et le SP500, or avec second trade). La reconstruction à partir des trades redonne exactement l'ancienne série (0 écart sur 750 séances). Le SP500 et l'or gardent leurs trades d'origine : ce sont exactement ceux de Desk Key 1.15 (séance avancée l'été). L'US100 est remplacé par la séance de 9:00 NY toute l'année (run `e_u`).
