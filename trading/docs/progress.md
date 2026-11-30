@@ -41,6 +41,8 @@
 
 - **Le DAX (PO3) en 4e actif (30/11, backtests.md 4 duotricies)** : sur 3 ans (US réels, DAX tiré au hasard dans ses 6 mois), challenge réussi (2 phases) 91 % au lieu de 77 %, en 29 séances au lieu de 39 (médianes), réussi en 2 mois 67 % au lieu de 43 % ; plan de l'application à 12 mois : 329 k€ au lieu de 106 k€ (médiane). Avec l'avantage du DAX réduit de moitié : 85 %, 34 séances, 217 k€ ; sans avantage : 75 %, 108 k€. Aucun échec par la perte du jour. Couper la journée (ou passer à 1 % sur les trades US) après une perte du DAX le matin : presque sans effet sur le gain, et la pire journée reste loin des 5 %. À confirmer sur 3 ans aux prix FTMO avant de l'ajouter.
 
+- **Le FTSE (PO3) en 5e actif (30/11, backtests.md 4 tretricies)** : avec la règle du matin (après une perte du DAX ou du FTSE, trades US à 1 % ; après deux pertes, journée coupée) : challenge réussi 90 % (91 % avec le DAX seul), réussi en un mois 45 % au lieu de 20 %, durée médiane 22 séances au lieu de 29, plan à 12 mois 601 k€ au lieu de 329 k€, pire journée −4,0 %. Sans cette règle : pire journée −6,5 %, 4 % d'échecs par la perte du jour. Si l'avantage européen ne tient pas, le FTSE coûte plus que le DAX (65 % de réussite au lieu de 75 %). À confirmer sur 3 ans aux prix FTMO (UK100.cash dans l'export).
+
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.

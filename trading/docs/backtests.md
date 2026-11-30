@@ -547,6 +547,34 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 tretricies. Le FTSE (PO3) en 5e actif, après le DAX — 30/11/2026
+
+Question de l'utilisateur. FTSE : PO3 « ouverture 8:00 Paris, sans filtre, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 80 trades sur 6 mois (02/06 – 27/11/2026), +30,1 R, les 6 mois positifs ; stop médian 25 points ; avec 3 points de spread et de glissement au lieu de 1 : +22,4 R. Même méthode que la section 4 duotricies ; le DAX et le FTSE sont tirés **ensemble** (même date) pour garder leur lien. Corrélations quotidiennes sur 6 mois : FTSE / US 0,14, FTSE / DAX 0,10. Risque de 1,5 % par trade partout.
+
+Le FTSE trade le même créneau que le DAX (9:00 – 11:00 Paris) et souvent (environ 13 trades par mois, 6 séances sur 10) : il y a au moins une perte le matin une séance sur trois, et les deux perdent le même matin environ 1 fois sur 25. Sans règle, la pire journée atteint −6,5 % et 4 % des challenges échouent par la perte du jour. **Règle du matin** testée : après une perte le matin, les trades US du jour à 1 % ; après deux pertes (DAX et FTSE), on coupe la journée.
+
+| 3 ans, parcours au hasard | 3 actifs | + DAX | + DAX + FTSE, sans règle | + DAX + FTSE, règle du matin |
+|---|---|---|---|---|
+| Les 2 phases réussies | 77 % | 91 % | 85 % | 90 % |
+| … en 1 mois / en 2 mois | 6 % / 43 % | 20 % / 67 % | 47 % / 81 % | 45 % / 84 % |
+| Durée médiane des 2 phases | 39 séances | 29 | 20 | 22 |
+| Échec par la perte du jour | 0 % | 0 % | 4 % | 0 % |
+| Pire journée | −3,3 % | −4,9 % | −6,5 % | −4,0 % |
+| Plan, gain net à 12 mois (médiane) | 106 k€ | 329 k€ | 574 k€ | 601 k€ |
+| Plan, gain net à 24 mois (médiane) | 495 k€ | 1 174 k€ | 1 692 k€ | 1 914 k€ |
+
+| Si l'avantage européen ne tient pas | + DAX | + DAX + FTSE, règle du matin |
+|---|---|---|
+| À moitié : 2 phases réussies, en 1 mois | 85 %, 13 % | 84 %, 28 % |
+| À moitié : plan à 12 / 24 mois | 217 k€ / 839 k€ | 334 k€ / 1 138 k€ |
+| Sans avantage : 2 phases réussies | 75 % | 65 % |
+| Sans avantage : plan à 12 / 24 mois | 108 k€ / 495 k€ | 77 k€ / 361 k€ |
+
+- **Le FTSE accélère surtout les challenges** : réussis en un mois 45 % du temps au lieu de 20 %, durée médiane 22 séances au lieu de 29, pour la même réussite (90 % contre 91 %) ; le plan gagne encore environ 80 % à 12 mois.
+- **La règle du matin est indispensable** avec le FTSE. Couper dès la première perte du matin donne 92 % de réussite mais supprime les trades US une séance sur trois (plan 551 k€ au lieu de 601 k€, et bien pire si l'avantage européen ne tient pas) ; ne couper qu'après deux pertes laisse une pire journée de −5,1 %.
+- **C'est un pari plus gros que le DAX** : s'il n'a pas d'avantage, le FTSE coûte 10 points de réussite (65 % au lieu de 75 %) parce qu'il trade beaucoup. Son résultat sur 6 mois est plus régulier que celui du DAX (80 trades, aucun mois négatif), mais il doit passer la même confirmation sur 3 ans aux prix FTMO.
+- En pratique : deux graphiques à suivre en même temps le matin (DAX et FTSE), puis la séance US.
+
 ## 4 duotricies. Le DAX (PO3) en 4e actif : challenges plus vite, plus rentable ? — 30/11/2026
 
 Question de l'utilisateur. DAX : PO3 « minuit New York, H4 et Daily d'accord, la manipulation balaie le pré-marché, TP 2R, sortie 14:30 Paris » (regles.md 3 ter) : 27 trades sur 6 mois de données Dukascopy (02/06 – 27/11/2026), +22,3 R. Même risque que les autres actifs : 1,5 % par trade, en challenge comme en financé. Le DAX trade le matin (9:00 – 11:00 Paris), avant les actifs US.
