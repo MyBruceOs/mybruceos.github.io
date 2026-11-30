@@ -1,0 +1,163 @@
+# Installer Desk US sur un nouvel ordinateur
+
+*Version du 30 novembre 2026 (Desk Key 1.11, DeskUS_Bridge 1.06). Pour le challenge FTMO 50k en direct. Compter environ 45 minutes, à faire **la veille** du premier jour de trading, pas le matin même. Les mêmes étapes valent pour le VPS.*
+
+---
+
+## 0. À avoir sous la main
+
+| Quoi | Où le trouver |
+|---|---|
+| Identifiants du challenge : numéro de compte, mot de passe, serveur | Espace client FTMO → le challenge 50k → **Identifiants** |
+| Clé Desk US (commence par `dk_`) | Application, sur l'ancien ordinateur ou le téléphone : **Réglages → Afficher / Copier la clé** |
+| Jeton du bot Telegram et identifiant du chat | Telegram : **@BotFather** → `/mybots` → ton bot → **API Token** ; identifiant : **@userinfobot** |
+| MetaQuotes ID du téléphone | Application MT5 du téléphone → Paramètres → **Messages** |
+
+La clé Desk US et le jeton Telegram sont des secrets : ne les envoie à personne, ne les colle nulle part ailleurs que dans MT5 et l'application.
+
+## 1. Windows
+
+- **Heure automatique** : Paramètres → Heure et langue → « Régler l'heure automatiquement ».
+- **Pas de mise en veille** : Paramètres → Système → Alimentation → mise en veille **Jamais** (sur secteur). L'écran peut s'éteindre, l'ordinateur non : Desk Key doit tourner jusqu'à 19:00 Paris (sortie de 13:00 NY).
+- Faire les mises à jour Windows **avant**, pour éviter un redémarrage forcé pendant une séance.
+
+## 2. MetaTrader 5 de FTMO
+
+1. Télécharger MetaTrader 5 depuis l'espace client FTMO (bouton de téléchargement de la plateforme) et l'installer.
+2. Ouvrir MT5 → **Fichier → Se connecter à un compte de trading** : numéro de compte, mot de passe, serveur indiqué dans les identifiants (par exemple `FTMO-Demo`). Cocher « Enregistrer le mot de passe ».
+3. Vérifier en bas à droite que la connexion est établie, et dans la **Boîte à outils** (Ctrl+T) → onglet **Trading** : solde **50 000 USD**.
+
+## 3. Réglages de MT5 (une seule fois)
+
+1. **Outils → Options → Expert Advisors** :
+   - cocher **« Autoriser le trading algorithmique »** ;
+   - cocher **« Autoriser WebRequest pour les URL listées »** et ajouter :
+     - `https://xakrdapoxthvvqpyjuji.supabase.co` (application Desk US) ;
+     - `https://api.telegram.org` (Telegram) ;
+     - `https://api.callmebot.com` seulement si tu utilises WhatsApp.
+2. **Outils → Options → Graphiques → Barres max dans le graphique = Illimité**, puis redémarrer MT5 (sinon Desk Key manque d'historique pour la tendance et le feu rouge).
+3. **Outils → Options → Notifications** : cocher « Activer les notifications Push », coller le **MetaQuotes ID** du téléphone, cliquer **Test**.
+4. Dans la barre d'outils, le bouton **Algo Trading** doit être **vert**.
+
+## 4. Les symboles
+
+**Affichage → Observation du marché** (Ctrl+M) → clic droit → **Symboles** (Ctrl+U) → chercher puis **Afficher** :
+
+| Actif | Nom chez FTMO | Pourquoi |
+|---|---|---|
+| Nasdaq 100 | `US100.cash` | trading (Desk Key) |
+| S&P 500 | `US500.cash` | trading (Desk Key) |
+| Or | `XAUUSD` | trading (Desk Key) |
+| DAX 40 | `GER40.cash` | export pour la validation du PO3, puis trading quand le profil sera prêt |
+| FTSE 100 | `UK100.cash` | export pour la validation du PO3, puis trading quand le profil sera prêt |
+| Dow Jones, dollar, pétrole | `US30.cash`, `DXY.cash`, `USOIL.cash` | intermarché affiché dans l'application |
+
+Prendre la version **`.cash`** de chaque indice.
+
+## 5. Les robots
+
+1. Dans le navigateur de l'ordinateur, ouvrir **https://mybruceos.github.io/trading/** → **Réglages** → « Autre appareil déjà configuré ? Collez votre clé » → coller la clé `dk_…` → **Utiliser cette clé**.
+2. Toujours dans **Réglages**, télécharger **DeskUS_Bridge** et **Desk Key** (liens de la section MT5).
+3. MT5 → **Fichier → Ouvrir le dossier des données** → `MQL5` → `Experts` : copier les deux fichiers `.mq5`.
+4. Ouvrir **MetaEditor** (F4), ouvrir chaque fichier, **Compiler** (F7). En bas, il faut **0 erreur**. S'il y a des erreurs : capture d'écran et me l'envoyer.
+5. Dans MT5 : **Navigateur** (Ctrl+N) → Expert Advisors → clic droit → **Actualiser** : DeskUS_Bridge et DeskUS_Key apparaissent.
+
+## 6. Les graphiques : un actif = un profil = un graphique
+
+Fermer les graphiques ouverts par défaut, puis **Fichier → Nouveau graphique** pour chacun :
+
+| Graphique | Unité de temps | Robot |
+|---|---|---|
+| `US100.cash` | **M1** | Desk Key |
+| `US500.cash` | **M1** | Desk Key |
+| `XAUUSD` | **M1** | Desk Key |
+| `US30.cash` (ou n'importe quel symbole) | M5 | DeskUS_Bridge, seul sur son graphique |
+
+### DeskUS_Bridge (graphique US30.cash M5)
+Glisser DeskUS_Bridge sur le graphique :
+- onglet **Commun** : cocher « Autoriser le trading algorithmique » ;
+- onglet **Paramètres d'entrée** :
+  - **Clé Desk US** = la clé `dk_…` ;
+  - Symboles à suivre : laisser `US100.cash,US500.cash` ;
+  - **Exporter l'historique** = `true`, **Symboles à exporter seulement** = `GER40.cash,UK100.cash`, **Profondeur de l'export M1** = `1100` (validation du PO3 sur 3 ans ; si l'export est déjà fait ailleurs, mettre `false`).
+- Vérifier dans l'application → **Réglages** : **« Robot connecté »**. L'onglet **Experts** de la Boîte à outils affiche l'avancement de l'export (laisser MT5 ouvert jusqu'à « export terminé », environ 2 h).
+
+### Desk Key (les 3 graphiques M1)
+Glisser Desk Key sur le graphique **US100.cash** :
+- onglet **Commun** : cocher « Autoriser le trading algorithmique » ;
+- onglet **Paramètres d'entrée** :
+
+| Réglage | Valeur pour le challenge 50k |
+|---|---|
+| Profil | Automatique (d'après le nom du symbole) |
+| Calcul du lot | Montant fixe (devise du compte) |
+| Risque par trade | **750** (1,5 % de 50 000 $) |
+| FTMO : perte max du jour / totale | 5 / 10 |
+| Capital de départ | 0 (lu sur le compte : 50 000 $) |
+| Objectif en R | 3 |
+| Mode automatique | **false** (AUTO désactivé) |
+| Feu rouge | true |
+| Or : second trade | true |
+| Protection annonces FTMO | false (inutile en challenge) |
+| Clé Desk US | vide (reprise du Bridge) |
+| Notifications : téléphone (MT5) | true |
+| Telegram : jeton du bot / identifiant du chat | à coller |
+
+Astuce : une fois le premier graphique réglé, bouton **Enregistrer** de l'onglet Paramètres d'entrée → un fichier `.set` ; sur les graphiques **US500.cash** et **XAUUSD**, glisser Desk Key puis **Charger** ce fichier. Le `.set` contient le jeton Telegram : le garder sur cet ordinateur seulement.
+
+Vérifier sur chaque graphique :
+- le panneau Desk Key s'affiche avec le bon profil (US100, SP500, XAUUSD) ;
+- le **risque** affiché est 750 $ (il est commun au compte : changé sur un graphique, il change sur les autres) ;
+- bouton **TESTER LES NOTIFS** : « Telegram : OK » dans le panneau, et une notification sur le téléphone.
+
+## 7. Garder l'installation
+
+- **Fichier → Profils → Enregistrer sous** → « Desk US » (graphiques et robots).
+- Lancer MT5 au démarrage de Windows : touches Windows + R → `shell:startup` → y copier le raccourci de MT5. MT5 rouvre ses graphiques et ses robots tout seul.
+
+## 8. L'application
+
+**Réglages** de l'application :
+- Préférences d'affichage → **Risque par trade pour les montants** : 750 (repris de Desk Key dès qu'il envoie le setup du jour) ;
+- Règles FTMO → Phase **Challenge**, perte max du jour **5**, perte max totale **10**, objectif **10** ; capital initial : vide (lu dans MT5 : 50 000 $).
+
+**Aujourd'hui** doit montrer le compte 50 000 $ et les cartes US100, SP500 et or.
+
+## 9. Le premier jour : liste de contrôle
+
+| Heure (Paris) | Quoi |
+|---|---|
+| Avant 15:25 | MT5 ouvert, Algo Trading vert, 3 graphiques M1 avec Desk Key, application « Robot connecté » |
+| 15:25 (9:25 NY) | Message « Desk Key en marche · ACHATS / VENTES uniquement aujourd'hui » pour chaque actif. Pas de message : MT5 ou le PC s'est arrêté |
+| 16:00 – 17:00 (10:00 – 11:00 NY) | Fenêtre d'entrée des indices : **touche K** quand le setup est prêt (avant 16:00, K arme l'ordre) |
+| 16:00 – 18:00 (10:00 – 12:00 NY) | Fenêtre de l'or, second trade compris |
+| 19:00 (13:00 NY) | Desk Key ferme les positions encore ouvertes : le PC doit être allumé jusque-là |
+
+Les heures de Paris bougent d'une heure pendant les semaines de décalage horaire (mars, fin octobre – début novembre) ; Desk Key suit toujours l'heure de New York.
+
+## 10. Repères du challenge 50k (1,5 % par trade)
+
+| | Montant |
+|---|---|
+| Risque par trade | 750 $ (gain à 3R : 2 250 $) |
+| Objectif phase 1 / phase 2 | +5 000 $ (10 %) / +2 500 $ (5 %) |
+| Perte max du jour | 2 500 $ (5 %) ; pire journée vue sur 3 ans avec nos 3 actifs : environ −1 660 $ |
+| Perte max totale | 5 000 $ (10 %) : 6 pertes d'affilée passent encore (−4 725 $ avec les frais), pas 7 |
+| Jours de trading minimum | 4 par phase |
+
+Pas de trade à la main en plus des règles : le test doit mesurer la règle.
+
+## 11. Plus tard : le DAX et le FTSE
+
+Quand le PO3 sera confirmé sur 3 ans avec l'export FTMO : nouvelle version de Desk Key avec les profils `GER40.cash` et `UK100.cash`, deux graphiques M1 de plus (même méthode qu'à l'étape 6), et la règle du matin (après une perte le matin, trades US à 1 % ; après deux pertes, journée coupée). Ce guide sera mis à jour à ce moment-là.
+
+## 12. En cas de problème
+
+| Problème | À vérifier |
+|---|---|
+| Application : « Robot silencieux » | MT5 fermé, Bridge retiré du graphique, ou adresse Supabase absente de la liste WebRequest |
+| Desk Key ne démarre pas | Le symbole du graphique ne correspond à aucun profil ; « Autoriser le trading algorithmique » pas coché ; bouton Algo Trading pas vert |
+| « M1 disponible : N séances » dans le panneau | Barres max = Illimité (étape 3), redémarrer MT5, faire défiler le graphique M1 vers la gauche |
+| Telegram : refusé | Jeton ou identifiant faux, ou `/start` pas envoyé au bot. Desk Key passe tout seul par le relais du serveur si MT5 n'arrive pas à joindre Telegram |
+| Erreurs à la compilation | Capture d'écran de l'onglet Erreurs de MetaEditor, à m'envoyer |
+| Autre | Boîte à outils (Ctrl+T) → onglets **Experts** et **Journal** : capture d'écran |

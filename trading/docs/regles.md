@@ -136,6 +136,8 @@ Avec l'or en plus (les 3 actifs sur le même compte, si l'or est validé) :
 Fichier : `trading/mt5/DeskUS_Key.mq5`.
 
 ### Installation
+Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
+
 1. MT5 → **Fichier → Ouvrir le dossier des données** → `MQL5/Experts`. Copier `DeskUS_Key.mq5`, puis l'ouvrir avec MetaEditor et cliquer sur **Compiler**.
 2. Ouvrir **un graphique M1 de US100.cash** et **un graphique M1 de US500.cash** (deux graphiques séparés).
 3. Glisser Desk Key sur chaque graphique. Le profil se choisit tout seul d'après le symbole. Il refuse de démarrer si le profil ne correspond pas au symbole.

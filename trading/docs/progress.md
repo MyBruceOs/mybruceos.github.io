@@ -43,6 +43,8 @@
 
 - **Le FTSE (PO3) en 5e actif (30/11, backtests.md 4 tretricies)** : avec la règle du matin (après une perte du DAX ou du FTSE, trades US à 1 % ; après deux pertes, journée coupée) : challenge réussi 90 % (91 % avec le DAX seul), réussi en un mois 45 % au lieu de 20 %, durée médiane 22 séances au lieu de 29, plan à 12 mois 601 k€ au lieu de 329 k€, pire journée −4,0 %. Sans cette règle : pire journée −6,5 %, 4 % d'échecs par la perte du jour. Si l'avantage européen ne tient pas, le FTSE coûte plus que le DAX (65 % de réussite au lieu de 75 %). À confirmer sur 3 ans aux prix FTMO (UK100.cash dans l'export).
 
+- **Challenge FTMO 50k en direct (30/11)** : l'utilisateur le lancera sur un nouvel ordinateur dès la fin des analyses. Guide pas à pas : [installation.md](installation.md) (MT5 FTMO, symboles dont GER40.cash et UK100.cash, robots, réglages 1,5 % = 750 $, application, liste de contrôle du premier jour). Point à régler avant : l'application ne sépare pas les trades par compte (les trades de l'ancien compte démo resteraient mêlés à ceux du challenge dans Mon compte et le Journal si on garde la même clé).
+
 ## À faire par l'utilisateur
 - [ ] Bridge → F7 → Paramètres : « Exporter l'historique » = **true**, « Symboles à exporter seulement » = **GER40.cash,UK100.cash** et « Profondeur de l'export M1 » = **1100**, puis laisser MT5 ouvert jusqu'à « export terminé » (pour confirmer le PO3 sur 3 ans aux prix FTMO).
 - [ ] Compiler Desk Key 1.09 dans MetaEditor (télécharger le fichier depuis l'onglet Réglages de l'application) et me transmettre les erreurs s'il y en a.
