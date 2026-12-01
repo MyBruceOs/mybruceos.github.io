@@ -547,6 +547,37 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 unquadragies. DAX : étude d'edge des prises de liquidité + MSS en M5, objectif 1R d'abord — 01/12/2026
+
+Demande de l'utilisateur : se concentrer sur le DAX, éviter le M1 (entrée en M5), mesurer d'abord à 1R pour voir si l'entrée a un avantage, puis 1,5R, 2R, 3R et le retournement après 1R, et découper par année, mois, saison et configuration Daily / H4 / H1.
+
+**« Avant frais » du test précédent.** Les +55 R avant frais (DAX, continuation sans FVG, 3R, structure M1) font 740 petits trades à +0,074 R chacun. Le spread de 1,5 pt sur un stop moyen de 28 pts, avec la règle d'au moins 0,05 R par trade, coûte 0,071 R par trade : il ne reste presque rien (+2,6 R).
+
+**Méthode** (scratchpad `scalp/dax_edge.py`, `edge_an.py`, `edge_scan.py`). Chaque prise de liquidité M5 entre 8:00 et 17:00 Paris suivie d'un MSS M5 dans les 60 min est un événement, sans filtre :
+- liquidité : plus haut / plus bas de la veille, du jour (posé depuis 15 min), du pré-marché 8:00 – 9:00, dernier pivot M15 (4 h) ou M5 (2 h) intact ; on garde la plus importante ;
+- deux entrées : au marché à la clôture de la bougie M5 du MSS (EMKT), ou limite au 50 % de la jambe valable 60 min (E50) ; stop derrière l'extrême + 1,5 pt ; échéance 18:00 ; exécution en M1 ;
+- contexte : tendance Daily (moyennes des clôtures de 17:30, comme les moteurs), H4 et H1 (même calcul que les moteurs, bougies 24 h), heure, saison (heure d'été de Paris), liquidité, FVG, reclôture, prime / décote, taille du stop, jour.
+
+3 169 événements au marché et 2 166 au 50 % du 01/01/2024 au 27/11/2026 (environ 4 par jour). Stop médian 55 pts (EMKT) et 36 pts (E50).
+
+| Objectif | EMKT : gagnants · par trade avant frais · avec spread seul · frais compris | E50 : gagnants · avant frais · frais compris |
+|---|---|---|
+| 1R | 42 % · +0,004 R · −0,026 R · −0,047 R (total −148,6 R) | 43 % · −0,042 R · −0,099 R |
+| 1,5R | 30 % · +0,017 R · — · −0,034 R | 33 % · −0,022 R · −0,079 R |
+| 2R | 21 % · +0,028 R · −0,003 R · −0,024 R | 26 % · +0,003 R · −0,054 R |
+| 3R | 11 % · +0,037 R · +0,007 R · −0,014 R | 16 % · +0,002 R · −0,055 R |
+
+- À 1R, l'entrée gagne 42 % du temps : c'est le niveau d'une entrée au hasard (une partie des trades n'est ni au stop ni à l'objectif à 18:00). Avant frais, l'avantage est nul.
+- Chemin avant le stop (EMKT) : +0,5R atteint 61 % du temps, +1R 42 %, +1,5R 30 %, +2R 21 %, +3R 12 %.
+- Après +1R (1 338 trades) : 51 % vont à +2R, 40 % reviennent à l'entrée avant +2R, 18 % finissent au stop avant +2R. C'est un pile ou face : le mouvement ne se prolonge pas plus souvent qu'il ne revient.
+- Par saison (EMKT, 1R) : 2024 hiver −6,6 / été −36,3 R ; 2025 hiver −12,1 / été −13,8 ; 2026 hiver +2,9 / été −82,6. Mois positifs : 13 sur 35 (E50 : 6 sur 35).
+- Configurations Daily / H4 / H1 (EMKT, 1R, n ≥ 80) : la meilleure, « tout dans le sens du trade », fait +13,3 R sur 543 trades (2024 +20,7, 2025 +7,5, 2026 −15,0 ; test du hasard 0,6). Les trades contre le Daily et contre le H1 sont les pires (−92 et −103 R, test du hasard −3).
+- Achats et ventes, type de liquidité, FVG, reclôture, jour de la semaine : aucun ne donne un avantage. Le pré-marché 8:00 – 9:00 gagne 51 % à 1R, mais il est négatif en 2024 et 2025.
+
+**Recherche systématique** (critère fixé d'avance : frais compris, positif en 2024, 2025 et 2026, l'hiver et l'été, au moins 150 trades). 332 conditions simples ou par paires testées pour EMKT : 2 passent (14:30 – 15:30 avec stop moyen, +11,6 R sur 153 ; 15:30 – 17:00 avec stop moyen, +7,5 R sur 180). Quand on mélange les résultats au hasard, 3,6 conditions passent en moyenne (de 1 à 7). Pour E50 : 0 sur 253 (0,3 au hasard). **Aucun edge au-delà du hasard.**
+
+**Conclusion.** Sur le DAX en M5, la prise de liquidité suivie d'un MSS, telle que codée ici, n'apporte pas d'information sur la suite du prix : à 1R l'entrée vaut un tirage à pile ou face, quelle que soit la tendance Daily / H4 / H1, l'heure ou la saison. Une gestion ne peut pas créer d'avantage à partir de là (après +1R, le prix va à +2R une fois sur deux).
+
 ## 4 quadragies. DAX et FTSE : scalps SMC (prise de liquidité, MSS, retour à l'équilibre) — 01/12/2026
 
 Demande de l'utilisateur : tester de vrais concepts SMC en scalping, pas des cassures : une prise de liquidité suivie d'un retournement pour continuer la tendance, ou un retournement pour revenir à l'équilibre, même en contre-tendance. Prix M1 FTMO en base (lus en lecture seule, analysés hors de la base), heures corrigées, 01/01/2024 – 30/11/2026. Coût = spread / risque (DAX 1,5 pt, FTSE 1 pt, minimum 0,05 R). Règles fixées avant de regarder les résultats (scratchpad `scalp/smc.py`, `smc5.py`) :
