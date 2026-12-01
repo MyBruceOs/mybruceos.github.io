@@ -547,6 +547,18 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 triquinquagies. DAX : le motif des pertes régulières et l'entrée inverse — 01/12/2026
+
+Demande de l'utilisateur : les entrées qui perdent chaque année cachent-elles un motif, qu'on pourrait retourner (prendre l'entrée inverse) ? Entrées étudiées : retour dans le range de Tokyo (clôture M15, stop derrière l'extrême, section 4 duoquinquagies) et retour dans le range 8:00 – 9:00 (clôture M5, section 4 unquinquagies), dont 9:05 – 9:15. Scripts scratchpad `scalp/loss_study.py`, `loss_scan.py`, `loss_sar.py`, `loss_page.py`. Page : https://claude.ai/artifact/CcSbRcuEaEseukEWvFeNTD.
+
+À 1R (2023* / 2024 / 2025 / 2026**) : retour Tokyo avant frais +6,1 / −16,0 / +10,5 / −9,6, frais −20,6 / −18,9 / −13,8 / −14,0, net −14,5 / −34,9 / −3,3 / −23,6, inverse net −26,7 / −2,9 / −24,2 / −4,4. Retour 8:00 – 9:00 avant frais −1,5 / −6,3 / +9,5 / +5,2, net −16,8 / −23,3 / −2,7 / −4,6, inverse −13,7 / −10,6 / −21,7 / −15,0. Entre 9:05 et 9:15 : avant frais −2,0 / −4,1 / +3,0 / −8,8, frais −6 à −12, inverse −9,8 / −6,6 / −11,2 / +2,6. Frais moyens 0,06 à 0,10 R par trade (stop médian 18 à 44 pts, 0,10 à 0,15 ATR).
+
+Gagnants et perdants : mêmes médianes de stop, stop / ATR, dépassement, range / ATR, délai sortie → retour, heure, part dans le sens H4. Recherche de groupes (36 par entrée : 7 mesures en tiers, H4, Daily, sens, jour, saison) qui perdent avant frais les 4 années : 1 pour chaque entrée, contre 1 à 2 au hasard (résultats mélangés, 200 tirages). Seul groupe : retour 8:00 – 9:00 avec un stop de 0,45 à 0,76 × la hauteur du range, inverse net +6,2 / +3,4 / +4,2 / +1,5 R.
+
+Entrée dans l'autre sens quand le stop du perdant est touché (au niveau du stop, stop au prix d'entrée du perdant) : Tokyo 1R +3,0 / +0,4 / −19,8 / +4,0, 3R −6,3 / +8,0 / −5,6 / −4,6 ; 8:00 – 9:00 1R −18,3 / −12,2 / −0,9 / −8,6, 3R −12,2 / −3,2 / +30,9 / −13,3.
+
+**Conclusion.** Les pertes régulières de ces entrées sont le coût du spread sur des entrées sans avantage (environ 50 % des trades touchent 1R) : pas de motif du marché à retourner, et l'entrée inverse perd aussi.
+
 ## 4 duoquinquagies. DAX : AMD sur la journée entière avec le range asiatique — 01/12/2026
 
 Demande de l'utilisateur : tester l'AMD sur la journée entière avec le range asiatique. A = range asiatique ; M = première sortie avant 12:00 puis retour dedans (clôture M15) ; D = l'autre côté cassé, suivi jusqu'à 17:30 (sortie des trades à 17:30). Trois ranges : Tokyo (0:00 – 6:00 UTC, principal), ICT (20:00 – 24:00 New York ≈ 2:00 – 6:00 Paris), nuit (0:00 – 8:00 Paris). Plus hauts / plus bas horaires 0:00 – 4:00 lus dans desk_hist (lecture seule) ; 4:00 et après depuis les fichiers locaux ; 2021 – 2023 Dukascopy. Scripts scratchpad `scalp/amd_day.py`, `amd_day_stats.py`, `amd_day_page.py`. Page : https://claude.ai/artifact/7osKv8acX9vzGMmeQ3ga7g.
