@@ -547,6 +547,16 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septenquinquagies. Toutes les stratégies sur CAC 40, Nikkei, Hang Seng, ASX 200 (sept. – nov. 2026) — 01/12/2026
+
+Demande de l'utilisateur : tester toutes les stratégies déjà construites (AMD, PO3, ouverture New York, ouverture Londres) à différentes heures et différents R:R, et ne présenter que ce qui mérite l'attention. Scripts scratchpad `asia/grid.py` (grille), `grid_eval.py` (tri et hasard), `study.py`, `asia_page.py`. Familles : AMD (range de 30 ou 60 min avant chaque ouverture, 7 entrées dont ouverture sens / contre H4, cassure, retour, autre côté) ; PO3 (référence minuit New York ou minuit local, première cotation si le marché est fermé, pré-marché 1 h, fenêtre 2 h, M1 / M5, sans filtre / H4 / H4 + Daily, balayage du pré-marché) ; ouverture New York (réf. 8:30, pré-marché 7:00 – 9:00, fenêtre 9:00 – 10:00, sortie 12:00) et Londres (réf. 7:30, pré-marché 6:00 – 8:00, fenêtre 8:00 – 9:00). Ouvertures : CAC 40 Paris 9:00, 8:00, New York 8:30 / 9:30 / 10:00 ; Nikkei Tokyo 9:00, Osaka 8:45, Tokyo 12:30, Paris 9:00, New York 8:30 / 9:30 ; Hang Seng 9:15 / 9:30 / 13:00, Paris 9:00, New York 9:30 ; ASX Sydney 9:50 / 10:00, Paris 9:00, New York 9:30. R:R 1 / 1,5 / 2 / 3. Critère : positif chaque mois après frais, au moins +2 R par mois, au moins 6 trades par mois. Hasard : chaque trade remplacé au tirage par le trade inverse (même stop), 300 tirages.
+
+CAC 40 + Nikkei : 992 variantes, 36 retenues, hasard médiane 22 (95 % ≤ 34). Groupe : Nikkei, AMD à 12:30 Tokyo (reprise de l'après-midi), range 60 min, cassure 3R +11,9 / +8,3 / +6,8 R (sept. / oct. / nov., 19 à 21 trades par mois), 1,5R +5,8 / +8,1 / +5,4 ; retour dans le range 3R +11,2 / +4,4 / +7,3 ; Osaka 8:45 ouverture sens H4 2R +4,3 / +2,6 / +7,0.
+
+Hang Seng + ASX : 440 variantes, 10 retenues, hasard médiane 4 (95 % ≤ 10). ASX 200, PO3 à 9:30 New York, M1, sans filtre : 1,5R +4,7 / +2,8 / +2,0 R, 2R +3,2 / +3,3 / +1,6 (environ 10 trades par mois) ; Hang Seng, ouverture New York contre H4 1,5R +1,9 / +1,4 / +3,2. Hang Seng non coté avant 9:30 ni pendant la pause de midi : pas de range avant l'ouverture.
+
+Variantes notées à l'avance (`asia/prereg_jun_aug.md`) pour être vérifiées sur juin – août 2026, jamais regardés. Page Hang Seng / ASX : https://claude.ai/artifact/DvbPzn4y1Mjg84fj7sLBzk.
+
 ## 4 sexquinquagies. CAC 40 et Nikkei : volumes, sessions et AMD (échantillon sept. – nov. 2026) — 01/12/2026
 
 Demande de l'utilisateur : passer au CAC 40 (FRA40) et au Nikkei (JP225), et aux autres indices asiatiques ; tester par rapport aux sessions européenne et asiatique en regardant les volumes. Données : bougies M1 Dukascopy avec volume (FRAIDXEUR, JPNIDXJPY), 3 derniers mois (65 séances), fichiers locaux seulement, rien dans la base ; téléchargement bridé par le serveur (environ 2 jours par minute). La fonction relais desk-duka, désactivée à la demande de l'utilisateur, n'a pas été réactivée. Spread supposé : CAC 40 1,2 pt, Nikkei 10 pts. Scripts scratchpad `asia/dl3.py`, `eng.py`, `study.py`, `asia_page.py`. Page : https://claude.ai/artifact/MqML4VUghBwxiY7kHHy8kC.
