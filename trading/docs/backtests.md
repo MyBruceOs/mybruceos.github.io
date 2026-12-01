@@ -547,6 +547,21 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexquinquagies. CAC 40 et Nikkei : volumes, sessions et AMD (échantillon sept. – nov. 2026) — 01/12/2026
+
+Demande de l'utilisateur : passer au CAC 40 (FRA40) et au Nikkei (JP225), et aux autres indices asiatiques ; tester par rapport aux sessions européenne et asiatique en regardant les volumes. Données : bougies M1 Dukascopy avec volume (FRAIDXEUR, JPNIDXJPY), 3 derniers mois (65 séances), fichiers locaux seulement, rien dans la base ; téléchargement bridé par le serveur (environ 2 jours par minute). La fonction relais desk-duka, désactivée à la demande de l'utilisateur, n'a pas été réactivée. Spread supposé : CAC 40 1,2 pt, Nikkei 10 pts. Scripts scratchpad `asia/dl3.py`, `eng.py`, `study.py`, `asia_page.py`. Page : https://claude.ai/artifact/MqML4VUghBwxiY7kHHy8kC.
+
+Volumes : CAC 40, pics à 9:00 Paris (1,6 % du volume du jour dans les 5 premières minutes) puis 15:30 ; pas de cotation la nuit (pas de range asiatique). Nikkei : pics à l'ouverture de Tokyo (9:00 Tokyo = 1:00 Paris l'hiver, 2:00 l'été) puis 15:30 Paris ; l'ouverture européenne n'est pas un pic.
+
+R nets à 1R par mois (sept. / oct. / nov.) :
+- CAC 40, 9:00 Paris (range 8:00 – 9:00) : AMD 50 / 9 / 38 % des jours ; après retour, autre côté d'abord 66 % contre 64 % au hasard ; retour dans le range −8,5 / −1,4 / −3,1 ; cassure −7,7 / +4,8 / −0,6 ; ouverture sens H4 −3,3 / −2,2 / +2,2.
+- CAC 40, 9:30 New York : cassure −5,6 / −13,3 / −2,4 ; retour dans le range −8,9 / −4,8 / −5,2.
+- Nikkei, ouverture de Tokyo (range 8:00 – 9:00 Tokyo, 51 jours utilisables) : ouverture sens H4 −1,7 / +1,7 / +1,2 (3R +0,9 / +0,7 / +10,1) ; cassure −2,1 / +0,4 / +3,2 ; retour +0,2 / +1,1 / −1,7.
+- Nikkei, 9:00 Paris : retour +1,7 / +2,1 / −2,6 ; cassure −7,0 / −6,2 / −3,2. 9:30 New York : ouverture sens H4 −0,5 / +3,1 / +1,3 ; cassure −9,4 / −4,5 / +0,6.
+- Nikkei, range de la séance de Tokyo (9:00 – 15:30) puis Europe : pas de cassure ou retour dans le range environ 7 jours sur 10, AMD 5 à 10 %.
+
+**Conclusion (indicative, 3 mois).** Le CAC 40 se comporte comme le DAX et ne donne aucune entrée positive chaque mois. Le Nikkei est plus proche de zéro (frais 0,05 à 0,13 R par trade) mais sans régularité ; l'ouverture de Tokyo est la seule piste à suivre sur plus de mois. Hang Seng et ASX 200 en cours de téléchargement.
+
 ## 4 quinquinquagies. DAX : le prix va-t-il contre la tendance H4 à l'ouverture américaine ? — 01/12/2026
 
 Idée de l'utilisateur après la section suivante : l'entrée à 9:30 New York dans le sens H4 perd lourdement (1R net −10,9 / −38,2 / −41,3 / −37,5 R), donc le DAX ferait l'inverse de la H4 à l'ouverture américaine. Script scratchpad `scalp/contra_h4.py` ; 2021 (avr. – nov.) et 2022 (juil. – déc.) Dukascopy jamais utilisées pour formuler l'idée.
