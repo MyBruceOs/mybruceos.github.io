@@ -547,6 +547,29 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septquadragies. PO3 DAX : −20 et −60 min avec le filtre d'ouverture, et correction d'un biais de futur — 01/12/2026
+
+Demande de l'utilisateur : se concentrer sur −20 et −60 min avec l'ouverture du bon côté, objectif 3R ou 2R (les plus réguliers du tableau des horaires). Scratchpad `scalp/focus.py`, `focus2.py`, `nolook.py`, `focus_page.py` ; section 7 de la page https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU.
+
+**Correction d'un biais de futur.** Le filtre « ouverture de 9:00 du bon côté » (sections 4 quinquadragies et 4 sexquadragies) regardait le prix de 9:00. Avec une séance avancée, une partie des trades entre avant 9:00 (M1 −30 : 40 sur 211 ; M5 −60 : 115 sur 241) : pour eux, le filtre utilisait un prix inconnu au moment d'entrer. Recalcul avec le prix d'entrée (connu) : M1 −30, 2024 – 2026 à 3R, +49,8 R au lieu de +56,9 R (le résultat en échantillon reste fort, l'échec de 2023 aussi) ; M5 −60 « bon côté », 2021 – 2026 à 3R, +19,5 R au lieu de +31,7 R.
+
+**−20 et −60 min, filtre sans futur (prix d'entrée du bon côté), 2021 et 2023 jamais vues :**
+
+| Réglage, 3R | 2021 | 2023 | 2024 | 2025 | 2026 | Total |
+|---|---|---|---|---|---|---|
+| M5 −20, bon côté (108 trades) | −6,1 | −11,4 | +12,9 | +4,9 | +17,1 | +17,4 |
+| M5 −20, mauvais côté (85) | +3,1 | +0,4 | −10,0 | −3,1 | −3,9 | −13,5 |
+| M1 −20, bon côté (114) | −9,5 | −15,2 | +7,8 | +18,4 | +18,5 | +20,0 |
+| M5 −60, tous (241) | −3,0 | +7,4 | −0,8 | +10,2 | +17,5 | +31,4 |
+| M5 −60, bon côté (149) | −1,0 | +5,3 | +4,1 | +6,3 | +4,8 | +19,5 |
+| M5 −60, mauvais côté (92) | −1,9 | +2,1 | −4,8 | +4,0 | +12,6 | +11,9 |
+
+À 2R : M5 −20 bon côté +23,8 R (2021 −4,1, 2023 −2,6) ; M5 −60 tous +28,8 R (−3,4 / +12,1 / +4,1 / −0,2 / +16,2).
+
+- −20 min : le filtre sépare bien les trades en 2024 – 2026, mais il s'inverse sur 2021 et 2023. Pas une règle stable.
+- −60 min en M5 : sans futur, le filtre ne change plus rien (+0,13 R par trade de chaque côté). Le PO3 M5 avancé d'une heure est un peu positif en lui-même (+0,13 R par trade à 3R sur 5 ans, 2023 compris), mais 2024 est à zéro et 2021 légèrement négatif. Voisinage (−50 à −75 min, M5, filtre au prix d'entrée) : 2023 positif à chaque horaire (+3,6 à +7,3 R).
+- En M1, les horaires −50 à −75 min perdent presque tous en 2023.
+
 ## 4 sexquadragies. PO3 DAX : le feu rouge — 01/12/2026
 
 Demande de l'utilisateur : tester le feu rouge (règle de l'US100 et du SP500 : pause quand la somme des 10 derniers setups, pris ou non, à 3R, est négative) sur le PO3 du DAX « minuit NY, H4 + Daily, balaie le pré-marché ». Série continue 2023 (Dukascopy) + 01/2024 – 11/2026 (FTMO) ; 2021 (Dukascopy partiel) à part. Scratchpad `scalp/feu.py`, `feu_page.py` ; section 6 de la page https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU.
