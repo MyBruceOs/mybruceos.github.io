@@ -547,6 +547,16 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quinquinquagies. DAX : le prix va-t-il contre la tendance H4 à l'ouverture américaine ? — 01/12/2026
+
+Idée de l'utilisateur après la section suivante : l'entrée à 9:30 New York dans le sens H4 perd lourdement (1R net −10,9 / −38,2 / −41,3 / −37,5 R), donc le DAX ferait l'inverse de la H4 à l'ouverture américaine. Script scratchpad `scalp/contra_h4.py` ; 2021 (avr. – nov.) et 2022 (juil. – déc.) Dukascopy jamais utilisées pour formuler l'idée.
+
+Part des jours où le prix va contre la H4 après 9:30 NY (2021 / 2022 / 2023 / 2024 / 2025 / 2026) : +30 min 51 / 50 / 44 / 51 / 57 / 55 % ; +60 min 46 / 65 / 48 / 52 / 52 / 49 % ; +150 min 49 / 53 / 43 / 53 / 50 / 51 %. Heures témoins (9:00, 11:00, 13:00 Paris, 10:30 NY) : 40 à 66 %, même ordre.
+
+Entrée contre la H4 à 9:30 NY, sortie 12:30 NY, R nets à 1R : stop de l'autre côté du range 8:30 – 9:30 −18,2 / −0,7 / −37,8 / −14,7 / +20,4 / −2,8 (avant frais −6,4 / +1,8 / −18,4 / +2,6 / +37,7 / +11,6) ; stop à la même distance que le trade dans le sens H4 (miroir) −4,1 / +4,2 / −26,5 / +0,7 / +9,2 / −2,7. À 3R, stop range : −22,0 / −2,8 / −52,0 / +15,5 / +11,4 / −21,9.
+
+**Conclusion.** Après 9:30 NY, le DAX va contre la H4 environ une fois sur deux, comme aux autres heures ; la perte de l'entrée dans le sens H4 vient surtout des frais et d'un léger négatif avant frais en 2024 – 2026, non confirmé en 2021 – 2023. L'entrée inverse ne gagne pas chaque année.
+
 ## 4 quattuorquinquagies. DAX : AMD à l'ouverture américaine (9:30 New York) — 01/12/2026
 
 Demande de l'utilisateur : tester l'AMD sur l'ouverture américaine du DAX. Minutes calées chaque jour sur New York (15:30 Paris, 14:30 pendant les semaines de décalage). A = range 8:30 – 9:30 NY (principal) ou 9:00 – 9:30 ; M = première sortie entre 9:30 et 11:00 puis clôture M5 dans le range ; AMD = l'autre côté cassé avant 12:00 ; trades fermés à 12:30 NY. Scripts scratchpad `scalp/amd_us.py`, `amd_us_stats.py`, `amd_us_page.py`. Page : https://claude.ai/artifact/BPwfiE49urWLjrGUmoUrKq.
