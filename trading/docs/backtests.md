@@ -547,6 +547,18 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 duoquinquagies. DAX : AMD sur la journée entière avec le range asiatique — 01/12/2026
+
+Demande de l'utilisateur : tester l'AMD sur la journée entière avec le range asiatique. A = range asiatique ; M = première sortie avant 12:00 puis retour dedans (clôture M15) ; D = l'autre côté cassé, suivi jusqu'à 17:30 (sortie des trades à 17:30). Trois ranges : Tokyo (0:00 – 6:00 UTC, principal), ICT (20:00 – 24:00 New York ≈ 2:00 – 6:00 Paris), nuit (0:00 – 8:00 Paris). Plus hauts / plus bas horaires 0:00 – 4:00 lus dans desk_hist (lecture seule) ; 4:00 et après depuis les fichiers locaux ; 2021 – 2023 Dukascopy. Scripts scratchpad `scalp/amd_day.py`, `amd_day_stats.py`, `amd_day_page.py`. Page : https://claude.ai/artifact/7osKv8acX9vzGMmeQ3ga7g.
+
+Range de Tokyo, part des jours (2023* / 2024 / 2025 / 2026**) : AMD 46 / 38 / 41 / 45 % (hiver 40 à 54 %, été 37 à 44 %) ; retour puis repart dans le sens de la sortie 31 / 31 / 29 / 25 % ; continuation directe 12 / 12 / 10 / 8 % ; AMD avec ICT 48 / 43 / 42 / 52 %. Hauteur médiane du range de Tokyo 49 / 58 / 85 / 116 pts. Déroulé médian AMD : extrême de manipulation 8:06 – 8:16, retour 8:30, autre côté cassé 9:35 – 10:10, extrême de la journée 14:30 – 15:08, distribution environ 1 × la hauteur du range au-delà. Après le retour, autre côté cassé en premier 60 / 55 / 58 / 64 % contre 60 / 60 / 60 / 58 % au hasard (ICT et nuit pareil) ; sens du retournement = H4 43 à 57 %, = Daily 44 à 59 %.
+
+Entrées (Tokyo, R nets à 1R, puis 3R) : clôture M15 revenue dans le range, stop derrière l'extrême −14,5 / −34,9 / −3,3 / −23,6 (3R +36,8 / −40,6 / −22,3 / −5,1) ; l'autre côté casse, stop au milieu +1,4 / +3,5 / +12,7 / +3,6 (3R +15,6 / +12,6 / +26,7 / −14,2) ; cassure M15 −15,5 / +34,8 / −15,9 / −14,0.
+
+Piste repérée en regardant 2023 – 2026 : l'autre côté casse entre 10:00 et 12:00, stop au milieu. Tokyo 2R : 2021 (avr. – nov., jamais vue) +9,3, 2022 (juil. – déc., jamais vue) +3,4, 2023 +7,3, 2024 +13,5, 2025 +9,4, 2026 −0,3 ; 3R +9,5 / −5,5 / +7,6 / +20,7 / +16,8 / +2,9 ; 11 à 32 trades par an, 45 à 78 % touchent 1R. ICT 2R positif les six périodes (+1,9 à +12,7).
+
+**Conclusion.** La journée AMD autour du range asiatique est fréquente et a un horaire régulier (manipulation à l'ouverture de Francfort, retournement vers 9:30 – 10:00, extrême vers l'ouverture américaine), mais le retour dans le range ne prédit pas la direction mieux que le hasard. Seule piste : la cassure de l'autre côté entre 10:00 et 12:00, positive presque chaque année à 2R mais petite (−0,3 à +13,5 R par an) et choisie après coup ; à observer en réel avant toute décision.
+
 ## 4 unquinquagies. DAX : étude de l'ouverture, du range du pré-marché et de l'AMD (sans règle) — 01/12/2026
 
 Demande de l'utilisateur : repartir de zéro ; pic de volatilité à l'ouverture, où le pré-marché forme un range, de quel côté et comment ce range est cassé (continuation, pullback puis continuation, réintégration puis retournement = AMD), et meilleur moment pour entrer. Scripts scratchpad `scalp/amd_base.py`, `amd_vol.py`, `amd_break.py`, `amd_stats.py`, `amd_page.py`. FTMO 2024 – 2026, Dukascopy 2023 en contrôle, heure de Paris, rien chargé dans la base. Page : https://claude.ai/artifact/RhS6L6bJ2db7ngQKCPLQAV.
