@@ -547,6 +547,24 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quinquagies. PO3 DAX : MSS sur le point de départ de la manipulation — 01/12/2026
+
+Demande de l'utilisateur après la section précédente : tester le MSS sur le point de départ de la manipulation, pas sur le dernier petit creux / sommet. Labo local (scratchpad `scalp/po3mss.py` option `org`, `mss2_grid.py`, `mss2_examples.py`, `mss2_page.py`), rien chargé dans la base. Page : https://claude.ai/artifact/SQzLTZJwioDcih18SUMcet.
+
+Définition retenue : point de départ du mouvement qui a cassé le pré-marché = en remontant le temps depuis la bougie qui sort du pré-marché, le plus bas (vente) ou le plus haut (achat) atteint avant un repli de plus de 0,2 % du prix (environ 50 points ; seuils 0,1 et 0,3 % testés aussi). La recherche commence au début du pré-marché, donc ce point tombe souvent à 8:00 quand le prix a monté (ou baissé) pendant tout le pré-marché. Une première version partait de l'extrême et prenait parfois un repli à l'intérieur de la manipulation (double sommet) : écartée, résultats gardés pour comparaison. Entrée à la clôture du MSS, ou ordre limite sur le niveau cassé, ou dans le FVG du déplacement. Stop au-delà de l'extrême ± 0,015 %, sortie 14:30.
+
+M5, séance normale, H4, R nets à 3R par année (trades ; part qui touche 1R) :
+
+| Entrée | 2021* | 2023* | 2024 | 2025 | 2026** |
+|---|---|---|---|---|---|
+| Clôture de retour (règle de départ) | −14,3 (33 ; 36 %) | +5,8 (76 ; 46 %) | −12,5 (60 ; 33 %) | +0,7 (69 ; 42 %) | +13,6 (66 ; 65 %) |
+| MSS dernier petit creux | −6,3 | −15,8 | +0,8 | +3,9 | +1,2 |
+| MSS point de départ, clôture | −2,6 (16 ; 31 %) | −10,1 (53 ; 36 %) | +2,3 (29 ; 45 %) | +1,4 (40 ; 22 %) | −0,8 (52 ; 40 %) |
+
+\* Dukascopy, jamais vu (2021 : avril – novembre). \** janvier – novembre. Selon l'horaire et le filtre, une année peut être forte (M5, séance −60 min, sans filtre : +15,5 / −9,5 / +19,2 / +13,7 / −10,3), mais pas toutes. Sur 324 variantes (M5 / M1, 3 horaires, 3 filtres, fenêtre 2 h ou 3 h, 3 seuils, 3 entrées) : aucune positive les 5 années à 3R ; 5 à 2R, toutes en M1, séance −60 min, H4 + Daily, retour dans le FVG, entre +0,1 et +9,3 R par an.
+
+**Conclusion.** Casser le point de départ de la manipulation retire des trades mais n'augmente pas la part de trades qui touchent 1R ; les résultats par année restent instables et 2023 reste négative.
+
 ## 4 novoquadragies. PO3 DAX : entrée après MSS, IFVG ou breaker — 01/12/2026
 
 Remarque de l'utilisateur en regardant les exemples : la sortie du pré-marché et la réintégration sont justes, mais l'entrée sur une simple clôture de retour au-delà de l'ouverture n'a pas de sens ; il faut une confirmation de changement de direction (MSS / CHoCH, IFVG, breaker block). Labo local (scratchpad `scalp/po3mss.py`, `mss_grid.py`, `mss_examples.py`, `mss_page.py`), mêmes données que la section précédente, rien chargé dans la base. Page : https://claude.ai/artifact/CqXgd7gD86R5eSsf3GwQku.
