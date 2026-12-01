@@ -547,6 +547,48 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 novotricies. DAX et FTSE : sortie à 17:30, règle US100 à l'ouverture américaine, scalps — 01/12/2026
+
+Demande de l'utilisateur, après l'étude de volatilité (page https://claude.ai/artifact/FteHyMgefkmvAL6PUnFtBL) : tester les deux propositions (sortie du PO3 à 17:30 ; second trade à l'ouverture de Wall Street avec la logique de l'US100), et un trade plus court (scalp) avec un motif reconnaissable qui permet de se préparer à entrer. Prix M1 FTMO en base (GER40.cash, UK100.cash), heures corrigées, coût = spread / risque (DAX 1,5 pt, FTSE 1 pt, minimum 0,05 R).
+
+**1. PO3 européen, sortie 17:30 au lieu de 14:30** (desk-po3eu v3, paramètre `exs`, 3 ans). Critère fixé d'avance : mieux que 14:30 chaque année et positif chaque année. **Rejeté.**
+
+| | 14:30 | 17:30 |
+|---|---|---|
+| DAX candidat (8:00, H1 + H4, ouverture, M1), 2R | +0,1 / +11,9 / +17,1 = +29,1 R | −2,9 / +14,3 / +16,5 = +28,0 R |
+| DAX candidat, 3R | +5,4 / +8,1 / +24,3 = +37,7 R | +5,4 / +12,3 / +25,3 = +43,0 R |
+| FTSE candidat (8:00, sans filtre, balaie), 2R | −40,8 R | −36,1 R |
+| FTSE, variantes positives chaque année (sur 48) | — | 0 |
+
+(2024 / 2025 / 2026.) La plupart des trades du PO3 sont déjà finis (objectif ou stop) avant 14:30 : garder plus longtemps ne change presque rien. Sur l'ensemble des 48 variantes, 17:30 fait mieux certaines années et moins bien d'autres (DAX 2R : mieux en 2024, moins bien en 2025 et 2026).
+
+**2. Règle US100 (séance de 9:00 NY) appliquée telle quelle au DAX et au FTSE** (desk-bt-m1 v15, runs `eu_dax_us9`, `eu_ftse_us9` : pré-marché 7:00 – 8:30 NY = 13:00 – 14:30 Paris, Judas, MSS M1 + FVG, entrée au 50 %, entrées 9:00 – 10:00 NY = 15:00 – 16:00 Paris, sortie 12:00 NY = 18:00 Paris ; stop Judas + 3 pts DAX, + 1 pt FTSE). Sur les 6 derniers mois : DAX H4 +10,7 R (36 trades), FTSE H4 +9,1 R. Sur 3 ans :
+
+| | Trades | 2R (2024 / 2025 / 2026) | 3R (2024 / 2025 / 2026) | Semestres positifs (3R) | Pire creux 3R | Test du hasard (3R) |
+|---|---|---|---|---|---|---|
+| DAX, H4 (la règle US100) | 173 | +7,1 / −10,2 / +3,5 = +0,4 R | +11,2 / −9,2 / +0,8 = +2,9 R | 3 / 6 | −27,9 R | 0,13 |
+| DAX, H1 + H4 | 110 | +9,6 / +1,7 / +4,4 = +15,6 R | +13,4 / +6,4 / +3,5 = +23,3 R | 4 / 6 | −14,0 R | 1,29 |
+| FTSE, H4 | 157 | +13,9 / +0,7 / +2,6 = +17,1 R | +10,5 / −10,0 / +14,8 = +15,4 R | 5 / 6 | −16,7 R | 0,74 |
+| FTSE, H1 + H4 | 105 | +1,2 / +2,2 / +1,8 = +5,2 R | +6,6 / −1,0 / +8,0 = +13,6 R | 4 / 6 | −10,7 R | 0,78 |
+
+Risque moyen : 31 pts sur le DAX, 11 pts sur le FTSE. Remplissage médian 15:30 Paris. Le résultat des 6 derniers mois fond sur 3 ans (comme le PO3). Seule piste qui tient chaque année : DAX H1 + H4 (positif chaque année à 2R et 3R), mais le test du hasard reste à 1,3 (il faudrait environ 2) et le filtre a été choisi parmi 4. À suivre à blanc, pas à trader.
+
+**3. Scalps autour des moments où le prix bouge** (règles fixées avant de regarder ; 6 derniers mois, juin – novembre 2026, 130 séances ; entrée à la clôture M1, objectifs 1 / 1,5 / 2R). Zones de préparation : pré-marché 8:00 – 9:00, creux du midi 12:00 – 14:30, premier quart d'heure de Wall Street 15:30 – 15:45.
+
+| Setup (R net à 1,5R) | DAX | FTSE |
+|---|---|---|
+| A1 cassure du pré-marché (9:00 – 10:00) | −19,2 R (126) | −16,1 R (122) |
+| A2 fausse sortie du pré-marché, puis retour dedans | +6,5 R (112) | +7,3 R (113) |
+| B1 cassure du creux du midi (14:30 – 16:30) | −21,2 R (116) | −30,6 R (123) |
+| B1s même chose, seulement à l'opposé de l'extrême du matin | −0,2 R (49) | −10,1 R (48) |
+| B2 fausse sortie du creux du midi | −6,8 R (114) | −11,0 R (111) |
+| C1 cassure du premier quart d'heure de Wall Street | −18,4 R (122) | −8,4 R (115) |
+| C2 fausse sortie de ce quart d'heure | −6,1 R (119) | −18,4 R (100) |
+
+Toutes les cassures perdent, sur les deux indices et aux trois moments : quand le prix sort d'une zone, il revient plus souvent qu'il ne continue. La fausse sortie du pré-marché (A2) est la seule légèrement positive sur les deux indices, mais +0,06 R par trade est dans le bruit (test du hasard ≈ 0,5) : pas validée sur les années précédentes, pas assez de signal pour le justifier. Une zone serrée (ressort comprimé) n'améliore pas les cassures.
+
+**Conclusion.** Sur le DAX et le FTSE, le motif qui revient partout est le piège : la sortie d'une zone préparée à l'avance est plus souvent fausse que vraie. Les stratégies qui l'exploitent (PO3, règle US100) gagnent un peu, mais aucune n'est encore assez nette sur 3 ans pour être tradée. La meilleure piste : la règle US100 sur le DAX avec le filtre H1 + H4, à l'ouverture américaine.
+
 ## 4 octotricies. PO3 DAX et FTSE année par année, et comment valider sur le long terme — 30/11/2026
 
 Demande de l'utilisateur : analyser le DAX et le FTSE année par année et voir comment rendre l'échantillon valide sur le long terme.
