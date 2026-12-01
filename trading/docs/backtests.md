@@ -547,6 +547,26 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexquadragies. PO3 DAX : le feu rouge — 01/12/2026
+
+Demande de l'utilisateur : tester le feu rouge (règle de l'US100 et du SP500 : pause quand la somme des 10 derniers setups, pris ou non, à 3R, est négative) sur le PO3 du DAX « minuit NY, H4 + Daily, balaie le pré-marché ». Série continue 2023 (Dukascopy) + 01/2024 – 11/2026 (FTMO) ; 2021 (Dukascopy partiel) à part. Scratchpad `scalp/feu.py`, `feu_page.py` ; section 6 de la page https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU.
+
+| Réglage | Tous, 3R (2023 / 2024 / 2025 / 2026) | Feu rouge, 3R | Tous, 1R | Feu rouge, 1R | Setups en pause : leur 3R |
+|---|---|---|---|---|---|
+| M1, heures actuelles | +18,3 (+4,5 / −3,1 / 0,0 / +16,8) | +8,4 (94 trades sur 179) | −6,0 | +5,2 | +9,9 |
+| M1, −30 min | +20,8 (−13,2 / +3,5 / −2,1 / +32,6) | +12,4 (101 sur 186) | −6,6 | −2,8 | +8,4 |
+| M1, −60 min | +28,1 (−1,4 / +6,2 / +9,1 / +14,2) | +1,0 (153 sur 236) | +13,7 | +4,1 | +27,1 |
+| M5, heures actuelles | +23,1 (−1,4 / +0,5 / +1,3 / +22,6) | +14,5 (93 sur 165) | +3,9 | +10,2 | +8,6 |
+| M5, −30 min | +46,8 (+0,2 / +5,6 / +3,1 / +37,9) | +46,5 (127 sur 177) | +8,4 | +7,3 | +0,4 |
+| M5, −60 min | +34,4 (+7,4 / −0,8 / +10,2 / +17,5) | −4,8 (142 sur 214) | +30,8 | +12,9 | +39,1 |
+
+- Les setups mis en pause sont gagnants à 3R dans les 6 réglages : le feu rouge coupe autant de bons que de mauvais trades. Il a bien mis en pause la mauvaise période mai – octobre 2023 (M1 −30), mais aussi des mois gagnants (février 2024, mars 2025, décembre 2025).
+- Fenêtre de 6 / 10 / 20 setups et seuil −2 / 0 / +2 : aucun réglage ne rend chaque année positive (M1 −30 : de +6,6 à +22,2 R, toujours 2023 ou 2025 négatif).
+- 2021 (partiel) reste négatif avec ou sans feu.
+- À noter sans conclure : M5 −60 min sans feu est positif chaque année à 1R, 2023 compris (+11,9 / +1,8 / +5,9 / +11,3 R, 214 trades, pire creux −5,8 R), mais c'est 1 configuration sur 10 testées hors échantillon en 2023, et 2021 est à −2,6 R.
+
+**Conclusion.** Les mauvaises périodes du PO3 du DAX ne durent pas assez longtemps pour qu'un feu rouge sur 10 setups les repère : il réduit le creux dans certains réglages mais pas le problème de fond.
+
 ## 4 quinquadragies. PO3 DAX : pourquoi 2026, et vérification hors échantillon — 01/12/2026
 
 Demande de l'utilisateur : chercher pourquoi la même règle PO3 touche 1R 62 % du temps en 2026 et 41 % en 2024 – 2025. Page de tableaux : https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU. Scratchpad `scalp/why2026.py`, `why_filter.py`, `why_thr.py`, `why_detail.py`, `why_page.py`, `eu/oos.js`.
