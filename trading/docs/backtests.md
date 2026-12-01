@@ -547,6 +547,37 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quadragies. DAX et FTSE : scalps SMC (prise de liquidité, MSS, retour à l'équilibre) — 01/12/2026
+
+Demande de l'utilisateur : tester de vrais concepts SMC en scalping, pas des cassures : une prise de liquidité suivie d'un retournement pour continuer la tendance, ou un retournement pour revenir à l'équilibre, même en contre-tendance. Prix M1 FTMO en base (lus en lecture seule, analysés hors de la base), heures corrigées, 01/01/2024 – 30/11/2026. Coût = spread / risque (DAX 1,5 pt, FTSE 1 pt, minimum 0,05 R). Règles fixées avant de regarder les résultats (scratchpad `scalp/smc.py`, `smc5.py`) :
+
+- Fenêtres : prise de liquidité entre 9:00 et 11:30 (sortie au plus tard 12:00) ou entre 14:30 et 17:00 (sortie au plus tard 18:00). Un trade ouvert à la fois, plusieurs par jour possibles. Risque minimum 8 × spread.
+- **S1 continuation** : dans le sens de la tendance H1 (même calcul que les moteurs), prise du dernier creux M5 intact formé depuis moins de 2 h (sommet pour une vente), puis dans les 30 min MSS M1 (clôture au-delà du dernier pivot M1 formé avant l'extrême), avec ou sans FVG ; entrée limite au 50 % de la jambe (valable 30 min), stop derrière l'extrême ± spread ; objectifs 1,5R, 2R, 3R.
+- **S2 retour à l'équilibre** (contre-tendance permise) : dépassement du plus haut / plus bas du jour (posé depuis au moins 15 min) ou de la veille, reclôture de l'autre côté dans les 3 bougies, MSS M1 (± FVG), entrée au 50 % ; objectif = milieu du range du jour, seulement s'il est à au moins 1R.
+
+Résultats sur 3 ans (structure M1) :
+
+| | Trades | R net (2024 / 2025 / 2026) | Avant frais | Test du hasard |
+|---|---|---|---|---|
+| DAX S1 avec FVG, 3R | 615 | −16,6 / +32,0 / −21,6 = −6,3 R | +36,6 R | −0,17 |
+| DAX S1 sans FVG, 3R | 740 | −16,4 / +42,5 / −23,5 = +2,6 R | +55,0 R | 0,06 |
+| DAX S1 sans FVG, 1,5R | 740 | −42,6 R | +9,8 R | −1,34 |
+| DAX S2 avec FVG | 334 | +8,6 / −8,1 / +9,7 = +10,2 R | +34,5 R | 0,35 |
+| DAX S2 sans FVG | 424 | −15,4 R | +15,8 R | −0,47 |
+| FTSE S1 (les 6 variantes) | 340 – 401 | −34 à −69 R, chaque année négative | −34 à +2 R | jusqu'à −3,1 |
+| FTSE S2 avec / sans FVG | 180 / 216 | −42,6 / −53,7 R | −25 / −33 R | −2,6 / −3,0 |
+
+Exemple vérifié à la main (DAX, 23/11/2026, vente, tendance H1 baissière) : montée de 15:36 à 15:50 qui prend un sommet M5, MSS à 15:52, entrée au 50 % remplie à 15:54, stop à 25 274 touché à 16:04 (−1,05 R).
+
+Même règles avec la structure en M5 (liquidité M15, MSS et FVG en M5, entrée et gestion en M1, fenêtres de 60 min) : 52 à 111 trades sur 3 ans, entre −9,5 et +2,2 R, aucune variante positive chaque année.
+
+Lecture :
+- Sur le DAX, la prise de liquidité suivie d'un MSS a un très léger avantage avant frais (+0,07 à +0,10 R par trade), mais avec des stops M1 d'environ 28 pts le spread coûte 0,07 R par trade et l'efface. En M5, les stops doublent mais les setups deviennent rares et l'avantage disparaît.
+- Sur le FTSE, ces setups perdent même avant frais : en M1, le prix continue plus souvent après la prise de liquidité qu'il ne se retourne.
+- Seule nuance (trouvée après coup, donc non validée) : DAX S2 l'après-midi : avec FVG +19,4 R sur 140 trades (2024 +15,1, 2025 −2,3, 2026 +6,6), sans FVG +21,1 R sur 180 trades (+12,8 / +5,5 / +2,8), test du hasard 0,8 ; le matin, ce même setup perd (−9,2 et −36,5 R). Le FTSE l'après-midi perd (−33 et −47 R).
+
+**Conclusion.** Écrits de façon mécanique (une liquidité, un MSS, une entrée au 50 %), ces concepts SMC n'ont pas d'avantage exploitable en scalping sur le DAX et le FTSE sur 3 ans. Pour aller plus loin, il faudrait coder le modèle précis de l'utilisateur (quelle liquidité, quelle confirmation, quel objectif), plutôt qu'une version générique.
+
 ## 4 novotricies. DAX et FTSE : sortie à 17:30, règle US100 à l'ouverture américaine, scalps — 01/12/2026
 
 Demande de l'utilisateur, après l'étude de volatilité (page https://claude.ai/artifact/FteHyMgefkmvAL6PUnFtBL) : tester les deux propositions (sortie du PO3 à 17:30 ; second trade à l'ouverture de Wall Street avec la logique de l'US100), et un trade plus court (scalp) avec un motif reconnaissable qui permet de se préparer à entrer. Prix M1 FTMO en base (GER40.cash, UK100.cash), heures corrigées, coût = spread / risque (DAX 1,5 pt, FTSE 1 pt, minimum 0,05 R).
