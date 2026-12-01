@@ -547,6 +547,18 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quattuorquinquagies. DAX : AMD à l'ouverture américaine (9:30 New York) — 01/12/2026
+
+Demande de l'utilisateur : tester l'AMD sur l'ouverture américaine du DAX. Minutes calées chaque jour sur New York (15:30 Paris, 14:30 pendant les semaines de décalage). A = range 8:30 – 9:30 NY (principal) ou 9:00 – 9:30 ; M = première sortie entre 9:30 et 11:00 puis clôture M5 dans le range ; AMD = l'autre côté cassé avant 12:00 ; trades fermés à 12:30 NY. Scripts scratchpad `scalp/amd_us.py`, `amd_us_stats.py`, `amd_us_page.py`. Page : https://claude.ai/artifact/BPwfiE49urWLjrGUmoUrKq.
+
+Volatilité (M1, multiple d'une minute 8:31 – 9:28) : 9:30 ×1,5 à ×1,8 ; 8:30 (statistiques US) ×1,7 à ×2,6 ; 10:00 ×1,8 à ×2,1 ; aussi la clôture de Xetra (17:34 Paris). Range 8:30 – 9:30 médian 44 / 48 / 68 / 80 pts (2023* / 2024 / 2025 / 2026**). Première sortie 9:30 – 9:35 : 46 / 43 / 43 / 52 %, avant 9:45 environ 3 sur 4 ; vers le haut 48 à 54 %, sens H4 40 à 54 %.
+
+Types (range 8:30 – 9:30) : AMD 30 / 30 / 28 / 35 % ; retour puis reste dans le range 35 / 30 / 29 / 30 % ; retour puis repart dans le sens de la sortie 16 / 16 / 19 / 18 % ; continuation directe 9 / 11 / 11 / 7 % ; pullback puis continuation 5 / 4 / 5 / 5 %. Range 9:00 – 9:30 : AMD 45 / 39 / 37 / 49 %. Après le retour, autre côté d'abord 65 / 65 / 60 / 67 % contre 60 / 59 / 58 / 60 % au hasard (range 9:00 – 9:30 : 64 / 59 / 58 / 70 contre 64 / 62 / 62 / 64). Retournement dans le sens H4 46 / 46 / 51 / 66 %.
+
+Entrées (range 8:30 – 9:30, R nets à 1R ; avant frais entre parenthèses) : 9:30 sens H4 −10,9 / −38,2 / −41,3 / −37,5 (+7,8 / −19,5 / −26,3 / −22,4) ; cassure M5 +3,9 / −10,5 / +1,3 / −28,5 ; retour au bord −2,9 / −19,6 / +6,6 / −15,9 ; retour dans le range (AMD) −17,9 / −19,1 / −22,5 / −24,9 (9:35 – 9:45 : −10,5 / −21,0 / −14,8 / −12,0) ; autre côté cassé, stop au milieu −8,7 / −24,6 / +25,8 / −2,7 ; stop au bord +5,3 / −5,8 / +10,6 / −4,8. Une seule case positive les 4 ans (retour dans le range 9:45 – 10:00 à 3R : +4,4 / +4,6 / +7,1 / +17,3) mais négative à 1R, une sur une soixantaine.
+
+**Conclusion.** À l'ouverture américaine, le DAX casse son range moins vite et revient plus souvent s'y installer qu'à 9:00 ; l'AMD y est moins fréquent. Le retour vers l'autre côté est un peu plus fréquent que le hasard avec le range d'une heure, mais pas avec celui d'une demi-heure, et aucune entrée ne gagne chaque année.
+
 ## 4 triquinquagies. DAX : le motif des pertes régulières et l'entrée inverse — 01/12/2026
 
 Demande de l'utilisateur : les entrées qui perdent chaque année cachent-elles un motif, qu'on pourrait retourner (prendre l'entrée inverse) ? Entrées étudiées : retour dans le range de Tokyo (clôture M15, stop derrière l'extrême, section 4 duoquinquagies) et retour dans le range 8:00 – 9:00 (clôture M5, section 4 unquinquagies), dont 9:05 – 9:15. Scripts scratchpad `scalp/loss_study.py`, `loss_scan.py`, `loss_sar.py`, `loss_page.py`. Page : https://claude.ai/artifact/CcSbRcuEaEseukEWvFeNTD.
