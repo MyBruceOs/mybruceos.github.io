@@ -547,6 +547,30 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 unquinquagies. DAX : étude de l'ouverture, du range du pré-marché et de l'AMD (sans règle) — 01/12/2026
+
+Demande de l'utilisateur : repartir de zéro ; pic de volatilité à l'ouverture, où le pré-marché forme un range, de quel côté et comment ce range est cassé (continuation, pullback puis continuation, réintégration puis retournement = AMD), et meilleur moment pour entrer. Scripts scratchpad `scalp/amd_base.py`, `amd_vol.py`, `amd_break.py`, `amd_stats.py`, `amd_page.py`. FTMO 2024 – 2026, Dukascopy 2023 en contrôle, heure de Paris, rien chargé dans la base. Page : https://claude.ai/artifact/RhS6L6bJ2db7ngQKCPLQAV.
+
+Volatilité : la minute de 9:00 est le pic chaque année (M1 moyen 20 / 23 / 35 / 39 pts en 2023 / 2024 / 2025 / 2026, environ 5 fois une minute du pré-marché) ; bougie M5 9:00 – 9:05 = 2,6 à 3 fois une M5 du pré-marché et presque toute l'amplitude de l'heure 8:00 – 9:00. Reste agité jusqu'à 9:30 ; autres pics 14:30, 15:30, 16:00, 17:30.
+
+Pré-marché : de 5:00 à 9:00, chaque heure finit près de son départ (mouvement net < 30 % de l'amplitude) environ 3 jours sur 10 et part franchement (> 70 %) environ 2 sur 10 ; aucune heure n'est plus « en range » qu'une autre. Range 8:00 – 9:00 médian : 36 / 44 / 66 / 70 pts.
+
+Cassure du range 8:00 – 9:00 (jusqu'à 12:00), part des jours (2023 / 2024 / 2025 / 2026) :
+
+| Type | 2023* | 2024 | 2025 | 2026** |
+|---|---|---|---|---|
+| Cassure, réintégration (clôture M5 dans le range), puis l'autre côté (AMD) | 44 % | 40 % | 41 % | 41 % |
+| Réintégration puis repart dans le sens de la cassure | 23 % | 18 % | 19 % | 22 % |
+| Réintégration puis reste dans le range | 9 % | 21 % | 17 % | 9 % |
+| Continuation directe (1 × la hauteur du range) | 15 % | 13 % | 12 % | 17 % |
+| Pullback sur le bord puis continuation | 9 % | 7 % | 9 % | 10 % |
+
+\* Dukascopy, contrôle. \** janvier – novembre. Première sortie dans les 5 premières minutes : 85 / 74 / 80 / 84 %. Côté : vers le haut 51 / 56 / 51 / 53 % ; dans le sens H4 54 / 54 / 53 / 51 %. Hiver et été semblables (AMD 37 à 46 %). AMD : dépassement médian avant réintégration 7 à 16 pts (0,17 à 0,24 × le range), réintégration médiane 9:05 (61 à 65 % des réintégrations dans les 5 min : mèche), autre côté cassé vers 9:24 – 9:40, puis environ 1 × la hauteur du range au-delà (50 à 59 % des cas ≥ 1 ×) ; sens du retournement = H4 dans 44 à 51 % des cas. Après réintégration, l'autre côté est cassé en premier 65 / 69 / 68 / 65 % des fois, contre 66 / 62 / 67 / 64 % pour un prix au hasard partant de la clôture de réintégration : pas d'avantage.
+
+Entrées (R nets, 1R / 3R, 2023 / 2024 / 2025 / 2026) : 9:00 sens H4, stop de l'autre côté du range 1R −1,2 / −9,7 / −19,0 / −29,9 ; clôture M5 hors du range, stop au milieu −24,8 / −4,1 / −16,0 / +8,4 ; retour au bord cassé −18,7 / −14,9 / −16,0 / −4,7 ; clôture revenue dans le range (AMD), stop derrière l'extrême −16,8 / −23,3 / −2,7 / −4,6 ; l'autre côté casse (AMD confirmée), stop au milieu 1R −5,6 / +8,6 / +15,8 / +9,8, 3R −11,2 / −1,5 / +29,2 / −4,5. Entrée AMD pendant 9:05 – 9:15 négative chaque année (1R −13,8 / −14,9 / −5,2 / −15,0) ; après 10:00 un peu mieux mais 1 à 30 trades par an.
+
+**Conclusion.** Le DAX casse presque toujours le range du pré-marché dans les 5 premières minutes et revient dedans environ 3 jours sur 4 ; l'AMD est la forme la plus fréquente (40 à 44 %) mais ne prédit pas la direction mieux que le hasard. Aucune entrée ni aucun horaire n'est positif chaque année ; la plus mauvaise période d'entrée est 9:05 – 9:15.
+
 ## 4 quinquagies. PO3 DAX : MSS sur le point de départ de la manipulation — 01/12/2026
 
 Demande de l'utilisateur après la section précédente : tester le MSS sur le point de départ de la manipulation, pas sur le dernier petit creux / sommet. Labo local (scratchpad `scalp/po3mss.py` option `org`, `mss2_grid.py`, `mss2_examples.py`, `mss2_page.py`), rien chargé dans la base. Page : https://claude.ai/artifact/SQzLTZJwioDcih18SUMcet.
