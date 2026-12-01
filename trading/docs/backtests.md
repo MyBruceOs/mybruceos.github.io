@@ -547,6 +547,24 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quinquadragies. PO3 DAX : pourquoi 2026, et vérification hors échantillon — 01/12/2026
+
+Demande de l'utilisateur : chercher pourquoi la même règle PO3 touche 1R 62 % du temps en 2026 et 41 % en 2024 – 2025. Page de tableaux : https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU. Scratchpad `scalp/why2026.py`, `why_filter.py`, `why_thr.py`, `why_detail.py`, `why_page.py`, `eu/oos.js`.
+
+**Contexte de chaque trade** (réglage −30 min, 138 trades) : gap de 9:00, position de l'ouverture dans le range de la veille (8:00 – 17:30), sens de la veille, éloignement de la moyenne 20 jours, taille du stop, profondeur du balayage, sens, heure d'entrée, jour. Le critère qui sépare le mieux : **l'ouverture de 9:00 déjà du bon côté du range de la veille** (≥ 67 % dans le sens du trade, ou au-delà) :
+- −30 min, M1 : 72 trades (2,1 par mois), 1R +20,0 R (68 % gagnants, test du hasard 2,6), 3R +56,9 R (+0,79 R par trade, test du hasard 3,8, pire creux −6,3 R, 21 mois positifs sur 29), positif chaque année, chaque saison et chaque semestre à 3R. M5 : 3R +54,7 R, test du hasard 3,8.
+- Les trades écartés perdent à tous les horaires et chaque année (3R négatif ou nul pour les 11 décalages testés).
+- Le filtre améliore 9 horaires sur 11 (positif chaque année à 3R) ; seuils de 50 à 75 % : +44 à +60 R à 3R (−30 min). Le gap seul compte moins : un gap sans ouverture du bon côté ne donne rien.
+
+**Vérification hors échantillon** (prix Dukascopy déjà sur le disque, même moteur, `eu/oos.js`) :
+- Contrôle : sur juin – novembre 2026, Dukascopy redonne FTMO (−30 min : 3R +19,9 R contre +22,1 ; filtrés +18,9 contre +21,0) ; sur janvier – mai 2024, filtrés +6,0 contre +4,3 R.
+- **2023 (année complète, jamais vue)** : −30 min M1, tous 46 trades 3R −13,2 R ; « bon côté » 28 trades 3R −12,3 R, 39 % touchent 1R ; écartés 18 trades −0,9 R, 61 % touchent 1R. Même chose à −20, −25 et −60 min. M5 −60 : tous +7,4 R, bon côté +2,4 R, écartés +5,0 R.
+- 2021 (partielle, avril – novembre avec trous) : tous les réglages perdent (−4 à −15 R à 3R).
+
+**Ce qui distingue 2026** : même quand la séance finit contre le trade, 56 % des trades de 2026 touchent 1R (27 % en 2024, 35 % en 2025). L'extrême du matin tient aussi souvent qu'avant (42 % contre 40 – 49 %), la volatilité moyenne est la même qu'en 2025 (1,27 % contre 1,24 %), et l'avantage existe dans les deux sens et presque tous les jours.
+
+**Conclusion.** Le PO3 du DAX a un comportement de régime : très bon en 2026, proche de zéro en 2023 – 2025, mauvais en 2021. Le filtre « ouverture du bon côté » rend 2024 – 2026 régulier mais ne tient pas en 2023 : ce n'est pas encore une règle qui garde son edge d'une période à l'autre.
+
 ## 4 quaterquadragies. PO3 DAX : la piste des 30 minutes, en détail — 01/12/2026
 
 Demande de l'utilisateur : explorer le +34 R obtenu en avançant la séance de 30 minutes, sans conclure trop vite, chercher l'edge et le pourquoi, avec des tableaux détaillés par période. Moteur `desk-po3eu` v5 (`cfgs=ref:pré:fenêtre:sortie`, chaque étape décalée séparément ; heure d'entrée et de la manipulation renvoyées). Page de tableaux : https://claude.ai/artifact/UkknxnLPqPuE7suAnv3T2W. Scratchpad `scalp/po3_v5.py`, `po3_why.py`, `po3_vol.py`, `po3_page.py`.
