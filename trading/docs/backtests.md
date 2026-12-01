@@ -567,11 +567,22 @@ Demande de l'utilisateur (en autonomie) : trouver la règle gagnante sur les 6 d
 Les trois versions à 3R (2021 / 2023 / 2024 S1 / 2024 S2 / 2025 S1 / 2025 S2 / 2026 S1 / 2026 S2) :
 - R1 : −7,4 / +8,0 / −1,9 / −1,0 / −4,4 / −3,6 / +8,4 / +30,5
 - R2 : −2,1 / −0,9 / +3,1 / +3,6 / +1,0 / −3,6 / +18,4 / +24,2
-- R3 : −3,2 / −9,4 / +7,4 / +3,6 / +3,9 / +4,4 / +13,8 / +17,8 (2024 – 2026 : +50,9 R sur 79 trades)
+- R3 : −3,2 / −9,4 / +7,4 / +3,6 / +3,9 / +4,4 / +13,8 / +17,8
+
+Par année civile (R nets, frais compris ; trades ; part qui touche 1R) :
+
+| Règle | 2021 (avr. – nov.)* | 2023* | 2024 | 2025 | 2026 (janv. – nov.) |
+|---|---|---|---|---|---|
+| R3 à 2R | −3,2 | −3,4 | +9,7 | +13,5 | +22,0 |
+| R3 à 3R | −3,2 (11 ; 18 %) | −9,4 (26 ; 31 %) | +11,0 (19 ; 53 %) | +9,7 (32 ; 47 %) | +30,1 (28 ; 79 %) |
+| R2 à 3R | −2,1 (20) | −0,9 (45) | +5,6 (35) | +3,3 (52) | +37,9 (47) |
+| R1 à 3R | −7,4 (39) | +8,0 (79) | −5,1 (63) | −2,1 (72) | +35,1 (74) |
+
+\* Dukascopy, jamais vu. R3 à 3R été / hiver : 2024 +5,5 / +5,5 ; 2025 +10,8 / −1,1 ; 2026 +11,9 / +18,2 ; 2023 −2,9 / −6,5. Pire baisse R3 à 3R : 2023 −11,2 R, 2024 −2,1, 2025 −5,0, 2026 −2,1. Le détail mois par mois est sur la page.
 
 Exemples vérifiés (hiver gagnant 25/11/2026, hiver perdant 30/10/2026, été gagnant 09/09/2026, été perdant 03/07/2026, perdant 2023 27/12/2023) : référence, pré-marché, manipulation, bougie de déclenchement, entrée et stop conformes à la règle ; les perdants sont des setups conformes qui échouent.
 
-**Conclusion.** La méthode semestre par semestre trouve une règle positive sur chaque semestre de 2024 – 2026 (R3), mais elle perd sur 2023 et 2021 : les détails ajoutés collent à 2024 – 2026. La version simple (R1) gagne en 2023 et 2026 mais perd en 2024 – 2025. Aucune version ne tient sur toutes les périodes.
+**Conclusion.** La méthode semestre par semestre trouve une règle positive sur chaque semestre de 2024 – 2026 (R3), mais elle perd sur 2023 et 2021 : les détails ajoutés collent à 2024 – 2026. La version simple (R1) gagne en 2023 et 2026 mais perd en 2024 – 2025. Aucune version ne tient sur toutes les périodes. Par année, la meilleure version fait environ +10 R en 2024 et en 2025 : seule 2026 dépasse nettement.
 
 ## 4 septquadragies. PO3 DAX : −20 et −60 min avec le filtre d'ouverture, et correction d'un biais de futur — 01/12/2026
 
