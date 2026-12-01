@@ -555,7 +555,9 @@ CAC 40 + Nikkei : 992 variantes, 36 retenues, hasard médiane 22 (95 % ≤ 34). 
 
 Hang Seng + ASX : 440 variantes, 10 retenues, hasard médiane 4 (95 % ≤ 10). ASX 200, PO3 à 9:30 New York, M1, sans filtre : 1,5R +4,7 / +2,8 / +2,0 R, 2R +3,2 / +3,3 / +1,6 (environ 10 trades par mois) ; Hang Seng, ouverture New York contre H4 1,5R +1,9 / +1,4 / +3,2. Hang Seng non coté avant 9:30 ni pendant la pause de midi : pas de range avant l'ouverture.
 
-Variantes notées à l'avance (`asia/prereg_jun_aug.md`) pour être vérifiées sur juin – août 2026, jamais regardés. Page Hang Seng / ASX : https://claude.ai/artifact/DvbPzn4y1Mjg84fj7sLBzk.
+Variantes notées à l'avance (`asia/prereg_jun_aug.md`) pour être vérifiées sur juin – août 2026, jamais regardés.
+
+Vérification Nikkei sur juin – août 2026 (R nets, juin / juillet / août) : AMD 12:30 Tokyo, range 60 min, cassure 3R −10,4 / +10,7 / +5,9, 2R −9,5 / +9,8 / +6,0, 1,5R −5,5 / +5,7 / +3,3 ; retour dans le range 3R −7,4 / −8,5 / +8,8 ; range 30 min cassure 1,5R −3,2 / +4,8 / −2,9 ; New York 9:30 ouverture sens H4 3R −3,6 / −9,3 / +3,8 ; Osaka 8:45 ouverture sens H4 2R +6,2 / +2,8 / +1,6, 3R +6,4 / +9,8 / +2,6. Sur les 34 variantes Nikkei retenues en sept. – nov., 3 restent positives chaque mois en juin – août (le hasard en attend environ 4). Le groupe de 12:30 ne tient pas (juin négatif) ; Osaka 8:45 tient 6 mois sur 6 mais ce nombre de survivants est celui du hasard. Page Hang Seng / ASX : https://claude.ai/artifact/DvbPzn4y1Mjg84fj7sLBzk.
 
 ## 4 sexquinquagies. CAC 40 et Nikkei : volumes, sessions et AMD (échantillon sept. – nov. 2026) — 01/12/2026
 
