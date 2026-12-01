@@ -547,6 +547,32 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 octoquadragies. PO3 DAX : recherche semestre par semestre (été / hiver) — 01/12/2026
+
+Demande de l'utilisateur (en autonomie) : trouver la règle gagnante sur les 6 derniers mois, l'appliquer au semestre précédent, analyser gagnants et perdants pour corriger un détail, passer au semestre suivant, en distinguant hiver et été, puis tester la règle figée sur une année jamais vue ; montrer des trades gagnants et perdants pour vérifier que les entrées respectent la règle. Labo local (scratchpad `scalp/po3lab.py`, contrôlé : mêmes trades et même résultat que desk-po3eu v5), `walk.py`, `details.py`, `step*.py`, `final_tab.py`, `examples.py`, `walk_page.py`. Page : https://claude.ai/artifact/ (PO3 DAX semestre par semestre). Données ajoutées en local : bougies 4:00 – 7:00 de desk_hist (lecture seule).
+
+| Étape | Décision | Testé sur (jamais vu) | Trades | 2R | 3R |
+|---|---|---|---|---|---|
+| 1 | 112 règles sur juin – nov. 2026 ; meilleure à 3R : R1 = M5, séance −30 min, H4, balaie | juin – nov. 2026 (trouvée ici) | 41 | +24,0 | +30,5 |
+| 2 | R1 telle quelle | déc. 2025 – mai 2026 | 39 | +3,2 | +8,4 |
+| 3 | + Daily d'accord (aide sur les 2 semestres) → R2 | juin – nov. 2025 | 25 | +1,4 | −3,6 |
+| 4 | + prix d'entrée dans le tiers bon côté du range de la veille (positif sur les 3) → R3 | déc. 2024 – mai 2025 | 17 | +3,7 | +3,9 |
+| 5 | aucun groupe négatif partout : R3 figée | juin – nov. 2024* | 8 | +2,6 | +3,6 |
+| 6 | R3 figée | janv. – mai 2024* | 11 | +7,0 | +7,4 |
+| 7 | R3 figée | **2023 (Dukascopy)** | 26 | −3,4 | **−9,4** |
+| 8 | R3 figée | 2021 partiel (Dukascopy) | 11 | −3,2 | −3,2 |
+
+\* le détail du prix d'entrée avait été repéré sur 2024 – 2026 dans une étude précédente.
+
+Les trois versions à 3R (2021 / 2023 / 2024 S1 / 2024 S2 / 2025 S1 / 2025 S2 / 2026 S1 / 2026 S2) :
+- R1 : −7,4 / +8,0 / −1,9 / −1,0 / −4,4 / −3,6 / +8,4 / +30,5
+- R2 : −2,1 / −0,9 / +3,1 / +3,6 / +1,0 / −3,6 / +18,4 / +24,2
+- R3 : −3,2 / −9,4 / +7,4 / +3,6 / +3,9 / +4,4 / +13,8 / +17,8 (2024 – 2026 : +50,9 R sur 79 trades)
+
+Exemples vérifiés (hiver gagnant 25/11/2026, hiver perdant 30/10/2026, été gagnant 09/09/2026, été perdant 03/07/2026, perdant 2023 27/12/2023) : référence, pré-marché, manipulation, bougie de déclenchement, entrée et stop conformes à la règle ; les perdants sont des setups conformes qui échouent.
+
+**Conclusion.** La méthode semestre par semestre trouve une règle positive sur chaque semestre de 2024 – 2026 (R3), mais elle perd sur 2023 et 2021 : les détails ajoutés collent à 2024 – 2026. La version simple (R1) gagne en 2023 et 2026 mais perd en 2024 – 2025. Aucune version ne tient sur toutes les périodes.
+
 ## 4 septquadragies. PO3 DAX : −20 et −60 min avec le filtre d'ouverture, et correction d'un biais de futur — 01/12/2026
 
 Demande de l'utilisateur : se concentrer sur −20 et −60 min avec l'ouverture du bon côté, objectif 3R ou 2R (les plus réguliers du tableau des horaires). Scratchpad `scalp/focus.py`, `focus2.py`, `nolook.py`, `focus_page.py` ; section 7 de la page https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU.
