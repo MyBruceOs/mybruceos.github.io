@@ -584,7 +584,7 @@ Le résultat de 6 mois venait d'une seule période favorable (2026), pas d'un av
 4. Si c'est validé : profil Desk Key « à blanc » (alertes, journal, pas d'ordre) pendant 3 mois avant tout argent réel.
 5. Même méthode pour toute nouvelle idée : choisir sur une période, juger sur une autre qu'on n'a pas regardée.
 
-Téléchargement de l'historique 2014 – 2023 en cours (Dukascopy limite le débit : environ 6 heures pour le DAX).
+**01/12 : test sur 2014 – 2023 abandonné à la demande de l'utilisateur** (trop long, trop de données). Seule 2023 a été rejouée (Dukascopy) : la meilleure variante (H1 et H4 d'accord, passe l'ouverture, M1) y perd **−16,2R à 2R** et −10,2R à 3R sur 96 trades. Contrôle des sources : de juin à novembre 2026, Dukascopy redonne 38 des 46 trades FTMO à l'identique, mais les 8 autres font +11,3R (FTMO) contre +0,8R (Dukascopy) : la règle est très sensible à de petits écarts de prix. Fichiers téléchargés et tâche de téléchargement supprimés.
 
 ## 4 septtricies. Simulateur et plan FTMO refaits avec Desk Key 1.15 — 30/11/2026
 
