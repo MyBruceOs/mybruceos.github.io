@@ -547,6 +547,44 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 duoquadragies. DAX : liquidité importante avec entrée M5, et la règle US100 à l'ouverture américaine en profondeur — 01/12/2026
+
+Demande de l'utilisateur : tester la prise de liquidité importante avec entrée M5, puis étudier en profondeur l'edge vu sur les 6 derniers mois. Même méthode qu'en 4 unquadragies (1R d'abord, puis 1,5 / 2 / 3R, après +1R, année, saison, mois, configuration Daily / H4 / H1, comparaison au hasard). Scratchpad `scalp/dax_liq.py`, `liq_an.py`, `liq_fam.py`, `us9_deep.py`, `dax_cont.py`, `cont_an.py`.
+
+**1. Liquidité importante, entrée M5.** Niveaux : veille (24 h), Asie (1:00 – 8:00), pré-ouverture (8:00 – 9:00), matin européen (9:00 – 12:00, utilisé l'après-midi), sommets / creux H1 (48 h) et H4 (5 jours) intacts. Prise entre 8:00 et 17:00, MSS M5 dans l'heure, entrée au marché (EMKT) ou au 50 % (E50), stop derrière l'extrême + 1,5 pt, échéance 18:00. 806 setups au marché (stop médian 64 pts), 538 au 50 % (41 pts).
+
+| À 1R, entrée au marché | Trades | Gagnants | Avant frais | Frais compris (total) |
+|---|---|---|---|---|
+| Tous | 806 | 43 % | +0,004 R | −0,047 R (−38,1 R) |
+| Asie | 259 | 50 % | +0,057 R | +0,006 R (+1,6 R) |
+| Pré-ouverture | 257 | 51 % | +0,070 R | +0,020 R (+5,2 R) |
+| Sommets / creux H1 | 70 | 40 % | +0,108 R | +4,0 R |
+| Matin européen pris l'après-midi | 151 | 29 % | −0,101 R | −23,0 R (test du hasard −2,2) |
+| Veille | 45 | 27 % | −0,278 R | −14,8 R |
+| Sommets / creux H4 | 24 | 25 % | −0,413 R | −11,1 R |
+
+- Après +1R : 52 % vont à +2R, 42 % reviennent à l'entrée, 18 % finissent au stop.
+- Les grands niveaux (veille, H4, matin européen pris l'après-midi) : le retournement échoue, le prix continue.
+- Famille « Asie ou pré-ouverture prise entre 8:00 et 10:00 » (472 trades) : à 2R +23,9 R (2024 +17,5, 2025 +15,3, 2026 −8,8 ; hiver −1,3, été +25,3 ; test du hasard 0,8). Pas chaque année.
+- Recherche systématique (positif chaque année et chaque saison, n ≥ 60) : EMKT 1R 10 conditions sur 158 contre 4,6 au hasard (de 0 à 10), 2R 11 contre 7,1, 3R 8 contre 5,2 ; E50 1R 2 contre 2,2. Les conditions qui passent tournent autour de l'ouverture européenne (8:00 – 10:00, Asie / pré-ouverture, tendance H4), mais restent dans la plage du hasard.
+
+**Contre-test : continuer la cassure du matin l'après-midi** (puisque le retournement y échoue). 1re clôture M5 au-delà du range 9:00 – 12:00 entre 12:00 et 17:00, entrée au marché (637) ou sur le retour au niveau cassé (533), stop sous le dernier creux M5. À 1R : 39 % et 41 % de gagnants, avant frais −0,010 et −0,018 R par trade, frais compris −38,9 et −37,4 R. Le retournement échoue, mais la continuation ne gagne pas non plus : pas d'edge dans un sens ni dans l'autre.
+
+**2. Règle US100 sur le DAX à l'ouverture américaine, en profondeur** (lignes `eu_dax_us9` de desk_bt, 373 trades distincts, stop médian 26 pts).
+
+| | 1R | 1,5R | 2R | 3R |
+|---|---|---|---|---|
+| Gagnants | 51 % | 40 % | 31 % | 21 % |
+| Par trade avant frais / frais compris | +0,059 / −0,009 R | +0,076 / +0,008 | +0,076 / +0,008 | +0,109 / +0,041 |
+| Total (2024 / 2025 / 2026) | −7,3 / −4,6 / +8,4 | +4,9 / −10,8 / +8,8 | +10,5 / −13,3 / +5,8 | +14,1 / −13,3 / +14,5 |
+
+- Les 6 derniers mois (juin – novembre 2026, 72 trades) font +15,1 R à 3R ; avant juin 2026 (301 trades), +0,1 R. L'« edge » des 6 derniers mois n'existe que sur ces 6 mois.
+- Hiver +20,9 R, été −5,7 R (3R). Mois positifs : 19 sur 35.
+- Après +1R (192 trades) : 61 % vont à +2R, 41 % à +3R, 51 % reviennent à l'entrée avant +2R, 28 % finissent au stop avant +2R.
+- Meilleure configuration : Daily neutre, H4 et H1 dans le sens du trade, 43 trades, 3R +17,5 R (2024 +4,6, 2025 +9,0, 2026 +4,0), test du hasard 1,5 ; trop peu de trades et choisie parmi une quarantaine de cases.
+
+**Conclusion.** Sur le DAX en M5, aucune des entrées testées (prise de liquidité courante ou importante, retournement ou continuation, PO3, règle US100) n'a d'avantage à 1R avant frais : toutes sont entre −0,02 et +0,07 R par trade. Les écarts entre configurations, années et saisons sont de la taille du hasard.
+
 ## 4 unquadragies. DAX : étude d'edge des prises de liquidité + MSS en M5, objectif 1R d'abord — 01/12/2026
 
 Demande de l'utilisateur : se concentrer sur le DAX, éviter le M1 (entrée en M5), mesurer d'abord à 1R pour voir si l'entrée a un avantage, puis 1,5R, 2R, 3R et le retournement après 1R, et découper par année, mois, saison et configuration Daily / H4 / H1.
