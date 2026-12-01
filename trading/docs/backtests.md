@@ -547,6 +547,38 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 novoquadragies. PO3 DAX : entrée après MSS, IFVG ou breaker — 01/12/2026
+
+Remarque de l'utilisateur en regardant les exemples : la sortie du pré-marché et la réintégration sont justes, mais l'entrée sur une simple clôture de retour au-delà de l'ouverture n'a pas de sens ; il faut une confirmation de changement de direction (MSS / CHoCH, IFVG, breaker block). Labo local (scratchpad `scalp/po3mss.py`, `mss_grid.py`, `mss_examples.py`, `mss_page.py`), mêmes données que la section précédente, rien chargé dans la base. Page : https://claude.ai/artifact/CqXgd7gD86R5eSsf3GwQku.
+
+Règle : balayage du plus haut (vente) ou du plus bas (achat) du pré-marché au-delà de l'ouverture, réintégration (clôture revenue dans le range du pré-marché), puis entrée selon le type :
+- MSS / CHoCH : clôture au-delà du dernier creux (vente) ou sommet (achat) confirmé de la jambe de manipulation ; swing court (1 bougie de chaque côté) ou plus marqué (2 bougies) ;
+- MSS avec déplacement : idem, avec un FVG laissé entre l'extrême et la bougie de cassure ;
+- IFVG : clôture au-delà du dernier FVG de la jambe de manipulation ;
+- MSS ou IFVG : le premier des deux ;
+- retour sur le niveau cassé (breaker) : ordre limite sur le creux / sommet cassé après le MSS, 60 min d'attente ;
+- retour dans le FVG du déplacement : ordre limite sur le bord proche du FVG.
+Stop au-delà de l'extrême de la manipulation ± 0,015 %, sortie 14:30 (décalée avec la séance), mêmes frais. Grille : M5 et M1, séance normale / −30 / −60 min, aucun filtre / H4 / H4 + Daily, 2 tailles de swing : 234 variantes (avec la clôture de retour actuelle pour comparaison).
+
+M5, séance normale, H4, R nets à 3R par année (2021* / 2023* / 2024 / 2025 / 2026**) :
+
+| Entrée | 2021* | 2023* | 2024 | 2025 | 2026** |
+|---|---|---|---|---|---|
+| Clôture de retour (actuelle) | −14,3 | +5,8 | −12,5 | +0,7 | +13,6 |
+| MSS (swing court) | −6,3 | −15,8 | +0,8 | +3,9 | +1,2 |
+| MSS (swing marqué) | −0,7 | −9,1 | +0,2 | +8,0 | +5,6 |
+| MSS + déplacement | −1,0 | −10,8 | +0,5 | +7,6 | +2,1 |
+| IFVG | +2,3 | −5,9 | +5,2 | −5,9 | +5,1 |
+| MSS ou IFVG | −8,0 | −15,0 | +5,5 | −2,1 | +8,0 |
+| Retour niveau cassé | −12,1 | −10,6 | +0,2 | +15,9 | +1,8 |
+| Retour FVG | +2,6 | −6,4 | −5,8 | −2,4 | −4,6 |
+
+\* Dukascopy, jamais vu (2021 : avril – novembre). \** janvier – novembre. À 1R, la part des trades qui touchent +1R reste entre 30 et 50 % selon l'année, comme avec la clôture de retour. Moyenne de toutes les variantes par type, à 3R : MSS −3,0 / −19,5 / −4,5 / +1,0 / −2,2 ; IFVG −2,0 / −7,8 / −7,8 / −2,7 / −1,8 ; retour niveau cassé −3,9 / −18,3 / −9,0 / −3,4 / −0,6. Une seule variante sur 234 est positive les 5 années (M1, −60 min, H4 + Daily, retour FVG : +5,6 / +1,0 / +4,9 / +7,6 / +5,9 R), ce que le hasard peut donner.
+
+Exemples vérifiés sur la page (MSS, IFVG, retour sur le niveau cassé ; gagnant et perdant) : le niveau cassé, le FVG, la bougie de confirmation, l'entrée et le stop tombent là où la règle les place.
+
+**Conclusion.** La confirmation par MSS, IFVG ou breaker ne rend pas le PO3 du DAX stable : les résultats changent de signe d'une année à l'autre, 2023 est négative pour presque toutes les variantes, et aucune ne dépasse une dizaine de R par an de façon régulière.
+
 ## 4 octoquadragies. PO3 DAX : recherche semestre par semestre (été / hiver) — 01/12/2026
 
 Demande de l'utilisateur (en autonomie) : trouver la règle gagnante sur les 6 derniers mois, l'appliquer au semestre précédent, analyser gagnants et perdants pour corriger un détail, passer au semestre suivant, en distinguant hiver et été, puis tester la règle figée sur une année jamais vue ; montrer des trades gagnants et perdants pour vérifier que les entrées respectent la règle. Labo local (scratchpad `scalp/po3lab.py`, contrôlé : mêmes trades et même résultat que desk-po3eu v5), `walk.py`, `details.py`, `step*.py`, `final_tab.py`, `examples.py`, `walk_page.py`. Page : https://claude.ai/artifact/LPuHEAzrUKSFPUh6uADjbN. Données ajoutées en local : bougies 4:00 – 7:00 de desk_hist (lecture seule).
