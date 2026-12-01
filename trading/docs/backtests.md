@@ -547,6 +547,33 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 trequadragies. PO3 DAX / FTSE : ce qui marchait sur 6 mois, et les heures — 01/12/2026
+
+Question de l'utilisateur : qu'est-ce qui marchait avec le PO3 sur les 6 derniers mois, et la baisse de performance sur 3 ans vient-elle des heures ? Moteur `desk-po3eu` v4 (paramètres `shifts` : toute la séance décalée de N minutes, référence, pré-marché, fenêtre de déclenchement et sortie ; `only` : variantes). Scratchpad `scalp/hours_check.py`, `po3_shift.py`.
+
+**Ce qui marchait (regles.md 3 ter, 6 mois Dukascopy, 02/06 – 27/11/2026)** : DAX « minuit New York, H4 et Daily d'accord, balaie le pré-marché, 2R, sortie 14:30 » +22,3 R sur 27 trades ; FTSE « 8:00 Paris, sans filtre, balaie le pré-marché, 2R » +30,1 R sur 80 trades. Aux prix FTMO, heures normales : DAX +12,9 R sur les 6 derniers mois (26 trades) mais −11,9 R avant (107 trades) ; FTSE +20,8 R sur 6 mois (80) mais −61,6 R avant.
+
+**1. Les heures des données sont justes.** Mois par mois de janvier 2024 à novembre 2026, la plus grande bougie M1 moyenne entre 8:30 et 9:30 Paris tombe à 9:00 (ouverture de Francfort / Londres), sur le DAX et le FTSE, été comme hiver. Côté américain, les pics tombent sur des heures de New York (chiffres de 8:30, ouverture de 9:30, chiffres de 10:00), y compris pendant les semaines de décalage. La correction d'heure d'été de desk_hist est bonne sur toute la période.
+
+**2. La séance décalée** (même règle, toutes les heures avancées ou retardées). DAX, candidat « minuit NY, H4 + Daily, balaie, M1 » :
+
+| Décalage | Trades | 1R (2024 / 2025 / 2026) | 2R | 3R |
+|---|---|---|---|---|
+| −120 min | 170 | −6,0 R | −8,1 R | +0,1 R |
+| −90 min | 180 | −9,0 R | −0,8 R | +2,7 R |
+| **−60 min** | 168 | **+18,7 R (+6,4 / +5,9 / +6,4)** | +29,2 R (+9,7 / −2,1 / +21,6) | **+29,5 R (+6,2 / +9,1 / +14,2)** |
+| −30 min | 140 | −0,9 R | +17,9 R | +34,0 R |
+| 0 (heures actuelles) | 133 | −9,6 R (−12,0 / −6,9 / +9,2) | +1,0 R | +13,8 R (−3,1 / 0,0 / +16,8) |
+| +60 min | 58 | −1,3 R | −10,2 R | −4,1 R |
+
+- Avancée d'une heure : référence à 23:00 New York (5:00 Paris), pré-marché 7:00 – 8:00, déclenchement 8:00 – 10:00 (l'ouverture de Francfort), sortie 13:30. À 1R : 58 % de trades gagnants, +0,11 R par trade frais compris, positif chaque année **et chaque saison** (hiver / été : 2024 +1,8 / +4,5 ; 2025 +1,7 / +4,3 ; 2026 +2,6 / +3,9), pire creux −5,0 R, 22 mois positifs sur 35. Avant juin 2026 : +12,8 R à 1R (contre −19,8 R aux heures actuelles). Test du hasard 1,5 (1R) et 1,6 (2R).
+- Même chose avec le déclenchement en M5 (−60 min) : 1R +18,9 R (+1,8 / +5,9 / +11,3), 3R +26,9 R ; à −30 min, 3R +46,7 R (test du hasard 2,5) mais 2026 en fait l'essentiel (+37,9 R).
+- Prudence : 2 variantes × 5 décalages × 3 objectifs = 30 combinaisons regardées ; à −90 et −120 min le résultat retombe à zéro, et −30 min n'est positif qu'à 2R et 3R. C'est cohérent (le DAX s'active à 8:00, ouverture de Francfort) mais pas encore une preuve.
+
+FTSE, candidat « 8:00, sans filtre, balaie » : aucun décalage ne le sauve (−60 : 1R −4,3 R, 2R −18,3 R ; 0 : −24,1 / −40,7 R ; +60 : −20,9 / −29,5 R). Sa baisse ne vient pas des heures.
+
+**Conclusion.** Les données sont à la bonne heure. Pour le DAX, la règle PO3 d'origine fonctionne mieux une heure plus tôt (déclenchement à l'ouverture de Francfort, 8:00 – 10:00 Paris) : positive chaque année et chaque saison à 1R, alors qu'aux heures actuelles seuls les 6 derniers mois étaient positifs. Pour le FTSE, ce n'est pas une question d'heure.
+
 ## 4 duoquadragies. DAX : liquidité importante avec entrée M5, et la règle US100 à l'ouverture américaine en profondeur — 01/12/2026
 
 Demande de l'utilisateur : tester la prise de liquidité importante avec entrée M5, puis étudier en profondeur l'edge vu sur les 6 derniers mois. Même méthode qu'en 4 unquadragies (1R d'abord, puis 1,5 / 2 / 3R, après +1R, année, saison, mois, configuration Daily / H4 / H1, comparaison au hasard). Scratchpad `scalp/dax_liq.py`, `liq_an.py`, `liq_fam.py`, `us9_deep.py`, `dax_cont.py`, `cont_an.py`.
