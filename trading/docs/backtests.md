@@ -549,7 +549,7 @@ Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un
 
 ## 4 octoquadragies. PO3 DAX : recherche semestre par semestre (été / hiver) — 01/12/2026
 
-Demande de l'utilisateur (en autonomie) : trouver la règle gagnante sur les 6 derniers mois, l'appliquer au semestre précédent, analyser gagnants et perdants pour corriger un détail, passer au semestre suivant, en distinguant hiver et été, puis tester la règle figée sur une année jamais vue ; montrer des trades gagnants et perdants pour vérifier que les entrées respectent la règle. Labo local (scratchpad `scalp/po3lab.py`, contrôlé : mêmes trades et même résultat que desk-po3eu v5), `walk.py`, `details.py`, `step*.py`, `final_tab.py`, `examples.py`, `walk_page.py`. Page : https://claude.ai/artifact/ (PO3 DAX semestre par semestre). Données ajoutées en local : bougies 4:00 – 7:00 de desk_hist (lecture seule).
+Demande de l'utilisateur (en autonomie) : trouver la règle gagnante sur les 6 derniers mois, l'appliquer au semestre précédent, analyser gagnants et perdants pour corriger un détail, passer au semestre suivant, en distinguant hiver et été, puis tester la règle figée sur une année jamais vue ; montrer des trades gagnants et perdants pour vérifier que les entrées respectent la règle. Labo local (scratchpad `scalp/po3lab.py`, contrôlé : mêmes trades et même résultat que desk-po3eu v5), `walk.py`, `details.py`, `step*.py`, `final_tab.py`, `examples.py`, `walk_page.py`. Page : https://claude.ai/artifact/LPuHEAzrUKSFPUh6uADjbN. Données ajoutées en local : bougies 4:00 – 7:00 de desk_hist (lecture seule).
 
 | Étape | Décision | Testé sur (jamais vu) | Trades | 2R | 3R |
 |---|---|---|---|---|---|
