@@ -547,6 +547,38 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quaterquadragies. PO3 DAX : la piste des 30 minutes, en détail — 01/12/2026
+
+Demande de l'utilisateur : explorer le +34 R obtenu en avançant la séance de 30 minutes, sans conclure trop vite, chercher l'edge et le pourquoi, avec des tableaux détaillés par période. Moteur `desk-po3eu` v5 (`cfgs=ref:pré:fenêtre:sortie`, chaque étape décalée séparément ; heure d'entrée et de la manipulation renvoyées). Page de tableaux : https://claude.ai/artifact/UkknxnLPqPuE7suAnv3T2W. Scratchpad `scalp/po3_v5.py`, `po3_why.py`, `po3_vol.py`, `po3_page.py`.
+
+Règle : PO3 « minuit New York, H4 + Daily d'accord, balaie le pré-marché », déclenchement M1 (et M5), R nets frais compris.
+
+**Toute la séance décalée** (M1 ; 1R puis 3R, 2024 / 2025 / 2026) :
+
+| Décalage | Trades | 1R | 3R |
+|---|---|---|---|
+| 0 | 133 | −9,6 (−12,0 / −6,9 / +9,2) | +13,8 (−3,1 / 0,0 / +16,8) |
+| −15 | 137 | −7,7 (−8,9 / −0,8 / +2,0) | +11,1 (−5,8 / +9,8 / +7,1) |
+| −20 | 132 | −1,1 (−12,3 / +5,3 / +5,8) | +41,1 (−2,3 / +24,7 / +18,7) |
+| −25 | 137 | −0,1 (−10,9 / +4,9 / +5,8) | +39,0 (−3,6 / +19,9 / +22,7) |
+| −30 | 140 | −0,9 (−1,8 / −8,8 / +9,6) | +34,0 (+3,5 / −2,1 / +32,6) |
+| −35 | 135 | −6,1 (−4,5 / −4,4 / +2,8) | +12,8 (−1,6 / −4,0 / +18,3) |
+| −40 | 133 | +7,1 (−5,1 / +6,9 / +5,3) | +20,2 (−6,0 / +14,9 / +11,2) |
+| −45 | 142 | −4,8 (−0,6 / −1,4 / −2,7) | −8,3 (+0,1 / −3,0 / −5,4) |
+| −60 | 168 | +18,7 (+6,4 / +5,9 / +6,4) | +29,5 (+6,2 / +9,1 / +14,2) |
+
+M5 : −25 min 3R +37,5 (+4,3 / +9,7 / +23,5), −30 min +46,7 (+5,6 / +3,1 / +37,9), 0 +24,5 (+0,5 / +1,3 / +22,6).
+
+**Quelle étape compte** (M1, 3R) : heures actuelles +13,8 ; tout −30 +34,0 ; pré-marché seul à 7:30 – 8:30 +32,0 ; référence seule à 5:30 +24,3 ; fenêtre seule à 8:30 – 10:30 +11,1 ; sortie seule à 14:00 +9,2. C'est la définition du pré-marché et de la référence qui change le résultat, pas la fenêtre ni la sortie.
+
+**Mêmes jours ou autres jours** : 106 jours tradés par les deux réglages, toujours dans le même sens : +8,1 R aux heures actuelles, +22,0 R avec −30 min (3R). 27 jours seulement aux heures actuelles (+5,7 R), 34 seulement avec −30 (+12,0 R). Le décalage change surtout le stop et le prix d'entrée des mêmes trades.
+
+**Heures d'entrée (−30, 3R)** : 8:30 – 9:00 +18,5 R sur 30 trades (dont 2026 +14,0), 9:00 – 9:15 +0,3, 9:15 – 9:30 +2,0, 9:30 – 10:00 +11,4, 10:00 – 10:30 +1,5.
+
+**2026 contre 2024 – 2025 (−30)** : 50 trades contre 90 ; stop médian 49 pts contre 28 ; touchent 1R 62 % contre 41 % ; touchent 3R 32 % contre 19 % ; R moyen à 3R +0,65 contre +0,02. À volatilité égale (tiers de l'amplitude moyenne des 10 séances en % du prix), 2026 reste meilleur que 2025 (séances agitées : −1,7 contre +11,7 R ; moyennes : −4,3 contre +13,9 R). La volatilité moyenne : 0,97 % en 2024, 1,24 % en 2025, 1,27 % en 2026.
+
+**Lecture.** Le +34 R à −30 min vient presque entièrement de 2026 (+32,6 R). Le résultat change beaucoup d'un réglage de 5 minutes à l'autre (de −8 à +41 R à 3R), ce qui ressemble plus à du bruit autour de 2026 qu'à un edge d'horaire. Le seul réglage positif chaque année à 1R et à 3R reste −60 min, mais ses voisins (−45, −90) sont à zéro. Ce qui reste à comprendre : pourquoi la même règle touche 1R 62 % du temps en 2026 et 41 % avant, alors que la volatilité est la même qu'en 2025.
+
 ## 4 trequadragies. PO3 DAX / FTSE : ce qui marchait sur 6 mois, et les heures — 01/12/2026
 
 Question de l'utilisateur : qu'est-ce qui marchait avec le PO3 sur les 6 derniers mois, et la baisse de performance sur 3 ans vient-elle des heures ? Moteur `desk-po3eu` v4 (paramètres `shifts` : toute la séance décalée de N minutes, référence, pré-marché, fenêtre de déclenchement et sortie ; `only` : variantes). Scratchpad `scalp/hours_check.py`, `po3_shift.py`.
