@@ -578,6 +578,17 @@ Demande de l'utilisateur : se concentrer sur le DAX, éviter le M1 (entrée en M
 
 **Conclusion.** Sur le DAX en M5, la prise de liquidité suivie d'un MSS, telle que codée ici, n'apporte pas d'information sur la suite du prix : à 1R l'entrée vaut un tirage à pile ou face, quelle que soit la tendance Daily / H4 / H1, l'heure ou la saison. Une gestion ne peut pas créer d'avantage à partir de là (après +1R, le prix va à +2R une fois sur deux).
 
+**Mêmes setups S1 / S2 qu'en 4 quadragies, M5 à la place du M1** (précision de l'utilisateur ; scratchpad `scalp/smc_m5.py`). Règles identiques : liquidité, MSS, FVG et entrée au 50 % lus en M5, MSS dans l'heure, ordre valable 1 h, mêmes fenêtres (sortie 12:00 / 18:00) ; le M1 sert seulement à savoir si le stop ou l'objectif est touché en premier dans une bougie M5. Stop médian 39 – 41 pts.
+
+| DAX, M5 | Trades | 1R : avant frais · frais compris · total (2024 / 2025 / 2026) | Meilleur objectif |
+|---|---|---|---|
+| S1 continuation, sans FVG | 388 | +0,017 · −0,038 R · −14,8 R (−17,9 / +16,7 / −13,6) | 3R : +2,5 R (−8,6 / +18,8 / −7,7) |
+| S1 continuation, avec FVG | 244 | −0,012 · −0,066 R · −16,1 R | 1,5R : −3,3 R |
+| S2 retour à l'équilibre, sans FVG | 276 | +0,012 · −0,042 R · −11,7 R | 3R : +0,4 R ; équilibre : −2,8 R |
+| S2 retour à l'équilibre, avec FVG | 182 | −0,025 · −0,078 R · −14,2 R | équilibre : −7,5 R |
+
+Une seule année positive sur trois pour S1 (2025), aucune variante positive chaque année ni chaque saison, 14 à 18 mois positifs sur 35. Après +1R : 31 à 41 % vont à +2R, 28 à 42 % reviennent à l'entrée, 5 à 12 % finissent au stop (beaucoup de trades sont coupés à 12:00 ou 18:00). Aucune configuration Daily / H4 / H1 (n ≥ 25) ne tient chaque année. **En M5 comme en M1, pas d'edge.**
+
 ## 4 quadragies. DAX et FTSE : scalps SMC (prise de liquidité, MSS, retour à l'équilibre) — 01/12/2026
 
 Demande de l'utilisateur : tester de vrais concepts SMC en scalping, pas des cassures : une prise de liquidité suivie d'un retournement pour continuer la tendance, ou un retournement pour revenir à l'équilibre, même en contre-tendance. Prix M1 FTMO en base (lus en lecture seule, analysés hors de la base), heures corrigées, 01/01/2024 – 30/11/2026. Coût = spread / risque (DAX 1,5 pt, FTSE 1 pt, minimum 0,05 R). Règles fixées avant de regarder les résultats (scratchpad `scalp/smc.py`, `smc5.py`) :
