@@ -547,6 +547,35 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 octosexagies. London reversal de l'utilisateur, cassure nette, objectifs 2R / 3R / liquidité externe, annonces — 02/12/2026
+
+Demande de l'utilisateur : viser 2 – 3R ou la liquidité externe ; mesurer combien de fois la liquidité externe est touchée et ce qu'elle rapporte ; « les trades souvent gagnants se font avec des cassures nettes qui créent de l'imbalance » ; se concentrer sur FTSE, EUR/USD et GBP/USD ; vérifier si les annonces économiques pilotent les entrées forex ; donner le win rate.
+
+Moteur : fonction desk-lrev2 (lecture seule), script `asia/lr2_run.py` et analyses `asia/lr2_an.py`, 2024 – 27/11/2026, prix FTMO. Vérifié identique à desk-lrev v1 sur la variante commune. Variantes : début 8:00 / 9:00 Paris ; cassure de structure M1 ou M5, avec ou sans FVG dans la jambe ; prise de liquidité simple ou clôturée ; entrée à la clôture ou en limite 50 % ; filtres aucun / H4 / H4 pas contre ; objectifs 1R, 2R, 3R, liquidité externe ; sortie au plus tard 17:30 Paris. Mesures par trade : taille du FVG, corps de la bougie de cassure, dépassement du pivot (en part de la jambe), profondeur de la prise de liquidité.
+
+**Imbalance et cassure nette.** Exiger un FVG ne trie presque rien en M1 (il y en a presque toujours un). La taille du FVG n'explique pas les gains. En revanche, sur le FTSE, la netteté de la cassure compte : quand la bougie de cassure clôture loin au-delà du pivot (tiers haut), le résultat est positif chaque année (+20 / +12 / +14 R, objectif liquidité), et négatif pour le tiers bas. Même chose avec le corps de la bougie de cassure. Sur l'EUR/USD c'est l'inverse, et sur le GBP/USD rien.
+
+**Règle FTSE retenue (candidat)** : dès 8:00 Paris, prise de liquidité du range 0:00 – 6:00 ; cassure de structure M1 dont la clôture dépasse le pivot d'au moins 10 % de la jambe de retournement ; entrée à la clôture, stop derrière l'extrême + 0,015 % ; objectif = liquidité externe (autre côté du range), pas de trade si elle est à moins de 1R ; sortie 17:30.
+- Objectif liquidité : +38,0 / +26,4 / +29,6 R (2024 / 2025 / 2026), 40 / 33 / 33 % de gagnants, 121 / 102 / 96 trades (≈ 9 par mois), pire série 8 à 10, pire baisse −13 à −17 R, frais doublés +24 / +15 / +21 R, 24 mois positifs sur 35, semestres +41,5 / −3,5 / +40,4 / −14,0 / +19,2 / +10,4.
+- 3R fixe : +37,7 / +20,5 / +12,2 (40 / 34 / 32 %). 2R fixe : +35,6 / +1,8 / +15,0 (48 / 38 / 42 %). 1R : +21,2 / −7,4 / +11,5 (64 / 52 / 60 %).
+- Avec H4 pas contre le trade : liquidité +21,5 / +42,4 / +26,9 R (41 / 44 / 32 %), ≈ 5 par mois, pire baisse −7 à −10 R, semestres tous ≥ −0,7 ; 2R +19,2 / +19,1 / +10,0 (47 / 50 / 42 %).
+- Liquidité externe : à 3,1 R en médiane ; touchée avant le stop dans 32 % des trades (36 % avec H4), dans la journée 55 % ; quand elle est touchée, +3,0 R en moyenne. 59 % des trades atteignent +1R, 41 % +2R, 30 % +3R.
+- Contrôles : seuil 10 % choisi sur 2024 – 2025 seulement, 2026 +32 R ; seuils voisins 5 % et 15 % positifs chaque année ; un tiers des trades tiré au hasard ne fait aussi bien que dans 1 % des tirages (3R : 2 %). Sans la cassure nette : +20 / +26 / +14 R (37 – 38 %). Ne tient pas à 9:00, ni en M5 (entrée trop tardive : la liquidité n'est plus qu'à 1R en médiane).
+- Famille complète (480 variantes FTSE) : 74 positives les trois années, meilleure « pire année » +19,7 R, p = 0,12 contre le hasard : l'avantage vient de la cassure nette, pas de la règle de base.
+
+**EUR/USD et GBP/USD** : même règle, objectif liquidité. EUR/USD toutes cassures +5 / +26 / −2 R (34 – 37 %), cassure nette −23 / +15 / 0 ; GBP/USD toutes cassures −23 / −29 / −33 (29 – 32 %), cassure nette +30 / −4 / −23. Famille EUR/USD : 18 variantes sur 480 positives les trois années (hasard ≈ 47), GBP/USD : 0. Rejetés. Liquidité externe touchée avant le stop dans 25 à 32 % des trades.
+
+**Annonces économiques** (pas de calendrier exact : pic d'au moins 2 fois la normale dans les 3 minutes après 8:00, 8:45, 9:00, 9:15, 9:30, 10:00, 10:30, 11:00 Paris et 8:30, 10:00 New York, normale = médiane des 20 jours précédents ; règle de base M1 8:00) :
+- setups avec un pic pendant la prise de liquidité ou le retournement : FTSE 13 %, EUR/USD 13 %, GBP/USD 21 % ;
+- FTSE : pas de différence régulière ; ne pas en tenir compte ;
+- EUR/USD : setups pendant une annonce +0,33 R par trade à 3R (+0,20 / +0,30 / +0,46), jours sans annonce 0,00 ; environ 30 trades par an ;
+- GBP/USD : pendant une annonce −0,26 R par trade (objectif liquidité) ;
+- pour un détail par annonce (CPI, PMI, BoE…), il faudrait exporter le calendrier économique de MT5 (proposé, pas fait).
+
+Page : https://claude.ai/artifact/JMnaG2tRVVUxxBEyTemQSS (règle, deux vrais trades FTSE du 13/11 et du 10/11, résultats, forex, annonces).
+
+**Conclusion.** Candidat sérieux sur le FTSE seulement : le London reversal avec cassure nette et objectif liquidité externe, +26 à +38 R par an. Le seuil de cassure nette vient de ces données (vérifié hors échantillon sur 2026 seulement). Prochaine étape proposée : le combiner au compte (US100 / SP500 / or à 3R, FTSE 9:00 NY à 2R) et simuler le challenge, ou le suivre à blanc.
+
 ## 4 septensexagies. London reversal, version de l'utilisateur (range asiatique 0:00 – 6:00 Paris) — 02/12/2026
 
 Demande de l'utilisateur : « je regarde la session [asiatique] et le pré-market de London. L'ouverture ensuite, j'attends une cassure, prise de liquidité vers le haut, vers le bas, même une cassure nette, peu importe. Et ensuite un retournement qui tend vers le range. Et je vise la liquidité externe opposée du range asian. Et pour le range asian, je prends minuit 6h, heure française. »
