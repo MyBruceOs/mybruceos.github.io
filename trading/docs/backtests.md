@@ -547,6 +547,189 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 unseptuagies. Money management : risque par actif, par phase, départs réels, mois par actif — 02/12/2026
+
+Demande de l'utilisateur : protéger et augmenter la réussite du challenge par le money management (même risque partout, ou risque par actif, ou 1,25 % / 1 %) ; tableaux mois par mois pour chaque actif ; réussite phase 1 et phase 2 à 1 %, 1,25 % et 1,5 % ; l'hiver est une période faible ; avis. Puis : mettre en ligne et écrire le profil FTSE matin.
+
+Scripts : `asia/mm_an.py` (séries en % par schéma de risque, départs réels, R par mois et par actif), `asia/mm_phase.py` (risque différent en phase 1 et en phase 2, même méthode que le simulateur), `asia/mm_hist2.py` ; challenge `asia/chal3.js` (20 000 parcours × 5). FTSE matin : liquidité externe, H4 pas contre.
+
+| Risque par trade | Phase 1 | Phase 2 | Réussite | Délai médian |
+|---|---|---|---|---|
+| Aujourd'hui (sans FTSE matin), tout à 1 % | 97,4 % | 96,1 % | 93,6 % | 51 séances |
+| Aujourd'hui, tout à 1,25 % | 93,0 % | 93,6 % | 87,1 % | 42 |
+| Aujourd'hui, tout à 1,5 % (actuel) | 91,3 % | 93,3 % | 85,3 % | 36 |
+| Aujourd'hui, 1,5 % puis 1 % en phase 2 | 91,5 % | 97,2 % | 88,9 % | 41 |
+| Avec FTSE matin, tout à 1 % | 99,1 % | 93,7 % | 92,8 % | 41 |
+| Avec FTSE matin, tout à 1,25 % | 97,8 % | 92,3 % | 90,3 % | 32 |
+| Avec FTSE matin, tout à 1,5 % | 87,0 % | 87,3 % | 75,9 % | 28 |
+| 1,5 %, FTSE matin 1 % | 95,1 % | 91,1 % | 86,7 % | 29 |
+| 1,5 %, les deux FTSE 1 % | 96,1 % | 92,6 % | 89,0 % | 29 |
+| or 1,5 %, indices 1,25 %, FTSE 1 % | 96,7 % | 91,4 % | 88,4 % | 33 |
+| 1,25 %, FTSE matin 1 % | 97,9 % | 92,7 % | 90,7 % | 34 |
+| Phase 1 à 1,5 % (matin 1 %), phase 2 à 1 % | 95,2 % | 94,6 % | 90,0 % | 32 |
+| **Phase 1 à 1,25 % (matin 1 %), phase 2 à 1 %** | **97,8 %** | **94,4 %** | **92,3 %** | **36** |
+| Phase 1 à 1,5 % (matin 1 %), phase 2 à 1,25 % (matin 1 %) | 95,2 % | 92,9 % | 88,4 % | 30 |
+
+**Départs réels** (un challenge démarré à chaque séance de 2024 à 2026, joué sur les séances qui suivent, ≈ 700 départs) : aujourd'hui à 1,5 % : 81 % (hiver 69 %, printemps 67 %, été 96 %, automne 90 % ; janvier 55 %, février 61 %, mars 51 %, avril 52 %) ; aujourd'hui 1,5 % puis 1 % : 87 % ; avec FTSE matin tout à 1,5 % : 81 % (automne 69 %) ; 1,5 % (matin 1 %) puis 1 % : 88 % ; **1,25 % (matin 1 %) puis 1 % : 92 %** (hiver 97 %, printemps 84 %, été 99 %, automne 87 % ; avril et septembre 72 %).
+
+**Par actif** (R bruts frais déduits, 2024 / 2025 / 2026 ; R par trade ; gagnants) : US100 +37,8 / +7,3 / +22,1, +0,43, 41 % ; SP500 +18,4 / −2,2 / +19,0, +0,44, 43 % ; or +9,2 / +45,8 / +46,1, +0,43, 51 % ; FTSE après-midi +16,7 / +5,6 / +8,3, +0,32, 47 % ; FTSE matin +21,5 / +42,4 / +26,9, +0,50, 39 %. Corrélations des mois entre actifs : de −0,25 à +0,30. Octobre faible sur le compte les trois années (FTSE matin négatif chaque année, US100 et FTSE après-midi deux fois sur trois).
+
+Page : https://claude.ai/artifact/AMw62EKPNbqyKQaTLbSMsw
+
+**Conclusion.** Avec le FTSE du matin, ne pas jouer 1,5 % partout. Proposé : phase 1 à 1,25 % (FTSE matin 1 %), phase 2 à 1 % (92 % au tirage et sur les départs réels, 34 à 36 séances) ; plus offensif : phase 1 à 1,5 % (FTSE matin 1 %), phase 2 à 1 % (88 à 90 %, 32 séances). Mis en ligne : Desk Key 1.17 (profil FTSE matin, coefficient de risque par graphique, 0,8 par défaut).
+
+## 4 septuagies. Séries de pertes des deux FTSE, risque, fréquence, mois par mois — 02/12/2026
+
+Demande de l'utilisateur : trouver comment réduire les séries de pertes du FTSE (matin + après-midi) sans baisser la performance (le feu rouge actuel ne conviendrait pas tel quel) ; fréquence des trades ; périodes faibles et fortes mois par mois, chaque année, et en moyenne. Mise en ligne et tuto du second graphique FTSE : après ce choix.
+
+Scripts : `asia/ftse_ser.py`, `asia/ftse_rules.py`, `asia/ftse_mc.py`, `asia/ftse_size.py`, `asia/ftse_freq.py`. FTSE matin : liquidité externe, H4 pas contre ; FTSE après-midi : actuel (2R).
+
+**Les pertes ne s'enchaînent pas.** 277 trades FTSE : 58,1 % de pertes ; après une perte 60,2 % ; après deux 57,7 %. Pire série observée 12 ; si l'ordre des trades était dû au hasard : médiane 9, 90 % 12, 95 % 13.
+
+**Règles testées (FTSE matin + après-midi, R 2024 / 2025 / 2026, pire série)** : sans règle +38,2 / +48,0 / +35,2, 12 ; feu rouge 10 derniers setups < 0 : +23,7 / +45,8 / −1,9, 12 ; feu rouge 5 derniers : +24,3 / +39,6 / +10,2, 9 ; feu rouge 20 derniers : +36,1 / +48,0 / −5,5, 11 ; feu rouge séparé par FTSE (5) : +24,2 / +34,4 / +6,6, 6 ; pause après 4 pertes jusqu'à un setup gagnant : +33,5 / +45,5 / +24,5, 8 ; après 5 : +31,3 / +46,2 / +22,1, 9 ; après 6 : +31,9 / +48,0 / +36,8, 9 ; une seule perte FTSE par jour : +33,1 / +46,6 / +35,4, 12 ; arrêt de la semaine après 2 pertes : +31,3 / +47,3 / +24,3, 12 ; matin moitié à 1R : +33,7 / +29,8 / +27,8, 12 (série −9,1 R au lieu de −13,1 R).
+- Monte Carlo (3 ans de trades tirés au hasard, 5 000 fois) : sans règle, pire série médiane 9, 95 % 14, R médian 122 ; pause après 4 / 5 / 6 / 7 pertes : 95 % 13 / 13 / 13 / 14, R médian 108 / 113 / 117 / 119. Les pauses ne réduisent presque pas les séries et coûtent ; le 12 → 9 du passé tient à l'ordre des trades.
+
+**Risque sur le FTSE (compte entier, R au risque de 1,5 %, challenge deux phases, 20 000 parcours × 5)** :
+- aujourd'hui : +82,1 / +56,5 / +95,5, creux −14,9, 85,3 %, 36 séances ;
+- les deux FTSE tout à 1,5 % : +103,6 / +98,9 / +122,4, −13,5, 75,9 %, 28 ;
+- FTSE matin à 1 % : +96,4 / +84,7 / +113,4, −12,8, 86,7 %, 29 ;
+- FTSE matin à 1,25 % : +100,0 / +91,8 / +117,9, −13,1, 79,4 %, 28 ;
+- les deux FTSE à 1 % : +90,9 / +82,9 / +110,6, −12,0, 89,0 %, 29 ;
+- tout à 1,25 % : 90,3 %, 32 séances ;
+- matin H4 dans le sens, matin à 1 % : +93,1 / +79,4 / +113,9, −14,2, 87,2 %, 29.
+Raison principale : le pire jour (02/11/2026, US100, or ×2, FTSE matin) fait −3,56 R, −5,3 % à 1,5 % (limite du jour) ; avec le matin à 1 %, −3,17 R.
+
+**Fréquence** : aujourd'hui 16,1 trades par mois, 3,7 par semaine (max 9), 54 % des séances, 7 semaines sans trade en 3 ans ; avec le FTSE matin 21,3 par mois, 4,9 par semaine (max 11), 66 % des séances, 1 semaine sans trade, 50 jours à 3 trades ou plus (27 aujourd'hui). FTSE matin 5,1 par mois, FTSE total 7,9.
+
+**Mois par mois** (compte avec les deux FTSE, matin à 1 %, moyenne des 3 ans) : janv. +10,7, févr. +3,8, mars +6,7, avr. +9,2, mai +14,6, juin +5,7, juil. +15,5, août +9,0, sept. +13,0, oct. −0,1 (+1,3 / +1,3 / −3,0), nov. +7,8, déc. +3,5. Mois négatifs : 4 sur 35 (févr. et mars 2024, juin 2025, oct. 2026) contre 7 aujourd'hui. Saisons (2024 / 2025 / 2026) : hiver +15 / +12 / +23, printemps +47 / +25 / +20, été +21 / +26 / +44, automne +14 / +22 / +27. FTSE matin seul : août et octobre négatifs les trois années (à surveiller) ; février – avril 2025 +10,6 / +12,2 / +8,9.
+
+Page : https://claude.ai/artifact/9raipkHLfwZv23ADG9dwMm
+
+**Conclusion.** Pas de feu rouge ni de pause pour le FTSE : ses pertes sont indépendantes. Le levier est le risque du FTSE du matin : 1 % (les autres à 1,5 %) donne plus de réussite et plus de R qu'aujourd'hui. Prochaine étape, après accord de l'utilisateur : Desk Key 1.17 (profil « FTSE matin » avec risque propre), tuto du second graphique UK100, mise en ligne.
+
+## 4 novemsexagies. FTSE du matin (London reversal) ajouté au compte : challenge, séries, Monte Carlo — 02/12/2026
+
+Demande de l'utilisateur : ajouter le FTSE du matin (liquidité externe + H4 pas contre) au compte et simuler le challenge ; voir s'il est possible et rentable de ne pas prendre de trade l'après-midi tant que le trade du matin est ouvert ; voir s'il se combine mieux avec les 3 actifs, avec ou sans le FTSE de l'après-midi ; séries de pertes, pire creux, Monte Carlo, réussite, win rate du FTSE au global.
+
+Scripts : `asia/lr_combo.py`, `asia/lr_combo2.py`, `asia/lr_final.py` ; challenge `asia/chal3.js` (moteur du simulateur, deux phases, 20 000 parcours, moyenne de 5 tirages). Compte de base : US100 + SP500 + or tels que tradés (3R, feu rouge, second trade de l'or, frais 0,05 R). FTSE après-midi : 2R, Judas après 8:50 NY, H1 + H4. FTSE matin : règle 4 octosexagies, frais au moins 0,05 R. Séances du 02/01/2024 au 25/11/2026.
+
+| Compte | 2024 | 2025 | 2026 | Gagnants | Pire série | Pire creux | Challenge 1,5 % | Challenge 1,25 % |
+|---|---|---|---|---|---|---|---|---|
+| 3 actifs | +65,4 | +50,8 | +87,2 | 46 % | 8 (−8,4 R) | −13,1 | 81,6 % · 39 séances | 87,6 % · 47 |
+| + FTSE après-midi (actuel, 4 graphiques) | +82,1 | +56,5 | +95,5 | 46 % | 10 (−10,6) | −14,9 | 85,3 % · 36 | 87,1 % · 42 |
+| + FTSE matin à la place (4 graphiques) | +86,9 | +93,2 | +114,1 | 44 % | 10 (−10,0) | −16,3 | 75,5 % · 29 | 82,0 % · 35 |
+| + les deux FTSE (5 graphiques) | +103,6 | +98,9 | +122,4 | 45 % | 12 (−11,8) | −13,5 | 75,9 % · 28 | 90,3 % · 32 |
+| + les deux, matin H4 dans le sens | +98,6 | +90,9 | +123,1 | 46 % | 14 (−15,1) | −15,7 | 84,7 % · 26 | 92,0 % · 33 |
+| + les deux, matin à 2R | +101,3 | +75,6 | +105,4 | 46 % | 11 (−10,8) | −13,8 | 77,2 % · 30 | 94,1 % · 38 |
+
+- Monte Carlo (années de 12 mois tirés parmi les 35 mois) : actuel médiane +80 R, 5 % pire +39 R, creux à 95 % −17,3 R ; les deux FTSE +107 à +111 R, 5 % +62 à +67 R, creux à 95 % −17,1 à −18,4 R ; série de pertes à 95 % 12 à 15 ; année négative ≤ 1 sur 10 000.
+- Pourquoi 1,5 % coince : pire jour −3,56 R (−5,3 % à 1,5 %, limite du jour), jours à −2,67 R ou pire : 9 contre 2 ; avec le H4 dans le sens du trade, le matin trade moins et la réussite reste à 85 %, en 26 séances au lieu de 36. À 1,25 %, toutes les versions « les deux FTSE » dépassent l'actuel (90 à 94 %, 32 à 38 séances).
+- 4 ou 5 graphiques : garder le FTSE de l'après-midi est mieux (6 à 17 R de plus par an ; à 1,25 % 90 – 92 % contre 82 – 88 % ; à 1,5 % égalité).
+- Pas d'entrée l'après-midi tant que le matin est ouvert : faisable (Desk Key voit la position du matin), pas rentable. FTSE après-midi seulement : 2 trades retirés (+3,0 R), réussite 75,9 → 73,5 % ; toutes les entrées : 12 trades retirés (+9,9 R : US100 3, SP500 1, or 6, FTSE 2), 73,0 % ; FTSE matin seul avec les 3 actifs : 10 trades (+6,9 R), 75,5 → 75,4 %.
+- FTSE au global (matin H4 pas contre + après-midi) : 277 trades sur 3 ans (≈ 8 par mois), 42 % de gagnants (45 / 44 / 37 % par année ; matin 39 %, après-midi 47 %), +38,2 / +48,0 / +35,2 R, pire série 12 (−13,1 R), pire creux −13,1 R. Avec le matin H4 dans le sens : 211 trades, 44 %, +33,2 / +40,1 / +35,9 R.
+
+Page : https://claude.ai/artifact/75Lg8ZwomeUoLjyQDeaqSu
+
+**Conclusion.** Le FTSE du matin fait beaucoup progresser le compte en R, mais au risque actuel de 1,5 % il fait baisser la réussite du challenge, sauf avec le filtre H4 dans le sens du trade (même réussite, 10 séances de moins). À 1,25 %, ajouter les deux FTSE donne plus de réussite et un délai égal ou plus court qu'aujourd'hui. Garder le FTSE de l'après-midi. Ne pas bloquer l'après-midi. Choix du risque : à l'utilisateur.
+
+## 4 octosexagies. London reversal de l'utilisateur, cassure nette, objectifs 2R / 3R / liquidité externe, annonces — 02/12/2026
+
+Demande de l'utilisateur : viser 2 – 3R ou la liquidité externe ; mesurer combien de fois la liquidité externe est touchée et ce qu'elle rapporte ; « les trades souvent gagnants se font avec des cassures nettes qui créent de l'imbalance » ; se concentrer sur FTSE, EUR/USD et GBP/USD ; vérifier si les annonces économiques pilotent les entrées forex ; donner le win rate.
+
+Moteur : fonction desk-lrev2 (lecture seule), script `asia/lr2_run.py` et analyses `asia/lr2_an.py`, 2024 – 27/11/2026, prix FTMO. Vérifié identique à desk-lrev v1 sur la variante commune. Variantes : début 8:00 / 9:00 Paris ; cassure de structure M1 ou M5, avec ou sans FVG dans la jambe ; prise de liquidité simple ou clôturée ; entrée à la clôture ou en limite 50 % ; filtres aucun / H4 / H4 pas contre ; objectifs 1R, 2R, 3R, liquidité externe ; sortie au plus tard 17:30 Paris. Mesures par trade : taille du FVG, corps de la bougie de cassure, dépassement du pivot (en part de la jambe), profondeur de la prise de liquidité.
+
+**Imbalance et cassure nette.** Exiger un FVG ne trie presque rien en M1 (il y en a presque toujours un). La taille du FVG n'explique pas les gains. En revanche, sur le FTSE, la netteté de la cassure compte : quand la bougie de cassure clôture loin au-delà du pivot (tiers haut), le résultat est positif chaque année (+20 / +12 / +14 R, objectif liquidité), et négatif pour le tiers bas. Même chose avec le corps de la bougie de cassure. Sur l'EUR/USD c'est l'inverse, et sur le GBP/USD rien.
+
+**Règle FTSE retenue (candidat)** : dès 8:00 Paris, prise de liquidité du range 0:00 – 6:00 ; cassure de structure M1 dont la clôture dépasse le pivot d'au moins 10 % de la jambe de retournement ; entrée à la clôture, stop derrière l'extrême + 0,015 % ; objectif = liquidité externe (autre côté du range), pas de trade si elle est à moins de 1R ; sortie 17:30.
+- Objectif liquidité : +38,0 / +26,4 / +29,6 R (2024 / 2025 / 2026), 40 / 33 / 33 % de gagnants, 121 / 102 / 96 trades (≈ 9 par mois), pire série 8 à 10, pire baisse −13 à −17 R, frais doublés +24 / +15 / +21 R, 24 mois positifs sur 35, semestres +41,5 / −3,5 / +40,4 / −14,0 / +19,2 / +10,4.
+- 3R fixe : +37,7 / +20,5 / +12,2 (40 / 34 / 32 %). 2R fixe : +35,6 / +1,8 / +15,0 (48 / 38 / 42 %). 1R : +21,2 / −7,4 / +11,5 (64 / 52 / 60 %).
+- Avec H4 pas contre le trade : liquidité +21,5 / +42,4 / +26,9 R (41 / 44 / 32 %), ≈ 5 par mois, pire baisse −7 à −10 R, semestres tous ≥ −0,7 ; 2R +19,2 / +19,1 / +10,0 (47 / 50 / 42 %).
+- Liquidité externe : à 3,1 R en médiane ; touchée avant le stop dans 32 % des trades (36 % avec H4), dans la journée 55 % ; quand elle est touchée, +3,0 R en moyenne. 59 % des trades atteignent +1R, 41 % +2R, 30 % +3R.
+- Contrôles : seuil 10 % choisi sur 2024 – 2025 seulement, 2026 +32 R ; seuils voisins 5 % et 15 % positifs chaque année ; un tiers des trades tiré au hasard ne fait aussi bien que dans 1 % des tirages (3R : 2 %). Sans la cassure nette : +20 / +26 / +14 R (37 – 38 %). Ne tient pas à 9:00, ni en M5 (entrée trop tardive : la liquidité n'est plus qu'à 1R en médiane).
+- Famille complète (480 variantes FTSE) : 74 positives les trois années, meilleure « pire année » +19,7 R, p = 0,12 contre le hasard : l'avantage vient de la cassure nette, pas de la règle de base.
+
+**EUR/USD et GBP/USD** : même règle, objectif liquidité. EUR/USD toutes cassures +5 / +26 / −2 R (34 – 37 %), cassure nette −23 / +15 / 0 ; GBP/USD toutes cassures −23 / −29 / −33 (29 – 32 %), cassure nette +30 / −4 / −23. Famille EUR/USD : 18 variantes sur 480 positives les trois années (hasard ≈ 47), GBP/USD : 0. Rejetés. Liquidité externe touchée avant le stop dans 25 à 32 % des trades.
+
+**Annonces économiques** (pas de calendrier exact : pic d'au moins 2 fois la normale dans les 3 minutes après 8:00, 8:45, 9:00, 9:15, 9:30, 10:00, 10:30, 11:00 Paris et 8:30, 10:00 New York, normale = médiane des 20 jours précédents ; règle de base M1 8:00) :
+- setups avec un pic pendant la prise de liquidité ou le retournement : FTSE 13 %, EUR/USD 13 %, GBP/USD 21 % ;
+- FTSE : pas de différence régulière ; ne pas en tenir compte ;
+- EUR/USD : setups pendant une annonce +0,33 R par trade à 3R (+0,20 / +0,30 / +0,46), jours sans annonce 0,00 ; environ 30 trades par an ;
+- GBP/USD : pendant une annonce −0,26 R par trade (objectif liquidité) ;
+- pour un détail par annonce (CPI, PMI, BoE…), il faudrait exporter le calendrier économique de MT5 (proposé, pas fait).
+
+Page : https://claude.ai/artifact/JMnaG2tRVVUxxBEyTemQSS (règle, deux vrais trades FTSE du 13/11 et du 10/11, résultats, forex, annonces).
+
+**Conclusion.** Candidat sérieux sur le FTSE seulement : le London reversal avec cassure nette et objectif liquidité externe, +26 à +38 R par an. Le seuil de cassure nette vient de ces données (vérifié hors échantillon sur 2026 seulement). Prochaine étape proposée : le combiner au compte (US100 / SP500 / or à 3R, FTSE 9:00 NY à 2R) et simuler le challenge, ou le suivre à blanc.
+
+## 4 septensexagies. London reversal, version de l'utilisateur (range asiatique 0:00 – 6:00 Paris) — 02/12/2026
+
+Demande de l'utilisateur : « je regarde la session [asiatique] et le pré-market de London. L'ouverture ensuite, j'attends une cassure, prise de liquidité vers le haut, vers le bas, même une cassure nette, peu importe. Et ensuite un retournement qui tend vers le range. Et je vise la liquidité externe opposée du range asian. Et pour le range asian, je prends minuit 6h, heure française. »
+
+Moteur : fonction desk-lrev v1 (lecture seule, rien n'est écrit en base), script `asia/ulr_run.py`, 2024 – 27/11/2026, prix FTMO, DAX, FTSE, or, EUR/USD, GBP/USD. Règle codée :
+- range asiatique 0:00 – 6:00 Paris (au moins 180 bougies M1) ;
+- à partir de 8:00 ou 9:00 Paris, le prix dépasse le haut ou le bas du range (mèche ou cassure nette) ;
+- retournement, trois déclencheurs : clôture M1 de retour dans le range (c1), clôture M5 dans le range (c5), ou cassure de structure M1 (clôture au-delà du dernier pivot de 2 bougies, mss) ; entrée à la clôture, avant 12:00 Paris ;
+- stop derrière l'extrême de la cassure + 0,015 % du prix ; trade ignoré si le stop fait moins de 3 spreads ; un trade par jour ;
+- objectif : l'autre côté du range ; sortie à l'objectif, au stop, ou à 12:00 / 14:30 / 17:30 Paris ; variantes 1R et 2R fixes ; objectif minimal 0 / 1 / 1,5 / 2 R ;
+- filtres : aucun, H4 dans le sens du trade, H4 pas contre (H4 à 7:55 Paris, heure du serveur).
+Coûts : spread + commission (DAX 1,5 pt, FTSE 1 pt, or 0,3, EUR/USD 0,7 pip, GBP/USD 0,9 pip), au moins 0,02 R par trade.
+
+Résultats (360 réglages par actif ; positifs les trois années, hasard ≈ 45) : DAX 0, or 0, GBP/USD 0, FTSE 32, EUR/USD 31.
+- **EUR/USD**, dès 8:00, retour M1, sans filtre, sortie 17:30 : +24,3 / +26,0 / +30,9 R (≈ 220 trades par an) ; retour M5, objectif ≥ 1,5R : +24,2 / +36,2 / +25,0. Les 6 semestres sont positifs. Objectif atteint 30 %, stop 68 %, objectif médian 3,7 R, pire série 11 à 13 pertes, pire baisse −30 à −43 R.
+- **FTSE**, dès 8:00, cassure de structure M1, H4 pas contre, sortie 12:00, objectif ≥ 1R : +17,2 / +33,7 / +19,6 R (≈ 110 par an), pire baisse −16,9 R ; sans filtre, sortie 17:30 : +31,2 / +30,2 / +15,9 mais −25,8 R au 2e semestre 2025.
+- DAX au mieux −3,0 / +0,1 / +9,8 ; or −8,3 / −9,3 / −8,4 ; GBP/USD −6,9 / −5,4 / −3,8.
+
+Contrôles :
+- hasard sur toute la famille (sens tiré au sort par jour, 200 tirages, meilleure « pire année » parmi les 360 réglages) : médiane +13 R, 95 % +28 à +30 R ; EUR/USD +24,3 R (p = 0,10), FTSE +17,2 R (p = 0,28) : pas distinguable du hasard ;
+- voisins : à partir de 9:00 (ouverture de Londres), EUR/USD et FTSE ne tiennent plus ; sur le FTSE, seule la cassure de structure gagne (retour M1 dans le range −57 / +27 / −37 R) ; le GBP/USD perd partout (jusqu'à −74 R par an) ;
+- coûts : stops EUR/USD d'environ 4 pips (coût médian 0,16 R) ; coûts × 1,5 : +5 / +10 / +14 R ; × 2 : négatif. FTSE plus solide (× 2 : +5 / +22 / +11 R pour H4 pas contre, sortie 12:00).
+
+Page visuelle refaite autour de cette version, avec trois vrais trades dessinés (EUR/USD 16/11 gagnant, EUR/USD 18/11 perdant, FTSE 13/11 gagnant) : https://claude.ai/artifact/JMnaG2tRVVUxxBEyTemQSS.
+
+**Conclusion.** Rien à ajouter au compte en l'état : les deux meilleurs (EUR/USD, FTSE) ressemblent à ce que donne le hasard parmi 360 essais et ne sont confirmés ni à 9:00 ni sur le GBP/USD. Questions posées à l'utilisateur pour coller à sa pratique : taille minimale de la cassure, déclencheur et unité de temps d'entrée, placement et taille du stop, heure de début (8:00 ou 9:00), gestion (break-even, partiels).
+
+## 4 sexsexagies. London reversal (ouverture et clôture de Londres) avec la mécanique Desk Key — 02/12/2026
+
+Demande de l'utilisateur : « london reversal », puis « montre visuellement ce que tu fais ». Deux versions, avec desk-bt-m1 v16 (Judas → MSS M1 → limite 50 % → stop derrière l'extrême), 2024 – nov. 2026, prix FTMO, styles US100 (FVG) et or (sans FVG), filtres aucun / H4 / H1 + H4 / H4 + Daily, objectifs 1,5 / 2 / 3R, nets des frais (script `asia/lrev_run.py`, lignes temporaires effacées et table compactée : base 426 Mo). Page avec deux vrais trades dessinés : https://claude.ai/artifact/JMnaG2tRVVUxxBEyTemQSS.
+
+- **Retournement à l'ouverture de Londres** : liquidité = range asiatique 20:00 – 0:00 NY ; remplissage 2:00 – 5:00 NY (8:00 – 11:00 Paris) ; sortie 8:00 NY. EUR/USD, GBP/USD, or, DAX, FTSE : 3 réglages sur 160 gagnent les trois années (hasard : une vingtaine). Seul le DAX tient, petitement : règle or, H1 + H4, 2R +12,4 / +1,5 / +5,1 R. FTSE au mieux +1,1 / −9,1 / +8,3 ; or −6,4 / +1,9 / +0,2 ; EUR/USD −11,6 / +2,3 / −3,6 ; GBP/USD −10,2 / +4,8 / −14,2.
+- **Retournement à la clôture de Londres** : liquidité = haut et bas du matin de New York 8:30 – 10:30 ; remplissage 10:30 – 12:00 NY (16:30 – 18:00 Paris) ; sortie 14:00 NY. Aucun réglage positif les trois années sur les 7 actifs. Meilleurs : US100 règle US100 H1 + H4 2R +0,3 / −0,1 / +4,8 ; SP500 règle or H4 3R −0,1 / −5,8 / +14,5 ; or règle or H1 + H4 2R +0,3 / −3,2 / +4,3 ; DAX −1,4 / −0,9 / +2,5 ; FTSE −4,2 / −7,4 / −6,8 ; EUR/USD −5,0 / −4,9 / −0,6 ; GBP/USD −9,2 / −23,5 / −2,2. Les indices US et l'or perdent en 2024 et 2025, gagnent en 2026.
+
+**Conclusion.** Le London reversal joué avec la mécanique Desk Key n'ajoute rien de fiable au compte ; seule trace : le DAX à l'ouverture de Londres, trop petit et choisi parmi 160 réglages.
+
+## 4 quinsexagies. PO3 à l'ouverture de Londres : EUR/USD, GBP/USD, or — 02/12/2026
+
+Demande de l'utilisateur : « teste le PO3 ouverture de Londres » (il garde l'historique EUR/USD, GBP/USD, ASX). Moteur desk-po3eu v5 (lecture seule, rien écrit en base) : règle de la section 3 ter de regles.md (référence minuit NY, 8:00 ou 9:00 Paris ; pré-marché 8:00 – 9:00 Paris ; reclôture au-delà de la référence entre 9:00 et 11:00 Paris ; stop derrière la manipulation ± 0,015 % ; sortie 14:30 Paris), toutes ses variantes (filtre aucun / H4 / H4 + Daily / H1 + H4, prise du pré-marché ou non, M1 ou M5) × objectifs 1 / 1,5 / 2 / 3R = 192 par actif, année par année 2024 – 2026. Prix FTMO ; forex : dst=0 (Bridge 1.08), spread + commission 0,7 pip (EUR/USD) et 0,9 pip (GBP/USD) ; or : dst=1, spread 0,3 $. Scripts `asia/po3_fx.py`, `asia/po3_xau.py`. Critère : positif chaque année avec au moins 15 trades par an ; hasard : signe de chaque trade tiré au sort (200 tirages).
+
+- **EUR/USD** : 2 sur 192 positives les trois années (le hasard en donne 24 en médiane), et petites : référence 8:00, H1 + H4, M5, 1,5R +3,7 / +2,7 / +0,8 R ; minuit NY, H4 + Daily, pré-marché pris, M5, 1,5R +2,3 / +0,7 / +9,4 R.
+- **GBP/USD** : 0 sur 192 (hasard 24).
+- **Or à l'ouverture de Londres** : 1 sur 192 (hasard 24) : minuit NY, H4 + Daily, pré-marché pris, M5, 2R +0,5 / +0,3 / +3,1 R.
+- Les meilleures variantes en total ont toujours une année fortement négative (EUR/USD référence 8:00 sans filtre, 3R : +57,3 / −20,7 / −12,9).
+
+**Conclusion.** Bien moins de variantes positives chaque année que le hasard : le PO3 à l'ouverture de Londres perd régulièrement sur ces trois actifs, frais compris. Rejeté.
+
+## 4 quattuorsexagies. EUR/USD, GBP/USD et ASX 200 avec la règle Desk Key, 3 ans aux prix FTMO — 02/12/2026
+
+Demande de l'utilisateur : trouver des actifs de la session de Londres pour compléter le compte (forex accepté « même s'il est très lié au fondamental »), et vérifier l'ASX 200, seule piste des indices asiatiques (4 tresexagies). Historique exporté par l'utilisateur avec DeskUS_Bridge 1.08 (EURUSD, GBPUSD, AUS200.cash, M1 et M5, 27/11/2023 – 02/12/2026) : bougies déjà à la bonne heure, d'où **desk-bt-m1 v16** (paramètre dst=2 : pas de décalage des bougies, H4 alignées sur l'heure du serveur FTMO ; vérifié identique à v15 avec dst=1 sur un trimestre du FTSE). Script `asia/fx_run.py` ; séances : Londres (pré-marché 6:00 – 7:30 Londres, entrées 8:00 – 9:00, sortie 11:00) et 9:00 New York (comme l'US100) ; règles US100 (FVG, stop 1 pip, cassure ≥ 5 %), or (stop 2 pips), Judas + 20 min ; ASX : stops 1,5 / 2,5 pts, 9:00 NY seulement. Frais : EUR/USD 0,7 pip, GBP/USD 0,9 pip (spread + commission), ASX 1,5 pt ; sur le forex le moteur arrondit le risque à 2 décimales, le coût est donc calculé avec risque / ATR × ATR. Lignes temporaires effacées, table compactée (base 425 Mo).
+
+- **Aucune variante positive les trois années**, sur aucun des trois actifs (2R ou 3R, nets des frais).
+- **EUR/USD** : ouverture de Londres négative presque partout chaque année. 9:00 NY : règle or H4 2R −6,2 (2024) / +11,9 (2025, avril – déc.) / −19,9 (2026) ; 2026 négatif même avant frais. Stops de 5 à 10 pips : environ 0,1 R de frais par trade.
+- **GBP/USD** : meilleures variantes à Londres, règle or H1 + H4 2R +0,2 / +6,0 / −6,5, règle US100 H1 + H4 −3,8 / +4,5 / −3,4 ; 2025 bon, 2026 mauvais. 9:00 NY : négatif.
+- **ASX 200 à 9:00 NY** : Judas + 20 min, H4, 2R −10,4 / +10,6 / −2,5 ; la piste vue sur 6 mois de prix Dukascopy ne tient pas aux prix FTMO sur 3 ans.
+
+**Conclusion.** Ni le forex à Londres ou à New York, ni l'ASX ne complètent le compte avec la règle Desk Key : pas de combinaison à tester. Le compte reste US100 + SP500 + or (3R) + FTSE (2R).
+
+## 4 tresexagies. Indices asiatiques avec la règle Desk Key (Judas → MSS → 50 %) — 02/12/2026
+
+Question de l'utilisateur : « et les indices asiatiques ». Les études de 4 sexquinquagies et 4 septenquinquagies testaient AMD et PO3 (et l'ouverture de New York ou de Londres avec la logique PO3), pas la règle Desk Key. Ici : le moteur desk-bt-m1 v15 exécuté en local (`asia/local_bt.mjs`, heures de séance dans le fuseau de la place) sur les bougies M1 Dukascopy déjà téléchargées (Nikkei et ASX 200 juin – nov. 2026, Hang Seng sept. – nov. 2026), rien chargé en base. Séances : 9:00 New York (comme l'US100 et le FTSE), Tokyo 9:00 (pré-marché 7:30), Sydney 10:00 (pré-marché 8:30) ; Hang Seng à 9:00 NY seulement (pas coté avant l'ouverture de Hong Kong). Règles : US100 (FVG, cassure ≥ 5 % du risque), or (sans FVG), Judas + 20 min ; filtres sans / H4 / H1 + H4 / H4 + Daily ; 2R et 3R. Spreads : Nikkei 10, Hang Seng 10, ASX 1,5 pt. Script `asia/rule_a_asia.py`.
+
+- **120 variantes, aucune positive chaque mois avec au moins +2 R par mois** (le hasard en donne 0 en médiane, 1 au plus).
+- Meilleure par actif et séance (R nets par mois) : ASX à 9:00 NY, Judas + 20 min, H4, 2R : +2,7 / −3,9 / +1,2 / +7,7 / +0,8 / +2,6 (+11,1 R en 6 mois, 3 à 7 trades par mois, frais 0,16 R par trade) ; Nikkei à Tokyo, règle or, H4, 2R : +1,1 / +1,3 / +0,9 / −0,4 / +0,7 / +0,9 (+4,5 R, 2 à 6 trades) ; Nikkei à 9:00 NY : −6,0 R au mieux ; ASX à Sydney : −0,2 R au mieux ; Hang Seng à 9:00 NY : +0,3 R au mieux.
+- Repère : le FTSE (réglage en ligne) sur les mêmes mois, prix FTMO : +3,5 / +0,5 / −3,3 / +4,9 / −3,2 / +7,8 (+10,2 R).
+- Pratique : les ouvertures de Tokyo (1:00 ou 2:00 Paris) et de Sydney (0:00 ou 1:00 Paris) tombent la nuit en France, intradables à la main.
+
+**Conclusion.** Pas d'indice asiatique solide avec la règle Desk Key. Seule piste : l'ASX 200 à 9:00 NY (de jour en France, comme le FTSE), aussi bon que le FTSE sur ces 6 mois mais choisi parmi 120 variantes et irrégulier ; à confirmer sur 3 ans aux prix FTMO (export AUS200.cash) avant toute décision.
+
 ## 4 duosexagies. Le compte avec le FTSE à 2R : apport par actif, challenge, jours en commun — 02/12/2026
 
 Précision de l'utilisateur : le FTSE peut rester à 2R, mais il doit être combiné à ses trois actifs à 3R tels qu'ils sont tradés (c'est ce que faisait déjà 4 sexagies ; la remarque « cadre 3R » de 4 unsexagies portait sur ce point). FTSE : UK100.cash, séance de l'US100 (pré-marché 7:00 – 8:30 NY, entrées 9:00 – 10:00, sortie 12:00), filtre H1 + H4 d'accord, Judas dont l'extrême se forme au moins 20 min après 8:30 NY (minext 20, filtre du SP500), MSS M1 sans FVG, limite à 50 %, stop Judas + 3 pts, objectif 2R, sans feu rouge. Scripts `asia/combo.py`, `asia/chal3.js` ; sens des trades extrait de desk_bt puis lignes temporaires effacées.

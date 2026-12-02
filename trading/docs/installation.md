@@ -156,13 +156,38 @@ Pas de trade à la main en plus des règles : le test doit mesurer la règle.
 
 Le PO3 du DAX et du FTSE a été rejeté sur 3 ans. Le FTSE se trade avec la règle Judas → MSS à 9:00 NY, objectif 2R (regles.md, section 3 quater) : un graphique M1 `UK100.cash` de plus avec Desk Key 1.16 (étape 6). Le DAX n'est pas tradé.
 
-## 12. En cas de problème
+## 12. Le FTSE matin : second graphique UK100 (Desk Key 1.17)
+
+Le FTSE se trade deux fois par jour, avec deux règles différentes : l'après-midi (règle Judas → MSS de 9:00 NY, graphique de l'étape 6) et le matin (London reversal, ce second graphique). Règles : regles.md, section 3 quinquies.
+
+1. **Mettre à jour Desk Key** : télécharger Desk Key 1.17 depuis l'application (Réglages), le copier dans **MQL5 → Experts** à la place de l'ancien, le compiler dans MetaEditor (F7). Les graphiques déjà ouverts reprennent la nouvelle version au prochain chargement (clic droit → Liste des experts, ou fermer et rouvrir MT5).
+2. **Ouvrir un second graphique** : Fichier → Nouveau graphique → **UK100.cash**, unité de temps **M1**. Garder le premier graphique UK100.cash tel quel (FTSE de l'après-midi).
+3. **Glisser Desk Key** sur ce second graphique. Dans l'onglet **Paramètres d'entrée** :
+   - **Profil** = **FTSE matin (UK100)** (le choix automatique donne le FTSE de l'après-midi : il faut le changer ici) ;
+   - **Objectif en R** = **0** (objectif du profil : la liquidité externe, c'est-à-dire l'autre côté du range asiatique) ;
+   - **Coefficient de risque de ce graphique** = **0** (celui du profil : **0,8**). Avec 1,25 % réglé dans le panneau, le FTSE matin prend 1 % ; avec 1 %, il prend 0,8 %. Pour un autre coefficient, mettre par exemple 0,67 (1 % quand les autres sont à 1,5 %) ou 1 ;
+   - **FTSE matin : minutes pour entrer** = **3** et **écart maximal** = **0,20** (R) : après la clôture de la bougie de cassure, Desk Key accepte d'entrer pendant 3 minutes, si le prix n'est pas parti de plus de 0,2 R ;
+   - onglet Commun : cocher **Autoriser le trading algorithmique**.
+4. **Vérifier le panneau** : titre « DESK KEY · FTSE MATIN », ligne « range 0:00–6:00 · entrées 8:00–12:00 · sortie 17:30 (heure de Paris) ». Le cadre est rose. La ligne Risque indique « × 0,80 sur ce graphique ».
+5. **Le matin** :
+   - jusqu'à 6:00 Paris, Desk Key dessine le **range asiatique** ;
+   - à partir de 8:00, il attend une **prise de liquidité** (le prix dépasse le haut ou le bas du range), puis une **cassure nette** dans l'autre sens ;
+   - à la clôture de la bougie de cassure : **ENTRER AU MARCHÉ (K)**. Pour ne rien rater, appuyer sur **K** dès que la liquidité est prise (bouton « ARMER ») : l'ordre partira tout seul à la clôture de la cassure, comme avec AUTO, mais seulement pour ce setup ;
+   - le stop et l'objectif sont posés avec l'ordre ; la position est fermée à **17:30 Paris** si ni l'un ni l'autre n'est touché.
+6. **Ce qui n'est pas pris** : une cassure « molle » (moins de 10 % de la jambe au-delà du pivot), un trade contre le H4, une liquidité externe à moins de 1R. Desk Key l'écrit dans le panneau (« pas de trade : … ») et il n'y a plus de trade ce jour-là, comme dans le backtest.
+7. **Historique** : bouton PÉRIODE (7, 30, 90, 250 séances) comme sur les autres graphiques ; les jours apparaissent dans le journal de l'application sous « FTSE matin ».
+
+Les deux graphiques FTSE ont chacun leur numéro magique (7710200 l'après-midi, 7710300 le matin) : ils ne se gênent pas. En 3 ans, le trade du matin n'était encore ouvert à l'entrée de l'après-midi que 2 fois.
+
+## 13. En cas de problème
 
 | Problème | À vérifier |
 |---|---|
 | Application : « Robot silencieux » | MT5 fermé, Bridge retiré du graphique, ou adresse Supabase absente de la liste WebRequest |
 | Textes du panneau Desk Key qui se chevauchent | Écran agrandi par Windows (125 %, 150 %) : Desk Key 1.12 s'adapte tout seul. Si c'est encore mal réglé : paramètre « Taille du panneau » (1, 1.25, 1.5…) |
 | Desk Key ne démarre pas | Le symbole du graphique ne correspond à aucun profil ; « Autoriser le trading algorithmique » pas coché ; bouton Algo Trading pas vert |
+| Le second graphique UK100 affiche le FTSE de l'après-midi | Paramètre **Profil** resté sur « Automatique » : choisir « FTSE matin (UK100) » (section 12) |
+| FTSE matin : « trop tard » ou « prix parti » | L'entrée au marché n'est permise que 3 minutes après la clôture de la cassure, à 0,2 R au plus : armer avec K dès la prise de liquidité, ou activer AUTO sur ce graphique |
 | « M1 disponible : N séances » dans le panneau | Barres max = Illimité (étape 3), redémarrer MT5, faire défiler le graphique M1 vers la gauche |
 | Telegram : refusé | Jeton ou identifiant faux, ou `/start` pas envoyé au bot. Desk Key passe tout seul par le relais du serveur si MT5 n'arrive pas à joindre Telegram |
 | Erreurs à la compilation | Capture d'écran de l'onglet Erreurs de MetaEditor, à m'envoyer |
