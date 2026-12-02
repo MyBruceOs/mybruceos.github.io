@@ -20,6 +20,9 @@
 //|    comme le backtest de référence. Réglage « Été américain ».    |
 //|  - 1.15 : US100 à la séance de 9:00 NY toute l'année (meilleure  |
 //|    dans les deux saisons). SP500 et or : comme 1.14.             |
+//|  - 1.16 : profil FTSE (UK100) : séance de 9:00 NY toute l'année, |
+//|    H1 et H4 d'accord, Judas après 8:50 NY, sans FVG, stop Judas  |
+//|    + 3 pts, objectif 2R par défaut, sans feu rouge.              |
 //|  - Détecte le setup en direct, exactement comme le backtest :    |
 //|    tendance -> Judas sur le pré-marché -> cassure M1 -> limite   |
 //|    au 50 % (Fibo retracé) -> SL derrière le Judas -> TP en R.    |
@@ -29,19 +32,20 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.15"
-#property description "Règle A Desk US (US100 / SP500 / or) : détection, dessin, historique, feu rouge et exécution en une touche."
+#property version   "1.16"
+#property description "Règle A Desk US (US100 / SP500 / or / FTSE) : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.15"
+#define DK_VERSION "1.16"
 
 enum ENUM_DK_PROFIL
   {
    PROFIL_AUTO  = 0, // Automatique (d'après le nom du symbole)
    PROFIL_US100 = 1, // US100 (Nasdaq)
    PROFIL_SP500 = 2, // SP500
-   PROFIL_OR    = 3  // Or (XAUUSD)
+   PROFIL_OR    = 3, // Or (XAUUSD)
+   PROFIL_UK100 = 4  // FTSE 100 (UK100)
   };
 
 enum ENUM_DK_RISQUE
@@ -53,7 +57,7 @@ enum ENUM_DK_RISQUE
 
 enum ENUM_DK_VENTE
   {
-   VENTE_AUTO = 0, // Selon l'actif (SP500 et or : oui ; US100 : non)
+   VENTE_AUTO = 0, // Selon l'actif (SP500, or et FTSE : oui ; US100 : non)
    VENTE_OUI  = 1, // Oui, tous les actifs
    VENTE_NON  = 2  // Non
   };
@@ -71,7 +75,7 @@ input double         InpRisque      = 1000;            // Risque par trade (mont
 input double         InpFtmoJour    = 5;               // FTMO : perte max du jour (% du capital de départ), pour l'avertissement du risque
 input double         InpFtmoMax     = 10;              // FTMO : perte max totale (% du capital de départ)
 input double         InpCapital     = 0;               // Capital de départ (0 = lu dans les dépôts du compte)
-input double         InpTP          = 3.0;             // Objectif en R (2, 2.5 ou 3)
+input double         InpTP          = 0;               // Objectif en R (0 = celui du profil : 3R, FTSE 2R ; ou 2, 2.5, 3)
 input string         InpTouche      = "K";             // Touche : placer l'ordre (ou l'armer avant le début des entrées)
 input string         InpToucheAnnul = "X";             // Touche : annuler l'ordre en attente
 input bool           InpAuto        = false;           // Mode automatique (place l'ordre sans vous)
@@ -116,12 +120,13 @@ struct Profil
    double            cassureMin; // cassure nette : clôture au-delà du sommet d'au moins X R
    int               judasMin;   // le fond du Judas doit se former au moins N min après 9:30 NY
    bool              daily;      // le Daily doit être d'accord avec le H4
-   int               tendance;   // 0 = H4, 1 = H4 + Daily d'accord, 2 = H4 ou H1 sans conflit
+   int               tendance;   // 0 = H4, 1 = H4 + Daily d'accord, 2 = H4 ou H1 sans conflit, 3 = H1 et H4 d'accord
    int               finH, finM; // fin des entrées (heure de New York)
    bool              feu;        // feu rouge appliqué à ce profil
    bool              second;     // second trade de continuation
    bool              venteSpread;// ventes : stop et objectif décalés du spread (1.10, réglage « selon l'actif »)
-   bool              avanceToujours; // 1.15 : séance avancée d'une heure toute l'année (US100 : séance de 9:00 NY)
+   bool              avanceToujours; // 1.15 : séance avancée d'une heure toute l'année (US100, FTSE : séance de 9:00 NY)
+   double            tpDef;      // 1.16 : objectif par défaut du profil en R (3 ; FTSE 2)
    string            unite;      // unité de prix affichée (pts, $)
    long              magic;
    color             couleur;
@@ -444,6 +449,12 @@ void Direction(Ctx &c, int nc)
       if(nc < 15) c.raison = "historique Daily insuffisant";
       else if(c.h4 == 0) c.raison = "H4 sans tendance";
       else if(c.d1 != c.h4) c.raison = "H4 et Daily pas d'accord";
+      else c.dir = c.h4;
+     }
+   else if(P.tendance == 3)   // FTSE : H1 et H4 d'accord (filtre h1h4 du backtest)
+     {
+      if(c.h4 == 0) c.raison = "H4 sans tendance";
+      else if(c.h1 != c.h4) c.raison = "H1 et H4 pas d'accord";
       else c.dir = c.h4;
      }
    else if(P.tendance == 2)   // or : H4 ou H1, sans conflit
@@ -1225,7 +1236,7 @@ void SuivreNotifs()
    if(!G.ok || g_jour == "") return;
    long now = NowUtc();
    if((InpNotifTout || InpAlertesTel) && G.dir != 0 && now >= G.t925 && now < G.t11)
-      NotifierUneFois(N_SENS, "Desk Key en marche · " + (G.dir > 0 ? "ACHATS" : "VENTES") + " uniquement aujourd'hui (H4 " + Sens(G.h4) + (P.tendance == 1 ? ", Daily " + Sens(G.d1) : (P.tendance == 2 ? ", H1 " + Sens(G.h1) : "")) + ")"
+      NotifierUneFois(N_SENS, "Desk Key en marche · " + (G.dir > 0 ? "ACHATS" : "VENTES") + " uniquement aujourd'hui (H4 " + Sens(G.h4) + (P.tendance == 1 ? ", Daily " + Sens(G.d1) : (P.tendance == 2 || P.tendance == 3 ? ", H1 " + Sens(G.h1) : "")) + ")"
                       + (FeuBloque() ? " · FEU ROUGE : pas d'ordre aujourd'hui" : ""), false);
    if(InpNotifTout && S.sweepT > 0 && now < G.t11)
       NotifierUneFois(N_JUDAS, "Judas fait à " + Hm(ParisLocal(S.sweepT)) + " Paris · attente de la cassure", false);
@@ -2111,6 +2122,7 @@ void Panneau()
    string tend = "Tendance : H4 " + Sens(G.h4);
    if(P.tendance == 1) tend += " · Daily " + Sens(G.d1);
    else if(P.tendance == 2) tend += " · H1 " + Sens(G.h1) + " (H4 ou H1, sans conflit)";
+   else if(P.tendance == 3) tend += " · H1 " + Sens(G.h1) + " (H1 et H4 d'accord)";
    else tend += " · H1 " + Sens(G.h1) + (InpFiltreH1 ? " (filtre H1 actif)" : "");
    Lbl(2, tend, CSens(d));
    Lbl(3, d > 0 ? "→ ACHATS uniquement" : (d < 0 ? "→ VENTES uniquement" : "→ PAS DE TRADE aujourd'hui : " + G.raison), CSens(d), 10, "Arial Bold");
@@ -2157,7 +2169,7 @@ void Panneau()
    else { Lbl(9, "3. Ordre : en attente du setup", clrSilver); Lbl(10, " ", clrSilver); }
    Lbl(11, "État : " + etat, ce, 10, "Arial Bold");
    Lbl(12, g_msg != "" && TimeLocal() - g_msgT < 120 ? "› " + g_msg : " ", clrLightSkyBlue);
-   Lbl(13, "Profil " + P.nom + " : stop Judas ± " + Fr(P.marge, 1) + " " + P.unite + " · " + (P.fvg ? "FVG obligatoire" : "sans FVG") + " · " + (P.tendance == 1 ? "H4 + Daily" : (P.tendance == 2 ? "H4 ou H1" : "H4"))
+   Lbl(13, "Profil " + P.nom + " : stop Judas ± " + Fr(P.marge, 1) + " " + P.unite + " · " + (P.fvg ? "FVG obligatoire" : "sans FVG") + " · " + (P.tendance == 1 ? "H4 + Daily" : (P.tendance == 2 ? "H4 ou H1" : (P.tendance == 3 ? "H1 + H4" : "H4")))
        + " · entrées jusqu'à " + HnY(G.tF) + (P.feu ? " · feu rouge " + (g_feuOn ? "ON" : "OFF") : "") + (P.second ? " · 2e trade " + (g_second ? "ON" : "OFF") : ""), clrDimGray, 8);
    string ann = AnnoncesTexte();
    if(ann != "") Lbl(14, "Annonces : " + ann + " · protection " + (g_protect ? "OUI (pas d'ordre ±" + I(InpProtMin) + " min)" : "NON"), g_protect ? clrLightSkyBlue : clrOrange, 8);
@@ -2210,18 +2222,22 @@ bool ChoisirProfil()
    bool isNq = StringFind(s, "US100") >= 0 || StringFind(s, "NAS100") >= 0 || StringFind(s, "USTEC") >= 0 || StringFind(s, "NDX") >= 0;
    bool isSp = StringFind(s, "US500") >= 0 || StringFind(s, "SPX") >= 0 || StringFind(s, "SP500") >= 0 || StringFind(s, "US.500") >= 0;
    bool isAu = StringFind(s, "XAU") >= 0 || StringFind(s, "GOLD") >= 0;
-   if(pf == PROFIL_AUTO) pf = isNq ? PROFIL_US100 : (isSp ? PROFIL_SP500 : (isAu ? PROFIL_OR : 0));
+   bool isUk = StringFind(s, "UK100") >= 0 || StringFind(s, "FTSE") >= 0 || StringFind(s, "UK.100") >= 0 || StringFind(s, "GB100") >= 0;
+   if(pf == PROFIL_AUTO) pf = isNq ? PROFIL_US100 : (isSp ? PROFIL_SP500 : (isAu ? PROFIL_OR : (isUk ? PROFIL_UK100 : 0)));
    if(pf == PROFIL_US100 && !isNq) { Alert("Desk Key : le profil US100 ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_SP500 && !isSp) { Alert("Desk Key : le profil SP500 ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_OR && !isAu)    { Alert("Desk Key : le profil or ne peut pas tourner sur ", _Symbol); return false; }
-   P.finH = 11; P.finM = 0; P.feu = false; P.second = false; P.unite = "pts"; P.tendance = 0; P.venteSpread = false; P.avanceToujours = false;
+   if(pf == PROFIL_UK100 && !isUk) { Alert("Desk Key : le profil FTSE ne peut pas tourner sur ", _Symbol); return false; }
+   P.finH = 11; P.finM = 0; P.feu = false; P.second = false; P.unite = "pts"; P.tendance = 0; P.venteSpread = false; P.avanceToujours = false; P.tpDef = 3.0;
    if(pf == PROFIL_US100)
      { P.nom = "US100"; P.fvg = true;  P.marge = 3.0; P.cassureMin = 0.05; P.judasMin = 0;  P.daily = false; P.magic = 7710100; P.couleur = clrDodgerBlue; P.feu = true; P.avanceToujours = InpUs100Neuf; }
    else if(pf == PROFIL_SP500)
      { P.nom = "SP500"; P.fvg = false; P.marge = 2.0; P.cassureMin = 0;    P.judasMin = 20; P.daily = true;  P.tendance = 1; P.magic = 7710500; P.couleur = clrDarkOrange; P.feu = true; P.venteSpread = true; }
    else if(pf == PROFIL_OR)   // validé sur 3 ans (backtests.md 4 terdecies) : séance de New York, H4 ou H1 sans conflit, entrées 10:00–12:00 NY
      { P.nom = "XAUUSD"; P.fvg = false; P.marge = 1.0; P.cassureMin = 0; P.judasMin = 0; P.daily = false; P.tendance = 2; P.finH = 12; P.magic = 7710900; P.couleur = clrGoldenrod; P.second = true; P.unite = "$"; P.venteSpread = true; }
-   else { Alert("Desk Key : symbole ", _Symbol, " non reconnu. Choisissez le profil US100, SP500 ou or."); return false; }
+   else if(pf == PROFIL_UK100) // backtests.md 4 sexagies / 4 duosexagies : séance de 9:00 NY toute l'année, H1 + H4, Judas après 8:50 NY, 2R, sans feu rouge
+     { P.nom = "UK100"; P.fvg = false; P.marge = 3.0; P.cassureMin = 0; P.judasMin = 20; P.daily = false; P.tendance = 3; P.magic = 7710200; P.couleur = clrMediumOrchid; P.venteSpread = true; P.avanceToujours = true; P.tpDef = 2.0; }
+   else { Alert("Desk Key : symbole ", _Symbol, " non reconnu. Choisissez le profil US100, SP500, or ou FTSE."); return false; }
    PFX = "DK_" + P.nom + "_";
    return true;
   }
@@ -2284,7 +2300,7 @@ int OnInit()
    if(!garder)
      {
       g_auto = InpAuto;
-      g_tp = (InpTP == 2.0 || InpTP == 2.5 || InpTP == 3.0) ? InpTP : 3.0;
+      g_tp = (InpTP == 2.0 || InpTP == 2.5 || InpTP == 3.0) ? InpTP : P.tpDef;   // 0 : objectif du profil (3R ; FTSE 2R)
       g_histN = MathMax(0, MathMin(250, InpHistJours));
       g_histo = g_histN > 0;
       g_protect = InpProtection;

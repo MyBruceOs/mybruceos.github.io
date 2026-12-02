@@ -48,8 +48,8 @@ La clé Desk US et le jeton Telegram sont des secrets : ne les envoie à personn
 | Nasdaq 100 | `US100.cash` | trading (Desk Key) |
 | S&P 500 | `US500.cash` | trading (Desk Key) |
 | Or | `XAUUSD` | trading (Desk Key) |
-| DAX 40 | `GER40.cash` | export pour la validation du PO3, puis trading quand le profil sera prêt |
-| FTSE 100 | `UK100.cash` | export pour la validation du PO3, puis trading quand le profil sera prêt |
+| DAX 40 | `GER40.cash` | historique pour les backtests (règles rejetées sur le DAX) |
+| FTSE 100 | `UK100.cash` | trading (Desk Key 1.16, objectif 2R) |
 | Dow Jones, dollar, pétrole | `US30.cash`, `DXY.cash`, `USOIL.cash` | intermarché affiché dans l'application |
 
 Prendre la version **`.cash`** de chaque indice.
@@ -71,6 +71,7 @@ Fermer les graphiques ouverts par défaut, puis **Fichier → Nouveau graphique*
 | `US100.cash` | **M1** | Desk Key |
 | `US500.cash` | **M1** | Desk Key |
 | `XAUUSD` | **M1** | Desk Key |
+| `UK100.cash` | **M1** | Desk Key (profil FTSE, Desk Key 1.16) |
 | `US30.cash` (ou n'importe quel symbole) | M5 | DeskUS_Bridge, seul sur son graphique |
 
 ### DeskUS_Bridge (graphique US30.cash M5)
@@ -82,7 +83,7 @@ Glisser DeskUS_Bridge sur le graphique :
   - si l'export du DAX et du FTSE est déjà fait (par un autre ordinateur), mettre **Exporter l'historique** = `false`.
 - Vérifier dans l'application → **Réglages** : **« Robot connecté »**. L'onglet **Experts** de la Boîte à outils affiche l'avancement de l'export (laisser MT5 ouvert jusqu'à « export terminé », environ 2 h).
 
-### Desk Key (les 3 graphiques M1)
+### Desk Key (les 4 graphiques M1)
 Glisser Desk Key sur le graphique **US100.cash** :
 - onglet **Commun** : cocher « Autoriser le trading algorithmique » ;
 - onglet **Paramètres d'entrée** :
@@ -98,7 +99,7 @@ Glisser Desk Key sur le graphique **US100.cash** :
 | Risque par trade | **750** (1,5 % de 50 000 $) |
 | FTMO : perte max du jour / totale | 5 / 10 |
 | Capital de départ | 0 (lu sur le compte : 50 000 $) |
-| Objectif en R | 3 |
+| Objectif en R | **0** (objectif du profil : 3R ; FTSE 2R) |
 | Mode automatique | **false** (AUTO désactivé) |
 | Feu rouge | true |
 | Or : second trade | true |
@@ -107,10 +108,10 @@ Glisser Desk Key sur le graphique **US100.cash** :
 | Notifications : téléphone (MT5) | true |
 | Telegram : jeton du bot / identifiant du chat | à coller |
 
-Astuce : une fois le premier graphique réglé, bouton **Enregistrer** de l'onglet Paramètres d'entrée → un fichier `.set` ; sur les graphiques **US500.cash** et **XAUUSD**, glisser Desk Key puis **Charger** ce fichier. Le `.set` contient le jeton Telegram : le garder sur cet ordinateur seulement.
+Astuce : une fois le premier graphique réglé, bouton **Enregistrer** de l'onglet Paramètres d'entrée → un fichier `.set` ; sur les graphiques **US500.cash**, **XAUUSD** et **UK100.cash**, glisser Desk Key puis **Charger** ce fichier (avec « Objectif en R » = 0, le FTSE prend 2R tout seul). Le `.set` contient le jeton Telegram : le garder sur cet ordinateur seulement.
 
 Vérifier sur chaque graphique :
-- le panneau Desk Key s'affiche avec le bon profil (US100, SP500, XAUUSD) ;
+- le panneau Desk Key s'affiche avec le bon profil (US100, SP500, XAUUSD, UK100) et le bon objectif (3R ; 2R sur le FTSE) ;
 - le **risque** affiché est 750 $ (il est commun au compte : changé sur un graphique, il change sur les autres) ;
 - bouton **TESTER LES NOTIFS** : « Telegram : OK » dans le panneau, et une notification sur le téléphone.
 
@@ -151,9 +152,9 @@ Les heures de Paris bougent d'une heure pendant les semaines de décalage horair
 
 Pas de trade à la main en plus des règles : le test doit mesurer la règle.
 
-## 11. Plus tard : le DAX et le FTSE
+## 11. Le FTSE (Desk Key 1.16)
 
-Quand le PO3 sera confirmé sur 3 ans avec l'export FTMO : nouvelle version de Desk Key avec les profils `GER40.cash` et `UK100.cash`, deux graphiques M1 de plus (même méthode qu'à l'étape 6), et la règle du matin (après une perte le matin, trades US à 1 % ; après deux pertes, journée coupée). Ce guide sera mis à jour à ce moment-là.
+Le PO3 du DAX et du FTSE a été rejeté sur 3 ans. Le FTSE se trade avec la règle Judas → MSS à 9:00 NY, objectif 2R (regles.md, section 3 quater) : un graphique M1 `UK100.cash` de plus avec Desk Key 1.16 (étape 6). Le DAX n'est pas tradé.
 
 ## 12. En cas de problème
 
