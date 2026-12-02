@@ -547,6 +547,33 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 novoquinquagies. FTSE (UK100) : réglages comparés année par année — 02/12/2026
+
+Demande de l'utilisateur : les performances du FTSE avec les différents réglages, dans un tableau comparatif par année. Même moteur et même méthode qu'en 4 octoquinquagies (desk-bt-m1 v15, dst=1, 2024 – nov. 2026, scratchpad `asia/ftse_run.py`, 10 séries × 12 trimestres, 120 appels réussis), résumés extraits puis **lignes temporaires effacées** (0 restante). R nets du spread (1 pt), par année 2024 / 2025 / 2026 (janv. – nov.). Séance de 9:00 NY sauf mention (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00). Page : https://claude.ai/artifact/PPkcePzqGQMWnVDEMpeexL.
+
+Filtre H4, objectif 2R (trades par an ; pire baisse du solde sur 2024 – 2026) :
+
+| Réglage | 2024 | 2025 | 2026 | Pire baisse |
+|---|---|---|---|---|
+| US100 (référence, nos règles, H4) | +26,4 (91) | +3,6 (76) | +16,3 (61, au 20/11) | −16,9 |
+| Règle or telle quelle (sans FVG, stop Judas + 3 pts) | +26,6 (58) | 0,0 (47) | +12,5 (54) | −12,0 |
+| Entrées jusqu'à 10:30 | +18,6 (75) | +0,2 (69) | +21,9 (70) | −13,6 |
+| Règle SP500 (extension min. 20 pts) | +24,5 (51) | −2,8 (43) | +11,1 (54) | −12,5 |
+| Entrée à 70,5 % | +26,9 (53) | +3,4 (39) | −0,8 (41) | −13,0 |
+| Entrée à 61,8 % | +23,9 (56) | +15,2 (46) | −7,8 (47) | −19,4 |
+| Stop + 2 pts | +21,4 | −3,1 | +8,8 | −15,2 |
+| Stop + 4 pts | +22,1 | −8,9 | +13,4 | −14,2 |
+| Règle US100 (FVG, stop + 1,5, minbrk 0,05) | +22,3 | −4,1 | +2,8 | −17,1 |
+| Séance 10:00 NY | −21,4 | +2,5 | −8,3 | −26,0 |
+| Ouverture de Londres (3:00 NY) | −10,2 | −19,8 | +2,5 | −40,9 |
+
+- **Filtres (règle or, 2R)** : sans filtre +5,3 / +0,4 / +3,0 (−28,9) ; H1 + H4 +13,2 / +4,3 / +11,5 (−7,8) ; H4 + Daily +10,9 / −0,2 / +12,5 (−7,6) ; Daily +7,9 / +4,2 / +10,3 ; H1 +4,5 / +11,7 / +4,0. Règle SP500 + H1 + H4 : +16,7 / +5,7 / +10,3, pire baisse −7,5 (le plus régulier, mais petit). Entrées jusqu'à 10:30 + H1 + H4 : +3,6 / +4,8 / +19,0.
+- **Objectifs (règle or, H4)** : 1R +16,2 / +2,2 / +7,3 ; 1,5R +19,4 / +6,5 / +1,5 ; 2R +26,6 / 0,0 / +12,5 ; 2,5R +17,6 / −8,6 / +14,7 ; 3R +12,7 / −6,1 / +15,3 ; 2R avec stop à l'entrée à +1R +27,9 / +3,2 / +8,4 ; moitié à 1R, reste à 2R +22,1 / +2,7 / +7,9. Entrées jusqu'à 10:30 : 2R +18,6 / +0,2 / +21,9, 3R +4,4 / −3,1 / +25,6.
+- **Par semestre (2R)** : règle or H4 +3,7 / +22,9 / −5,8 / +5,8 / +8,1 / +4,5 ; entrées jusqu'à 10:30 H4 −3,6 / +22,3 / −4,6 / +4,8 / +14,8 / +7,2 ; règle SP500 H1 + H4 +3,8 / +13,0 / +0,9 / +4,7 / +3,5 / +6,7.
+- **Avec l'US100 (H4, 2R, même risque)** : 45 jours en commun sur 159 trades FTSE ; ces jours-là, résultats plutôt opposés (corrélation −0,32). Ensemble +52,9 / +3,5 / +28,8 R, pire baisse −11,0 R contre −16,9 pour l'US100 seul.
+
+**Conclusion.** Le FTSE gagne à la séance de 9:00 New York (15:00 Paris, même heure que l'US100), pas à l'ouverture de Londres. Le meilleur réglage reste la règle or telle quelle (H4, 2R), le seul choisi avant de voir les chiffres. 2025 est plat pour tous les bons réglages, comme pour l'US100 : aucun ne fait +8 R ou plus chaque année avec H4. Ajouté à l'US100, il lisse le solde (pire baisse −11 au lieu de −17) sans réparer 2025.
+
 ## 4 octoquinquagies. Nos règles US100 / SP500 / or sur d'autres actifs de Londres et New York — 02/12/2026
 
 Demande de l'utilisateur : des actifs tradables à Londres ou New York qui marchent un minimum avec nos règles (US100, SP500, or), avec de petits ajustements. Moteur desk-bt-m1 v15 (dst=1), historique FTMO desk_hist, 2024 – nov. 2026, appelé trimestre par trimestre depuis le conteneur (scratchpad `asia/ln_run.py`), résumés extraits puis **lignes temporaires effacées** (base à 402 Mo pour 500 Mo). Règle « US100 » : FVG, minbrk 0,05 ; règle « or » : sans FVG ; stop au Judas + marge (Dow 7 / 15 pts, DAX 4 / 8, FTSE 1,5 / 3, or 1). Séances (heure de New York) : A = 9:00 (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00), B = 10:00 (pré-marché 8:00 – 9:30, entrées 10:00 – 11:00, sortie 13:00), L = Londres (pré-marché 6:00 – 7:30 Londres, entrées 8:00 – 9:00, sortie 11:00). R nets du spread (Dow 2,5, DAX 1,5, FTSE 1,0, or 0,3 pt), par année 2024 / 2025 / 2026.
