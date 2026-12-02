@@ -547,6 +547,593 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 duosexagies. Le compte avec le FTSE à 2R : apport par actif, challenge, jours en commun — 02/12/2026
+
+Précision de l'utilisateur : le FTSE peut rester à 2R, mais il doit être combiné à ses trois actifs à 3R tels qu'ils sont tradés (c'est ce que faisait déjà 4 sexagies ; la remarque « cadre 3R » de 4 unsexagies portait sur ce point). FTSE : UK100.cash, séance de l'US100 (pré-marché 7:00 – 8:30 NY, entrées 9:00 – 10:00, sortie 12:00), filtre H1 + H4 d'accord, Judas dont l'extrême se forme au moins 20 min après 8:30 NY (minext 20, filtre du SP500), MSS M1 sans FVG, limite à 50 %, stop Judas + 3 pts, objectif 2R, sans feu rouge. Scripts `asia/combo.py`, `asia/chal3.js` ; sens des trades extrait de desk_bt puis lignes temporaires effacées.
+
+| R par année (2026 → 25/11) | 2024 | 2025 | 2026 | Gagnants | Pire série de pertes | Pire baisse |
+|---|---|---|---|---|---|---|
+| US100 (3R, feu rouge) | +37,8 (69 tr.) | +7,3 (35) | +22,1 (51) | 41 % | 12 | −12,6 |
+| SP500 (3R, feu rouge) | +18,4 (33) | −2,2 (17) | +19,0 (29) | 43 % | 4 | −5,6 |
+| Or (3R, second trade) | +9,2 (91) | +45,8 (82) | +46,1 (61) | 51 % | 8 | −17,0 |
+| FTSE (2R) | +16,7 (34) | +5,6 (27) | +8,3 (36) | 47 % | 7 | −7,5 |
+| Compte sans FTSE | +65,4 | +50,8 | +87,2 | 46 % | 8 trades / 7 jours | −13,1 |
+| Compte avec FTSE | +82,1 | +56,5 | +95,5 | 46 % | 10 trades / 9 jours | −14,9 |
+
+- Compte : mois négatifs 6 → 7 sur 35, pire mois −6,1 → −7,1 R, plus longue période sans nouveau plus haut 141 → 76 séances, jours de trading 352 → 405 sur 750.
+- Challenge (deux phases, 1,5 %, 8 × 5 000 parcours) : réussite 81,5 → 85,4 % ; phase 1 92,1 → 91,4 % ; phase 2 88,5 → 93,5 % ; délai médian 39 → 36 séances ; réussi en 2 mois 46 → 54 % ; 9 réussites sur 10 en moins de 75 → 68 séances.
+- Fréquence du FTSE : 97 trades sur 750 séances (un jour sur 8, environ 2,7 par mois). 53 tombent des jours sans autre trade (+19,7 R) ; jours en commun : 18 avec l'US100, 8 avec le SP500, 27 avec l'or.
+- Sens : même sens que l'US100 13 fois sur 18, que le SP500 2 fois sur 8. Résultats les jours communs avec l'US100 : ensemble gagnants 2, ensemble perdants 6, l'un compense l'autre 10 ; avec l'or 5 / 9 / 13 ; avec le SP500 1 / 2 / 5. Les jours où les trois actifs perdent, le FTSE fait +4,7 R (27 trades) ; les jours où ils gagnent, +6,3 R (17).
+
+**Conclusion.** Le FTSE à 2R améliore le compte chaque année, la réussite du challenge (+4 points) et son délai, et divise par deux la plus longue période sans nouveau plus haut ; il allonge un peu les séries de pertes (+2) et la pire baisse (−1,8 R). Réglage choisi parmi une centaine sur les mêmes années : à valider « à blanc ». Session de Londres : DAX, FTSE et or y perdent avec nos règles ; prochains candidats EUR/USD et GBP/USD (historique à exporter, environ 20 Mo par actif ; la base est à environ 400 Mo pour 500).
+
+## 4 unsexagies. FTSE et Dow entièrement à 3R avec le feu rouge (malentendu, voir 4 duosexagies) — 02/12/2026
+
+Remarque de l'utilisateur : rester dans le cadre établi (objectif 3R sur les trois actifs, feu rouge sur les indices, rien de modifié sur l'existant) et chercher un actif qui s'y accorde et le bonifie ; interpréter les chiffres au lieu d'empiler des tableaux. Même méthode qu'en 4 sexagies (série du simulateur Desk Key 1.15, réussite des deux phases du challenge à 1,5 %, moyenne de 3 à 6 × 5 000 parcours). Dow : 3 règles relancées (`asia/dow_run.py`, US30.cash, séance de 9:00 NY : règle US100 FVG + stop 7 pts + minbrk 0,05 ; règle or stop 15 pts ; Judas après 8:50 stop 15 pts), spread 2,5 pts, lignes temporaires effacées (0 restante), combinaison `asia/dow_feu.py`.
+
+- **Référence** : US100 + SP500 + or, 81 % de réussite (80,9 à 81,5 % selon les tirages).
+- **FTSE à 3R avec le feu rouge à 3R** : 77,5 à 82,2 % selon le réglage (règle or H4 80,0 % ; Judas après 8:50 H1 + H4 82,2 %, mais le FTSE seul n'y fait que +1,3 / −2,4 / +3,1 R). Sans feu, au mieux 84,2 % avec un FTSE seul à +5,7 / +3,8 / +6,4 R. Aucun gain net dans le cadre.
+- **Pourquoi le FTSE ne tient pas 3R** : ses trades qui touchent 2R ne vont jusqu'à 3R que 48 % du temps (30 sur 62, règle or H4), contre 73 % pour l'US100 (61 sur 84) et 67 % pour le SP500 (26 sur 39). Il touche 2R aussi souvent que les autres (39 % des trades contre 37 – 38 %), mais ses mouvements s'arrêtent plus tôt : c'est un actif à 2R.
+- **Dow à 3R** : les 36 variantes (3 règles × H4 / H4 + Daily / H1 + H4 × 2R / 3R × avec ou sans feu) font baisser la réussite (64 à 77 %). Le Dow trade les mêmes jours que l'US100 et le SP500 : il ajoute des pertes aux mauvais jours du compte au lieu de les compenser (pire baisse jusqu'à −26 R).
+- **DAX** : déjà négatif (4 octoquinquagies).
+
+**Conclusion.** Aucun des actifs dont l'historique FTMO est en base (FTSE, Dow, DAX) ne s'ajoute au cadre 3R en le bonifiant. Un actif qui convient doit (1) tenir 3R avec nos règles, c'est-à-dire aller loin après 2R comme l'US100 et le SP500, et (2) bouger pour d'autres raisons que les indices américains et l'or, pour gagner les jours où les trois autres perdent. Candidats à tester (historique à exporter avec DeskUS_Bridge, ou échantillon récent Dukascopy) : pétrole (WTI), EUR/USD ou GBP/USD, argent (plus lié à l'or).
+
+## 4 sexagies. FTSE avec le feu rouge, ajouté à US100 + SP500 + or — 02/12/2026
+
+Demande de l'utilisateur : avec la règle du feu rouge, le meilleur réglage FTSE en performance, régularité et séries de pertes, celui qui améliore la réussite du compte avec les trois autres actifs. Trois réglages relancés (desk-bt-m1 v15, scratchpad `asia/ftse_run2.py`, 36 appels), trades extraits puis **lignes temporaires effacées** (0 restante). Combinaison : `asia/ftse_feu.py` (série du simulateur Desk Key 1.15, `pf/rebuild_new.py`, US100 et SP500 avec feu rouge, or avec second trade, frais 0,05 R ; FTSE net du spread, au moins 0,05 R par trade). Feu rouge FTSE : somme des 10 derniers setups négative (à l'objectif tradé ou à 3R comme l'US100). Réussite du challenge : moteur du simulateur (`trading/assets/sim.js`, deux phases, 1,5 % par trade, mois tirés au hasard), moyenne de 6 × 5 000 parcours (écart entre tirages ±0,5 point). Page : https://claude.ai/artifact/PPkcePzqGQMWnVDEMpeexL (sections 0a – 0d).
+
+| Compte (2R sur le FTSE) | Réussite challenge | En 2 mois | 2024 | 2025 | 2026 (→ 25/11) | Pire baisse | Jours perdants d'affilée |
+|---|---|---|---|---|---|---|---|
+| Actuel : US100 + SP500 + or | 81,5 % | 46 % | +65,4 | +50,8 | +87,2 | −13,1 | 7 |
+| + FTSE Judas après 8:50, H1 + H4, sans feu | **85,4 %** | 54 % | +82,2 | +56,5 | +95,5 | −14,9 | 9 |
+| + FTSE Judas après 8:50, H1 + H4, stop à l'entrée à +1R, sans feu | 84,7 % | 53 % | +79,2 | +58,7 | +91,5 | −14,9 | 9 |
+| + FTSE Judas après 8:50, H1 + H4, feu à 3R | 83,6 % | 52 % | +77,9 | +52,3 | +92,8 | −14,9 | 7 |
+| + FTSE règle or, H4, feu à 3R | 83,9 % | 55 % | +90,4 | +49,2 | +90,0 | −14,1 | 9 |
+| + FTSE règle or, H4, sans feu | 80,4 % | 54 % | +92,1 | +50,8 | +97,7 | −14,7 | 9 |
+| + FTSE entrées jusqu'à 10:30, H4, sans feu | 76,0 % | 55 % | +84,1 | +50,9 | +107,1 | −17,0 | 10 |
+
+- **Le feu rouge n'aide pas le FTSE seul** : il coupe de 13 à 40 % des setups et, sur les trois ans, chaque réglage gagne moins avec lui (Judas après 8:50 H1 + H4 : sans feu +16,7 / +5,6 / +8,3 ; feu à 2R +13,0 / −0,9 / +1,8 ; feu à 3R +12,4 / +1,4 / +5,6 ; règle or H4 : +26,6 / −0,1 / +10,5 sans feu, +24,9 / −1,6 / +2,8 avec le feu à 3R). Exception : sur la règle or H4, le feu à 3R fait monter la réussite du challenge (80,4 → 83,9 %) alors que le FTSE y gagne moins.
+- **Meilleur réglage pour le compte** : Judas après 8:50 NY (règle SP500, minext 20), H1 + H4, 2R, sans feu. Seul : positif les 6 semestres (+3,8 / +13,0 / +0,9 / +4,7 / +3,5 / +4,8), environ 30 trades par an, au plus 7 pertes d'affilée, pire baisse −7,5 R. Il gagne au premier semestre 2025 (période faible des trois actifs : compte +5,5 → +6,4 R), où la règle or H4 perd −5,9 R (compte −0,4 R). 53 de ses 97 trades tombent des jours sans trade des trois autres.
+- Coût : pire baisse du compte −13,1 → −14,9 R, jours perdants d'affilée 7 → 9, mois négatifs 6 → 7 ; plus longue période sans nouveau plus haut 141 → 76 séances.
+- Prudence : le FTSE seul fait +6 à +8 R en 2025 et 2026 (zone jugée peu intéressante par l'utilisateur) ; réglage choisi parmi ~100 variantes sur les mêmes années, gain de réussite probablement flatteur d'un ou deux points ; à suivre « à blanc » avant tout argent réel.
+
+## 4 novoquinquagies. FTSE (UK100) : réglages comparés année par année — 02/12/2026
+
+Demande de l'utilisateur : les performances du FTSE avec les différents réglages, dans un tableau comparatif par année. Même moteur et même méthode qu'en 4 octoquinquagies (desk-bt-m1 v15, dst=1, 2024 – nov. 2026, scratchpad `asia/ftse_run.py`, 10 séries × 12 trimestres, 120 appels réussis), résumés extraits puis **lignes temporaires effacées** (0 restante). R nets du spread (1 pt), par année 2024 / 2025 / 2026 (janv. – nov.). Séance de 9:00 NY sauf mention (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00). Page : https://claude.ai/artifact/PPkcePzqGQMWnVDEMpeexL.
+
+Filtre H4, objectif 2R (trades par an ; pire baisse du solde sur 2024 – 2026) :
+
+| Réglage | 2024 | 2025 | 2026 | Pire baisse |
+|---|---|---|---|---|
+| US100 (référence, nos règles, H4) | +26,4 (91) | +3,6 (76) | +16,3 (61, au 20/11) | −16,9 |
+| Règle or telle quelle (sans FVG, stop Judas + 3 pts) | +26,6 (58) | 0,0 (47) | +12,5 (54) | −12,0 |
+| Entrées jusqu'à 10:30 | +18,6 (75) | +0,2 (69) | +21,9 (70) | −13,6 |
+| Règle SP500 : Judas formé au moins 20 min après 8:30 NY (minext 20) | +24,5 (51) | −2,8 (43) | +11,1 (54) | −12,5 |
+| Entrée à 70,5 % | +26,9 (53) | +3,4 (39) | −0,8 (41) | −13,0 |
+| Entrée à 61,8 % | +23,9 (56) | +15,2 (46) | −7,8 (47) | −19,4 |
+| Stop + 2 pts | +21,4 | −3,1 | +8,8 | −15,2 |
+| Stop + 4 pts | +22,1 | −8,9 | +13,4 | −14,2 |
+| Règle US100 (FVG, stop + 1,5, minbrk 0,05) | +22,3 | −4,1 | +2,8 | −17,1 |
+| Séance 10:00 NY | −21,4 | +2,5 | −8,3 | −26,0 |
+| Ouverture de Londres (3:00 NY) | −10,2 | −19,8 | +2,5 | −40,9 |
+
+- **Filtres (règle or, 2R)** : sans filtre +5,3 / +0,4 / +3,0 (−28,9) ; H1 + H4 +13,2 / +4,3 / +11,5 (−7,8) ; H4 + Daily +10,9 / −0,2 / +12,5 (−7,6) ; Daily +7,9 / +4,2 / +10,3 ; H1 +4,5 / +11,7 / +4,0. Règle SP500 (Judas après 8:50 NY) + H1 + H4 : +16,7 / +5,7 / +10,3, pire baisse −7,5 (le plus régulier, mais petit). Entrées jusqu'à 10:30 + H1 + H4 : +3,6 / +4,8 / +19,0.
+- **Objectifs (règle or, H4)** : 1R +16,2 / +2,2 / +7,3 ; 1,5R +19,4 / +6,5 / +1,5 ; 2R +26,6 / 0,0 / +12,5 ; 2,5R +17,6 / −8,6 / +14,7 ; 3R +12,7 / −6,1 / +15,3 ; 2R avec stop à l'entrée à +1R +27,9 / +3,2 / +8,4 ; moitié à 1R, reste à 2R +22,1 / +2,7 / +7,9. Entrées jusqu'à 10:30 : 2R +18,6 / +0,2 / +21,9, 3R +4,4 / −3,1 / +25,6.
+- **Par semestre (2R)** : règle or H4 +3,7 / +22,9 / −5,8 / +5,8 / +8,1 / +4,5 ; entrées jusqu'à 10:30 H4 −3,6 / +22,3 / −4,6 / +4,8 / +14,8 / +7,2 ; règle SP500 H1 + H4 +3,8 / +13,0 / +0,9 / +4,7 / +3,5 / +6,7.
+- **Avec l'US100 (H4, 2R, même risque)** : 45 jours en commun sur 159 trades FTSE ; ces jours-là, résultats plutôt opposés (corrélation −0,32). Ensemble +52,9 / +3,5 / +28,8 R, pire baisse −11,0 R contre −16,9 pour l'US100 seul.
+
+**Conclusion.** Le FTSE gagne à la séance de 9:00 New York (15:00 Paris, même heure que l'US100), pas à l'ouverture de Londres. Le meilleur réglage reste la règle or telle quelle (H4, 2R), le seul choisi avant de voir les chiffres. 2025 est plat pour tous les bons réglages, comme pour l'US100 : aucun ne fait +8 R ou plus chaque année avec H4. Ajouté à l'US100, il lisse le solde (pire baisse −11 au lieu de −17) sans réparer 2025.
+
+## 4 octoquinquagies. Nos règles US100 / SP500 / or sur d'autres actifs de Londres et New York — 02/12/2026
+
+Demande de l'utilisateur : des actifs tradables à Londres ou New York qui marchent un minimum avec nos règles (US100, SP500, or), avec de petits ajustements. Moteur desk-bt-m1 v15 (dst=1), historique FTMO desk_hist, 2024 – nov. 2026, appelé trimestre par trimestre depuis le conteneur (scratchpad `asia/ln_run.py`), résumés extraits puis **lignes temporaires effacées** (base à 402 Mo pour 500 Mo). Règle « US100 » : FVG, minbrk 0,05 ; règle « or » : sans FVG ; stop au Judas + marge (Dow 7 / 15 pts, DAX 4 / 8, FTSE 1,5 / 3, or 1). Séances (heure de New York) : A = 9:00 (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00), B = 10:00 (pré-marché 8:00 – 9:30, entrées 10:00 – 11:00, sortie 13:00), L = Londres (pré-marché 6:00 – 7:30 Londres, entrées 8:00 – 9:00, sortie 11:00). R nets du spread (Dow 2,5, DAX 1,5, FTSE 1,0, or 0,3 pt), par année 2024 / 2025 / 2026.
+
+Référence (même calcul) : US100 séance A, H4, 2R +26,3 / +3,6 / +19,7 ; par semestre 2R +17,5 / +8,9 / +4,8 / −1,2 / +6,5 / +13,1.
+
+- **FTSE (UK100), séance A, règle or** : H4 2R +26,6 / 0,0 / +12,5 (3R +12,7 / −6,1 / +15,3 ; 1,5R +19,4 / +6,5 / +1,5) ; H1 + H4 2R +13,2 / +4,3 / +11,5 ; H4 + Daily 2R +10,9 / −0,2 / +12,5. Par semestre (H4, 2R) +3,7 / +22,9 / −5,8 / +5,8 / +8,1 / +4,5. Hiver US 2R +26,7 (51 trades), été +12,4 (108). Marge de stop 2 / 4 pts au lieu de 3 : H4 2R +21,4 / −3,1 / +8,8 et +22,1 / −8,9 / +13,4 (2025 nul ou négatif quelle que soit la marge). 47 à 58 trades par an.
+- **Dow (US30), séance A, règle or** : H4 + Daily 1,5R +3,7 / +8,2 / +4,3, 2R +2,0 / +11,1 / +2,3 ; H1 + H4 2R −2,8 / +15,4 / +11,5 (été +26,1, hiver −2,0). Séance B : négatif presque partout. Règle US100 : H1 + H4 2R −2,7 / +8,3 / +9,6.
+- **DAX** : rien (séance A H4 2R +2,1 / −16,0 / 0,0 ; séance B H4 −4,8 / +7,2 / −8,5 ; Londres règle US100 H4 −14,3 / −15,1 / −0,3 ; Londres règle or H4 −11,9 / −14,2 / +2,4).
+- **FTSE à Londres, FTSE séance B, or à Londres** : négatifs (or à Londres H4 2R −20,7 / −6,9 / −14,7).
+
+**Conclusion.** Seul le FTSE à la séance de 9:00 New York (14:00 à Londres), avec la règle de l'or et le filtre H4 à 2R, a un profil proche de l'US100 (deux bonnes années, 2025 plate) ; à confirmer avant tout profil Desk Key. Le Dow marche un peu avec H4 + Daily mais rapporte peu. 2R reste meilleur que 3R sur le FTSE (3R perd en 2025).
+
+## 4 septenquinquagies. Toutes les stratégies sur CAC 40, Nikkei, Hang Seng, ASX 200 (sept. – nov. 2026) — 01/12/2026
+
+Demande de l'utilisateur : tester toutes les stratégies déjà construites (AMD, PO3, ouverture New York, ouverture Londres) à différentes heures et différents R:R, et ne présenter que ce qui mérite l'attention. Scripts scratchpad `asia/grid.py` (grille), `grid_eval.py` (tri et hasard), `study.py`, `asia_page.py`. Familles : AMD (range de 30 ou 60 min avant chaque ouverture, 7 entrées dont ouverture sens / contre H4, cassure, retour, autre côté) ; PO3 (référence minuit New York ou minuit local, première cotation si le marché est fermé, pré-marché 1 h, fenêtre 2 h, M1 / M5, sans filtre / H4 / H4 + Daily, balayage du pré-marché) ; ouverture New York (réf. 8:30, pré-marché 7:00 – 9:00, fenêtre 9:00 – 10:00, sortie 12:00) et Londres (réf. 7:30, pré-marché 6:00 – 8:00, fenêtre 8:00 – 9:00). Ouvertures : CAC 40 Paris 9:00, 8:00, New York 8:30 / 9:30 / 10:00 ; Nikkei Tokyo 9:00, Osaka 8:45, Tokyo 12:30, Paris 9:00, New York 8:30 / 9:30 ; Hang Seng 9:15 / 9:30 / 13:00, Paris 9:00, New York 9:30 ; ASX Sydney 9:50 / 10:00, Paris 9:00, New York 9:30. R:R 1 / 1,5 / 2 / 3. Critère : positif chaque mois après frais, au moins +2 R par mois, au moins 6 trades par mois. Hasard : chaque trade remplacé au tirage par le trade inverse (même stop), 300 tirages.
+
+CAC 40 + Nikkei : 992 variantes, 36 retenues, hasard médiane 22 (95 % ≤ 34). Groupe : Nikkei, AMD à 12:30 Tokyo (reprise de l'après-midi), range 60 min, cassure 3R +11,9 / +8,3 / +6,8 R (sept. / oct. / nov., 19 à 21 trades par mois), 1,5R +5,8 / +8,1 / +5,4 ; retour dans le range 3R +11,2 / +4,4 / +7,3 ; Osaka 8:45 ouverture sens H4 2R +4,3 / +2,6 / +7,0.
+
+Hang Seng + ASX : 440 variantes, 10 retenues, hasard médiane 4 (95 % ≤ 10). ASX 200, PO3 à 9:30 New York, M1, sans filtre : 1,5R +4,7 / +2,8 / +2,0 R, 2R +3,2 / +3,3 / +1,6 (environ 10 trades par mois) ; Hang Seng, ouverture New York contre H4 1,5R +1,9 / +1,4 / +3,2. Hang Seng non coté avant 9:30 ni pendant la pause de midi : pas de range avant l'ouverture.
+
+Variantes notées à l'avance (`asia/prereg_jun_aug.md`) pour être vérifiées sur juin – août 2026, jamais regardés.
+
+Vérification Nikkei sur juin – août 2026 (R nets, juin / juillet / août) : AMD 12:30 Tokyo, range 60 min, cassure 3R −10,4 / +10,7 / +5,9, 2R −9,5 / +9,8 / +6,0, 1,5R −5,5 / +5,7 / +3,3 ; retour dans le range 3R −7,4 / −8,5 / +8,8 ; range 30 min cassure 1,5R −3,2 / +4,8 / −2,9 ; New York 9:30 ouverture sens H4 3R −3,6 / −9,3 / +3,8 ; Osaka 8:45 ouverture sens H4 2R +6,2 / +2,8 / +1,6, 3R +6,4 / +9,8 / +2,6. Sur les 34 variantes Nikkei retenues en sept. – nov., 3 restent positives chaque mois en juin – août (le hasard en attend environ 4). Le groupe de 12:30 ne tient pas (juin négatif) ; Osaka 8:45 tient 6 mois sur 6 mais ce nombre de survivants est celui du hasard. Vérification ASX 200 sur juin – août : PO3 à 9:30 New York, M1, sans filtre, 1,5R +1,2 / +0,3 / −2,0, 2R −3,8 / +0,8 / −1,5 (6 à 9 trades par mois) ; 0 des 9 variantes ASX retenues ne reste positive chaque mois. Hang Seng non vérifié (juin – août non téléchargé). Page Hang Seng / ASX : https://claude.ai/artifact/DvbPzn4y1Mjg84fj7sLBzk.
+
+## 4 sexquinquagies. CAC 40 et Nikkei : volumes, sessions et AMD (échantillon sept. – nov. 2026) — 01/12/2026
+
+Demande de l'utilisateur : passer au CAC 40 (FRA40) et au Nikkei (JP225), et aux autres indices asiatiques ; tester par rapport aux sessions européenne et asiatique en regardant les volumes. Données : bougies M1 Dukascopy avec volume (FRAIDXEUR, JPNIDXJPY), 3 derniers mois (65 séances), fichiers locaux seulement, rien dans la base ; téléchargement bridé par le serveur (environ 2 jours par minute). La fonction relais desk-duka, désactivée à la demande de l'utilisateur, n'a pas été réactivée. Spread supposé : CAC 40 1,2 pt, Nikkei 10 pts. Scripts scratchpad `asia/dl3.py`, `eng.py`, `study.py`, `asia_page.py`. Page : https://claude.ai/artifact/MqML4VUghBwxiY7kHHy8kC.
+
+Volumes : CAC 40, pics à 9:00 Paris (1,6 % du volume du jour dans les 5 premières minutes) puis 15:30 ; pas de cotation la nuit (pas de range asiatique). Nikkei : pics à l'ouverture de Tokyo (9:00 Tokyo = 1:00 Paris l'hiver, 2:00 l'été) puis 15:30 Paris ; l'ouverture européenne n'est pas un pic.
+
+R nets à 1R par mois (sept. / oct. / nov.) :
+- CAC 40, 9:00 Paris (range 8:00 – 9:00) : AMD 50 / 9 / 38 % des jours ; après retour, autre côté d'abord 66 % contre 64 % au hasard ; retour dans le range −8,5 / −1,4 / −3,1 ; cassure −7,7 / +4,8 / −0,6 ; ouverture sens H4 −3,3 / −2,2 / +2,2.
+- CAC 40, 9:30 New York : cassure −5,6 / −13,3 / −2,4 ; retour dans le range −8,9 / −4,8 / −5,2.
+- Nikkei, ouverture de Tokyo (range 8:00 – 9:00 Tokyo, 51 jours utilisables) : ouverture sens H4 −1,7 / +1,7 / +1,2 (3R +0,9 / +0,7 / +10,1) ; cassure −2,1 / +0,4 / +3,2 ; retour +0,2 / +1,1 / −1,7.
+- Nikkei, 9:00 Paris : retour +1,7 / +2,1 / −2,6 ; cassure −7,0 / −6,2 / −3,2. 9:30 New York : ouverture sens H4 −0,5 / +3,1 / +1,3 ; cassure −9,4 / −4,5 / +0,6.
+- Nikkei, range de la séance de Tokyo (9:00 – 15:30) puis Europe : pas de cassure ou retour dans le range environ 7 jours sur 10, AMD 5 à 10 %.
+
+**Conclusion (indicative, 3 mois).** Le CAC 40 se comporte comme le DAX et ne donne aucune entrée positive chaque mois. Le Nikkei est plus proche de zéro (frais 0,05 à 0,13 R par trade) mais sans régularité ; l'ouverture de Tokyo est la seule piste à suivre sur plus de mois. Hang Seng et ASX 200 en cours de téléchargement.
+
+## 4 quinquinquagies. DAX : le prix va-t-il contre la tendance H4 à l'ouverture américaine ? — 01/12/2026
+
+Idée de l'utilisateur après la section suivante : l'entrée à 9:30 New York dans le sens H4 perd lourdement (1R net −10,9 / −38,2 / −41,3 / −37,5 R), donc le DAX ferait l'inverse de la H4 à l'ouverture américaine. Script scratchpad `scalp/contra_h4.py` ; 2021 (avr. – nov.) et 2022 (juil. – déc.) Dukascopy jamais utilisées pour formuler l'idée.
+
+Part des jours où le prix va contre la H4 après 9:30 NY (2021 / 2022 / 2023 / 2024 / 2025 / 2026) : +30 min 51 / 50 / 44 / 51 / 57 / 55 % ; +60 min 46 / 65 / 48 / 52 / 52 / 49 % ; +150 min 49 / 53 / 43 / 53 / 50 / 51 %. Heures témoins (9:00, 11:00, 13:00 Paris, 10:30 NY) : 40 à 66 %, même ordre.
+
+Entrée contre la H4 à 9:30 NY, sortie 12:30 NY, R nets à 1R : stop de l'autre côté du range 8:30 – 9:30 −18,2 / −0,7 / −37,8 / −14,7 / +20,4 / −2,8 (avant frais −6,4 / +1,8 / −18,4 / +2,6 / +37,7 / +11,6) ; stop à la même distance que le trade dans le sens H4 (miroir) −4,1 / +4,2 / −26,5 / +0,7 / +9,2 / −2,7. À 3R, stop range : −22,0 / −2,8 / −52,0 / +15,5 / +11,4 / −21,9.
+
+**Conclusion.** Après 9:30 NY, le DAX va contre la H4 environ une fois sur deux, comme aux autres heures ; la perte de l'entrée dans le sens H4 vient surtout des frais et d'un léger négatif avant frais en 2024 – 2026, non confirmé en 2021 – 2023. L'entrée inverse ne gagne pas chaque année.
+
+## 4 quattuorquinquagies. DAX : AMD à l'ouverture américaine (9:30 New York) — 01/12/2026
+
+Demande de l'utilisateur : tester l'AMD sur l'ouverture américaine du DAX. Minutes calées chaque jour sur New York (15:30 Paris, 14:30 pendant les semaines de décalage). A = range 8:30 – 9:30 NY (principal) ou 9:00 – 9:30 ; M = première sortie entre 9:30 et 11:00 puis clôture M5 dans le range ; AMD = l'autre côté cassé avant 12:00 ; trades fermés à 12:30 NY. Scripts scratchpad `scalp/amd_us.py`, `amd_us_stats.py`, `amd_us_page.py`. Page : https://claude.ai/artifact/BPwfiE49urWLjrGUmoUrKq.
+
+Volatilité (M1, multiple d'une minute 8:31 – 9:28) : 9:30 ×1,5 à ×1,8 ; 8:30 (statistiques US) ×1,7 à ×2,6 ; 10:00 ×1,8 à ×2,1 ; aussi la clôture de Xetra (17:34 Paris). Range 8:30 – 9:30 médian 44 / 48 / 68 / 80 pts (2023* / 2024 / 2025 / 2026**). Première sortie 9:30 – 9:35 : 46 / 43 / 43 / 52 %, avant 9:45 environ 3 sur 4 ; vers le haut 48 à 54 %, sens H4 40 à 54 %.
+
+Types (range 8:30 – 9:30) : AMD 30 / 30 / 28 / 35 % ; retour puis reste dans le range 35 / 30 / 29 / 30 % ; retour puis repart dans le sens de la sortie 16 / 16 / 19 / 18 % ; continuation directe 9 / 11 / 11 / 7 % ; pullback puis continuation 5 / 4 / 5 / 5 %. Range 9:00 – 9:30 : AMD 45 / 39 / 37 / 49 %. Après le retour, autre côté d'abord 65 / 65 / 60 / 67 % contre 60 / 59 / 58 / 60 % au hasard (range 9:00 – 9:30 : 64 / 59 / 58 / 70 contre 64 / 62 / 62 / 64). Retournement dans le sens H4 46 / 46 / 51 / 66 %.
+
+Entrées (range 8:30 – 9:30, R nets à 1R ; avant frais entre parenthèses) : 9:30 sens H4 −10,9 / −38,2 / −41,3 / −37,5 (+7,8 / −19,5 / −26,3 / −22,4) ; cassure M5 +3,9 / −10,5 / +1,3 / −28,5 ; retour au bord −2,9 / −19,6 / +6,6 / −15,9 ; retour dans le range (AMD) −17,9 / −19,1 / −22,5 / −24,9 (9:35 – 9:45 : −10,5 / −21,0 / −14,8 / −12,0) ; autre côté cassé, stop au milieu −8,7 / −24,6 / +25,8 / −2,7 ; stop au bord +5,3 / −5,8 / +10,6 / −4,8. Une seule case positive les 4 ans (retour dans le range 9:45 – 10:00 à 3R : +4,4 / +4,6 / +7,1 / +17,3) mais négative à 1R, une sur une soixantaine.
+
+**Conclusion.** À l'ouverture américaine, le DAX casse son range moins vite et revient plus souvent s'y installer qu'à 9:00 ; l'AMD y est moins fréquent. Le retour vers l'autre côté est un peu plus fréquent que le hasard avec le range d'une heure, mais pas avec celui d'une demi-heure, et aucune entrée ne gagne chaque année.
+
+## 4 triquinquagies. DAX : le motif des pertes régulières et l'entrée inverse — 01/12/2026
+
+Demande de l'utilisateur : les entrées qui perdent chaque année cachent-elles un motif, qu'on pourrait retourner (prendre l'entrée inverse) ? Entrées étudiées : retour dans le range de Tokyo (clôture M15, stop derrière l'extrême, section 4 duoquinquagies) et retour dans le range 8:00 – 9:00 (clôture M5, section 4 unquinquagies), dont 9:05 – 9:15. Scripts scratchpad `scalp/loss_study.py`, `loss_scan.py`, `loss_sar.py`, `loss_page.py`. Page : https://claude.ai/artifact/CcSbRcuEaEseukEWvFeNTD.
+
+À 1R (2023* / 2024 / 2025 / 2026**) : retour Tokyo avant frais +6,1 / −16,0 / +10,5 / −9,6, frais −20,6 / −18,9 / −13,8 / −14,0, net −14,5 / −34,9 / −3,3 / −23,6, inverse net −26,7 / −2,9 / −24,2 / −4,4. Retour 8:00 – 9:00 avant frais −1,5 / −6,3 / +9,5 / +5,2, net −16,8 / −23,3 / −2,7 / −4,6, inverse −13,7 / −10,6 / −21,7 / −15,0. Entre 9:05 et 9:15 : avant frais −2,0 / −4,1 / +3,0 / −8,8, frais −6 à −12, inverse −9,8 / −6,6 / −11,2 / +2,6. Frais moyens 0,06 à 0,10 R par trade (stop médian 18 à 44 pts, 0,10 à 0,15 ATR).
+
+Gagnants et perdants : mêmes médianes de stop, stop / ATR, dépassement, range / ATR, délai sortie → retour, heure, part dans le sens H4. Recherche de groupes (36 par entrée : 7 mesures en tiers, H4, Daily, sens, jour, saison) qui perdent avant frais les 4 années : 1 pour chaque entrée, contre 1 à 2 au hasard (résultats mélangés, 200 tirages). Seul groupe : retour 8:00 – 9:00 avec un stop de 0,45 à 0,76 × la hauteur du range, inverse net +6,2 / +3,4 / +4,2 / +1,5 R.
+
+Entrée dans l'autre sens quand le stop du perdant est touché (au niveau du stop, stop au prix d'entrée du perdant) : Tokyo 1R +3,0 / +0,4 / −19,8 / +4,0, 3R −6,3 / +8,0 / −5,6 / −4,6 ; 8:00 – 9:00 1R −18,3 / −12,2 / −0,9 / −8,6, 3R −12,2 / −3,2 / +30,9 / −13,3.
+
+**Conclusion.** Les pertes régulières de ces entrées sont le coût du spread sur des entrées sans avantage (environ 50 % des trades touchent 1R) : pas de motif du marché à retourner, et l'entrée inverse perd aussi.
+
+## 4 duoquinquagies. DAX : AMD sur la journée entière avec le range asiatique — 01/12/2026
+
+Demande de l'utilisateur : tester l'AMD sur la journée entière avec le range asiatique. A = range asiatique ; M = première sortie avant 12:00 puis retour dedans (clôture M15) ; D = l'autre côté cassé, suivi jusqu'à 17:30 (sortie des trades à 17:30). Trois ranges : Tokyo (0:00 – 6:00 UTC, principal), ICT (20:00 – 24:00 New York ≈ 2:00 – 6:00 Paris), nuit (0:00 – 8:00 Paris). Plus hauts / plus bas horaires 0:00 – 4:00 lus dans desk_hist (lecture seule) ; 4:00 et après depuis les fichiers locaux ; 2021 – 2023 Dukascopy. Scripts scratchpad `scalp/amd_day.py`, `amd_day_stats.py`, `amd_day_page.py`. Page : https://claude.ai/artifact/7osKv8acX9vzGMmeQ3ga7g.
+
+Range de Tokyo, part des jours (2023* / 2024 / 2025 / 2026**) : AMD 46 / 38 / 41 / 45 % (hiver 40 à 54 %, été 37 à 44 %) ; retour puis repart dans le sens de la sortie 31 / 31 / 29 / 25 % ; continuation directe 12 / 12 / 10 / 8 % ; AMD avec ICT 48 / 43 / 42 / 52 %. Hauteur médiane du range de Tokyo 49 / 58 / 85 / 116 pts. Déroulé médian AMD : extrême de manipulation 8:06 – 8:16, retour 8:30, autre côté cassé 9:35 – 10:10, extrême de la journée 14:30 – 15:08, distribution environ 1 × la hauteur du range au-delà. Après le retour, autre côté cassé en premier 60 / 55 / 58 / 64 % contre 60 / 60 / 60 / 58 % au hasard (ICT et nuit pareil) ; sens du retournement = H4 43 à 57 %, = Daily 44 à 59 %.
+
+Entrées (Tokyo, R nets à 1R, puis 3R) : clôture M15 revenue dans le range, stop derrière l'extrême −14,5 / −34,9 / −3,3 / −23,6 (3R +36,8 / −40,6 / −22,3 / −5,1) ; l'autre côté casse, stop au milieu +1,4 / +3,5 / +12,7 / +3,6 (3R +15,6 / +12,6 / +26,7 / −14,2) ; cassure M15 −15,5 / +34,8 / −15,9 / −14,0.
+
+Piste repérée en regardant 2023 – 2026 : l'autre côté casse entre 10:00 et 12:00, stop au milieu. Tokyo 2R : 2021 (avr. – nov., jamais vue) +9,3, 2022 (juil. – déc., jamais vue) +3,4, 2023 +7,3, 2024 +13,5, 2025 +9,4, 2026 −0,3 ; 3R +9,5 / −5,5 / +7,6 / +20,7 / +16,8 / +2,9 ; 11 à 32 trades par an, 45 à 78 % touchent 1R. ICT 2R positif les six périodes (+1,9 à +12,7).
+
+**Conclusion.** La journée AMD autour du range asiatique est fréquente et a un horaire régulier (manipulation à l'ouverture de Francfort, retournement vers 9:30 – 10:00, extrême vers l'ouverture américaine), mais le retour dans le range ne prédit pas la direction mieux que le hasard. Seule piste : la cassure de l'autre côté entre 10:00 et 12:00, positive presque chaque année à 2R mais petite (−0,3 à +13,5 R par an) et choisie après coup ; à observer en réel avant toute décision.
+
+## 4 unquinquagies. DAX : étude de l'ouverture, du range du pré-marché et de l'AMD (sans règle) — 01/12/2026
+
+Demande de l'utilisateur : repartir de zéro ; pic de volatilité à l'ouverture, où le pré-marché forme un range, de quel côté et comment ce range est cassé (continuation, pullback puis continuation, réintégration puis retournement = AMD), et meilleur moment pour entrer. Scripts scratchpad `scalp/amd_base.py`, `amd_vol.py`, `amd_break.py`, `amd_stats.py`, `amd_page.py`. FTMO 2024 – 2026, Dukascopy 2023 en contrôle, heure de Paris, rien chargé dans la base. Page : https://claude.ai/artifact/RhS6L6bJ2db7ngQKCPLQAV.
+
+Volatilité : la minute de 9:00 est le pic chaque année (M1 moyen 20 / 23 / 35 / 39 pts en 2023 / 2024 / 2025 / 2026, environ 5 fois une minute du pré-marché) ; bougie M5 9:00 – 9:05 = 2,6 à 3 fois une M5 du pré-marché et presque toute l'amplitude de l'heure 8:00 – 9:00. Reste agité jusqu'à 9:30 ; autres pics 14:30, 15:30, 16:00, 17:30.
+
+Pré-marché : de 5:00 à 9:00, chaque heure finit près de son départ (mouvement net < 30 % de l'amplitude) environ 3 jours sur 10 et part franchement (> 70 %) environ 2 sur 10 ; aucune heure n'est plus « en range » qu'une autre. Range 8:00 – 9:00 médian : 36 / 44 / 66 / 70 pts.
+
+Cassure du range 8:00 – 9:00 (jusqu'à 12:00), part des jours (2023 / 2024 / 2025 / 2026) :
+
+| Type | 2023* | 2024 | 2025 | 2026** |
+|---|---|---|---|---|
+| Cassure, réintégration (clôture M5 dans le range), puis l'autre côté (AMD) | 44 % | 40 % | 41 % | 41 % |
+| Réintégration puis repart dans le sens de la cassure | 23 % | 18 % | 19 % | 22 % |
+| Réintégration puis reste dans le range | 9 % | 21 % | 17 % | 9 % |
+| Continuation directe (1 × la hauteur du range) | 15 % | 13 % | 12 % | 17 % |
+| Pullback sur le bord puis continuation | 9 % | 7 % | 9 % | 10 % |
+
+\* Dukascopy, contrôle. \** janvier – novembre. Première sortie dans les 5 premières minutes : 85 / 74 / 80 / 84 %. Côté : vers le haut 51 / 56 / 51 / 53 % ; dans le sens H4 54 / 54 / 53 / 51 %. Hiver et été semblables (AMD 37 à 46 %). AMD : dépassement médian avant réintégration 7 à 16 pts (0,17 à 0,24 × le range), réintégration médiane 9:05 (61 à 65 % des réintégrations dans les 5 min : mèche), autre côté cassé vers 9:24 – 9:40, puis environ 1 × la hauteur du range au-delà (50 à 59 % des cas ≥ 1 ×) ; sens du retournement = H4 dans 44 à 51 % des cas. Après réintégration, l'autre côté est cassé en premier 65 / 69 / 68 / 65 % des fois, contre 66 / 62 / 67 / 64 % pour un prix au hasard partant de la clôture de réintégration : pas d'avantage.
+
+Entrées (R nets, 1R / 3R, 2023 / 2024 / 2025 / 2026) : 9:00 sens H4, stop de l'autre côté du range 1R −1,2 / −9,7 / −19,0 / −29,9 ; clôture M5 hors du range, stop au milieu −24,8 / −4,1 / −16,0 / +8,4 ; retour au bord cassé −18,7 / −14,9 / −16,0 / −4,7 ; clôture revenue dans le range (AMD), stop derrière l'extrême −16,8 / −23,3 / −2,7 / −4,6 ; l'autre côté casse (AMD confirmée), stop au milieu 1R −5,6 / +8,6 / +15,8 / +9,8, 3R −11,2 / −1,5 / +29,2 / −4,5. Entrée AMD pendant 9:05 – 9:15 négative chaque année (1R −13,8 / −14,9 / −5,2 / −15,0) ; après 10:00 un peu mieux mais 1 à 30 trades par an.
+
+**Conclusion.** Le DAX casse presque toujours le range du pré-marché dans les 5 premières minutes et revient dedans environ 3 jours sur 4 ; l'AMD est la forme la plus fréquente (40 à 44 %) mais ne prédit pas la direction mieux que le hasard. Aucune entrée ni aucun horaire n'est positif chaque année ; la plus mauvaise période d'entrée est 9:05 – 9:15.
+
+## 4 quinquagies. PO3 DAX : MSS sur le point de départ de la manipulation — 01/12/2026
+
+Demande de l'utilisateur après la section précédente : tester le MSS sur le point de départ de la manipulation, pas sur le dernier petit creux / sommet. Labo local (scratchpad `scalp/po3mss.py` option `org`, `mss2_grid.py`, `mss2_examples.py`, `mss2_page.py`), rien chargé dans la base. Page : https://claude.ai/artifact/SQzLTZJwioDcih18SUMcet.
+
+Définition retenue : point de départ du mouvement qui a cassé le pré-marché = en remontant le temps depuis la bougie qui sort du pré-marché, le plus bas (vente) ou le plus haut (achat) atteint avant un repli de plus de 0,2 % du prix (environ 50 points ; seuils 0,1 et 0,3 % testés aussi). La recherche commence au début du pré-marché, donc ce point tombe souvent à 8:00 quand le prix a monté (ou baissé) pendant tout le pré-marché. Une première version partait de l'extrême et prenait parfois un repli à l'intérieur de la manipulation (double sommet) : écartée, résultats gardés pour comparaison. Entrée à la clôture du MSS, ou ordre limite sur le niveau cassé, ou dans le FVG du déplacement. Stop au-delà de l'extrême ± 0,015 %, sortie 14:30.
+
+M5, séance normale, H4, R nets à 3R par année (trades ; part qui touche 1R) :
+
+| Entrée | 2021* | 2023* | 2024 | 2025 | 2026** |
+|---|---|---|---|---|---|
+| Clôture de retour (règle de départ) | −14,3 (33 ; 36 %) | +5,8 (76 ; 46 %) | −12,5 (60 ; 33 %) | +0,7 (69 ; 42 %) | +13,6 (66 ; 65 %) |
+| MSS dernier petit creux | −6,3 | −15,8 | +0,8 | +3,9 | +1,2 |
+| MSS point de départ, clôture | −2,6 (16 ; 31 %) | −10,1 (53 ; 36 %) | +2,3 (29 ; 45 %) | +1,4 (40 ; 22 %) | −0,8 (52 ; 40 %) |
+
+\* Dukascopy, jamais vu (2021 : avril – novembre). \** janvier – novembre. Selon l'horaire et le filtre, une année peut être forte (M5, séance −60 min, sans filtre : +15,5 / −9,5 / +19,2 / +13,7 / −10,3), mais pas toutes. Sur 324 variantes (M5 / M1, 3 horaires, 3 filtres, fenêtre 2 h ou 3 h, 3 seuils, 3 entrées) : aucune positive les 5 années à 3R ; 5 à 2R, toutes en M1, séance −60 min, H4 + Daily, retour dans le FVG, entre +0,1 et +9,3 R par an.
+
+**Conclusion.** Casser le point de départ de la manipulation retire des trades mais n'augmente pas la part de trades qui touchent 1R ; les résultats par année restent instables et 2023 reste négative.
+
+## 4 novoquadragies. PO3 DAX : entrée après MSS, IFVG ou breaker — 01/12/2026
+
+Remarque de l'utilisateur en regardant les exemples : la sortie du pré-marché et la réintégration sont justes, mais l'entrée sur une simple clôture de retour au-delà de l'ouverture n'a pas de sens ; il faut une confirmation de changement de direction (MSS / CHoCH, IFVG, breaker block). Labo local (scratchpad `scalp/po3mss.py`, `mss_grid.py`, `mss_examples.py`, `mss_page.py`), mêmes données que la section précédente, rien chargé dans la base. Page : https://claude.ai/artifact/CqXgd7gD86R5eSsf3GwQku.
+
+Règle : balayage du plus haut (vente) ou du plus bas (achat) du pré-marché au-delà de l'ouverture, réintégration (clôture revenue dans le range du pré-marché), puis entrée selon le type :
+- MSS / CHoCH : clôture au-delà du dernier creux (vente) ou sommet (achat) confirmé de la jambe de manipulation ; swing court (1 bougie de chaque côté) ou plus marqué (2 bougies) ;
+- MSS avec déplacement : idem, avec un FVG laissé entre l'extrême et la bougie de cassure ;
+- IFVG : clôture au-delà du dernier FVG de la jambe de manipulation ;
+- MSS ou IFVG : le premier des deux ;
+- retour sur le niveau cassé (breaker) : ordre limite sur le creux / sommet cassé après le MSS, 60 min d'attente ;
+- retour dans le FVG du déplacement : ordre limite sur le bord proche du FVG.
+Stop au-delà de l'extrême de la manipulation ± 0,015 %, sortie 14:30 (décalée avec la séance), mêmes frais. Grille : M5 et M1, séance normale / −30 / −60 min, aucun filtre / H4 / H4 + Daily, 2 tailles de swing : 234 variantes (avec la clôture de retour actuelle pour comparaison).
+
+M5, séance normale, H4, R nets à 3R par année (2021* / 2023* / 2024 / 2025 / 2026**) :
+
+| Entrée | 2021* | 2023* | 2024 | 2025 | 2026** |
+|---|---|---|---|---|---|
+| Clôture de retour (actuelle) | −14,3 | +5,8 | −12,5 | +0,7 | +13,6 |
+| MSS (swing court) | −6,3 | −15,8 | +0,8 | +3,9 | +1,2 |
+| MSS (swing marqué) | −0,7 | −9,1 | +0,2 | +8,0 | +5,6 |
+| MSS + déplacement | −1,0 | −10,8 | +0,5 | +7,6 | +2,1 |
+| IFVG | +2,3 | −5,9 | +5,2 | −5,9 | +5,1 |
+| MSS ou IFVG | −8,0 | −15,0 | +5,5 | −2,1 | +8,0 |
+| Retour niveau cassé | −12,1 | −10,6 | +0,2 | +15,9 | +1,8 |
+| Retour FVG | +2,6 | −6,4 | −5,8 | −2,4 | −4,6 |
+
+\* Dukascopy, jamais vu (2021 : avril – novembre). \** janvier – novembre. À 1R, la part des trades qui touchent +1R reste entre 30 et 50 % selon l'année, comme avec la clôture de retour. Moyenne de toutes les variantes par type, à 3R : MSS −3,0 / −19,5 / −4,5 / +1,0 / −2,2 ; IFVG −2,0 / −7,8 / −7,8 / −2,7 / −1,8 ; retour niveau cassé −3,9 / −18,3 / −9,0 / −3,4 / −0,6. Une seule variante sur 234 est positive les 5 années (M1, −60 min, H4 + Daily, retour FVG : +5,6 / +1,0 / +4,9 / +7,6 / +5,9 R), ce que le hasard peut donner.
+
+Exemples vérifiés sur la page (MSS, IFVG, retour sur le niveau cassé ; gagnant et perdant) : le niveau cassé, le FVG, la bougie de confirmation, l'entrée et le stop tombent là où la règle les place.
+
+**Conclusion.** La confirmation par MSS, IFVG ou breaker ne rend pas le PO3 du DAX stable : les résultats changent de signe d'une année à l'autre, 2023 est négative pour presque toutes les variantes, et aucune ne dépasse une dizaine de R par an de façon régulière.
+
+## 4 octoquadragies. PO3 DAX : recherche semestre par semestre (été / hiver) — 01/12/2026
+
+Demande de l'utilisateur (en autonomie) : trouver la règle gagnante sur les 6 derniers mois, l'appliquer au semestre précédent, analyser gagnants et perdants pour corriger un détail, passer au semestre suivant, en distinguant hiver et été, puis tester la règle figée sur une année jamais vue ; montrer des trades gagnants et perdants pour vérifier que les entrées respectent la règle. Labo local (scratchpad `scalp/po3lab.py`, contrôlé : mêmes trades et même résultat que desk-po3eu v5), `walk.py`, `details.py`, `step*.py`, `final_tab.py`, `examples.py`, `walk_page.py`. Page : https://claude.ai/artifact/LPuHEAzrUKSFPUh6uADjbN. Données ajoutées en local : bougies 4:00 – 7:00 de desk_hist (lecture seule).
+
+| Étape | Décision | Testé sur (jamais vu) | Trades | 2R | 3R |
+|---|---|---|---|---|---|
+| 1 | 112 règles sur juin – nov. 2026 ; meilleure à 3R : R1 = M5, séance −30 min, H4, balaie | juin – nov. 2026 (trouvée ici) | 41 | +24,0 | +30,5 |
+| 2 | R1 telle quelle | déc. 2025 – mai 2026 | 39 | +3,2 | +8,4 |
+| 3 | + Daily d'accord (aide sur les 2 semestres) → R2 | juin – nov. 2025 | 25 | +1,4 | −3,6 |
+| 4 | + prix d'entrée dans le tiers bon côté du range de la veille (positif sur les 3) → R3 | déc. 2024 – mai 2025 | 17 | +3,7 | +3,9 |
+| 5 | aucun groupe négatif partout : R3 figée | juin – nov. 2024* | 8 | +2,6 | +3,6 |
+| 6 | R3 figée | janv. – mai 2024* | 11 | +7,0 | +7,4 |
+| 7 | R3 figée | **2023 (Dukascopy)** | 26 | −3,4 | **−9,4** |
+| 8 | R3 figée | 2021 partiel (Dukascopy) | 11 | −3,2 | −3,2 |
+
+\* le détail du prix d'entrée avait été repéré sur 2024 – 2026 dans une étude précédente.
+
+Les trois versions à 3R (2021 / 2023 / 2024 S1 / 2024 S2 / 2025 S1 / 2025 S2 / 2026 S1 / 2026 S2) :
+- R1 : −7,4 / +8,0 / −1,9 / −1,0 / −4,4 / −3,6 / +8,4 / +30,5
+- R2 : −2,1 / −0,9 / +3,1 / +3,6 / +1,0 / −3,6 / +18,4 / +24,2
+- R3 : −3,2 / −9,4 / +7,4 / +3,6 / +3,9 / +4,4 / +13,8 / +17,8
+
+Par année civile (R nets, frais compris ; trades ; part qui touche 1R) :
+
+| Règle | 2021 (avr. – nov.)* | 2023* | 2024 | 2025 | 2026 (janv. – nov.) |
+|---|---|---|---|---|---|
+| R3 à 2R | −3,2 | −3,4 | +9,7 | +13,5 | +22,0 |
+| R3 à 3R | −3,2 (11 ; 18 %) | −9,4 (26 ; 31 %) | +11,0 (19 ; 53 %) | +9,7 (32 ; 47 %) | +30,1 (28 ; 79 %) |
+| R2 à 3R | −2,1 (20) | −0,9 (45) | +5,6 (35) | +3,3 (52) | +37,9 (47) |
+| R1 à 3R | −7,4 (39) | +8,0 (79) | −5,1 (63) | −2,1 (72) | +35,1 (74) |
+
+\* Dukascopy, jamais vu. R3 à 3R été / hiver : 2024 +5,5 / +5,5 ; 2025 +10,8 / −1,1 ; 2026 +11,9 / +18,2 ; 2023 −2,9 / −6,5. Pire baisse R3 à 3R : 2023 −11,2 R, 2024 −2,1, 2025 −5,0, 2026 −2,1. Le détail mois par mois est sur la page.
+
+Exemples vérifiés (hiver gagnant 25/11/2026, hiver perdant 30/10/2026, été gagnant 09/09/2026, été perdant 03/07/2026, perdant 2023 27/12/2023) : référence, pré-marché, manipulation, bougie de déclenchement, entrée et stop conformes à la règle ; les perdants sont des setups conformes qui échouent.
+
+**Conclusion.** La méthode semestre par semestre trouve une règle positive sur chaque semestre de 2024 – 2026 (R3), mais elle perd sur 2023 et 2021 : les détails ajoutés collent à 2024 – 2026. La version simple (R1) gagne en 2023 et 2026 mais perd en 2024 – 2025. Aucune version ne tient sur toutes les périodes. Par année, la meilleure version fait environ +10 R en 2024 et en 2025 : seule 2026 dépasse nettement.
+
+## 4 septquadragies. PO3 DAX : −20 et −60 min avec le filtre d'ouverture, et correction d'un biais de futur — 01/12/2026
+
+Demande de l'utilisateur : se concentrer sur −20 et −60 min avec l'ouverture du bon côté, objectif 3R ou 2R (les plus réguliers du tableau des horaires). Scratchpad `scalp/focus.py`, `focus2.py`, `nolook.py`, `focus_page.py` ; section 7 de la page https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU.
+
+**Correction d'un biais de futur.** Le filtre « ouverture de 9:00 du bon côté » (sections 4 quinquadragies et 4 sexquadragies) regardait le prix de 9:00. Avec une séance avancée, une partie des trades entre avant 9:00 (M1 −30 : 40 sur 211 ; M5 −60 : 115 sur 241) : pour eux, le filtre utilisait un prix inconnu au moment d'entrer. Recalcul avec le prix d'entrée (connu) : M1 −30, 2024 – 2026 à 3R, +49,8 R au lieu de +56,9 R (le résultat en échantillon reste fort, l'échec de 2023 aussi) ; M5 −60 « bon côté », 2021 – 2026 à 3R, +19,5 R au lieu de +31,7 R.
+
+**−20 et −60 min, filtre sans futur (prix d'entrée du bon côté), 2021 et 2023 jamais vues :**
+
+| Réglage, 3R | 2021 | 2023 | 2024 | 2025 | 2026 | Total |
+|---|---|---|---|---|---|---|
+| M5 −20, bon côté (108 trades) | −6,1 | −11,4 | +12,9 | +4,9 | +17,1 | +17,4 |
+| M5 −20, mauvais côté (85) | +3,1 | +0,4 | −10,0 | −3,1 | −3,9 | −13,5 |
+| M1 −20, bon côté (114) | −9,5 | −15,2 | +7,8 | +18,4 | +18,5 | +20,0 |
+| M5 −60, tous (241) | −3,0 | +7,4 | −0,8 | +10,2 | +17,5 | +31,4 |
+| M5 −60, bon côté (149) | −1,0 | +5,3 | +4,1 | +6,3 | +4,8 | +19,5 |
+| M5 −60, mauvais côté (92) | −1,9 | +2,1 | −4,8 | +4,0 | +12,6 | +11,9 |
+
+À 2R : M5 −20 bon côté +23,8 R (2021 −4,1, 2023 −2,6) ; M5 −60 tous +28,8 R (−3,4 / +12,1 / +4,1 / −0,2 / +16,2).
+
+- −20 min : le filtre sépare bien les trades en 2024 – 2026, mais il s'inverse sur 2021 et 2023. Pas une règle stable.
+- −60 min en M5 : sans futur, le filtre ne change plus rien (+0,13 R par trade de chaque côté). Le PO3 M5 avancé d'une heure est un peu positif en lui-même (+0,13 R par trade à 3R sur 5 ans, 2023 compris), mais 2024 est à zéro et 2021 légèrement négatif. Voisinage (−50 à −75 min, M5, filtre au prix d'entrée) : 2023 positif à chaque horaire (+3,6 à +7,3 R).
+- En M1, les horaires −50 à −75 min perdent presque tous en 2023.
+
+## 4 sexquadragies. PO3 DAX : le feu rouge — 01/12/2026
+
+Demande de l'utilisateur : tester le feu rouge (règle de l'US100 et du SP500 : pause quand la somme des 10 derniers setups, pris ou non, à 3R, est négative) sur le PO3 du DAX « minuit NY, H4 + Daily, balaie le pré-marché ». Série continue 2023 (Dukascopy) + 01/2024 – 11/2026 (FTMO) ; 2021 (Dukascopy partiel) à part. Scratchpad `scalp/feu.py`, `feu_page.py` ; section 6 de la page https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU.
+
+| Réglage | Tous, 3R (2023 / 2024 / 2025 / 2026) | Feu rouge, 3R | Tous, 1R | Feu rouge, 1R | Setups en pause : leur 3R |
+|---|---|---|---|---|---|
+| M1, heures actuelles | +18,3 (+4,5 / −3,1 / 0,0 / +16,8) | +8,4 (94 trades sur 179) | −6,0 | +5,2 | +9,9 |
+| M1, −30 min | +20,8 (−13,2 / +3,5 / −2,1 / +32,6) | +12,4 (101 sur 186) | −6,6 | −2,8 | +8,4 |
+| M1, −60 min | +28,1 (−1,4 / +6,2 / +9,1 / +14,2) | +1,0 (153 sur 236) | +13,7 | +4,1 | +27,1 |
+| M5, heures actuelles | +23,1 (−1,4 / +0,5 / +1,3 / +22,6) | +14,5 (93 sur 165) | +3,9 | +10,2 | +8,6 |
+| M5, −30 min | +46,8 (+0,2 / +5,6 / +3,1 / +37,9) | +46,5 (127 sur 177) | +8,4 | +7,3 | +0,4 |
+| M5, −60 min | +34,4 (+7,4 / −0,8 / +10,2 / +17,5) | −4,8 (142 sur 214) | +30,8 | +12,9 | +39,1 |
+
+- Les setups mis en pause sont gagnants à 3R dans les 6 réglages : le feu rouge coupe autant de bons que de mauvais trades. Il a bien mis en pause la mauvaise période mai – octobre 2023 (M1 −30), mais aussi des mois gagnants (février 2024, mars 2025, décembre 2025).
+- Fenêtre de 6 / 10 / 20 setups et seuil −2 / 0 / +2 : aucun réglage ne rend chaque année positive (M1 −30 : de +6,6 à +22,2 R, toujours 2023 ou 2025 négatif).
+- 2021 (partiel) reste négatif avec ou sans feu.
+- À noter sans conclure : M5 −60 min sans feu est positif chaque année à 1R, 2023 compris (+11,9 / +1,8 / +5,9 / +11,3 R, 214 trades, pire creux −5,8 R), mais c'est 1 configuration sur 10 testées hors échantillon en 2023, et 2021 est à −2,6 R.
+
+**Conclusion.** Les mauvaises périodes du PO3 du DAX ne durent pas assez longtemps pour qu'un feu rouge sur 10 setups les repère : il réduit le creux dans certains réglages mais pas le problème de fond.
+
+## 4 quinquadragies. PO3 DAX : pourquoi 2026, et vérification hors échantillon — 01/12/2026
+
+Demande de l'utilisateur : chercher pourquoi la même règle PO3 touche 1R 62 % du temps en 2026 et 41 % en 2024 – 2025. Page de tableaux : https://claude.ai/artifact/DWbfLkyiGyhtnPzEHQDUHU. Scratchpad `scalp/why2026.py`, `why_filter.py`, `why_thr.py`, `why_detail.py`, `why_page.py`, `eu/oos.js`.
+
+**Contexte de chaque trade** (réglage −30 min, 138 trades) : gap de 9:00, position de l'ouverture dans le range de la veille (8:00 – 17:30), sens de la veille, éloignement de la moyenne 20 jours, taille du stop, profondeur du balayage, sens, heure d'entrée, jour. Le critère qui sépare le mieux : **l'ouverture de 9:00 déjà du bon côté du range de la veille** (≥ 67 % dans le sens du trade, ou au-delà) :
+- −30 min, M1 : 72 trades (2,1 par mois), 1R +20,0 R (68 % gagnants, test du hasard 2,6), 3R +56,9 R (+0,79 R par trade, test du hasard 3,8, pire creux −6,3 R, 21 mois positifs sur 29), positif chaque année, chaque saison et chaque semestre à 3R. M5 : 3R +54,7 R, test du hasard 3,8.
+- Les trades écartés perdent à tous les horaires et chaque année (3R négatif ou nul pour les 11 décalages testés).
+- Le filtre améliore 9 horaires sur 11 (positif chaque année à 3R) ; seuils de 50 à 75 % : +44 à +60 R à 3R (−30 min). Le gap seul compte moins : un gap sans ouverture du bon côté ne donne rien.
+
+**Vérification hors échantillon** (prix Dukascopy déjà sur le disque, même moteur, `eu/oos.js`) :
+- Contrôle : sur juin – novembre 2026, Dukascopy redonne FTMO (−30 min : 3R +19,9 R contre +22,1 ; filtrés +18,9 contre +21,0) ; sur janvier – mai 2024, filtrés +6,0 contre +4,3 R.
+- **2023 (année complète, jamais vue)** : −30 min M1, tous 46 trades 3R −13,2 R ; « bon côté » 28 trades 3R −12,3 R, 39 % touchent 1R ; écartés 18 trades −0,9 R, 61 % touchent 1R. Même chose à −20, −25 et −60 min. M5 −60 : tous +7,4 R, bon côté +2,4 R, écartés +5,0 R.
+- 2021 (partielle, avril – novembre avec trous) : tous les réglages perdent (−4 à −15 R à 3R).
+
+**Ce qui distingue 2026** : même quand la séance finit contre le trade, 56 % des trades de 2026 touchent 1R (27 % en 2024, 35 % en 2025). L'extrême du matin tient aussi souvent qu'avant (42 % contre 40 – 49 %), la volatilité moyenne est la même qu'en 2025 (1,27 % contre 1,24 %), et l'avantage existe dans les deux sens et presque tous les jours.
+
+**Conclusion.** Le PO3 du DAX a un comportement de régime : très bon en 2026, proche de zéro en 2023 – 2025, mauvais en 2021. Le filtre « ouverture du bon côté » rend 2024 – 2026 régulier mais ne tient pas en 2023 : ce n'est pas encore une règle qui garde son edge d'une période à l'autre.
+
+## 4 quaterquadragies. PO3 DAX : la piste des 30 minutes, en détail — 01/12/2026
+
+Demande de l'utilisateur : explorer le +34 R obtenu en avançant la séance de 30 minutes, sans conclure trop vite, chercher l'edge et le pourquoi, avec des tableaux détaillés par période. Moteur `desk-po3eu` v5 (`cfgs=ref:pré:fenêtre:sortie`, chaque étape décalée séparément ; heure d'entrée et de la manipulation renvoyées). Page de tableaux : https://claude.ai/artifact/UkknxnLPqPuE7suAnv3T2W. Scratchpad `scalp/po3_v5.py`, `po3_why.py`, `po3_vol.py`, `po3_page.py`.
+
+Règle : PO3 « minuit New York, H4 + Daily d'accord, balaie le pré-marché », déclenchement M1 (et M5), R nets frais compris.
+
+**Toute la séance décalée** (M1 ; 1R puis 3R, 2024 / 2025 / 2026) :
+
+| Décalage | Trades | 1R | 3R |
+|---|---|---|---|
+| 0 | 133 | −9,6 (−12,0 / −6,9 / +9,2) | +13,8 (−3,1 / 0,0 / +16,8) |
+| −15 | 137 | −7,7 (−8,9 / −0,8 / +2,0) | +11,1 (−5,8 / +9,8 / +7,1) |
+| −20 | 132 | −1,1 (−12,3 / +5,3 / +5,8) | +41,1 (−2,3 / +24,7 / +18,7) |
+| −25 | 137 | −0,1 (−10,9 / +4,9 / +5,8) | +39,0 (−3,6 / +19,9 / +22,7) |
+| −30 | 140 | −0,9 (−1,8 / −8,8 / +9,6) | +34,0 (+3,5 / −2,1 / +32,6) |
+| −35 | 135 | −6,1 (−4,5 / −4,4 / +2,8) | +12,8 (−1,6 / −4,0 / +18,3) |
+| −40 | 133 | +7,1 (−5,1 / +6,9 / +5,3) | +20,2 (−6,0 / +14,9 / +11,2) |
+| −45 | 142 | −4,8 (−0,6 / −1,4 / −2,7) | −8,3 (+0,1 / −3,0 / −5,4) |
+| −60 | 168 | +18,7 (+6,4 / +5,9 / +6,4) | +29,5 (+6,2 / +9,1 / +14,2) |
+
+M5 : −25 min 3R +37,5 (+4,3 / +9,7 / +23,5), −30 min +46,7 (+5,6 / +3,1 / +37,9), 0 +24,5 (+0,5 / +1,3 / +22,6).
+
+**Quelle étape compte** (M1, 3R) : heures actuelles +13,8 ; tout −30 +34,0 ; pré-marché seul à 7:30 – 8:30 +32,0 ; référence seule à 5:30 +24,3 ; fenêtre seule à 8:30 – 10:30 +11,1 ; sortie seule à 14:00 +9,2. C'est la définition du pré-marché et de la référence qui change le résultat, pas la fenêtre ni la sortie.
+
+**Mêmes jours ou autres jours** : 106 jours tradés par les deux réglages, toujours dans le même sens : +8,1 R aux heures actuelles, +22,0 R avec −30 min (3R). 27 jours seulement aux heures actuelles (+5,7 R), 34 seulement avec −30 (+12,0 R). Le décalage change surtout le stop et le prix d'entrée des mêmes trades.
+
+**Heures d'entrée (−30, 3R)** : 8:30 – 9:00 +18,5 R sur 30 trades (dont 2026 +14,0), 9:00 – 9:15 +0,3, 9:15 – 9:30 +2,0, 9:30 – 10:00 +11,4, 10:00 – 10:30 +1,5.
+
+**2026 contre 2024 – 2025 (−30)** : 50 trades contre 90 ; stop médian 49 pts contre 28 ; touchent 1R 62 % contre 41 % ; touchent 3R 32 % contre 19 % ; R moyen à 3R +0,65 contre +0,02. À volatilité égale (tiers de l'amplitude moyenne des 10 séances en % du prix), 2026 reste meilleur que 2025 (séances agitées : −1,7 contre +11,7 R ; moyennes : −4,3 contre +13,9 R). La volatilité moyenne : 0,97 % en 2024, 1,24 % en 2025, 1,27 % en 2026.
+
+**Lecture.** Le +34 R à −30 min vient presque entièrement de 2026 (+32,6 R). Le résultat change beaucoup d'un réglage de 5 minutes à l'autre (de −8 à +41 R à 3R), ce qui ressemble plus à du bruit autour de 2026 qu'à un edge d'horaire. Le seul réglage positif chaque année à 1R et à 3R reste −60 min, mais ses voisins (−45, −90) sont à zéro. Ce qui reste à comprendre : pourquoi la même règle touche 1R 62 % du temps en 2026 et 41 % avant, alors que la volatilité est la même qu'en 2025.
+
+## 4 trequadragies. PO3 DAX / FTSE : ce qui marchait sur 6 mois, et les heures — 01/12/2026
+
+Question de l'utilisateur : qu'est-ce qui marchait avec le PO3 sur les 6 derniers mois, et la baisse de performance sur 3 ans vient-elle des heures ? Moteur `desk-po3eu` v4 (paramètres `shifts` : toute la séance décalée de N minutes, référence, pré-marché, fenêtre de déclenchement et sortie ; `only` : variantes). Scratchpad `scalp/hours_check.py`, `po3_shift.py`.
+
+**Ce qui marchait (regles.md 3 ter, 6 mois Dukascopy, 02/06 – 27/11/2026)** : DAX « minuit New York, H4 et Daily d'accord, balaie le pré-marché, 2R, sortie 14:30 » +22,3 R sur 27 trades ; FTSE « 8:00 Paris, sans filtre, balaie le pré-marché, 2R » +30,1 R sur 80 trades. Aux prix FTMO, heures normales : DAX +12,9 R sur les 6 derniers mois (26 trades) mais −11,9 R avant (107 trades) ; FTSE +20,8 R sur 6 mois (80) mais −61,6 R avant.
+
+**1. Les heures des données sont justes.** Mois par mois de janvier 2024 à novembre 2026, la plus grande bougie M1 moyenne entre 8:30 et 9:30 Paris tombe à 9:00 (ouverture de Francfort / Londres), sur le DAX et le FTSE, été comme hiver. Côté américain, les pics tombent sur des heures de New York (chiffres de 8:30, ouverture de 9:30, chiffres de 10:00), y compris pendant les semaines de décalage. La correction d'heure d'été de desk_hist est bonne sur toute la période.
+
+**2. La séance décalée** (même règle, toutes les heures avancées ou retardées). DAX, candidat « minuit NY, H4 + Daily, balaie, M1 » :
+
+| Décalage | Trades | 1R (2024 / 2025 / 2026) | 2R | 3R |
+|---|---|---|---|---|
+| −120 min | 170 | −6,0 R | −8,1 R | +0,1 R |
+| −90 min | 180 | −9,0 R | −0,8 R | +2,7 R |
+| **−60 min** | 168 | **+18,7 R (+6,4 / +5,9 / +6,4)** | +29,2 R (+9,7 / −2,1 / +21,6) | **+29,5 R (+6,2 / +9,1 / +14,2)** |
+| −30 min | 140 | −0,9 R | +17,9 R | +34,0 R |
+| 0 (heures actuelles) | 133 | −9,6 R (−12,0 / −6,9 / +9,2) | +1,0 R | +13,8 R (−3,1 / 0,0 / +16,8) |
+| +60 min | 58 | −1,3 R | −10,2 R | −4,1 R |
+
+- Avancée d'une heure : référence à 23:00 New York (5:00 Paris), pré-marché 7:00 – 8:00, déclenchement 8:00 – 10:00 (l'ouverture de Francfort), sortie 13:30. À 1R : 58 % de trades gagnants, +0,11 R par trade frais compris, positif chaque année **et chaque saison** (hiver / été : 2024 +1,8 / +4,5 ; 2025 +1,7 / +4,3 ; 2026 +2,6 / +3,9), pire creux −5,0 R, 22 mois positifs sur 35. Avant juin 2026 : +12,8 R à 1R (contre −19,8 R aux heures actuelles). Test du hasard 1,5 (1R) et 1,6 (2R).
+- Même chose avec le déclenchement en M5 (−60 min) : 1R +18,9 R (+1,8 / +5,9 / +11,3), 3R +26,9 R ; à −30 min, 3R +46,7 R (test du hasard 2,5) mais 2026 en fait l'essentiel (+37,9 R).
+- Prudence : 2 variantes × 5 décalages × 3 objectifs = 30 combinaisons regardées ; à −90 et −120 min le résultat retombe à zéro, et −30 min n'est positif qu'à 2R et 3R. C'est cohérent (le DAX s'active à 8:00, ouverture de Francfort) mais pas encore une preuve.
+
+FTSE, candidat « 8:00, sans filtre, balaie » : aucun décalage ne le sauve (−60 : 1R −4,3 R, 2R −18,3 R ; 0 : −24,1 / −40,7 R ; +60 : −20,9 / −29,5 R). Sa baisse ne vient pas des heures.
+
+**Conclusion.** Les données sont à la bonne heure. Pour le DAX, la règle PO3 d'origine fonctionne mieux une heure plus tôt (déclenchement à l'ouverture de Francfort, 8:00 – 10:00 Paris) : positive chaque année et chaque saison à 1R, alors qu'aux heures actuelles seuls les 6 derniers mois étaient positifs. Pour le FTSE, ce n'est pas une question d'heure.
+
+## 4 duoquadragies. DAX : liquidité importante avec entrée M5, et la règle US100 à l'ouverture américaine en profondeur — 01/12/2026
+
+Demande de l'utilisateur : tester la prise de liquidité importante avec entrée M5, puis étudier en profondeur l'edge vu sur les 6 derniers mois. Même méthode qu'en 4 unquadragies (1R d'abord, puis 1,5 / 2 / 3R, après +1R, année, saison, mois, configuration Daily / H4 / H1, comparaison au hasard). Scratchpad `scalp/dax_liq.py`, `liq_an.py`, `liq_fam.py`, `us9_deep.py`, `dax_cont.py`, `cont_an.py`.
+
+**1. Liquidité importante, entrée M5.** Niveaux : veille (24 h), Asie (1:00 – 8:00), pré-ouverture (8:00 – 9:00), matin européen (9:00 – 12:00, utilisé l'après-midi), sommets / creux H1 (48 h) et H4 (5 jours) intacts. Prise entre 8:00 et 17:00, MSS M5 dans l'heure, entrée au marché (EMKT) ou au 50 % (E50), stop derrière l'extrême + 1,5 pt, échéance 18:00. 806 setups au marché (stop médian 64 pts), 538 au 50 % (41 pts).
+
+| À 1R, entrée au marché | Trades | Gagnants | Avant frais | Frais compris (total) |
+|---|---|---|---|---|
+| Tous | 806 | 43 % | +0,004 R | −0,047 R (−38,1 R) |
+| Asie | 259 | 50 % | +0,057 R | +0,006 R (+1,6 R) |
+| Pré-ouverture | 257 | 51 % | +0,070 R | +0,020 R (+5,2 R) |
+| Sommets / creux H1 | 70 | 40 % | +0,108 R | +4,0 R |
+| Matin européen pris l'après-midi | 151 | 29 % | −0,101 R | −23,0 R (test du hasard −2,2) |
+| Veille | 45 | 27 % | −0,278 R | −14,8 R |
+| Sommets / creux H4 | 24 | 25 % | −0,413 R | −11,1 R |
+
+- Après +1R : 52 % vont à +2R, 42 % reviennent à l'entrée, 18 % finissent au stop.
+- Les grands niveaux (veille, H4, matin européen pris l'après-midi) : le retournement échoue, le prix continue.
+- Famille « Asie ou pré-ouverture prise entre 8:00 et 10:00 » (472 trades) : à 2R +23,9 R (2024 +17,5, 2025 +15,3, 2026 −8,8 ; hiver −1,3, été +25,3 ; test du hasard 0,8). Pas chaque année.
+- Recherche systématique (positif chaque année et chaque saison, n ≥ 60) : EMKT 1R 10 conditions sur 158 contre 4,6 au hasard (de 0 à 10), 2R 11 contre 7,1, 3R 8 contre 5,2 ; E50 1R 2 contre 2,2. Les conditions qui passent tournent autour de l'ouverture européenne (8:00 – 10:00, Asie / pré-ouverture, tendance H4), mais restent dans la plage du hasard.
+
+**Contre-test : continuer la cassure du matin l'après-midi** (puisque le retournement y échoue). 1re clôture M5 au-delà du range 9:00 – 12:00 entre 12:00 et 17:00, entrée au marché (637) ou sur le retour au niveau cassé (533), stop sous le dernier creux M5. À 1R : 39 % et 41 % de gagnants, avant frais −0,010 et −0,018 R par trade, frais compris −38,9 et −37,4 R. Le retournement échoue, mais la continuation ne gagne pas non plus : pas d'edge dans un sens ni dans l'autre.
+
+**2. Règle US100 sur le DAX à l'ouverture américaine, en profondeur** (lignes `eu_dax_us9` de desk_bt, 373 trades distincts, stop médian 26 pts).
+
+| | 1R | 1,5R | 2R | 3R |
+|---|---|---|---|---|
+| Gagnants | 51 % | 40 % | 31 % | 21 % |
+| Par trade avant frais / frais compris | +0,059 / −0,009 R | +0,076 / +0,008 | +0,076 / +0,008 | +0,109 / +0,041 |
+| Total (2024 / 2025 / 2026) | −7,3 / −4,6 / +8,4 | +4,9 / −10,8 / +8,8 | +10,5 / −13,3 / +5,8 | +14,1 / −13,3 / +14,5 |
+
+- Les 6 derniers mois (juin – novembre 2026, 72 trades) font +15,1 R à 3R ; avant juin 2026 (301 trades), +0,1 R. L'« edge » des 6 derniers mois n'existe que sur ces 6 mois.
+- Hiver +20,9 R, été −5,7 R (3R). Mois positifs : 19 sur 35.
+- Après +1R (192 trades) : 61 % vont à +2R, 41 % à +3R, 51 % reviennent à l'entrée avant +2R, 28 % finissent au stop avant +2R.
+- Meilleure configuration : Daily neutre, H4 et H1 dans le sens du trade, 43 trades, 3R +17,5 R (2024 +4,6, 2025 +9,0, 2026 +4,0), test du hasard 1,5 ; trop peu de trades et choisie parmi une quarantaine de cases.
+
+**Conclusion.** Sur le DAX en M5, aucune des entrées testées (prise de liquidité courante ou importante, retournement ou continuation, PO3, règle US100) n'a d'avantage à 1R avant frais : toutes sont entre −0,02 et +0,07 R par trade. Les écarts entre configurations, années et saisons sont de la taille du hasard.
+
+## 4 unquadragies. DAX : étude d'edge des prises de liquidité + MSS en M5, objectif 1R d'abord — 01/12/2026
+
+Demande de l'utilisateur : se concentrer sur le DAX, éviter le M1 (entrée en M5), mesurer d'abord à 1R pour voir si l'entrée a un avantage, puis 1,5R, 2R, 3R et le retournement après 1R, et découper par année, mois, saison et configuration Daily / H4 / H1.
+
+**« Avant frais » du test précédent.** Les +55 R avant frais (DAX, continuation sans FVG, 3R, structure M1) font 740 petits trades à +0,074 R chacun. Le spread de 1,5 pt sur un stop moyen de 28 pts, avec la règle d'au moins 0,05 R par trade, coûte 0,071 R par trade : il ne reste presque rien (+2,6 R).
+
+**Méthode** (scratchpad `scalp/dax_edge.py`, `edge_an.py`, `edge_scan.py`). Chaque prise de liquidité M5 entre 8:00 et 17:00 Paris suivie d'un MSS M5 dans les 60 min est un événement, sans filtre :
+- liquidité : plus haut / plus bas de la veille, du jour (posé depuis 15 min), du pré-marché 8:00 – 9:00, dernier pivot M15 (4 h) ou M5 (2 h) intact ; on garde la plus importante ;
+- deux entrées : au marché à la clôture de la bougie M5 du MSS (EMKT), ou limite au 50 % de la jambe valable 60 min (E50) ; stop derrière l'extrême + 1,5 pt ; échéance 18:00 ; exécution en M1 ;
+- contexte : tendance Daily (moyennes des clôtures de 17:30, comme les moteurs), H4 et H1 (même calcul que les moteurs, bougies 24 h), heure, saison (heure d'été de Paris), liquidité, FVG, reclôture, prime / décote, taille du stop, jour.
+
+3 169 événements au marché et 2 166 au 50 % du 01/01/2024 au 27/11/2026 (environ 4 par jour). Stop médian 55 pts (EMKT) et 36 pts (E50).
+
+| Objectif | EMKT : gagnants · par trade avant frais · avec spread seul · frais compris | E50 : gagnants · avant frais · frais compris |
+|---|---|---|
+| 1R | 42 % · +0,004 R · −0,026 R · −0,047 R (total −148,6 R) | 43 % · −0,042 R · −0,099 R |
+| 1,5R | 30 % · +0,017 R · — · −0,034 R | 33 % · −0,022 R · −0,079 R |
+| 2R | 21 % · +0,028 R · −0,003 R · −0,024 R | 26 % · +0,003 R · −0,054 R |
+| 3R | 11 % · +0,037 R · +0,007 R · −0,014 R | 16 % · +0,002 R · −0,055 R |
+
+- À 1R, l'entrée gagne 42 % du temps : c'est le niveau d'une entrée au hasard (une partie des trades n'est ni au stop ni à l'objectif à 18:00). Avant frais, l'avantage est nul.
+- Chemin avant le stop (EMKT) : +0,5R atteint 61 % du temps, +1R 42 %, +1,5R 30 %, +2R 21 %, +3R 12 %.
+- Après +1R (1 338 trades) : 51 % vont à +2R, 40 % reviennent à l'entrée avant +2R, 18 % finissent au stop avant +2R. C'est un pile ou face : le mouvement ne se prolonge pas plus souvent qu'il ne revient.
+- Par saison (EMKT, 1R) : 2024 hiver −6,6 / été −36,3 R ; 2025 hiver −12,1 / été −13,8 ; 2026 hiver +2,9 / été −82,6. Mois positifs : 13 sur 35 (E50 : 6 sur 35).
+- Configurations Daily / H4 / H1 (EMKT, 1R, n ≥ 80) : la meilleure, « tout dans le sens du trade », fait +13,3 R sur 543 trades (2024 +20,7, 2025 +7,5, 2026 −15,0 ; test du hasard 0,6). Les trades contre le Daily et contre le H1 sont les pires (−92 et −103 R, test du hasard −3).
+- Achats et ventes, type de liquidité, FVG, reclôture, jour de la semaine : aucun ne donne un avantage. Le pré-marché 8:00 – 9:00 gagne 51 % à 1R, mais il est négatif en 2024 et 2025.
+
+**Recherche systématique** (critère fixé d'avance : frais compris, positif en 2024, 2025 et 2026, l'hiver et l'été, au moins 150 trades). 332 conditions simples ou par paires testées pour EMKT : 2 passent (14:30 – 15:30 avec stop moyen, +11,6 R sur 153 ; 15:30 – 17:00 avec stop moyen, +7,5 R sur 180). Quand on mélange les résultats au hasard, 3,6 conditions passent en moyenne (de 1 à 7). Pour E50 : 0 sur 253 (0,3 au hasard). **Aucun edge au-delà du hasard.**
+
+**Conclusion.** Sur le DAX en M5, la prise de liquidité suivie d'un MSS, telle que codée ici, n'apporte pas d'information sur la suite du prix : à 1R l'entrée vaut un tirage à pile ou face, quelle que soit la tendance Daily / H4 / H1, l'heure ou la saison. Une gestion ne peut pas créer d'avantage à partir de là (après +1R, le prix va à +2R une fois sur deux).
+
+**Mêmes setups S1 / S2 qu'en 4 quadragies, M5 à la place du M1** (précision de l'utilisateur ; scratchpad `scalp/smc_m5.py`). Règles identiques : liquidité, MSS, FVG et entrée au 50 % lus en M5, MSS dans l'heure, ordre valable 1 h, mêmes fenêtres (sortie 12:00 / 18:00) ; le M1 sert seulement à savoir si le stop ou l'objectif est touché en premier dans une bougie M5. Stop médian 39 – 41 pts.
+
+| DAX, M5 | Trades | 1R : avant frais · frais compris · total (2024 / 2025 / 2026) | Meilleur objectif |
+|---|---|---|---|
+| S1 continuation, sans FVG | 388 | +0,017 · −0,038 R · −14,8 R (−17,9 / +16,7 / −13,6) | 3R : +2,5 R (−8,6 / +18,8 / −7,7) |
+| S1 continuation, avec FVG | 244 | −0,012 · −0,066 R · −16,1 R | 1,5R : −3,3 R |
+| S2 retour à l'équilibre, sans FVG | 276 | +0,012 · −0,042 R · −11,7 R | 3R : +0,4 R ; équilibre : −2,8 R |
+| S2 retour à l'équilibre, avec FVG | 182 | −0,025 · −0,078 R · −14,2 R | équilibre : −7,5 R |
+
+Une seule année positive sur trois pour S1 (2025), aucune variante positive chaque année ni chaque saison, 14 à 18 mois positifs sur 35. Après +1R : 31 à 41 % vont à +2R, 28 à 42 % reviennent à l'entrée, 5 à 12 % finissent au stop (beaucoup de trades sont coupés à 12:00 ou 18:00). Aucune configuration Daily / H4 / H1 (n ≥ 25) ne tient chaque année. **En M5 comme en M1, pas d'edge.**
+
+## 4 quadragies. DAX et FTSE : scalps SMC (prise de liquidité, MSS, retour à l'équilibre) — 01/12/2026
+
+Demande de l'utilisateur : tester de vrais concepts SMC en scalping, pas des cassures : une prise de liquidité suivie d'un retournement pour continuer la tendance, ou un retournement pour revenir à l'équilibre, même en contre-tendance. Prix M1 FTMO en base (lus en lecture seule, analysés hors de la base), heures corrigées, 01/01/2024 – 30/11/2026. Coût = spread / risque (DAX 1,5 pt, FTSE 1 pt, minimum 0,05 R). Règles fixées avant de regarder les résultats (scratchpad `scalp/smc.py`, `smc5.py`) :
+
+- Fenêtres : prise de liquidité entre 9:00 et 11:30 (sortie au plus tard 12:00) ou entre 14:30 et 17:00 (sortie au plus tard 18:00). Un trade ouvert à la fois, plusieurs par jour possibles. Risque minimum 8 × spread.
+- **S1 continuation** : dans le sens de la tendance H1 (même calcul que les moteurs), prise du dernier creux M5 intact formé depuis moins de 2 h (sommet pour une vente), puis dans les 30 min MSS M1 (clôture au-delà du dernier pivot M1 formé avant l'extrême), avec ou sans FVG ; entrée limite au 50 % de la jambe (valable 30 min), stop derrière l'extrême ± spread ; objectifs 1,5R, 2R, 3R.
+- **S2 retour à l'équilibre** (contre-tendance permise) : dépassement du plus haut / plus bas du jour (posé depuis au moins 15 min) ou de la veille, reclôture de l'autre côté dans les 3 bougies, MSS M1 (± FVG), entrée au 50 % ; objectif = milieu du range du jour, seulement s'il est à au moins 1R.
+
+Résultats sur 3 ans (structure M1) :
+
+| | Trades | R net (2024 / 2025 / 2026) | Avant frais | Test du hasard |
+|---|---|---|---|---|
+| DAX S1 avec FVG, 3R | 615 | −16,6 / +32,0 / −21,6 = −6,3 R | +36,6 R | −0,17 |
+| DAX S1 sans FVG, 3R | 740 | −16,4 / +42,5 / −23,5 = +2,6 R | +55,0 R | 0,06 |
+| DAX S1 sans FVG, 1,5R | 740 | −42,6 R | +9,8 R | −1,34 |
+| DAX S2 avec FVG | 334 | +8,6 / −8,1 / +9,7 = +10,2 R | +34,5 R | 0,35 |
+| DAX S2 sans FVG | 424 | −15,4 R | +15,8 R | −0,47 |
+| FTSE S1 (les 6 variantes) | 340 – 401 | −34 à −69 R, chaque année négative | −34 à +2 R | jusqu'à −3,1 |
+| FTSE S2 avec / sans FVG | 180 / 216 | −42,6 / −53,7 R | −25 / −33 R | −2,6 / −3,0 |
+
+Exemple vérifié à la main (DAX, 23/11/2026, vente, tendance H1 baissière) : montée de 15:36 à 15:50 qui prend un sommet M5, MSS à 15:52, entrée au 50 % remplie à 15:54, stop à 25 274 touché à 16:04 (−1,05 R).
+
+Même règles avec la structure en M5 (liquidité M15, MSS et FVG en M5, entrée et gestion en M1, fenêtres de 60 min) : 52 à 111 trades sur 3 ans, entre −9,5 et +2,2 R, aucune variante positive chaque année.
+
+Lecture :
+- Sur le DAX, la prise de liquidité suivie d'un MSS a un très léger avantage avant frais (+0,07 à +0,10 R par trade), mais avec des stops M1 d'environ 28 pts le spread coûte 0,07 R par trade et l'efface. En M5, les stops doublent mais les setups deviennent rares et l'avantage disparaît.
+- Sur le FTSE, ces setups perdent même avant frais : en M1, le prix continue plus souvent après la prise de liquidité qu'il ne se retourne.
+- Seule nuance (trouvée après coup, donc non validée) : DAX S2 l'après-midi : avec FVG +19,4 R sur 140 trades (2024 +15,1, 2025 −2,3, 2026 +6,6), sans FVG +21,1 R sur 180 trades (+12,8 / +5,5 / +2,8), test du hasard 0,8 ; le matin, ce même setup perd (−9,2 et −36,5 R). Le FTSE l'après-midi perd (−33 et −47 R).
+
+**Conclusion.** Écrits de façon mécanique (une liquidité, un MSS, une entrée au 50 %), ces concepts SMC n'ont pas d'avantage exploitable en scalping sur le DAX et le FTSE sur 3 ans. Pour aller plus loin, il faudrait coder le modèle précis de l'utilisateur (quelle liquidité, quelle confirmation, quel objectif), plutôt qu'une version générique.
+
+## 4 novotricies. DAX et FTSE : sortie à 17:30, règle US100 à l'ouverture américaine, scalps — 01/12/2026
+
+Demande de l'utilisateur, après l'étude de volatilité (page https://claude.ai/artifact/FteHyMgefkmvAL6PUnFtBL) : tester les deux propositions (sortie du PO3 à 17:30 ; second trade à l'ouverture de Wall Street avec la logique de l'US100), et un trade plus court (scalp) avec un motif reconnaissable qui permet de se préparer à entrer. Prix M1 FTMO en base (GER40.cash, UK100.cash), heures corrigées, coût = spread / risque (DAX 1,5 pt, FTSE 1 pt, minimum 0,05 R).
+
+**1. PO3 européen, sortie 17:30 au lieu de 14:30** (desk-po3eu v3, paramètre `exs`, 3 ans). Critère fixé d'avance : mieux que 14:30 chaque année et positif chaque année. **Rejeté.**
+
+| | 14:30 | 17:30 |
+|---|---|---|
+| DAX candidat (8:00, H1 + H4, ouverture, M1), 2R | +0,1 / +11,9 / +17,1 = +29,1 R | −2,9 / +14,3 / +16,5 = +28,0 R |
+| DAX candidat, 3R | +5,4 / +8,1 / +24,3 = +37,7 R | +5,4 / +12,3 / +25,3 = +43,0 R |
+| FTSE candidat (8:00, sans filtre, balaie), 2R | −40,8 R | −36,1 R |
+| FTSE, variantes positives chaque année (sur 48) | — | 0 |
+
+(2024 / 2025 / 2026.) La plupart des trades du PO3 sont déjà finis (objectif ou stop) avant 14:30 : garder plus longtemps ne change presque rien. Sur l'ensemble des 48 variantes, 17:30 fait mieux certaines années et moins bien d'autres (DAX 2R : mieux en 2024, moins bien en 2025 et 2026).
+
+**2. Règle US100 (séance de 9:00 NY) appliquée telle quelle au DAX et au FTSE** (desk-bt-m1 v15, runs `eu_dax_us9`, `eu_ftse_us9` : pré-marché 7:00 – 8:30 NY = 13:00 – 14:30 Paris, Judas, MSS M1 + FVG, entrée au 50 %, entrées 9:00 – 10:00 NY = 15:00 – 16:00 Paris, sortie 12:00 NY = 18:00 Paris ; stop Judas + 3 pts DAX, + 1 pt FTSE). Sur les 6 derniers mois : DAX H4 +10,7 R (36 trades), FTSE H4 +9,1 R. Sur 3 ans :
+
+| | Trades | 2R (2024 / 2025 / 2026) | 3R (2024 / 2025 / 2026) | Semestres positifs (3R) | Pire creux 3R | Test du hasard (3R) |
+|---|---|---|---|---|---|---|
+| DAX, H4 (la règle US100) | 173 | +7,1 / −10,2 / +3,5 = +0,4 R | +11,2 / −9,2 / +0,8 = +2,9 R | 3 / 6 | −27,9 R | 0,13 |
+| DAX, H1 + H4 | 110 | +9,6 / +1,7 / +4,4 = +15,6 R | +13,4 / +6,4 / +3,5 = +23,3 R | 4 / 6 | −14,0 R | 1,29 |
+| FTSE, H4 | 157 | +13,9 / +0,7 / +2,6 = +17,1 R | +10,5 / −10,0 / +14,8 = +15,4 R | 5 / 6 | −16,7 R | 0,74 |
+| FTSE, H1 + H4 | 105 | +1,2 / +2,2 / +1,8 = +5,2 R | +6,6 / −1,0 / +8,0 = +13,6 R | 4 / 6 | −10,7 R | 0,78 |
+
+Risque moyen : 31 pts sur le DAX, 11 pts sur le FTSE. Remplissage médian 15:30 Paris. Le résultat des 6 derniers mois fond sur 3 ans (comme le PO3). Seule piste qui tient chaque année : DAX H1 + H4 (positif chaque année à 2R et 3R), mais le test du hasard reste à 1,3 (il faudrait environ 2) et le filtre a été choisi parmi 4. À suivre à blanc, pas à trader.
+
+**3. Scalps autour des moments où le prix bouge** (règles fixées avant de regarder ; 6 derniers mois, juin – novembre 2026, 130 séances ; entrée à la clôture M1, objectifs 1 / 1,5 / 2R). Zones de préparation : pré-marché 8:00 – 9:00, creux du midi 12:00 – 14:30, premier quart d'heure de Wall Street 15:30 – 15:45.
+
+| Setup (R net à 1,5R) | DAX | FTSE |
+|---|---|---|
+| A1 cassure du pré-marché (9:00 – 10:00) | −19,2 R (126) | −16,1 R (122) |
+| A2 fausse sortie du pré-marché, puis retour dedans | +6,5 R (112) | +7,3 R (113) |
+| B1 cassure du creux du midi (14:30 – 16:30) | −21,2 R (116) | −30,6 R (123) |
+| B1s même chose, seulement à l'opposé de l'extrême du matin | −0,2 R (49) | −10,1 R (48) |
+| B2 fausse sortie du creux du midi | −6,8 R (114) | −11,0 R (111) |
+| C1 cassure du premier quart d'heure de Wall Street | −18,4 R (122) | −8,4 R (115) |
+| C2 fausse sortie de ce quart d'heure | −6,1 R (119) | −18,4 R (100) |
+
+Toutes les cassures perdent, sur les deux indices et aux trois moments : quand le prix sort d'une zone, il revient plus souvent qu'il ne continue. La fausse sortie du pré-marché (A2) est la seule légèrement positive sur les deux indices, mais +0,06 R par trade est dans le bruit (test du hasard ≈ 0,5) : pas validée sur les années précédentes, pas assez de signal pour le justifier. Une zone serrée (ressort comprimé) n'améliore pas les cassures.
+
+**Conclusion.** Sur le DAX et le FTSE, le motif qui revient partout est le piège : la sortie d'une zone préparée à l'avance est plus souvent fausse que vraie. Les stratégies qui l'exploitent (PO3, règle US100) gagnent un peu, mais aucune n'est encore assez nette sur 3 ans pour être tradée. La meilleure piste : la règle US100 sur le DAX avec le filtre H1 + H4, à l'ouverture américaine.
+
+## 4 octotricies. PO3 DAX et FTSE année par année, et comment valider sur le long terme — 30/11/2026
+
+Demande de l'utilisateur : analyser le DAX et le FTSE année par année et voir comment rendre l'échantillon valide sur le long terme.
+
+**Données** : prix FTMO GER40.cash et UK100.cash, 22/12/2023 – 27/11/2026, heures corrigées (moteur `desk-po3eu` v2), 48 variantes par indice (ouverture de référence minuit NY / 8:00 / 9:00 Paris × filtre aucun / H4 / H4 + Daily / H1 et H4 d'accord × manipulation qui passe l'ouverture ou qui balaie le pré-marché × déclencheur M1 ou M5), objectifs 1R à 3R, sortie 14:30 Paris, spread compté. Années de trading : 22/12 → 21/12.
+
+**Les candidats du 29/11 (choisis sur 6 mois de 2026) ne tiennent pas :**
+
+| 2R, R nets | 2024 | 2025 | 2026 | 3 ans |
+|---|---|---|---|---|
+| DAX : minuit NY, H4 + Daily, balaie le pré-marché, M1 | −6,7 (36 trades) | −6,0 (51) | +13,5 (47) | +0,8 |
+| FTSE : 8:00, sans filtre, balaie le pré-marché, M1 | −20,0 (145) | −23,3 (139) | +4,3 (141) | −39,0 |
+
+Le résultat de 6 mois venait d'une seule période favorable (2026), pas d'un avantage durable.
+
+**FTSE : rien ne tient.** Aucune des 48 variantes n'est positive en 2024 et en 2025 ; la meilleure fait 0,0R sur 3 ans. PO3 FTSE abandonné.
+
+**DAX : une famille de variantes positive chaque année**, toutes avec l'ouverture de **8:00 Paris** et un filtre de tendance :
+
+| Variante (ouverture 8:00 Paris) | Trades | 2R : 2024 / 2025 / 2026 · total | 3R : 2024 / 2025 / 2026 · total |
+|---|---|---|---|
+| H1 et H4 d'accord, passe l'ouverture, M1 | 250 | +1,2 / +7,7 / +20,2 · **+29,1** | +6,5 / +1,9 / +29,4 · **+37,8** |
+| H1 et H4 d'accord, passe l'ouverture, M5 | 227 | +7,0 / +5,4 / +4,2 · +16,6 | +11,7 / +5,4 / +5,3 · +22,4 |
+| H4 + Daily, passe l'ouverture, M1 | 244 | +6,1 / +4,3 / +5,8 · +16,2 | +15,6 / +1,7 / +14,5 · +31,8 |
+| H4 + Daily, balaie le pré-marché, M1 | 159 | +1,2 / +2,9 / +8,7 · +12,8 | +4,7 / −0,6 / 0,0 · +4,1 |
+
+À 1R, toutes perdent : le PO3 du DAX ne marche qu'en laissant courir (2R ou 3R).
+
+**Pourquoi ce n'est pas encore une preuve.** Sur 48 variantes tirées au hasard, environ 1 sur 8 serait positive 3 années de suite par simple chance (6 sur 48) ; on en trouve 4 à 2R. La famille « 8:00 + filtre de tendance » est cohérente (M1 et M5, deux filtres voisins) et fait environ +0,12R par trade, mais elle a été choisie en regardant ces 3 ans.
+
+**Méthode retenue pour valider sur le long terme :**
+1. Règle figée maintenant, avant de voir de nouvelles données : les 4 variantes ci-dessus, à 2R et 3R.
+2. Test sur l'historique Dukascopy du DAX de **2014 à 2023** (10 années jamais vues), sans rien changer.
+3. Critères fixés d'avance : positive sur les 10 ans, au moins 7 années sur 10 positives, aucune année pire que −10R, toujours positive sans sa meilleure année, et les voisines (M1 / M5, H1 et H4 / H4 + Daily) positives elles aussi.
+4. Si c'est validé : profil Desk Key « à blanc » (alertes, journal, pas d'ordre) pendant 3 mois avant tout argent réel.
+5. Même méthode pour toute nouvelle idée : choisir sur une période, juger sur une autre qu'on n'a pas regardée.
+
+**01/12 : test sur 2014 – 2023 abandonné à la demande de l'utilisateur** (trop long, trop de données). Seule 2023 a été rejouée (Dukascopy) : la meilleure variante (H1 et H4 d'accord, passe l'ouverture, M1) y perd **−16,2R à 2R** et −10,2R à 3R sur 96 trades. Contrôle des sources : de juin à novembre 2026, Dukascopy redonne 38 des 46 trades FTMO à l'identique, mais les 8 autres font +11,3R (FTMO) contre +0,8R (Dukascopy) : la règle est très sensible à de petits écarts de prix. Fichiers téléchargés et tâche de téléchargement supprimés.
+
 ## 4 septtricies. Simulateur et plan FTMO refaits avec Desk Key 1.15 — 30/11/2026
 
 **Données du simulateur** (`assets/sim.js`, 750 séances de janvier 2024 au 25/11/2026, frais 0,05 R par trade, feu rouge sur l'US100 et le SP500, or avec second trade). La reconstruction à partir des trades redonne exactement l'ancienne série (0 écart sur 750 séances). Le SP500 et l'or gardent leurs trades d'origine : ce sont exactement ceux de Desk Key 1.15 (séance avancée l'été). L'US100 est remplacé par la séance de 9:00 NY toute l'année (run `e_u`).

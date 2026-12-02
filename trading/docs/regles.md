@@ -2,7 +2,9 @@
 
 *Version du 27 novembre 2026 (Desk Key 1.09 : or, second trade, feu rouge ; application mise à jour). Règles validées par le backtest M1 FTMO (décembre 2025 – novembre 2026). Les chiffres détaillés sont dans [backtests.md](backtests.md).*
 
-> **Un actif = un profil = un graphique.** On ne mélange jamais les règles de l'US100, du SP500 et de l'or.
+> **Un actif = un profil = un graphique.** On ne mélange jamais les règles de l'US100, du SP500, de l'or et du FTSE.
+
+*2 décembre 2026 : Desk Key 1.16 ajoute le profil FTSE (UK100), section 3 quater (en ligne le 02/12).*
 
 ---
 
@@ -75,7 +77,26 @@ Même mécanique que les indices (section 1 : liquidité du pré-marché 8:00–
 
 À ne pas faire sur l'or : entrer entre 9:30 et 10:00 NY (23 % de gagnants), trader la séance de Londres, sortir à 12:00. Second trade sur l'US100 ou le SP500 : non (trop rare ou neutre, et aggrave le creux).
 
+## 3 quater. Profil UK100 (FTSE 100) — Desk Key 1.16
+
+*Ajouté le 02/12/2026 (backtests.md 4 sexagies et 4 duosexagies). Même mécanique que l'US100 (section 1), à la même heure ; le FTSE est le seul actif à **2R**.*
+
+| Règle | Valeur |
+|---|---|
+| Séance | **9:00 NY toute l'année**, comme l'US100 : pré-marché 7:00–8:30 NY (13:00–14:30 Paris), Judas après 8:30 NY, entrées **9:00–10:00 NY** (15:00–16:00 Paris), sortie **12:00 NY** (18:00 Paris). L'ouverture de Londres a été testée : elle perd. |
+| Tendance | **H1 et H4 dans le même sens**, sinon pas de trade. |
+| Judas pas trop tôt | Le fond du Judas doit se former **au moins 20 min après 8:30 NY** (pas avant 8:50 NY), comme le filtre du SP500. |
+| FVG M1 | Non exigé. |
+| Marge du stop | **3 pts** au-delà du Judas. |
+| Objectif | **2R** (à 3R, ses trades qui touchent 2R ne vont au bout qu'une fois sur deux). Dans Desk Key : « Objectif en R » = 0 (objectif du profil) ou 2. |
+| Feu rouge | **Non** : il lui coupe surtout des gagnants. |
+| Ventes | Stop et objectif décalés du spread (comme le SP500 et l'or). |
+| Résultats du backtest (2R, avant spread) | 97 trades sur 3 ans (environ 32 par an, un jour sur 8), 48 % de gagnants, +40 120 $ pour 1 000 $ de risque, pire baisse −7 000 $, au plus 7 pertes d'affilée ; par année +20,3 / +8,4 / +11,4 R ; nets d'un spread de 1 pt : +16,7 / +5,6 / +8,3 R. |
+| Avec l'US100, le SP500 et l'or | Compte +65,4 / +50,8 / +87,2 → **+82,1 / +56,5 / +95,5 R** par année ; réussite du challenge (deux phases, 1,5 %) **81,5 % → 85,4 %**, délai médian 39 → 36 séances ; séries de pertes +2, pire baisse −13,1 → −14,9 R. 55 % de ses trades tombent des jours où les trois autres ne tradent pas. |
+
 ## 3 ter. PO3 sur le DAX (GER40) et le FTSE (UK100) — candidat, pas encore validé
+
+*30/11/2026 : rejeté sur 3 ans aux prix FTMO (backtests.md 4 quatertricies). Le FTSE se trade avec la règle de la section 3 quater.*
 
 *Ajouté le 29/11/2026. Testé sur 6 mois seulement (données gratuites Dukascopy, 02/06 – 27/11/2026, 129 séances). **Ne pas le trader en réel avant la confirmation sur 3 ans aux prix FTMO.** Chiffres et variantes : progress.md (indices européens).*
 
@@ -139,7 +160,7 @@ Fichier : `trading/mt5/DeskUS_Key.mq5`.
 Nouvel ordinateur ou VPS, pas à pas : [installation.md](installation.md).
 
 1. MT5 → **Fichier → Ouvrir le dossier des données** → `MQL5/Experts`. Copier `DeskUS_Key.mq5`, puis l'ouvrir avec MetaEditor et cliquer sur **Compiler**.
-2. Ouvrir **un graphique M1 de US100.cash** et **un graphique M1 de US500.cash** (deux graphiques séparés).
+2. Ouvrir **un graphique M1 par actif** : US100.cash, US500.cash, XAUUSD et UK100.cash (quatre graphiques séparés).
 3. Glisser Desk Key sur chaque graphique. Le profil se choisit tout seul d'après le symbole. Il refuse de démarrer si le profil ne correspond pas au symbole.
 4. Cocher **« Autoriser le trading algorithmique »** dans les réglages de Desk Key, et activer le bouton **Algo Trading** de MT5. C'est nécessaire même pour l'exécution manuelle en une touche.
 5. Régler le **risque par trade** directement dans le panneau (voir « Money management » ci-dessous).
@@ -219,6 +240,11 @@ Le graphique MT5 et le backtest utilisent le prix **Bid**. Or un **achat limite 
   - *fiabilité* : l'ordre limite est chez FTMO. Il est rempli même si MT5, le PC ou le VPS a un temps de retard ou perd la connexion à ce moment-là, et il expire tout seul à la fin de la fenêtre. Un achat au marché dépend de Desk Key à la seconde près et peut glisser dans un mouvement rapide (le 27/11 : 68 pts en une minute) ; un ordre limite n'est jamais rempli plus cher que son prix ;
   - le rattrapage ne paie le spread que quand c'est nécessaire.
 - **Pas de limite de trades** : Desk Key n'a aucun réglage de nombre de trades. Chaque actif a son propre numéro magique et ses propres ordres ; un trade sur l'or ne bloque jamais l'US100 ou le SP500. Par actif, la règle ne donne qu'un setup par jour (la première cassure après le Judas, plus le second trade de l'or) : c'est la règle testée en backtest, pas un réglage. Le contrôle « déjà un trade aujourd'hui sur cet actif » sert seulement à ne pas replacer un ordre après un trade (redémarrage de MT5, par exemple).
+
+### FTSE (UK100) — Desk Key 1.16
+- Mettre Desk Key sur un **graphique M1 UK100.cash** : le profil FTSE se choisit tout seul (symbole contenant UK100 ou FTSE). Règles : section 3 quater.
+- **Objectif** : le réglage « Objectif en R » vaut maintenant **0 = objectif du profil** (3R pour l'US100, le SP500 et l'or ; **2R pour le FTSE**). Un fichier `.set` qui contient « 3 » forcerait le FTSE à 3R : mettre 0 (ou 2 sur le graphique du FTSE).
+- Pas de feu rouge ni de second trade ; le panneau affiche « H1 + H4 » et « Judas après 14:50 Paris » (heure de Paris de 8:50 NY).
 
 ### Or (XAUUSD) et second trade — Desk Key 1.09
 - Mettre Desk Key sur un **graphique M1 XAUUSD** : le profil or se choisit tout seul (symbole contenant XAU ou GOLD).

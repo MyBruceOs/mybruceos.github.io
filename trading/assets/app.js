@@ -1,6 +1,7 @@
 /* Desk US · Règle A : suivi en direct (Desk Key), journal des setups, suivi du test et règles.
    1.09 : or (XAUUSD) avec second trade, feu rouge des indices (journal, aujourd'hui, mon compte, suivi).
    1.10 : Desk Key aligne l'exécution sur le graphique (spread) ; règles mises à jour.
+   1.16 : FTSE (UK100) ; un actif peut avoir son propre objectif (rules.tpFixe : le FTSE est compté à 2R, les autres à l'objectif choisi).
    Onglet Simulateur (assets/sim.js) : challenge FTMO à plusieurs comptes et compte propre, sur les 3 ans de résultats.
    Les actifs (profils) sont lus dans la base : ajouter un actif validé en backtest suffit pour qu'il apparaisse partout. */
 (function () {
@@ -63,6 +64,11 @@
   PREF.ftmo = Object.assign({}, DEF.ftmo, PREF.ftmo || {});
   const savePref = () => store.set('dk.pref', PREF);
   const tpKey = () => String(PREF.tp);
+  // objectif d'un actif : le sien s'il est fixé par le profil (FTSE 2R), sinon celui choisi dans Réglages
+  const tpOfProfile = id => { const p = (PROFILES || []).find(x => x.id === id); return p && p.rules && p.rules.tpFixe && Number(p.rules.tpRef) > 0 ? Number(p.rules.tpRef) : PREF.tp; };
+  const tpFor = d => tpOfProfile(d && d.profile);
+  const tpKeyOf = tp => tp === 2.5 ? '25' : String(tp);
+  const tpLabel = () => { const f = (PROFILES || []).filter(p => p.rules && p.rules.tpFixe); return `${PREF.tp}R` + (f.length ? ` (${f.map(p => p.id + ' ' + p.rules.tpRef + 'R').join(', ')})` : ''); };
 
   /* ================= Service (Supabase) ================= */
   const SB_URL = 'https://xakrdapoxthvvqpyjuji.supabase.co';
@@ -144,8 +150,9 @@
   const s2Filled = d => !!(d && d.s2 && d.s2.etat === 'rempli' && isFinite(num(d.s2.r)) && isFinite(num(d.s2.t1)));
   const resOf = d => {
     if (!d || !d.res) return NaN;
-    if (s2Filled(d) && num(d.s2.tpR || 3) === PREF.tp) return num(d.s2.t1) + num(d.s2.r);
-    return num(d.res[tpKey()]);
+    const tp = tpFor(d);
+    if (s2Filled(d) && num(d.s2.tpR || 3) === tp) return num(d.s2.t1) + num(d.s2.r);
+    return num(d.res[String(tp)]);
   };
   // feu rouge des indices (Desk Key 1.09) : somme des 10 setups précédents à 3R
   const feuOf = d => d && d.feu ? { rouge: d.feu.c === 'rouge', s: num(d.feu.s), n: num(d.feu.n), on: d.feu.on !== false } : null;
@@ -228,9 +235,9 @@
       steps.push(d.mss ? stepRow(true, 'Cassure M1', `à ${hmP(d.mss.t)} · niveau <span class="mono">${fmtP(d.mss.niveau)}</span>${r.breakMinR ? ` · +${fmtN(d.mss.pts, 1)} pts` : ''}${d.mss.fvg ? ' · FVG' : ''}`)
         : stepRow(d.info ? false : null, 'Cassure M1', esc(d.info || rule)));
       if (d.entry) {
-        const tp = d.tp ? d.tp[tpKey()] : NaN;
+        const tp = d.tp ? d.tp[String(tpFor(d))] : NaN;
         steps.push(stepRow(d.etat === 'rempli' ? true : null, `${d.dir > 0 ? 'Achat' : 'Vente'} limite`,
-          `entrée <span class="mono">${fmtP(d.entry)}</span> · SL <span class="mono">${fmtP(d.sl)}</span> · TP ${PREF.tp}R <span class="mono">${fmtP(tp)}</span> · risque ${fmtN(d.risk, 1)} ${esc(r.unit || 'pts')}${d.lot ? ` · lot <b>${fmtN(d.lot, 2)}</b>` : ''}${d.fin ? ` · rempli avant ${hmP(d.fin)}` : ''}`));
+          `entrée <span class="mono">${fmtP(d.entry)}</span> · SL <span class="mono">${fmtP(d.sl)}</span> · TP ${tpFor(d)}R <span class="mono">${fmtP(tp)}</span> · risque ${fmtN(d.risk, 1)} ${esc(r.unit || 'pts')}${d.lot ? ` · lot <b>${fmtN(d.lot, 2)}</b>` : ''}${d.fin ? ` · rempli avant ${hmP(d.fin)}` : ''}`));
       }
       if (d.s2) steps.push(stepRow(d.s2.etat === 'rempli' ? true : d.s2.etat === 'annule' ? false : null, 'Second trade', s2Text(d)));
     }
@@ -240,7 +247,7 @@
     else if (d.ordre) foot += '<span class="tag mt5">Ordre placé</span>';
     if (d.ordre2) foot += ' <span class="tag mt5">Second trade placé</span>';
     if (bloqueRouge(d)) foot += ' <span class="tag bear">FEU ROUGE</span> <span class="muted">pas d\'ordre aujourd\'hui, la règle est suivie à blanc</span>';
-    if (d.etat === 'rempli') foot += ` <span class="muted">Résultat de la règle (${PREF.tp}R) : <b class="${cls(resOf(d))}">${fmtR(resOf(d))}</b>${d.fini ? '' : ' (en cours)'}</span>`;
+    if (d.etat === 'rempli') foot += ` <span class="muted">Résultat de la règle (${tpFor(d)}R) : <b class="${cls(resOf(d))}">${fmtR(resOf(d))}</b>${d.fini ? '' : ' (en cours)'}</span>`;
     if (d.auto) foot += ' <span class="tag bear">AUTO actif</span>';
     if (d.protection) foot += ' <span class="tag info">Protection annonces</span>';
     return `<div class="card c6">${head}
@@ -380,7 +387,7 @@
     const gapReal = a.eq - bal0, gapRule = rv - bal0;
     html += `<div class="card c12"><h2>Mon equity contre la règle</h2>
       ${timeSvg([{ pts: rule, color: 'var(--accent)', w: 2, dash: '6 4', step: true }, { pts: real, color: 'var(--bull)', w: 2.4, step: true }], v => Math.round(v).toLocaleString('fr-FR'), bal0, box.clientWidth - 36)}
-      <p class="hint" style="margin-top:0"><span class="dotc" style="background:var(--bull)"></span>Mon equity réelle &nbsp; <span class="dotc" style="background:var(--accent)"></span>La règle (entrées vues en direct par Desk Key × ${fmtE(r)}, objectif ${PREF.tp}R, sans les jours sous feu rouge) · depuis le ${dateFr(new Date(T0 * 1000).toISOString().slice(0, 10))}${redSkip.length ? ` · ${redSkip.length} entrée${redSkip.length > 1 ? 's' : ''} sous feu rouge non comptée${redSkip.length > 1 ? 's' : ''} (${fmtM(redSkipR)} évités)` : ''}</p>
+      <p class="hint" style="margin-top:0"><span class="dotc" style="background:var(--bull)"></span>Mon equity réelle &nbsp; <span class="dotc" style="background:var(--accent)"></span>La règle (entrées vues en direct par Desk Key × ${fmtE(r)}, objectif ${tpLabel()}, sans les jours sous feu rouge) · depuis le ${dateFr(new Date(T0 * 1000).toISOString().slice(0, 10))}${redSkip.length ? ` · ${redSkip.length} entrée${redSkip.length > 1 ? 's' : ''} sous feu rouge non comptée${redSkip.length > 1 ? 's' : ''} (${fmtM(redSkipR)} évités)` : ''}</p>
       <div class="res">${kpi('Mon résultat', fmtM(gapReal), cls(gapReal))}${kpi('La règle', fmtM(gapRule), cls(gapRule))}${kpi('Écart', fmtM(gapReal - gapRule), cls(gapReal - gapRule))}</div>
       <h3>Explication de l'écart</h3>
       <div class="res" style="margin-top:6px">${kpi('Entrées de la règle non prises (' + live.filter(s => !s.data.pris).length + ')', fmtM(-notTaken), cls(-notTaken))}${kpi('Trades pris : exécution', fmtM(takenReal - takenRuleReal), cls(takenReal - takenRuleReal))}${Math.abs(takenRuleReal - takenRule) >= 1 ? kpi('Trades pris : risque ≠ ' + fmtE(r), fmtM(takenRuleReal - takenRule), cls(takenRuleReal - takenRule)) : ''}${kpi('Trades hors Desk Key', fmtM(hoP), cls(hoP))}${kpi('Flottant', fmtM(a.pl || 0), cls(a.pl))}</div>
@@ -448,8 +455,8 @@
       <div class="kpi"><small>Jours</small><b>${rows.length}</b></div>
       <div class="kpi"><small>Setups validés</small><b>${rows.filter(s => s.data.entry).length}</b></div>
       <div class="kpi"><small>Entrées touchées</small><b>${filled.length}</b></div>
-      <div class="kpi"><small>Win rate règle (${PREF.tp}R)</small><b>${filled.length ? pct(wins / filled.length) : '—'}</b></div>
-      <div class="kpi"><small>Règle (${PREF.tp}R)</small><b class="${cls(sumR)}">${fmtR(sumR)}</b></div>
+      <div class="kpi"><small>Win rate règle (${tpLabel()})</small><b>${filled.length ? pct(wins / filled.length) : '—'}</b></div>
+      <div class="kpi"><small>Règle (${tpLabel()})</small><b class="${cls(sumR)}">${fmtR(sumR)}</b></div>
       <div class="kpi"><small>Équivalent à ${fmtE(PREF.risk)} / trade</small><b class="${cls(sumR)}">${fmtM(sumR * PREF.risk)}</b></div>
       ${withD.length ? dKpi('Touché dans les 20 min après la cassure', fast) + dKpi('Touché plus de 20 min après la cassure', slow) : ''}
       ${redDays ? `<div class="kpi"><small>Jours sous feu rouge</small><b>${redDays}</b></div><div class="kpi"><small>Règle telle que tradée (sans le feu rouge)</small><b class="${cls(tradedR)}">${fmtR(tradedR)}</b></div>` : ''}
@@ -459,7 +466,7 @@
     const body = rows.map(s => {
       const d = s.data, e = etatOf(d), res = resOf(d), real = realAll(d), key = s.profile + '|' + s.date;
       const pf = PROFILES.find(x => x.id === s.profile), unit = esc((pf && pf.rules && pf.rules.unit) || 'pts');
-      const tp = d.tp ? d.tp[tpKey()] : NaN;
+      const tp = d.tp ? d.tp[String(tpFor(d))] : NaN;
       const main = `<tr class="jrow" data-k="${esc(key)}">
         <td class="mono">${dateFr(s.date)}</td><td>${pname(s.profile)}</td><td>${dirTag(d.dir)}</td><td>${feuTag(d)}</td>
         <td><span class="tag ${e[0] === 'live' || e[0] === 'info' ? 'bull' : e[0] === 'warn' ? 'D' : 'range'}">${esc(e[1])}</span>${d.etat === 'pas_de_trade' && d.raison ? ` <small class="muted">${esc(d.raison)}</small>` : ''}${d.live ? '' : d.src === 'backtest' ? ' <small class="muted" title="jour avant l\'installation de Desk Key : résultat du moteur de backtest (mêmes règles)">backtest</small>' : ' <small class="muted" title="calculé après coup par Desk Key">histo</small>'}</td>
@@ -482,7 +489,7 @@
         ${d.pris2 ? stepRow(null, 'Second trade réel', (() => { const b = realOf(d, 'pris2'); return b && !b.open ? `${fmtN(b.vol, 2)} lot · entrée <span class="mono">${fmtP(b.pi)}</span> · sortie <span class="mono">${fmtP(b.px)}</span> · ${fmtR(b.r)} · ${fmtM(b.net)}` : 'position ouverte'; })()) : ''}
       </div></td></tr>`;
     }).join('');
-    $('#jTable').innerHTML = rows.length ? `<thead><tr><th>Date</th><th>Actif</th><th>Sens</th><th title="feu rouge de l'indice ce jour-là">Feu</th><th>Étape</th><th>Entrée</th><th>SL</th><th>TP ${PREF.tp}R</th><th title="délai entre la cassure et la touche du 50 %">Délai</th><th>Règle</th><th>Trade réel</th></tr></thead><tbody>${body}</tbody>`
+    $('#jTable').innerHTML = rows.length ? `<thead><tr><th>Date</th><th>Actif</th><th>Sens</th><th title="feu rouge de l'indice ce jour-là">Feu</th><th>Étape</th><th>Entrée</th><th>SL</th><th>TP ${tpLabel()}</th><th title="délai entre la cassure et la touche du 50 %">Délai</th><th>Règle</th><th>Trade réel</th></tr></thead><tbody>${body}</tbody>`
       : '<tbody><tr><td class="muted">Aucun setup sur cette période. Desk Key envoie les 7 derniers jours dès son installation, puis chaque séance.</td></tr></tbody>';
     // trades MT5 hors Desk Key
     const linked = takenIds();
@@ -540,8 +547,8 @@
   function renderSuivi() {
     $('#sHist').checked = !!PREF.includeHist;
     if (!LIVE.key) { $('#suiviBody').innerHTML = '<p class="muted">Connectez MT5 (Réglages) pour suivre le test.</p>'; return; }
-    const groups = PROFILES.map(p => ({ id: p.id, name: p.name, color: pColor(p), ids: [p.id], ex: p.stats && p.stats.expect, bt: p.stats }));
-    if (PROFILES.length > 1 && COMBINED) groups.push({ id: '_all', name: 'Ensemble', color: 'var(--fg)', ids: PROFILES.map(p => p.id), ex: COMBINED.expect, bt: COMBINED });
+    const groups = PROFILES.map(p => ({ id: p.id, name: p.name, color: pColor(p), ids: [p.id], ex: p.stats && p.stats.expect, bt: p.stats, tp: tpOfProfile(p.id) }));
+    if (PROFILES.length > 1 && COMBINED) groups.push({ id: '_all', name: 'Ensemble', color: 'var(--fg)', ids: PROFILES.map(p => p.id), ex: COMBINED.expect, bt: COMBINED, tp: PREF.tp });
     const stats = groups.map(g => Object.assign({ g }, seriesFor(g.ids)));
     if (!stats.some(s => s.n)) {
       $('#suiviBody').innerHTML = `<p class="muted" style="margin:0">Le suivi démarre avec la première entrée touchée observée en direct par Desk Key. ${PREF.includeHist ? '' : 'Cochez « inclure l\'historique » pour voir aussi les 7 jours envoyés à l\'installation.'}</p>`;
@@ -552,7 +559,7 @@
       const today = s.g.id !== '_all' ? SETUPS.find(x => x.profile === s.g.id && x.date === nyToday().str) : null;
       return `<tr><td><span class="dotc" style="background:${s.g.color}"></span><b>${esc(s.g.name)}</b>${today && today.data.feu ? '<br>' + feuTag(today.data) : ''}</td>
         <td class="mono">${s.n}${isFinite(s.perMonth) ? ` <small class="muted">(${fmtN(s.perMonth, 1)}/mois)</small>` : ''}</td>
-        <td class="mono">${pct(s.win)} <small class="muted">bt ${s.g.bt && s.g.bt['win' + (PREF.tp === 2.5 ? '25' : PREF.tp)] != null ? s.g.bt['win' + (PREF.tp === 2.5 ? '25' : PREF.tp)] + ' %' : '—'}</small></td>
+        <td class="mono">${pct(s.win)} <small class="muted">bt ${s.g.bt && s.g.bt['win' + tpKeyOf(s.g.tp)] != null ? s.g.bt['win' + tpKeyOf(s.g.tp)] + ' %' : '—'}</small></td>
         <td class="mono ${cls(s.mean)}">${fmtR(s.mean)} <small class="muted">bt ${ex.meanR != null ? fmtN(ex.meanR, 2) : '—'}</small></td>
         <td class="mono ${cls(s.eq)}">${fmtR(s.eq)}<br><small class="muted">${fmtM(s.eq * PREF.risk)}</small>${s.nRouge ? `<br><small class="${cls(s.eqVert)}" title="sans les entrées sous feu rouge">tradé : ${fmtR(s.eqVert)}</small>` : ''}</td>
         <td class="mono">${s.cur} <small class="muted">(max ${s.maxL} · normal ≤ ${ex.ls90 ?? '—'} · alarme ${ex.lsAlarm ?? '—'})</small></td>
@@ -561,8 +568,8 @@
         <td><span class="tag ${v[0]}">${esc(v[1])}</span></td></tr>`;
     }).join('');
     $('#suiviBody').innerHTML = `
-      <div class="tbl-wrap"><table style="min-width:1080px"><thead><tr><th>Groupe</th><th>Entrées</th><th>Win rate (${PREF.tp}R)</th><th>R moyen</th><th>Total</th><th>Pertes d'affilée</th><th>Creux</th><th>Pris</th><th>Verdict</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
-      <h3>Courbe de la règle en R (${PREF.tp}R)</h3>
+      <div class="tbl-wrap"><table style="min-width:1080px"><thead><tr><th>Groupe</th><th>Entrées</th><th>Win rate (${tpLabel()})</th><th>R moyen</th><th>Total</th><th>Pertes d'affilée</th><th>Creux</th><th>Pris</th><th>Verdict</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+      <h3>Courbe de la règle en R (${tpLabel()})</h3>
       ${equitySvg(stats.slice().sort((x, y) => (y.g.id === '_all') - (x.g.id === '_all')).map(s => ({ pts: s.pts, color: s.g.color, w: s.g.id === '_all' ? 3 : 1.8, op: s.g.id === '_all' ? 0.45 : 1 })))}
       <p class="hint" style="margin-top:0">${stats.map(s => `<span class="dotc" style="background:${s.g.color}"></span>${esc(s.g.name)}`).join(' &nbsp; ')} · axe horizontal : entrées successives de chaque groupe.</p>
       <p class="hint">« Entrées » = jours où le 50 % a été touché dans la fenêtre d'entrée (10:00–11:00 NY, 12:00 NY pour l'or, une heure plus tôt l'été américain ; résultat simulé par Desk Key, comme le backtest, que vous ayez pris le trade ou non ; or : trade 1 avec stop remonté + second trade). Les entrées sous feu rouge restent comptées ici (c'est la règle elle-même qu'on surveille) ; « tradé » = sans elles. Bornes « normal » et « alarme » : simulations de 10 000 années à partir du backtest sur 3 ans (1 année sur 10 et 1 sur 100). Un creux ou une série dans la zone normale ne remet pas la règle en cause.</p>`;
@@ -578,30 +585,31 @@
     'Remplissage entre 10:00 et 11:00 NY (12:00 NY pour l\'or) ; touché avant 10:00 = pas de trade ; pas de remplissage à la fin de la fenêtre = annulé. Desk Key 1.10 : si le graphique touche le 50 % d\'un achat sans que l\'ordre se remplisse (spread), achat au marché ; ventes du SP500 et de l\'or : stop et objectif décalés du spread.',
     'Stop derrière le Judas (marge du profil), objectif en R (3R de référence), sortie à 13:00 NY. Chaque actif est indépendant : la règle donne au plus un setup par actif et par jour (plus le second trade de l\'or), sans limite de trades sur l\'ensemble du compte ; le risque par trade et les limites FTMO encadrent le reste.'];
   function renderRules() {
-    const statKpis = s => `<div class="res" style="margin-top:8px">
+    // tp : objectif de l'actif (3 ; FTSE 2) ; lab : libellé du résultat (ensemble : objectif de chaque actif)
+    const statKpis = (s, tp, lab) => { tp = tp || 3; const k = tpKeyOf(tp), u = s['usd' + k] ?? s.usd3, dd = s['dd' + k] ?? s.dd3; return `<div class="res" style="margin-top:8px">
       <div class="kpi"><small>Trades</small><b>${s.trades ?? '—'}</b></div><div class="kpi"><small>% des jours</small><b>${s.pctDays != null ? s.pctDays + ' %' : '—'}</b></div>
       <div class="kpi"><small>Win rate 2R / 3R</small><b>${s.win2 ?? '—'} / ${s.win3 ?? '—'} %</b></div>
-      <div class="kpi"><small>Résultat 3R</small><b class="bull">${s.usd3 != null ? '+' + Math.round(s.usd3).toLocaleString('fr-FR') + ' $' : '—'}</b></div>
-      <div class="kpi"><small>Pire baisse</small><b class="bear">${s.dd3 != null ? Math.round(s.dd3).toLocaleString('fr-FR') + ' $' : '—'}</b></div></div>`;
+      <div class="kpi"><small>${esc(lab || 'Résultat ' + tp + 'R')}</small><b class="bull">${u != null ? '+' + Math.round(u).toLocaleString('fr-FR') + ' $' : '—'}</b></div>
+      <div class="kpi"><small>Pire baisse</small><b class="bear">${dd != null ? Math.round(dd).toLocaleString('fr-FR') + ' $' : '—'}</b></div></div>`; };
     const usd = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toLocaleString('fr-FR')} $`;
-    const monthly = (m, head) => m && m.length ? `<div class="tbl-wrap"><table style="min-width:420px"><thead><tr><th>${head || 'Mois'}</th><th>Trades</th><th>Win rate 3R</th><th>Résultat 3R</th></tr></thead><tbody>${m.map(r => `<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td class="mono">${r[2]} %</td><td class="${r[3] >= 0 ? 'r-pos' : 'r-neg'}">${usd(r[3])}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const monthly = (m, head, tp) => m && m.length ? `<div class="tbl-wrap"><table style="min-width:420px"><thead><tr><th>${head || 'Mois'}</th><th>Trades</th><th>Win rate ${tp || 3}R</th><th>Résultat ${tp || 3}R</th></tr></thead><tbody>${m.map(r => `<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td class="mono">${r[2]} %</td><td class="${r[3] >= 0 ? 'r-pos' : 'r-neg'}">${usd(r[3])}</td></tr>`).join('')}</tbody></table></div>` : '';
     const lightLine = l => l ? `<p class="hint">Avec le feu rouge : ${l.trades} trades, ${usd(l.usd3)} au lieu du total ci-dessus, pire baisse ${usd(l.dd3)} ; par année ${l.yearly.map(y => y[0] + ' ' + usd(y[1])).join(' · ')}.</p>` : '';
     $('#rulesBody').innerHTML = `<div class="card c12"><h2>Règle A · commun à tous les actifs</h2><ol class="stack" style="margin:0;padding-left:18px;font-size:14px">${COMMON.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
       <p class="hint">Résultats de backtest pour 1 000 $ de risque par trade, vraies bougies M1 FTMO${PROFILES[0] && PROFILES[0].stats.period ? ' (' + esc(PROFILES[0].stats.period) + ')' : ''}.</p></div>
       <div class="card c12"><h2>Feu rouge · US100 et SP500</h2><ul class="stack" style="margin:0;padding-left:18px;font-size:14px">
         <li>Chaque matin, Desk Key additionne le résultat des 10 derniers setups de l'indice (entrées touchées, à 3R, pris ou non).</li>
         <li>Somme négative : <b>feu rouge</b>, pas de trade sur cet indice ; la règle continue d'être suivie à blanc. Somme positive ou nulle : feu vert. Le retour au vert est automatique.</li>
-        <li>Pas de feu rouge sur l'or : sur 3 ans, il lui fait perdre plus qu'il ne protège.</li>
+        <li>Pas de feu rouge sur l'or ni sur le FTSE : sur 3 ans, il leur fait perdre plus qu'il ne protège.</li>
         <li>Désactivable dans Desk Key (bouton FEU ROUGE ou paramètre) : Desk Key prévient alors seulement.</li></ul>
         <p class="hint">Backtest 3 ans (Desk Key 1.15) : US100 +69 → +75 R, pire creux −22,0 → −12,0 R ; SP500 +39 → +39 R, creux −10,5 → −5,1 R. Le journal indique pour chaque jour si l'indice était sous feu vert ou rouge.</p></div>` +
       PROFILES.map(p => `<div class="card c6"><h2><span class="dotc" style="background:${pColor(p)}"></span>${esc(p.name)}<span class="spacer"></span><span class="muted mono" style="text-transform:none;letter-spacing:0">${esc((p.symbols || []).join(' · '))}</span></h2>
         <ul class="stack" style="margin:0;padding-left:18px;font-size:14px">${((p.rules && p.rules.items) || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
         ${(p.rules && p.rules.options && p.rules.options.length) ? `<p class="hint">Options : ${p.rules.options.map(esc).join(' · ')}</p>` : ''}
-        ${statKpis(p.stats || {})}
+        ${statKpis(p.stats || {}, p.rules && p.rules.tpRef)}
         ${p.stats && p.stats.expect ? `<p class="hint">À attendre sur une année : creux normal jusqu'à ${p.stats.expect.dd10} R, jusqu'à ${p.stats.expect.ls90} pertes d'affilée ; alarme au-delà de ${p.stats.expect.ddAlarm} R ou ${p.stats.expect.lsAlarm} pertes d'affilée.</p>` : ''}
         ${lightLine(p.stats && p.stats.light)}
-        ${p.stats && p.stats.yearly ? '<h3>Par année</h3>' + monthly(p.stats.yearly, 'Année') : '<h3>Par mois</h3>' + monthly(p.stats && p.stats.monthly)}</div>`).join('') +
-      (COMBINED ? `<div class="card c12"><h2>Ensemble des actifs</h2>${statKpis(COMBINED)}${COMBINED.light ? `<p class="hint">Compte tel qu'il se trade (feu rouge sur les indices) : ${usd(COMBINED.light.usd3)}, pire baisse ${usd(COMBINED.light.dd3)} ; par année ${COMBINED.light.yearly.map(y => y[0] + ' ' + usd(y[1])).join(' · ')}.</p>` : ''}<p class="hint">Creux normal sur une année jusqu'à ${COMBINED.expect.dd10} R, séries jusqu'à ${COMBINED.expect.ls90} pertes ; alarme au-delà de ${COMBINED.expect.ddAlarm} R ou ${COMBINED.expect.lsAlarm} pertes d'affilée. Résultat médian attendu sur une année : +${COMBINED.expect.year50} R.</p></div>` : '');
+        ${p.stats && p.stats.yearly ? '<h3>Par année</h3>' + monthly(p.stats.yearly, 'Année', p.rules && p.rules.tpRef) : '<h3>Par mois</h3>' + monthly(p.stats && p.stats.monthly)}</div>`).join('') +
+      (COMBINED ? `<div class="card c12"><h2>Ensemble des actifs</h2>${statKpis(COMBINED, 3, PROFILES.some(p => p.rules && p.rules.tpFixe) ? "Résultat (objectif de chaque actif)" : null)}${COMBINED.light ? `<p class="hint">Compte tel qu'il se trade (feu rouge sur les indices) : ${usd(COMBINED.light.usd3)}, pire baisse ${usd(COMBINED.light.dd3)} ; par année ${COMBINED.light.yearly.map(y => y[0] + ' ' + usd(y[1])).join(' · ')}.</p>` : ''}<p class="hint">Creux normal sur une année jusqu'à ${COMBINED.expect.dd10} R, séries jusqu'à ${COMBINED.expect.ls90} pertes ; alarme au-delà de ${COMBINED.expect.ddAlarm} R ou ${COMBINED.expect.lsAlarm} pertes d'affilée. Résultat médian attendu sur une année : +${COMBINED.expect.year50} R.</p></div>` : '');
   }
 
   /* ================= Réglages ================= */
