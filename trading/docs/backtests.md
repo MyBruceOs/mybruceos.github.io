@@ -547,6 +547,15 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexsexagies. London reversal (ouverture et clôture de Londres) avec la mécanique Desk Key — 02/12/2026
+
+Demande de l'utilisateur : « london reversal », puis « montre visuellement ce que tu fais ». Deux versions, avec desk-bt-m1 v16 (Judas → MSS M1 → limite 50 % → stop derrière l'extrême), 2024 – nov. 2026, prix FTMO, styles US100 (FVG) et or (sans FVG), filtres aucun / H4 / H1 + H4 / H4 + Daily, objectifs 1,5 / 2 / 3R, nets des frais (script `asia/lrev_run.py`, lignes temporaires effacées et table compactée : base 426 Mo). Page avec deux vrais trades dessinés : https://claude.ai/artifact/JMnaG2tRVVUxxBEyTemQSS.
+
+- **Retournement à l'ouverture de Londres** : liquidité = range asiatique 20:00 – 0:00 NY ; remplissage 2:00 – 5:00 NY (8:00 – 11:00 Paris) ; sortie 8:00 NY. EUR/USD, GBP/USD, or, DAX, FTSE : 3 réglages sur 160 gagnent les trois années (hasard : une vingtaine). Seul le DAX tient, petitement : règle or, H1 + H4, 2R +12,4 / +1,5 / +5,1 R. FTSE au mieux +1,1 / −9,1 / +8,3 ; or −6,4 / +1,9 / +0,2 ; EUR/USD −11,6 / +2,3 / −3,6 ; GBP/USD −10,2 / +4,8 / −14,2.
+- **Retournement à la clôture de Londres** : liquidité = haut et bas du matin de New York 8:30 – 10:30 ; remplissage 10:30 – 12:00 NY (16:30 – 18:00 Paris) ; sortie 14:00 NY. Aucun réglage positif les trois années sur les 7 actifs. Meilleurs : US100 règle US100 H1 + H4 2R +0,3 / −0,1 / +4,8 ; SP500 règle or H4 3R −0,1 / −5,8 / +14,5 ; or règle or H1 + H4 2R +0,3 / −3,2 / +4,3 ; DAX −1,4 / −0,9 / +2,5 ; FTSE −4,2 / −7,4 / −6,8 ; EUR/USD −5,0 / −4,9 / −0,6 ; GBP/USD −9,2 / −23,5 / −2,2. Les indices US et l'or perdent en 2024 et 2025, gagnent en 2026.
+
+**Conclusion.** Le London reversal joué avec la mécanique Desk Key n'ajoute rien de fiable au compte ; seule trace : le DAX à l'ouverture de Londres, trop petit et choisi parmi 160 réglages.
+
 ## 4 quinsexagies. PO3 à l'ouverture de Londres : EUR/USD, GBP/USD, or — 02/12/2026
 
 Demande de l'utilisateur : « teste le PO3 ouverture de Londres » (il garde l'historique EUR/USD, GBP/USD, ASX). Moteur desk-po3eu v5 (lecture seule, rien écrit en base) : règle de la section 3 ter de regles.md (référence minuit NY, 8:00 ou 9:00 Paris ; pré-marché 8:00 – 9:00 Paris ; reclôture au-delà de la référence entre 9:00 et 11:00 Paris ; stop derrière la manipulation ± 0,015 % ; sortie 14:30 Paris), toutes ses variantes (filtre aucun / H4 / H4 + Daily / H1 + H4, prise du pré-marché ou non, M1 ou M5) × objectifs 1 / 1,5 / 2 / 3R = 192 par actif, année par année 2024 – 2026. Prix FTMO ; forex : dst=0 (Bridge 1.08), spread + commission 0,7 pip (EUR/USD) et 0,9 pip (GBP/USD) ; or : dst=1, spread 0,3 $. Scripts `asia/po3_fx.py`, `asia/po3_xau.py`. Critère : positif chaque année avec au moins 15 trades par an ; hasard : signe de chaque trade tiré au sort (200 tirages).
