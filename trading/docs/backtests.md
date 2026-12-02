@@ -547,6 +547,33 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septensexagies. London reversal, version de l'utilisateur (range asiatique 0:00 – 6:00 Paris) — 02/12/2026
+
+Demande de l'utilisateur : « je regarde la session [asiatique] et le pré-market de London. L'ouverture ensuite, j'attends une cassure, prise de liquidité vers le haut, vers le bas, même une cassure nette, peu importe. Et ensuite un retournement qui tend vers le range. Et je vise la liquidité externe opposée du range asian. Et pour le range asian, je prends minuit 6h, heure française. »
+
+Moteur : fonction desk-lrev v1 (lecture seule, rien n'est écrit en base), script `asia/ulr_run.py`, 2024 – 27/11/2026, prix FTMO, DAX, FTSE, or, EUR/USD, GBP/USD. Règle codée :
+- range asiatique 0:00 – 6:00 Paris (au moins 180 bougies M1) ;
+- à partir de 8:00 ou 9:00 Paris, le prix dépasse le haut ou le bas du range (mèche ou cassure nette) ;
+- retournement, trois déclencheurs : clôture M1 de retour dans le range (c1), clôture M5 dans le range (c5), ou cassure de structure M1 (clôture au-delà du dernier pivot de 2 bougies, mss) ; entrée à la clôture, avant 12:00 Paris ;
+- stop derrière l'extrême de la cassure + 0,015 % du prix ; trade ignoré si le stop fait moins de 3 spreads ; un trade par jour ;
+- objectif : l'autre côté du range ; sortie à l'objectif, au stop, ou à 12:00 / 14:30 / 17:30 Paris ; variantes 1R et 2R fixes ; objectif minimal 0 / 1 / 1,5 / 2 R ;
+- filtres : aucun, H4 dans le sens du trade, H4 pas contre (H4 à 7:55 Paris, heure du serveur).
+Coûts : spread + commission (DAX 1,5 pt, FTSE 1 pt, or 0,3, EUR/USD 0,7 pip, GBP/USD 0,9 pip), au moins 0,02 R par trade.
+
+Résultats (360 réglages par actif ; positifs les trois années, hasard ≈ 45) : DAX 0, or 0, GBP/USD 0, FTSE 32, EUR/USD 31.
+- **EUR/USD**, dès 8:00, retour M1, sans filtre, sortie 17:30 : +24,3 / +26,0 / +30,9 R (≈ 220 trades par an) ; retour M5, objectif ≥ 1,5R : +24,2 / +36,2 / +25,0. Les 6 semestres sont positifs. Objectif atteint 30 %, stop 68 %, objectif médian 3,7 R, pire série 11 à 13 pertes, pire baisse −30 à −43 R.
+- **FTSE**, dès 8:00, cassure de structure M1, H4 pas contre, sortie 12:00, objectif ≥ 1R : +17,2 / +33,7 / +19,6 R (≈ 110 par an), pire baisse −16,9 R ; sans filtre, sortie 17:30 : +31,2 / +30,2 / +15,9 mais −25,8 R au 2e semestre 2025.
+- DAX au mieux −3,0 / +0,1 / +9,8 ; or −8,3 / −9,3 / −8,4 ; GBP/USD −6,9 / −5,4 / −3,8.
+
+Contrôles :
+- hasard sur toute la famille (sens tiré au sort par jour, 200 tirages, meilleure « pire année » parmi les 360 réglages) : médiane +13 R, 95 % +28 à +30 R ; EUR/USD +24,3 R (p = 0,10), FTSE +17,2 R (p = 0,28) : pas distinguable du hasard ;
+- voisins : à partir de 9:00 (ouverture de Londres), EUR/USD et FTSE ne tiennent plus ; sur le FTSE, seule la cassure de structure gagne (retour M1 dans le range −57 / +27 / −37 R) ; le GBP/USD perd partout (jusqu'à −74 R par an) ;
+- coûts : stops EUR/USD d'environ 4 pips (coût médian 0,16 R) ; coûts × 1,5 : +5 / +10 / +14 R ; × 2 : négatif. FTSE plus solide (× 2 : +5 / +22 / +11 R pour H4 pas contre, sortie 12:00).
+
+Page visuelle refaite autour de cette version, avec trois vrais trades dessinés (EUR/USD 16/11 gagnant, EUR/USD 18/11 perdant, FTSE 13/11 gagnant) : https://claude.ai/artifact/JMnaG2tRVVUxxBEyTemQSS.
+
+**Conclusion.** Rien à ajouter au compte en l'état : les deux meilleurs (EUR/USD, FTSE) ressemblent à ce que donne le hasard parmi 360 essais et ne sont confirmés ni à 9:00 ni sur le GBP/USD. Questions posées à l'utilisateur pour coller à sa pratique : taille minimale de la cassure, déclencheur et unité de temps d'entrée, placement et taille du stop, heure de début (8:00 ou 9:00), gestion (break-even, partiels).
+
 ## 4 sexsexagies. London reversal (ouverture et clôture de Londres) avec la mécanique Desk Key — 02/12/2026
 
 Demande de l'utilisateur : « london reversal », puis « montre visuellement ce que tu fais ». Deux versions, avec desk-bt-m1 v16 (Judas → MSS M1 → limite 50 % → stop derrière l'extrême), 2024 – nov. 2026, prix FTMO, styles US100 (FVG) et or (sans FVG), filtres aucun / H4 / H1 + H4 / H4 + Daily, objectifs 1,5 / 2 / 3R, nets des frais (script `asia/lrev_run.py`, lignes temporaires effacées et table compactée : base 426 Mo). Page avec deux vrais trades dessinés : https://claude.ai/artifact/JMnaG2tRVVUxxBEyTemQSS.
