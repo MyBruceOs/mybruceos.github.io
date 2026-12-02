@@ -547,6 +547,18 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 unsexagies. Dans le cadre en place (3R, feu rouge à 3R) : le FTSE et le Dow ne bonifient pas le compte — 02/12/2026
+
+Remarque de l'utilisateur : rester dans le cadre établi (objectif 3R sur les trois actifs, feu rouge sur les indices, rien de modifié sur l'existant) et chercher un actif qui s'y accorde et le bonifie ; interpréter les chiffres au lieu d'empiler des tableaux. Même méthode qu'en 4 sexagies (série du simulateur Desk Key 1.15, réussite des deux phases du challenge à 1,5 %, moyenne de 3 à 6 × 5 000 parcours). Dow : 3 règles relancées (`asia/dow_run.py`, US30.cash, séance de 9:00 NY : règle US100 FVG + stop 7 pts + minbrk 0,05 ; règle or stop 15 pts ; Judas après 8:50 stop 15 pts), spread 2,5 pts, lignes temporaires effacées (0 restante), combinaison `asia/dow_feu.py`.
+
+- **Référence** : US100 + SP500 + or, 81 % de réussite (80,9 à 81,5 % selon les tirages).
+- **FTSE à 3R avec le feu rouge à 3R** : 77,5 à 82,2 % selon le réglage (règle or H4 80,0 % ; Judas après 8:50 H1 + H4 82,2 %, mais le FTSE seul n'y fait que +1,3 / −2,4 / +3,1 R). Sans feu, au mieux 84,2 % avec un FTSE seul à +5,7 / +3,8 / +6,4 R. Aucun gain net dans le cadre.
+- **Pourquoi le FTSE ne tient pas 3R** : ses trades qui touchent 2R ne vont jusqu'à 3R que 48 % du temps (30 sur 62, règle or H4), contre 73 % pour l'US100 (61 sur 84) et 67 % pour le SP500 (26 sur 39). Il touche 2R aussi souvent que les autres (39 % des trades contre 37 – 38 %), mais ses mouvements s'arrêtent plus tôt : c'est un actif à 2R.
+- **Dow à 3R** : les 36 variantes (3 règles × H4 / H4 + Daily / H1 + H4 × 2R / 3R × avec ou sans feu) font baisser la réussite (64 à 77 %). Le Dow trade les mêmes jours que l'US100 et le SP500 : il ajoute des pertes aux mauvais jours du compte au lieu de les compenser (pire baisse jusqu'à −26 R).
+- **DAX** : déjà négatif (4 octoquinquagies).
+
+**Conclusion.** Aucun des actifs dont l'historique FTMO est en base (FTSE, Dow, DAX) ne s'ajoute au cadre 3R en le bonifiant. Un actif qui convient doit (1) tenir 3R avec nos règles, c'est-à-dire aller loin après 2R comme l'US100 et le SP500, et (2) bouger pour d'autres raisons que les indices américains et l'or, pour gagner les jours où les trois autres perdent. Candidats à tester (historique à exporter avec DeskUS_Bridge, ou échantillon récent Dukascopy) : pétrole (WTI), EUR/USD ou GBP/USD, argent (plus lié à l'or).
+
 ## 4 sexagies. FTSE avec le feu rouge, ajouté à US100 + SP500 + or — 02/12/2026
 
 Demande de l'utilisateur : avec la règle du feu rouge, le meilleur réglage FTSE en performance, régularité et séries de pertes, celui qui améliore la réussite du compte avec les trois autres actifs. Trois réglages relancés (desk-bt-m1 v15, scratchpad `asia/ftse_run2.py`, 36 appels), trades extraits puis **lignes temporaires effacées** (0 restante). Combinaison : `asia/ftse_feu.py` (série du simulateur Desk Key 1.15, `pf/rebuild_new.py`, US100 et SP500 avec feu rouge, or avec second trade, frais 0,05 R ; FTSE net du spread, au moins 0,05 R par trade). Feu rouge FTSE : somme des 10 derniers setups négative (à l'objectif tradé ou à 3R comme l'US100). Réussite du challenge : moteur du simulateur (`trading/assets/sim.js`, deux phases, 1,5 % par trade, mois tirés au hasard), moyenne de 6 × 5 000 parcours (écart entre tirages ±0,5 point). Page : https://claude.ai/artifact/PPkcePzqGQMWnVDEMpeexL (sections 0a – 0d).
