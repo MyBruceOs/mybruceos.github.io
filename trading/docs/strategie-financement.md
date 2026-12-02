@@ -1,6 +1,6 @@
 # Stratégie de financement : des challenges FTMO au compte propre
 
-*Écrite le 28/11/2026, **chiffres refaits le 30/11/2026 avec Desk Key 1.15** (US100 à la séance de 9:00 NY toute l'année, SP500 et or à 10:00 NY l'hiver et 9:00 NY l'été ; backtests.md 4 septtricies). Simulations : backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous. Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; plan d'évolution FTMO (tous les 4 mois, si +10 % et 2 versements : +25 % de capital et part de 90 %). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
+*Écrite le 28/11/2026, **chiffres refaits le 02/12/2026 avec le compte à 5 graphiques** (Desk Key 1.17 / 1.18 : US100, SP500, or, FTSE de l'après-midi, FTSE matin × 0,8 ; backtests.md 4 terseptuagies ; avant : Desk Key 1.15, 4 septtricies). Simulations : backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous. Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; plan d'évolution FTMO (tous les 4 mois, si +10 % et 2 versements : +25 % de capital et part de 90 %). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
 
 ## Principe
 - Les challenges FTMO sont le moteur : pour quelques centaines d'euros, tu trades jusqu'à 400 k$ de capital. C'est de loin ce qui rapporte le plus par euro risqué.
@@ -9,12 +9,12 @@
 
 ## Phase 1 · Démarrage (budget 1 200 €)
 1. Acheter **un seul challenge 50k** (345 €). Garder les 855 € restants : deux autres essais en cas d'échec.
-2. Challenge à **1,5 %** par trade : les deux phases réussies dans 81 % des parcours, en 1,9 mois en médiane (1,8 % pour aller plus vite : 75 %, 1,7 mois). Compte financé à **1,5 %** (décidé le 28/11 avec le plan d'évolution FTMO), coussin de **5 %** laissé à chaque versement (si FTMO l'autorise).
+2. Challenge : **phase 1 à 1,25 %** par trade (FTSE matin 1 %), **phase 2 à 1 %** (décidé le 02/12) : les deux phases réussies dans 93 % des parcours, en 36 séances en médiane (1,5 % sur les deux phases : 88 %, un peu plus de gains sur 2 – 3 ans, voir l'onglet Simulateur, « Les meilleures stratégies »). Compte financé à **1,5 %** (FTSE matin 1,2 % ; décidé le 28/11 avec le plan d'évolution FTMO), coussin de **5 %** laissé à chaque versement (si FTMO l'autorise).
 3. Ne rien acheter d'autre avant le premier versement (vers le 3e mois en médiane).
 
 ## Phase 2 · Montée en charge (à partir du premier versement)
 1. Chaque versement va dans la **caisse challenges**.
-2. Dès que la caisse le permet, acheter un **challenge 100k** à 1,5 %, jusqu'à **400 k$** au total (50k + 3 × 100k + 50k).
+2. Dès que la caisse le permet, acheter un **challenge 100k** aux mêmes risques, jusqu'à **400 k$** au total (50k + 3 × 100k + 50k).
 3. Compte perdu ou challenge raté : racheter tout de suite, au même risque.
 4. **Ne rien sortir de la caisse tant qu'elle n'a pas 10 000 €.** C'est de quoi relancer quatre fois tous les challenges. Avec 2 500 € de caisse, la machine s'arrête faute d'argent dans 12 % des parcours sur 3 ans ; avec 10 000 €, dans 4 %.
 
@@ -50,13 +50,13 @@ Pour des revenus plus réguliers : parmi les comptes financés, **toujours en ga
 
 | | Avantage du backtest | Avantage réduit de moitié |
 |---|---|---|
-| Argent touché par toi sur 3 ans | 1 170 k€ (médiane 1 180 k€) | 297 k€ (médiane 251 k€) |
-| Touché la 3e année | 644 k€, environ 2 mois sur 12 sans rien | 187 k€, environ 5 mois sur 12 sans rien |
-| Compte propre au bout de 3 ans | environ 213 k€ (médiane 213 k€) | environ 108 k€ (médiane 125 k€) |
-| Patrimoine total (médiane) · 1 parcours sur 10 | 1 396 k€ · 757 k€ | 389 k€ · rien |
-| Machine FTMO arrêtée faute de caisse | 4 % | 18 % |
+| Argent touché par toi sur 3 ans | 2 010 k€ (médiane 1 978 k€) | 546 k€ (médiane 509 k€) |
+| Touché la 3e année | 1 058 k€, environ 1 mois sur 12 sans rien | 320 k€, environ 4 mois sur 12 sans rien |
+| Compte propre au bout de 3 ans | environ 352 k€ (médiane 337 k€) | environ 148 k€ (médiane 155 k€) |
+| Patrimoine total (médiane) · 1 parcours sur 10 | 2 332 k€ · 1 526 k€ | 678 k€ · rien |
+| Machine FTMO arrêtée faute de caisse | 1 % | 11 % |
 
-Comparé à « tout pour moi, pas de compte propre » (même caisse de 10 000 €) : à peu près autant d'argent touché sur 3 ans (1 164 k€), mais pas de compte propre et un peu plus de mois sans rien la 3e année (2,3 au lieu de 2,0 sur 12). Avec un avantage réduit de moitié, la stratégie avec compte propre fait mieux sur le patrimoine (389 k€ au lieu de 341 k€) et sur la régularité (5,3 mois sans rien au lieu de 5,8).
+Comparé à « tout pour moi, pas de compte propre » (même caisse de 10 000 €) : un peu moins d'argent touché sur 3 ans (1 873 k€), pas de compte propre et un peu plus de mois sans rien la 3e année (1,1 au lieu de 0,8 sur 12). Avec un avantage réduit de moitié, la stratégie avec compte propre fait mieux sur le patrimoine (678 k€ au lieu de 571 k€) et sur la régularité (3,7 mois sans rien au lieu de 4,5). Chiffres du 02/12/2026 (5 graphiques, challenge 1,25 % puis 1 %) ; ceux du 30/11 (3 actifs, challenge 1,5 %) : 1 170 k€ touchés, 213 k€ de compte propre.
 
 ## Points de contrôle
 - Après 3 à 6 mois de trades réels, comparer avec le backtest (onglet Suivi du test) : si on est plutôt dans la colonne « moitié », garder la même méthode mais relever la caisse challenges et ne pas dépasser 1 % sur le compte propre.

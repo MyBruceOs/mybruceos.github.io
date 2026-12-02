@@ -1,11 +1,13 @@
 /* Desk US · simulateur : challenge FTMO à plusieurs comptes, compte financé, compte propre.
-   Données : résultat de chaque séance du compte tel qu'il se trade avec Desk Key 1.15 (US100 à la séance de 9:00 NY toute
-   l'année, SP500 et or à 10:00 NY l'hiver et 9:00 NY l'été ; US100 et SP500 avec feu rouge, or avec second trade,
-   frais 0,05 R par trade), 35 mois de janvier 2024 au 25 novembre 2026. Les parcours sont tirés par blocs de mois.
-   Tous les comptes d'un parcours vivent les mêmes séances : ce sont les mêmes trades. */
+   Données (02/12/2026) : résultat de chaque séance du compte tel qu'il se trade avec Desk Key 1.17 / 1.18, en R du risque de base :
+   US100 (9:00 NY toute l'année, 3R, feu rouge), SP500 et or (10:00 NY l'hiver, 9:00 NY l'été, 3R ; feu rouge sur le SP500,
+   second trade sur l'or), FTSE de l'après-midi (2R) et FTSE matin (liquidité externe, risque × 0,8) ; frais compris.
+   35 mois de janvier 2024 au 25 novembre 2026. Les parcours sont tirés par blocs de mois.
+   Tous les comptes d'un parcours vivent les mêmes séances : ce sont les mêmes trades.
+   Risque : rc = challenge (phase 1), rp2 = phase 2 (0 = comme la phase 1), rf = compte financé. */
 (function (root) {
   'use strict';
-  const MONTHS = [[[0,0],[0,0],[0,0],[0,0],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[0.52,0],[0,0],[0,0],[-0.13,-1.58],[0.59,-1.05],[2.95,0],[0,0],[0,0],[6.84,0],[0,0],[0,0],[-1.05,-1.05],[1.6,0]],[[0,0],[0,0],[-2.1,-2.1],[-1.16,-1.16],[0,0],[0,0],[0,0],[2.95,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[-1.05,-1.05],[-0.8,-1.05],[0,0],[-1.05,-1.05],[0,0],[0.27,0],[-1.05,-1.05],[0,0],[-1.05,-1.05]],[[0,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0.87,0],[0,0],[0.67,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[-0.17,-0.17],[-1.05,-1.05],[0,0],[0,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[-1.05,-1.05]],[[-1.05,-1.05],[5.82,0],[0,0],[4.52,0],[0,0],[0,0],[2.95,0],[2.95,0],[0,0],[0,0],[2.95,0],[0,0],[-0.54,-0.54],[0,0],[0,0],[-1.05,-1.05],[0,0],[-2.1,-2.1],[-1.05,-1.05],[2.95,0],[-1.0,-1.05],[0,0]],[[1.9,-1.05],[1.9,-1.05],[0.18,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0,0],[0,0],[1.9,-1.05],[0,0],[0,0],[4.15,0],[0,0],[2.95,0],[1.15,0],[1.9,-1.05],[-1.05,-1.05],[-0.1,-1.05],[2.95,0],[8.08,0]],[[-1.05,-1.05],[-0.32,-1.05],[-1.05,-1.05],[1.75,0],[0,0],[1.9,-1.05],[2.17,0],[0,0],[0,0],[0,0],[-1.49,-2.1],[-2.1,-2.1],[-1.05,-1.05],[-2.1,-2.1],[0,0],[0,0],[-2.1,-2.1],[5.9,0],[0,0],[-1.05,-1.05]],[[-2.1,-2.1],[-1.05,-1.05],[2.95,0],[0,0],[2.57,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0,0],[0,0],[4.28,0],[-1.05,-1.05],[-1.05,-1.05],[2.75,-0.2],[2.95,0],[0,0],[-1.05,-1.05],[0,0],[2.95,0],[0,0],[5.25,0],[0,0],[-2.1,-2.1]],[[0,0],[0,0],[0,0],[0,0],[1.2,0],[-1.05,-1.05],[0.29,0],[0,0],[0.1,0],[-1.05,-1.05],[1.51,0],[2.95,0],[-1.05,-1.05],[-1.05,-1.05],[2.95,0],[-1.05,-1.05],[3.18,0],[-1.05,-1.05],[3.32,0],[0,0],[0,0],[-2.1,-2.1]],[[-0.75,-0.75],[1.9,-1.05],[0,0],[-1.05,-1.05],[4.85,-1.05],[0.74,-0.21],[5.68,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[-2.1,-2.1],[-1.05,-1.05],[0,0],[-1.05,-1.05],[-1.05,-1.05],[0.88,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0]],[[0,0],[-2.1,-2.1],[0,0],[0,0],[-0.06,-0.06],[0,0],[-1.05,-1.05],[1.38,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[3.91,-0.07],[0,0],[0,0],[-2.1,-2.1],[2.05,-1.05],[-1.05,-1.05],[0,0],[0,0],[-2.04,-2.1],[2.95,0]],[[-1.05,-1.05],[2.95,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[-1.05,-1.05],[1.13,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0,0],[0,0],[-1.05,-1.05],[2.34,0],[0,0],[-1.05,-1.05],[-1.05,-1.05]],[[0,0],[0,0],[0,0],[2.95,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[1.0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[2.95,0]],[[0,0],[-1.05,-1.05],[0,0],[0.69,0],[0,0],[0,0],[0,0],[-0.25,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[-1.01,-1.05],[0,0],[-1.05,-1.05]],[[-1.05,-1.05],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[2.95,0],[0,0],[0.51,-1.05],[0,0],[0,0],[2.95,0],[2.95,0],[-1.05,-1.05],[0,0],[-1.05,-1.05]],[[0,0],[0,0],[-2.1,-2.1],[0.03,0],[2.95,0],[0,0],[0,0],[0,0],[0,0],[-2.1,-2.1],[3.14,-1.05],[0,0],[-2.1,-2.1],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[1.9,-1.05],[2.95,0]],[[-1.05,-1.05],[0,0],[2.95,0],[2.95,0],[0,0],[0.06,-1.05],[0,0],[-1.05,-1.05],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[2.95,0],[-1.05,-1.05],[2.95,0],[-1.05,-1.05]],[[3.51,-1.05],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0.15,0],[0,0],[0,0],[-1.05,-1.05],[-2.1,-2.1],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0.87,-0.1],[-1.05,-1.05],[2.07,0],[0,0],[0,0]],[[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[-1.05,-1.05]],[[-1.05,-1.05],[0,0],[0.16,0],[-0.59,-0.59],[-1.05,-1.05],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[-0.54,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[4.58,0],[0,0],[2.95,0],[0,0],[2.95,0]],[[-0.25,-0.25],[0,0],[0,0],[0,0],[0,0],[0,0],[2.95,0],[-1.05,-1.05],[3.92,0],[0,0],[-0.86,-1.05],[0,0],[0,0],[0,0],[2.95,0],[0,0],[2.95,0],[2.95,0],[0,0],[0,0],[0,0]],[[0,0],[5.33,0],[0,0],[0,0],[0,0],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[0.84,0],[-1.05,-1.05]],[[-1.05,-1.05],[0,0],[0,0],[4.45,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[-1.05,-1.05],[3.94,0],[-1.05,-1.05],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0,0],[0,0],[-1.05,-1.05],[-1.05,-1.05],[5.54,0],[-1.05,-1.05],[0,0],[0,0],[0,0]],[[0.6,-0.22],[0,0],[0,0],[0,0],[2.95,0],[1.61,0],[-0.69,-1.05],[0,0],[0,0],[-1.05,-1.05],[1.54,0],[0,0],[0,0],[0,0],[0,0],[0,0],[3.55,0],[0,0],[0,0],[0,0]],[[-0.04,-0.04],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[1.07,0],[-2.1,-2.1],[0,0],[0,0],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[0.95,0],[1.96,0]],[[-1.05,-1.05],[-1.05,-1.05],[0,0],[1.25,0],[-1.05,-1.05],[1.08,0],[0,0],[-0.04,-0.04],[0.04,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[7.15,0],[2.95,0]],[[0,0],[1.9,-1.05],[0,0],[4.07,0],[0,0],[2.95,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[-0.31,-0.31],[0,0],[0,0],[0,0],[0.8,-0.3],[0,0],[-1.05,-1.05]],[[-1.05,-1.05],[0,0],[0,0],[0,0],[2.95,0],[-0.49,-1.05],[1.62,0],[-1.05,-1.05],[0,0],[1.9,-1.05],[-2.1,-2.1],[2.95,0],[2.95,0],[0,0],[1.9,-1.05],[-1.05,-1.05],[0,0],[0.3,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0,0]],[[5.9,0],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-2.1,-2.1],[-1.05,-1.05],[0,0],[-2.1,-2.1]],[[-1.05,-1.05],[0,0],[-0.65,-1.05],[2.54,0],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[4.95,0],[0.46,0],[-1.05,-1.05],[1.44,0],[2.95,0],[-2.1,-2.1],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[2.95,0]],[[1.31,0],[0.85,-2.1],[-2.1,-2.1],[0,0],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[5.9,0]],[[-1.05,-1.05],[0,0],[0,0],[-1.05,-1.05],[0,0],[6.77,-1.05],[-1.05,-1.05],[0,0],[0,0],[0,0],[1.52,0],[2.95,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[2.95,0],[0,0],[1.9,-1.05],[2.95,0]],[[2.95,0],[0,0],[0,0],[0,0],[0,0],[1.9,-1.05],[0,0],[0.25,0],[0,0],[0,0],[1.9,-1.05],[-1.05,-1.05],[2.95,0],[0,0],[4.62,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[-2.1,-2.1],[0.93,0]],[[0,0],[0,0],[2.95,0],[0,0],[0,0],[0.51,0],[0,0],[0,0],[0,0],[0,0],[5.9,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[2.95,0],[3.67,0],[0,0],[0,0],[-2.1,-2.1],[0,0],[0,0],[0,0]],[[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[-0.71,-1.05],[0,0],[-1.05,-1.05],[-1.05,-1.05],[0,0],[0,0],[0,0],[2.95,0],[0,0],[1.9,-1.05],[2.95,0],[0,0],[0,0],[-1.05,-1.05],[-1.05,-1.05],[0,0]],[[-2.38,-2.38],[0,0],[2.11,0],[0,0],[0.39,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[2.95,0],[-0.25,-1.05],[0,0],[2.95,0],[0,0]]];
+  const MONTHS = [[[0,0],[0.96,0],[0,0],[-0.96,-0.96],[0,0],[2.95,0],[-1.05,-1.05],[1.91,0],[0,0],[2.11,0],[0,0],[0,0],[-0.13,-1.58],[0.59,-1.05],[1.85,-1.09],[0,0],[0,0],[5.95,-0.89],[0,0],[0,0],[-1.05,-1.05],[1.6,0]],[[1.03,0],[0,0],[-3.22,-3.22],[-1.16,-1.16],[-1.08,-1.08],[1.72,0],[0,0],[2.95,0],[0,0],[0,0],[2.03,0],[-1.05,-1.05],[0.8,-1.05],[-2.87,-3.12],[0,0],[-1.05,-1.05],[0,0],[-0.67,-0.94],[-1.05,-1.05],[-1.1,-1.1],[-0.02,-1.93]],[[2.68,0],[-1.05,-1.05],[-2.13,-2.13],[-0.9,-0.9],[0.87,0],[0,0],[0.67,0],[0,0],[1.61,0],[0,0],[-1.05,-1.05],[0,0],[-0.17,-0.17],[-1.05,-1.05],[0,0],[0,0],[-1.05,-1.05],[1.54,-1.05],[2.04,0],[-1.05,-1.05]],[[-1.05,-1.05],[5.82,0],[-1.93,-1.93],[4.52,0],[0,0],[0,0],[4.8,0],[4.86,0],[0,0],[1.03,-0.88],[2.95,0],[0,0],[-0.54,-0.54],[1.31,0],[0,0],[-1.05,-1.05],[0,0],[-3.25,-3.25],[-2.18,-2.18],[2.95,0],[-2.1,-2.15],[0,0]],[[1.9,-1.05],[1.9,-1.05],[0.18,0],[0,0],[0,0],[0,0],[2.09,-1.05],[1.23,-1.05],[1.85,0],[-0.9,-0.9],[0,0],[1.0,-1.95],[0,0],[3.47,0],[4.15,0],[0,0],[2.95,0],[1.15,0],[1.9,-1.05],[-1.05,-1.05],[-0.1,-1.05],[2.95,0],[7.16,-0.92]],[[-1.05,-1.05],[-1.41,-2.14],[-1.05,-1.05],[4.02,0],[-1.07,-1.07],[1.9,-1.05],[2.17,0],[-0.86,-0.86],[0,0],[0,0],[-1.49,-2.1],[-2.1,-2.1],[-1.05,-1.05],[-2.1,-2.1],[0,0],[0.97,-0.88],[-2.1,-2.1],[5.9,0],[1.92,0],[-0.29,-1.05]],[[-2.1,-2.1],[-1.05,-1.05],[2.78,-0.17],[0,0],[2.57,0],[-1.95,-1.95],[-1.05,-1.05],[0,0],[1.23,0],[0,0],[4.28,0],[-1.05,-1.05],[-1.05,-1.05],[2.75,-0.2],[2.95,0],[-0.94,-0.94],[-1.05,-1.05],[0,0],[2.95,0],[-0.88,-0.88],[5.25,0],[0,0],[-2.1,-2.1]],[[0,0],[-0.84,-0.84],[0,0],[1.0,0],[1.2,0],[-1.05,-1.05],[-1.68,-1.97],[0,0],[1.68,0],[-1.05,-1.05],[1.51,0],[2.07,-0.88],[-1.05,-1.05],[-1.96,-1.96],[2.95,0],[-1.05,-1.05],[3.18,0],[-1.05,-1.05],[3.29,-0.03],[0,0],[0,0],[-0.28,-2.1]],[[-1.13,-1.13],[1.9,-1.05],[1.89,0],[1.53,-1.05],[4.85,-1.05],[0.74,-0.21],[5.68,0],[-1.05,-1.05],[0,0],[-1.9,-1.9],[-0.66,-2.1],[-1.05,-1.05],[0,0],[-1.05,-1.05],[-1.94,-1.94],[0.88,0],[0,0],[1.85,0],[-1.05,-1.05],[0,0],[1.93,0]],[[0,0],[-2.1,-2.1],[0,0],[-0.9,-0.9],[-0.06,-0.06],[1.86,0],[-1.05,-1.05],[-0.62,-2.0],[0,0],[-1.05,-1.05],[-0.86,-0.86],[-0.84,-0.84],[0,0],[3.03,-0.95],[0,0],[0,0],[-2.1,-2.1],[2.05,-1.05],[-2.05,-2.05],[0,0],[4.99,0],[-2.04,-2.1],[2.95,0]],[[-1.05,-1.05],[2.08,-0.87],[-0.93,-0.93],[1.04,-0.85],[-0.03,-1.94],[0,0],[-1.94,-1.94],[0.82,-1.05],[1.93,0],[-1.05,-1.05],[0.16,-0.97],[-1.89,-1.89],[-1.05,-1.05],[2.78,0],[0,0],[0,0],[-1.05,-1.05],[2.34,0],[0.9,0],[-1.05,-1.05],[-1.05,-1.05]],[[0,0],[0.98,0],[0,0],[2.95,0],[0,0],[0,0],[0,0],[0.8,0],[0,0],[1.53,0],[0,0],[-1.13,-1.13],[-1.05,-1.05],[1.0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[-0.94,-0.94],[0,0],[2.95,0]],[[-0.89,-0.89],[-1.05,-1.05],[0,0],[0.69,0],[0,0],[0,0],[0,0],[-1.1,-1.9],[1.35,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-0.94,-0.94],[0,0],[2.95,0],[2.05,-1.05],[1.26,0],[-1.01,-1.05],[0,0],[-1.05,-1.05]],[[-1.05,-1.05],[0,0],[-0.86,-0.86],[-1.05,-1.05],[0,0],[0,0],[-2.2,-2.2],[0,0],[0,0],[1.08,0],[2.95,0],[0,0],[0.51,-1.05],[0,0],[0,0],[6.1,0],[2.95,0],[-1.05,-1.05],[-1.11,-1.11],[4.07,-1.05]],[[0,0],[0,0],[-2.94,-2.94],[3.17,0],[2.95,0],[0,0],[10.2,0],[0,0],[0,0],[-2.1,-2.1],[2.24,-1.95],[0,0],[-2.1,-2.1],[-0.94,-0.94],[0,0],[-0.92,-0.92],[0,0],[-1.05,-1.05],[0,0],[1.9,-1.05],[4.84,0]],[[-1.05,-1.05],[-0.87,-0.87],[1.9,-1.05],[2.95,0],[0,0],[0.06,-1.05],[-1.06,-1.06],[-1.05,-1.05],[2.54,-1.05],[-1.05,-1.05],[0,0],[2.07,-1.11],[-1.05,-1.05],[0,0],[-1.05,-1.05],[-0.14,-0.14],[-1.05,-1.05],[2.07,-0.88],[1.06,-1.05],[2.95,0],[-1.05,-1.05]],[[3.51,-1.05],[0,0],[0,0],[-0.91,-0.91],[-1.05,-1.05],[0,0],[0,0],[0.15,0],[0,0],[0,0],[-1.05,-1.05],[-0.23,-2.1],[-0.85,-0.85],[3.06,-1.05],[2.43,0],[0,0],[0,0],[0.87,-0.1],[-1.94,-1.94],[2.07,0],[1.3,0],[0,0]],[[0,0],[0,0],[0,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[0,0],[1.63,0],[0,0],[-0.93,-0.93],[0,0],[0,0],[1.4,0],[-0.89,-0.89],[-1.92,-1.92],[0,0],[-1.05,-1.05]],[[-1.05,-1.05],[0,0],[0.16,0],[-1.55,-1.55],[-1.05,-1.05],[4.8,0],[-0.1,-1.05],[-1.14,-1.14],[0,0],[1.39,-1.05],[0,0],[2.1,0],[1.35,0],[0,0],[0,0],[0,0],[0.27,-1.05],[-0.23,-0.23],[4.58,0],[0,0],[2.95,0],[1.79,0],[1.89,-1.06]],[[-0.25,-0.25],[0,0],[0,0],[0,0],[0,0],[0,0],[2.08,-0.87],[-1.05,-1.05],[3.92,0],[1.0,-0.88],[-0.86,-1.05],[0,0],[-1.43,-1.43],[0,0],[2.95,0],[-0.92,-0.92],[2.95,0],[2.95,0],[0,0],[1.34,0],[1.32,0]],[[0,0],[5.33,0],[0,0],[0,0],[0,0],[0,0],[4.39,0],[-1.05,-1.05],[0,0],[-1.11,-1.11],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[0,0],[-0.98,-0.98],[0,0],[3.23,0],[-2.15,-2.15],[0,0],[2.65,0],[-1.05,-1.05]],[[0.06,-1.05],[-1.11,-1.11],[1.53,0],[3.55,-0.9],[0,0],[-1.05,-1.05],[-1.09,-1.09],[0,0],[-1.05,-1.05],[3.03,-0.91],[-0.5,-2.15],[-1.05,-1.05],[-1.05,-1.05],[-0.9,-0.9],[0,0],[0,0],[-1.05,-1.05],[-1.05,-1.05],[5.54,0],[-1.05,-1.05],[0,0],[-0.85,-0.85],[-0.88,-0.88]],[[0.6,-0.22],[-0.86,-0.86],[0,0],[0,0],[2.95,0],[1.61,0],[-0.69,-1.05],[0,0],[0,0],[-1.05,-1.05],[1.54,0],[0,0],[0,0],[1.88,0],[0,0],[0,0],[3.55,0],[0,0],[0,0],[0,0]],[[-0.04,-0.04],[0,0],[0,0],[-1.05,-1.05],[0,0],[0,0],[0,0],[0,0],[1.07,0],[-2.1,-2.1],[0,0],[0,0],[0,0],[2.95,0],[-1.93,-1.93],[-0.86,-0.86],[0,0],[0,0],[0,0],[0,0],[0.95,0],[1.96,0]],[[-1.05,-1.05],[-1.05,-1.05],[0,0],[1.25,0],[-1.93,-1.93],[5.18,0],[0,0],[-0.04,-0.04],[1.87,0],[3.87,0],[1.82,0],[0,0],[-1.01,-1.01],[-0.88,-0.88],[1.54,0],[0,0],[-0.89,-0.89],[0,0],[-1.05,-1.05],[6.23,-0.92],[2.09,-0.86]],[[0,0],[1.9,-1.05],[0,0],[3.23,-0.84],[0,0],[2.08,-0.87],[0,0],[1.04,0],[-1.05,-1.05],[2.94,0],[0,0],[0,0],[0,0],[-1.16,-1.16],[0,0],[0,0],[0,0],[-0.12,-1.22],[0,0],[-1.05,-1.05]],[[-1.05,-1.05],[0,0],[0,0],[0,0],[2.95,0],[1.46,-1.05],[1.62,0],[-1.05,-1.05],[0,0],[1.9,-1.05],[-2.99,-2.99],[6.03,0],[1.9,-1.05],[0,0],[1.9,-1.05],[-1.05,-1.05],[0,0],[0.3,0],[-1.89,-1.89],[-1.05,-1.05],[0,0],[-1.9,-1.9]],[[4.84,-1.06],[14.38,0],[-1.05,-1.05],[-1.08,-1.08],[0,0],[-0.85,-0.85],[0,0],[-1.05,-1.05],[1.79,0],[-1.12,-1.12],[0,0],[-0.9,-0.9],[0,0],[0,0],[-0.97,-0.97],[0,0],[0,0],[-2.1,-2.1],[-1.05,-1.05],[-0.88,-0.88],[-2.1,-2.1]],[[-1.05,-1.05],[0,0],[-0.65,-1.05],[1.69,-0.85],[0,0],[2.11,-0.84],[-1.05,-1.05],[-1.07,-1.07],[-1.05,-1.05],[4.95,0],[0.46,0],[-1.05,-1.05],[0.6,-0.84],[2.95,0],[-2.96,-2.96],[0,0],[2.95,0],[-1.05,-1.05],[0,0],[-2.1,-2.1],[2.06,-0.89]],[[1.31,0],[-0.02,-2.97],[-0.17,-2.1],[3.6,0],[0,0],[2.95,0],[-1.05,-1.05],[-1.12,-1.12],[-0.88,-0.88],[1.03,-0.92],[-1.19,-1.19],[0,0],[0,0],[0,0],[4.72,-1.05],[0,0],[4.84,0],[0,0],[0.56,-1.05],[0,0],[0,0],[5.9,0]],[[-1.05,-1.05],[0.9,0],[-0.88,-0.88],[-1.05,-1.05],[1.48,0],[8.69,-1.05],[-2.21,-2.21],[-0.85,-0.85],[0,0],[0,0],[1.52,0],[2.95,0],[0,0],[-1.05,-1.05],[-0.86,-0.86],[0,0],[0,0],[0,0],[1.91,0],[2.95,0],[0,0],[6.04,-1.05],[0.99,-1.96]],[[2.95,0],[-1.06,-1.06],[0,0],[0,0],[-0.86,-0.86],[1.9,-1.05],[0,0],[0.25,0],[0,0],[0,0],[1.01,-1.94],[-1.05,-1.05],[2.95,0],[1.07,0],[3.7,-0.92],[-1.13,-1.13],[-2.14,-2.14],[0,0],[-0.89,-0.89],[-2.1,-2.1],[0.93,0]],[[0,0],[1.07,0],[4.83,0],[1.88,0],[0,0],[0.51,0],[1.95,0],[0,0],[-0.87,-0.87],[0,0],[5.9,0],[-1.05,-1.05],[0,0],[-1.05,-1.05],[2.95,0],[3.67,0],[0,0],[0,0],[-2.99,-2.99],[1.06,0],[0,0],[0,0]],[[-1.05,-1.05],[0.35,-1.07],[0,0],[0,0],[0,0],[-1.13,-1.13],[-0.71,-1.05],[1.91,0],[-2.13,-2.13],[-1.05,-1.05],[0,0],[0,0],[0,0],[2.95,0],[-0.84,-0.84],[1.9,-1.05],[2.95,0],[-0.86,-0.86],[-0.86,-0.86],[-2.11,-2.11],[-1.92,-1.92],[-0.74,-0.74]],[[-3.33,-3.33],[-0.84,-0.84],[2.11,0],[0,0],[0.39,-1.05],[0,0],[0,0],[0,0],[0,0],[6.6,0],[0,0],[-1.05,-1.05],[0,0],[4.89,0],[-0.25,-1.05],[-0.84,-0.84],[2.95,0],[1.95,0]]];
   const DN = [], DG = [], DT = [], MS = [];
   MONTHS.forEach(mo => { MS.push([DN.length, mo.length]); mo.forEach(([n, g]) => { DN.push(n); DG.push(g); DT.push(n !== 0 || g !== 0 ? 1 : 0); }); });
   const WORST = Math.min(...DG);
@@ -97,7 +99,7 @@
         if (o.rotate && i === restIdx) idle = true;   // rotation : le dernier compte financé reste au repos
         if ((a.backup || o.rotate) && s.ph === 3 && idle !== !!s.idle) { s.idle = idle; if (ev) ev(t, idle ? 'rest' : 'wake', i); }
         if ((a.backup || o.rotate) && s.ph !== 3) s.idle = false;
-        const r = s.ph === 3 ? (idle ? 0 : a.rf) : a.rc, g = DG[d] * (1 + o.slip) * r, n = (DNx[d] + DG[d] * o.slip) * r;
+        const r = s.ph === 3 ? (idle ? 0 : a.rf) : (s.ph === 2 && a.rp2 > 0 ? a.rp2 : a.rc), g = DG[d] * (1 + o.slip) * r, n = (DNx[d] + DG[d] * o.slip) * r;
         if ((g <= -5 && !(supreme >= 0 && s.ph === 3)) || s.eq + g <= -10) { lastBreach = t; if (s.ph === 3) { lost++; s.lostAt = t; } if (ev) ev(t, s.ph === 3 ? 'lost' : 'fail', i, { ph: s.ph, why: g <= -5 ? 'jour' : 'max' }); s.ph = 0; continue; }
         s.eq += n; s.days += DT[d]; if (s.ph === 3) s.wGain += n;
         if (s.ph === 1 && s.eq >= 10 && s.days >= 4) { s.ph = -1; s.next = 2; s.wait = o.d1; if (ev) ev(t, 'p1', i); }
@@ -170,9 +172,9 @@
     for (let k = 0; k < N; k++) {
       let ph = 1, eq = 0, days = 0, t0 = 0;
       for (let t = 0; t < L; t++) {
-        const d = P[k * L + t], g = DG[d] * (1 + o.slip) * rc;
+        const rr = ph === 2 && o.rp2 > 0 ? o.rp2 : rc, d = P[k * L + t], g = DG[d] * (1 + o.slip) * rr;   // rp2 : risque de la phase 2
         if (g <= -5 || eq + g <= -10) break;
-        eq += (DNx[d] + DG[d] * o.slip) * rc; days += DT[d];
+        eq += (DNx[d] + DG[d] * o.slip) * rr; days += DT[d];
         if (ph === 1 && eq >= 10 && days >= 4) { p1++; reach2++; ph = 2; eq = 0; days = 0; t += o.d1; }
         else if (ph === 2 && eq >= 5 && days >= 4) { p2++; tb.push(t + 1 + o.d2 - t0); break; }
       }
@@ -227,12 +229,13 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { /* stockage indisponible */ } };
   // réglages par défaut : la stratégie proposée le 27/11/2026
-  const DEF = { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 1.5, cushion: 5, backup: 'none', H: 12, cycle: 'ftmo', split: 80, up90: 'scale', stat: 'non', fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2,
+  const DEF = { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.25, rp2: 1, rc2: '', rf: 1.5, cushion: 5, backup: 'none', H: 12, cycle: 'ftmo', split: 80, up90: 'scale', stat: 'non', fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2,
     own: { capital: 10000, risk: 1, compound: 1, withdraw: 0, H: 12, slip: 0, edge: 1 },
     rp: { start: 0, H: 24, reserve: 10000, own: 70, target: 100000, ownRisk: 1, ownWd: 50 } };
   const saved = load();
   const ST = Object.assign({}, DEF, saved); ST.own = Object.assign({}, DEF.own, saved.own || {}); ST.rp = Object.assign({}, DEF.rp, saved.rp || {});
   if (!saved.v || saved.v < 2) { ST.cycle = 'ftmo'; ST.v = 2; }
+  if (ST.v < 3) { ST.rc = 1.25; ST.rp2 = 1; ST.v = 3; }   // 02/12 : plan choisi, phase 1 à 1,25 % (FTSE matin 1 %), phase 2 à 1 %
   if (ST.up90 === 'ftmo') ST.up90 = 'scale';   // 28/11 : rythme FTMO (1er versement à 14 jours, puis mensuel)
 
   const nf = (v, d = 0) => isFinite(v) ? Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
@@ -259,14 +262,16 @@
     box.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" width="100%" style="display:block" role="img">${g}</svg>`;
   }
 
+  const BEST = {"n":4480,"res":{"12":{"set":{"size0":100000,"n0":1,"stagger":0,"reinvest":200000,"rc":1.5,"rp2":"","rf":1.5,"cushion":5,"backup":"none"},"mean":312239,"med":314210,"p10":118155,"p90":500905,"neverPaid":0.038,"firstPay":45,"bought":4.247,"funded":3.564,"lostShare":0.2165,"chal":{"p1":0.9598,"p2":0.9125,"both":0.8758,"med":29},"half":{"mean":89989,"med":68569,"p10":-1080,"neverPaid":0.2025},"plan":{"mean":263679,"med":259660,"p10":79041,"neverPaid":0.0035,"half":61849,"chal":0.9267}},"24":{"set":{"size0":50000,"n0":1,"stagger":0,"reinvest":100000,"rc":1.5,"rp2":"","rf":1.5,"cushion":5,"backup":"none"},"mean":1019443,"med":1012304,"p10":641577,"p90":1423881,"neverPaid":0.005,"firstPay":47,"bought":8.6195,"funded":7.2395,"lostShare":0.3448,"chal":{"p1":0.9598,"p2":0.9125,"both":0.8758,"med":29},"half":{"mean":329333,"med":321768,"p10":-1035,"neverPaid":0.08},"plan":{"mean":969938,"med":963243,"p10":586580,"neverPaid":0.0045,"half":300401,"chal":0.9267}},"36":{"set":{"size0":50000,"n0":1,"stagger":0,"reinvest":100000,"rc":1.5,"rp2":"","rf":1.5,"cushion":5,"backup":"none"},"mean":1975003,"med":1992996,"p10":1292232,"p90":2715084,"neverPaid":0.0085,"firstPay":46,"bought":10,"funded":8.566,"lostShare":0.4471,"chal":{"p1":0.9598,"p2":0.9125,"both":0.8758,"med":29},"half":{"mean":642091,"med":646630,"p10":-1035,"neverPaid":0.0765},"plan":{"mean":1914535,"med":1925565,"p10":1255906,"neverPaid":0.006,"half":611895,"chal":0.9267}}},"note":"Classement : gain net moyen sur 2 000 parcours ; à 1 % près, le réglage qui a le moins de parcours sans aucun versement. Sur les trois durées, le meilleur joue 1,5 % en challenge (phases 1 et 2, FTSE matin 1,2 %) et 1,5 % en compte financé, coussin de 5 %, sans compte au repos ; il démarre avec un 50k (un 100k si l'on ne regarde qu'une année). Ton plan (50k, 1,25 % puis 1 %, financé 1,5 %) gagne 3 à 5 % de moins sur 24 et 36 mois et 16 % de moins sur 12 mois, mais réussit le challenge plus souvent (93 % contre 88 %). Recherche du 02/12/2026 sur le compte à 5 graphiques ; les résultats futurs seront différents."};
   // ---------- comptes à partir des réglages ----------
+  const rp2Of = s => { const x = parseFloat(String(s.rp2 == null ? '' : s.rp2).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };   // 0 = comme la phase 1
   function accountsOf(s) {
-    const acc = [], rc2 = parseFloat(String(s.rc2).replace(',', '.'));
-    for (let i = 0; i < s.n0; i++) acc.push({ size: s.size0, rc: i === 1 && isFinite(rc2) && rc2 > 0 ? rc2 : s.rc, rf: s.rf });
+    const acc = [], rc2 = parseFloat(String(s.rc2).replace(',', '.')), rp2 = rp2Of(s);
+    for (let i = 0; i < s.n0; i++) acc.push({ size: s.size0, rc: i === 1 && isFinite(rc2) && rc2 > 0 ? rc2 : s.rc, rp2, rf: s.rf });
     if (+s.reinvest > 0) {
       const cap = Math.max(s.cap * 1000, s.stat === 'supreme' ? 1e6 : s.stat === 'prime' ? 6e5 : 0); let used = acc.reduce((a, x) => a + x.size, 0);   // au-delà de 400 k$ : comptes ouverts seulement avec Prime / Supreme
-      while (used + +s.reinvest <= cap) { acc.push({ size: +s.reinvest, rc: s.rc, rf: s.rf }); used += +s.reinvest; }
-      for (const [size] of E.SIZES.slice().reverse()) if (size < +s.reinvest && used + size <= cap) { acc.push({ size, rc: s.rc, rf: s.rf }); used += size; }
+      while (used + +s.reinvest <= cap) { acc.push({ size: +s.reinvest, rc: s.rc, rp2, rf: s.rf }); used += +s.reinvest; }
+      for (const [size] of E.SIZES.slice().reverse()) if (size < +s.reinvest && used + size <= cap) { acc.push({ size, rc: s.rc, rp2, rf: s.rf }); used += size; }
     }
     if (acc.length >= 2 && s.backup === 'last') acc[acc.length - 1].backup = true;
     if (acc.length >= 2 && s.backup === 'big') { let b = -1; acc.forEach((x, i) => { if (i > 0 && (b < 0 || x.size >= acc[b].size)) b = i; }); if (b > 0) acc[b].backup = true; }
@@ -280,19 +285,25 @@
     $('#simBody').innerHTML = `
 <div class="card c12">
   <h2>Simulateur<span class="spacer"></span><div class="seg" id="smMode"><button data-m="ftmo">Challenge FTMO</button><button data-m="own">Compte propre</button></div></h2>
-  <p class="muted" style="margin:0;font-size:14px">Des milliers de parcours faits des mois réels des 3 ans, tradés comme Desk Key 1.15 (US100 à 9:00 NY toute l'année, SP500 et or à 10:00 NY l'hiver et 9:00 NY l'été ; US100 et SP500 avec feu rouge, or avec second trade, frais compris), remis dans le désordre. Tous les comptes d'un parcours prennent les mêmes trades le même jour : plusieurs comptes au même risque gagnent et perdent ensemble.</p>
+  <p class="muted" style="margin:0;font-size:14px">Des milliers de parcours faits des mois réels des 3 ans, tradés comme aujourd'hui avec Desk Key 1.17 / 1.18 sur 5 graphiques (US100, SP500 et or à 3R, feu rouge sur les indices, second trade sur l'or ; FTSE de l'après-midi à 2R ; FTSE matin à la liquidité externe avec un risque × 0,8 ; frais compris), remis dans le désordre. Le risque saisi est celui des 4 premiers graphiques ; le FTSE matin en prend 0,8 fois. Tous les comptes d'un parcours prennent les mêmes trades le même jour : plusieurs comptes au même risque gagnent et perdent ensemble.</p>
+</div>
+<div class="card c12" id="smBest">
+  <h2>Les meilleures stratégies : 12, 24 et 36 mois</h2>
+  <p class="muted" style="margin:0 0 8px;font-size:14px">Pour chaque durée, le réglage qui rapporte le plus en moyenne parmi ${BEST ? BEST.n : ''} essayés (taille et nombre de comptes au départ, réinvestissement, risque en phase 1, en phase 2 et en compte financé, coussin, compte au repos), avec ton budget de 1 200 € et les hypothèses de l'onglet : rythme FTMO, plan d'évolution, plafond 400 k$, sans Prime ni Supreme, avantage du backtest. 2 000 parcours par réglage. « Charger » met le réglage dans le simulateur ci-dessous.</p>
+  <div class="tbl-wrap sm-tbl"><table id="smBestT"></table></div>
+  <p class="hint" id="smBestNote"></p>
 </div>
 <details class="card c12" id="smPlan">
   <summary>Ma stratégie : des challenges FTMO au compte propre</summary>
   <div class="stack" style="margin-top:12px;font-size:14px">
-    <div><b>1 · Démarrage (1 200 €)</b> : un seul challenge 50k à 1,5 % par trade (345 €), les 855 € restants pour deux autres essais. Compte financé à 1,5 % (plan d'évolution FTMO : +25 % et 90 % tous les 4 mois), coussin de 5 % laissé à chaque versement (si FTMO l'autorise). Rien d'autre avant le premier versement (vers le 3e mois).</div>
-    <div><b>2 · Montée en charge</b> : chaque versement va dans la caisse challenges ; dès qu'elle le permet, un challenge 100k à 1,5 %, jusqu'à 400 k$ au total. Compte perdu ou challenge raté : racheter tout de suite. <b>Ne rien sortir de la caisse tant qu'elle n'a pas 10 000 €</b> (tous les comptes tombent ensemble : il faut pouvoir tout relancer plusieurs fois).</div>
+    <div><b>1 · Démarrage (1 200 €)</b> : un seul challenge 50k (345 €) : phase 1 à 1,25 % par trade (FTSE matin 1 %), phase 2 à 1 % ; les 855 € restants pour deux autres essais. Compte financé à 1,5 % (FTSE matin 1,2 % ; plan d'évolution FTMO : +25 % et 90 % tous les 4 mois), coussin de 5 % laissé à chaque versement (si FTMO l'autorise). Rien d'autre avant le premier versement (vers le 3e mois).</div>
+    <div><b>2 · Montée en charge</b> : chaque versement va dans la caisse challenges ; dès qu'elle le permet, un challenge 100k aux mêmes risques, jusqu'à 400 k$ au total. Compte perdu ou challenge raté : racheter tout de suite. <b>Ne rien sortir de la caisse tant qu'elle n'a pas 10 000 €</b> (tous les comptes tombent ensemble : il faut pouvoir tout relancer plusieurs fois).</div>
     <div><b>3 · Compte propre</b> : chaque fin de mois, ce qui dépasse 10 000 € : 70 % sur le compte propre, 30 % pour toi, jusqu'à 100 000 € sur le compte propre. Ensuite, tout l'excédent FTMO est pour toi.</div>
     <div><b>4 · Retraits du compte propre</b> : risque 1 % du solde par trade (moins que sur FTMO : c'est ton argent). Le 1er du mois : si le compte est au-dessus de son plus haut, retirer 50 % de ce qui dépasse ; sinon ne rien retirer. Ne jamais toucher au capital déposé. Mettre de côté une part pour les impôts.</div>
-    <div class="tbl-wrap sm-tbl"><table><thead><tr><th>Sur 3 ans</th><th>Avantage du backtest</th><th>Avantage réduit de moitié</th></tr></thead><tbody>
-      <tr><td>Argent touché par toi</td><td class="mono">≈ 1 170 k€</td><td class="mono">≈ 297 k€</td></tr>
-      <tr><td>Compte propre à la fin</td><td class="mono">≈ 213 k€</td><td class="mono">≈ 108 k€</td></tr>
-      <tr><td>Mois sans revenu, 3e année</td><td class="mono">≈ 2 sur 12</td><td class="mono">≈ 5 sur 12</td></tr>
+    <div class="tbl-wrap sm-tbl"><table><thead><tr><th>Sur 3 ans (5 graphiques)</th><th>Avantage du backtest</th><th>Avantage réduit de moitié</th></tr></thead><tbody>
+      <tr><td>Argent touché par toi</td><td class="mono">≈ 2 010 k€</td><td class="mono">≈ 546 k€</td></tr>
+      <tr><td>Compte propre à la fin</td><td class="mono">≈ 352 k€</td><td class="mono">≈ 148 k€</td></tr>
+      <tr><td>Mois sans revenu, 3e année</td><td class="mono">≈ 1 sur 12</td><td class="mono">≈ 4 sur 12</td></tr>
     </tbody></table></div>
     <div class="row"><button class="btn small primary" id="smPlanLoad">Charger ces réglages dans le simulateur</button><a href="docs/strategie-financement.md" target="_blank" rel="noopener" style="font-size:13px">document complet</a></div>
   </div>
@@ -316,14 +327,15 @@
     </div>
     <h3>Risque par trade</h3>
     <div class="fgrid">
-      <label class="f">Challenge (%)<input type="number" id="smRc" min="0.1" max="5" step="0.05"></label>
+      <label class="f">Challenge, phase 1 (%)<input type="number" id="smRc" min="0.1" max="5" step="0.05"></label>
+      <label class="f">Challenge, phase 2 (%)<input type="number" id="smRp2" min="0.1" max="5" step="0.05" placeholder="comme la phase 1"></label>
       <label class="f">Challenge du 2e compte (%)<input type="number" id="smRc2" min="0.1" max="5" step="0.05" placeholder="identique"></label>
       <label class="f">Compte financé (%)<input type="number" id="smRf" min="0.1" max="5" step="0.05"></label>
       <label class="f">Coussin laissé sur le compte (%)<input type="number" id="smCush" min="0" max="30" step="1"></label>
     </div>
     <h3>Hypothèses</h3>
     <div class="fgrid">
-      <label class="f">Durée<select id="smH"><option value="12">12 mois</option><option value="24">24 mois</option></select></label>
+      <label class="f">Durée<select id="smH"><option value="12">12 mois</option><option value="24">24 mois</option><option value="36">36 mois</option></select></label>
       <label class="f">Versements<select id="smCycle"><option value="ftmo">1er à 14 jours, puis tous les mois (FTMO)</option><option value="10">tous les 14 jours</option><option value="21">tous les mois</option></select></label>
       <label class="f">Part des gains versée (%)<input type="number" id="smSplit" min="10" max="100" step="5"></label>
       <label class="f" title="Tous les 4 mois, si le compte a gagné au moins 10 % et fait au moins 2 versements : +25 % du capital de départ et part de 90 % (jusqu'à 2 M$)">Plan d'évolution FTMO<select id="smUp"><option value="scale">oui : +25 % et 90 % tous les 4 mois</option><option value="up4">seulement 90 % après 4 mois de versements</option><option value="non">non</option></select></label>
@@ -417,10 +429,11 @@
   </div>
 </div>`;
     bind();
+    paintBest();
   }
 
   // ---------- liens formulaire <-> réglages ----------
-  const F = { smBudget: 'budget', smSize0: 'size0', smN0: 'n0', smStag: 'stagger', smRe: 'reinvest', smCap: 'cap', smRel: 'relaunch', smBk: 'backup', smRc: 'rc', smRc2: 'rc2', smRf: 'rf', smCush: 'cushion', smH: 'H', smCycle: 'cycle', smSplit: 'split', smUp: 'up90', smStat: 'stat', smFx: 'fx', smSlip: 'slip', smEdge: 'edge', smD1: 'd1', smD2: 'd2' };
+  const F = { smBudget: 'budget', smSize0: 'size0', smN0: 'n0', smStag: 'stagger', smRe: 'reinvest', smCap: 'cap', smRel: 'relaunch', smBk: 'backup', smRc: 'rc', smRp2: 'rp2', smRc2: 'rc2', smRf: 'rf', smCush: 'cushion', smH: 'H', smCycle: 'cycle', smSplit: 'split', smUp: 'up90', smStat: 'stat', smFx: 'fx', smSlip: 'slip', smEdge: 'edge', smD1: 'd1', smD2: 'd2' };
   const FO = { soCap: 'capital', soRisk: 'risk', soComp: 'compound', soWd: 'withdraw', soH: 'H', soSlip: 'slip', soEdge: 'edge' };
   const RPF = { rpStart: 'start', rpRes: 'reserve', rpOwn: 'own', rpTarget: 'target', rpRisk: 'ownRisk', rpWd: 'ownWd' };
   function fillRp() {
@@ -445,7 +458,7 @@
     $('#smFtmo').hidden = ST.mode !== 'ftmo'; $('#smOwn').hidden = ST.mode !== 'own';
   }
   function read() {
-    const v = id => { const x = $('#' + id).value; if (id === 'smRc2' || id === 'smCycle' || id === 'smBk' || id === 'smUp' || id === 'smStat') return x; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+    const v = id => { const x = $('#' + id).value; if (id === 'smRc2' || id === 'smRp2' || id === 'smCycle' || id === 'smBk' || id === 'smUp' || id === 'smStat') return x; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
     for (const [id, key] of Object.entries(F)) { const x = v(id); if (x !== null) ST[key] = x; }
     for (const [id, key] of Object.entries(FO)) { const x = v(id); if (x !== null) ST.own[key] = x; }
     ST.n0 = Math.max(1, Math.min(4, ST.n0 | 0)); ST.rc = Math.max(0.1, ST.rc); ST.rf = Math.max(0.1, ST.rf); ST.cushion = Math.max(0, ST.cushion); ST.cap = Math.max(10, ST.cap);
@@ -462,8 +475,39 @@
     let raf = 0;
     document.querySelectorAll('.rp-sl input').forEach(el => el.addEventListener('input', () => { readRp(); cancelAnimationFrame(raf); raf = requestAnimationFrame(() => replay(false, true)); }));
     $('#rpScrub').addEventListener('input', () => { if (RPD) { RPD.at = +$('#rpScrub').value - 1; drawBuckets(); drawTimeline(); } });
-    $('#smPlanLoad').onclick = () => { Object.assign(ST, { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.5, rc2: '', rf: 1.5, cushion: 5, up90: 'scale' }); save(); fill(); compute(); $('#smFtmo').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    $('#smPlanLoad').onclick = () => { Object.assign(ST, { mode: 'ftmo', budget: 1200, size0: 50000, n0: 1, stagger: 0, reinvest: 100000, cap: 400, relaunch: 1, rc: 1.25, rp2: 1, rc2: '', rf: 1.5, cushion: 5, up90: 'scale', backup: 'none' }); save(); fill(); compute(); $('#smFtmo').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     $('#smCmpT').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-i]'); if (!tr || !LAST_CMP) return; Object.assign(ST, LAST_CMP[+tr.dataset.i].set); save(); fill(); compute(); $('#simBody').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  }
+
+  // ---------- meilleures stratégies (recherche du 02/12/2026, assets/sim.js : BEST) ----------
+  function paintBest() {
+    if (!BEST) { $('#smBest').hidden = true; return; }
+    const Hs = [12, 24, 36], B = Hs.map(h => BEST.res[h]);
+    const startTxt = x => `${x.n0} × ${k(x.size0)}${x.n0 > 1 ? (x.stagger ? ", l'un après l'autre" : ' en même temps') : ''}`;
+    const reTxt = x => +x.reinvest > 0 ? `réinvestir en ${k(+x.reinvest)}` : 'pas de réinvestissement';
+    const riskTxt = x => `${nf(x.rc, 2)} % puis ${nf(x.rp2 > 0 ? x.rp2 : x.rc, 2)} %`;
+    const row = (lab, f, cls) => `<tr><td>${lab}</td>${B.map(b => `<td class="mono${cls ? ' ' + cls : ''}">${f(b)}</td>`).join('')}</tr>`;
+    $('#smBestT').innerHTML = `<thead><tr><th></th>${Hs.map(h => `<th>${h} mois</th>`).join('')}</tr></thead><tbody>
+      ${row('Comptes au départ', b => startTxt(b.set))}
+      ${row('Ensuite', b => reTxt(b.set))}
+      ${row('Challenge : phase 1 puis phase 2', b => riskTxt(b.set))}
+      ${row('Compte financé', b => nf(b.set.rf, 2) + ' %')}
+      ${row('Coussin · compte au repos', b => `${nf(b.set.cushion)} % · ${b.set.backup === 'rotate' ? 'oui' : 'non'}`)}
+      ${row('<b>Gain net moyen</b>', b => `<b>${k$(b.mean)}</b>`, 'r-pos')}
+      ${row('Médiane', b => k$(b.med))}
+      ${row('1 parcours sur 10, au pire', b => k$(b.p10))}
+      ${row('Aucun versement', b => pc(b.neverPaid))}
+      ${row('1er versement (médiane)', b => mo(b.firstPay))}
+      ${row('Challenges achetés · comptes perdus', b => `${nf(b.bought, 1)} · ${pc(b.lostShare)}`)}
+      ${row('Challenge réussi (les 2 phases)', b => pc(b.chal.both))}
+      ${row('Avec la moitié de l\'avantage', b => `${k$(b.half.mean)} · aucun versement ${pc(b.half.neverPaid)}`)}
+      ${row('Ton plan (1,25 % puis 1 %, même durée)', b => `${k$(b.plan.mean)} · challenge ${pc(b.plan.chal)}`)}
+      <tr><td></td>${Hs.map(h => `<td><button class="btn small primary" data-best="${h}">Charger</button></td>`).join('')}</tr></tbody>`;
+    $('#smBestNote').innerHTML = BEST.note;
+    document.querySelectorAll('#smBestT [data-best]').forEach(btn => btn.onclick = () => {
+      const h = +btn.dataset.best; Object.assign(ST, { mode: 'ftmo', H: h, rc2: '', stat: 'non', up90: 'scale', cycle: 'ftmo', split: 80, cap: 400, relaunch: 1, budget: 1200, fx: 1.15, slip: 0, edge: 1, d1: 1, d2: 2 }, BEST.res[h].set);
+      save(); fill(); compute(); $('#smFtmo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   // ---------- calculs ----------
@@ -472,9 +516,9 @@
     if (buy < 1) w.push(['danger', `Le budget (${eur(ST.budget)}) n'achète pas un challenge de ${k(ST.size0)} (${eur(p0)}).`]);
     else if (buy < ST.n0) w.push(['warn', `Le budget n'achète que ${buy} compte(s) au départ ; les autres attendront un versement.`]);
     if (ST.n0 * ST.size0 > ST.cap * 1000) w.push(['warn', 'Les comptes du départ dépassent le plafond FTMO : seuls ceux qui tiennent sous le plafond sont ouverts.']);
-    const rmax = Math.max(ST.rf, ST.rc);
-    if (rmax * -E.WORST >= 5) w.push(['danger', `Au-dessus de ${nf(5 / -E.WORST, 2)} %, la pire journée des 3 ans (${nf(E.WORST, 2)} R) dépasse la perte du jour de 5 % : le compte est perdu.`]);
-    else if (ST.rf * 3.15 >= 5) w.push(['warn', 'Compte financé au-dessus de 1,59 % : une journée à 3 pertes pleines (jamais vue en 3 ans, donc absente de la simulation) ferait perdre le compte.']);
+    const rmax = Math.max(ST.rf, ST.rc, rp2Of(ST));
+    if (rmax * -E.WORST >= 5) w.push(['danger', `Au-dessus de ${nf(5 / -E.WORST, 2)} %, la pire journée des 3 ans (${nf(E.WORST, 2)} R, plusieurs graphiques au stop le même jour) dépasse la perte du jour de 5 % : le compte est perdu.`]);
+    else if (rmax * -E.WORST >= 4.5) w.push(['warn', `À ${nf(rmax, 2)} %, la pire journée des 3 ans (${nf(E.WORST, 2)} R) ferait −${nf(rmax * -E.WORST, 1)} % : juste sous la perte du jour de 5 %. Une journée un peu plus dure (jamais vue en 3 ans, donc absente de la simulation) ferait perdre le compte.`]);
     if (+ST.cushion > 0) w.push(['', `Coussin de ${nf(ST.cushion)} % : versements seulement au-dessus de +${nf(ST.cushion)} %, marge de ${nf(10 + +ST.cushion)} % avant la perte max une fois le coussin constitué ; la perte du jour reste à 5 %. À vérifier chez FTMO : laisser une partie des gains au versement.`]);
     $('#smWarn').innerHTML = w.map(([c, t]) => `<div class="alert ${c}">${t}</div>`).join('');
   }
@@ -482,7 +526,7 @@
     if (ST.mode === 'own') return computeOwn();
     const o = optOf(ST), H = +ST.H, t0 = performance.now();
     warnings(o);
-    const r = E.sim(o, H, 2000, 7), c = E.challenge(ST.rc, 6000, 11, { slip: o.slip, d1: o.d1, d2: o.d2, edge: o.edge });
+    const r = E.sim(o, H, 2000, 7), c = E.challenge(ST.rc, 6000, 11, { slip: o.slip, d1: o.d1, d2: o.d2, edge: o.edge, rp2: rp2Of(ST) });
     $('#smInfo').textContent = `2 000 parcours · ${Math.round(performance.now() - t0)} ms`;
     $('#smVerdict').innerHTML = `En ${H} mois, <b class="${r.mean >= 0 ? 'bull' : 'bear'}">${eur(r.mean)}</b> encaissés nets en moyenne (médiane ${eur(r.med)}). Aucun versement dans <b>${pc(r.neverPaid)}</b> des parcours (challenges ratés ou comptes perdus avant le premier versement, puis budget épuisé). Premier versement vers <b>${mo(r.firstPay)}</b> (médiane).`;
     $('#smKpi').innerHTML = [
@@ -505,10 +549,10 @@
   }
   let CT_KEY = '';
   function challengeTable(o) {
-    const key = [o.slip, o.d1, o.d2, o.edge, ST.rc].join('|'); if (key === CT_KEY) return; CT_KEY = key;
+    const key = [o.slip, o.d1, o.d2, o.edge, ST.rc, rp2Of(ST)].join('|'); if (key === CT_KEY) return; CT_KEY = key;
     const risks = [1, 1.2, 1.4, 1.5, 1.6, 1.8, 2, 2.2, 2.5]; if (!risks.includes(+ST.rc)) { risks.push(+ST.rc); risks.sort((a, b) => a - b); }
-    const rows = risks.map(rc => { const c = E.challenge(rc, 5000, 11, { slip: o.slip, d1: o.d1, d2: o.d2, edge: o.edge }); return `<tr${rc === +ST.rc ? ' style="background:rgba(228,162,74,.12)"' : ''}><td class="mono">${nf(rc, 2)} %</td><td class="mono">${pc(c.p1)}</td><td class="mono">${pc(c.p2)}</td><td class="mono"><b>${pc(c.both)}</b></td><td class="mono">${mo(c.med)}</td><td class="mono">${mo(c.p90)}</td><td class="mono">${pc(c.both ? c.in2m / c.both : NaN)}</td></tr>`; }).join('');
-    $('#smChT').innerHTML = `<thead><tr><th>Risque</th><th>Phase 1</th><th>Phase 2</th><th>Les deux</th><th>Durée médiane</th><th>9 sur 10 avant</th><th>En 2 mois</th></tr></thead><tbody>${rows}</tbody>`;
+    const rows = risks.map(rc => { const c = E.challenge(rc, 5000, 11, { slip: o.slip, d1: o.d1, d2: o.d2, edge: o.edge, rp2: rp2Of(ST) }); return `<tr${rc === +ST.rc ? ' style="background:rgba(228,162,74,.12)"' : ''}><td class="mono">${nf(rc, 2)} %</td><td class="mono">${pc(c.p1)}</td><td class="mono">${pc(c.p2)}</td><td class="mono"><b>${pc(c.both)}</b></td><td class="mono">${mo(c.med)}</td><td class="mono">${mo(c.p90)}</td><td class="mono">${pc(c.both ? c.in2m / c.both : NaN)}</td></tr>`; }).join('');
+    $('#smChT').innerHTML = `<thead><tr><th>Risque phase 1${rp2Of(ST) ? ` (phase 2 à ${nf(rp2Of(ST), 2)} %)` : ''}</th><th>Phase 1</th><th>Phase 2</th><th>Les deux</th><th>Durée médiane</th><th>9 sur 10 avant</th><th>En 2 mois</th></tr></thead><tbody>${rows}</tbody>`;
   }
 
   // ---------- rejeu de l'histoire ----------

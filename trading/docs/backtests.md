@@ -547,6 +547,25 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 terseptuagies. Simulateur : compte à 5 graphiques, meilleures stratégies à 12, 24 et 36 mois — 02/12/2026
+
+Demande de l'utilisateur : mettre dans l'onglet Simulateur la meilleure simulation possible sur 12, 24 et 36 mois.
+
+**Données du simulateur** (`assets/sim.js`) : compte tel qu'il se trade avec Desk Key 1.17 / 1.18, en R du risque de base : US100, SP500, or (3R, feu rouge sur les indices, second trade de l'or), FTSE de l'après-midi (2R) et FTSE matin (liquidité externe) pondéré 0,8 (coefficient de Desk Key). 750 séances du 02/01/2024 au 25/11/2026, frais compris. Contrôle : la série à 3 actifs recalculée redonne exactement l'ancienne (0 écart). Total +306,7 R au lieu de +203,5 R ; pire journée −3,33 R au lieu de −2,38 R (à 1,5 % : −5,0 %, juste à la perte du jour). Moteur : risque propre à la phase 2 (`rp2`) ; onglet : champ « Challenge, phase 2 », durée 36 mois, plan choisi par défaut (1,25 % puis 1 %). Challenge seul : 1,25 % puis 1 % : 92,7 % (phase 1 97,7 %, phase 2 94,8 %, 36 séances) ; 1,5 % sur les deux phases : 87,6 % (29 séances).
+
+**Recherche** (`best/search.js`) : budget 1 200 €, hypothèses de l'onglet (rythme FTMO, part 80 %, plan d'évolution, plafond 400 k$, sans Prime ni Supreme, avantage du backtest). 4 480 réglages par durée : départ (1 × 10k à 1 × 200k, 2 × 25k à 2 × 100k, 3 × 50k, 4 × 25k, en même temps ou l'un après l'autre), réinvestissement (non, 50k, 100k, 200k), challenge (1 %, 1,25 %, 1,5 %, phase 2 identique ou à 1 %), financé (1 % à 1,75 %), coussin (0 ou 5 %), compte au repos (non, rotation). Tri grossier sur 400 parcours, puis les 30 meilleurs sur 2 000 parcours (graine 7, comme l'onglet). Choix : plus haut gain net moyen ; à 1 % près, le moins de parcours sans aucun versement.
+
+| | 12 mois | 24 mois | 36 mois |
+|---|---|---|---|
+| Réglage | 1 × 100k, réinvestir en 200k | 1 × 50k, réinvestir en 100k | 1 × 50k, réinvestir en 100k |
+| Risque (challenge · financé) | 1,5 % · 1,5 % | 1,5 % · 1,5 % | 1,5 % · 1,5 % |
+| Gain net moyen (médiane) | 312 k€ (314) | 1 019 k€ (1 012) | 1 975 k€ (1 993) |
+| 1 parcours sur 10 · aucun versement | 118 k€ · 3,8 % | 642 k€ · 0,5 % | 1 292 k€ · 0,8 % |
+| Moitié de l'avantage | 90 k€ · 20 % sans versement | 329 k€ · 8 % | 642 k€ · 8 % |
+| Plan de l'utilisateur (50k, 1,25 % puis 1 %, financé 1,5 %) | 264 k€ (−16 %) | 970 k€ (−5 %) | 1 915 k€ (−3 %) |
+
+Lecture : coussin de 5 %, financé à 1,5 % et pas de compte au repos gagnent partout ; le financé à 1,75 % perd (la pire journée y dépasse 5 %). Le challenge à 1,5 % sur les deux phases rapporte un peu plus que le plan à 1,25 % puis 1 % (un challenge raté ne coûte que son prix et on le rachète, la vitesse compte), mais réussit moins souvent (88 % contre 93 %). L'écart fond avec la durée : 16 % sur 12 mois (où le meilleur démarre avec un 100k), 3 à 5 % sur 24 et 36 mois. Sur 12 mois, démarrer à 100k est fragile si l'avantage baisse (1 parcours sur 5 sans versement avec la moitié de l'avantage). Plan complet (caisse 10 000 €, 70 % vers le compte propre jusqu'à 100 k€) refait sur ces données : strategie-financement.md.
+
 ## 4 duoseptuagies. FTSE matin : durée des trades, gagnants ou perdants — 02/12/2026
 
 Question de l'utilisateur : le FTSE du matin peut durer toute la journée ; ceux qui durent finissent-ils gagnants ou perdants ? Le win rate est bas mais le ratio est bon.
