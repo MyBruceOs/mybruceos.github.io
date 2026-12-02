@@ -547,6 +547,17 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 tresexagies. Indices asiatiques avec la règle Desk Key (Judas → MSS → 50 %) — 02/12/2026
+
+Question de l'utilisateur : « et les indices asiatiques ». Les études de 4 sexquinquagies et 4 septenquinquagies testaient AMD et PO3 (et l'ouverture de New York ou de Londres avec la logique PO3), pas la règle Desk Key. Ici : le moteur desk-bt-m1 v15 exécuté en local (`asia/local_bt.mjs`, heures de séance dans le fuseau de la place) sur les bougies M1 Dukascopy déjà téléchargées (Nikkei et ASX 200 juin – nov. 2026, Hang Seng sept. – nov. 2026), rien chargé en base. Séances : 9:00 New York (comme l'US100 et le FTSE), Tokyo 9:00 (pré-marché 7:30), Sydney 10:00 (pré-marché 8:30) ; Hang Seng à 9:00 NY seulement (pas coté avant l'ouverture de Hong Kong). Règles : US100 (FVG, cassure ≥ 5 % du risque), or (sans FVG), Judas + 20 min ; filtres sans / H4 / H1 + H4 / H4 + Daily ; 2R et 3R. Spreads : Nikkei 10, Hang Seng 10, ASX 1,5 pt. Script `asia/rule_a_asia.py`.
+
+- **120 variantes, aucune positive chaque mois avec au moins +2 R par mois** (le hasard en donne 0 en médiane, 1 au plus).
+- Meilleure par actif et séance (R nets par mois) : ASX à 9:00 NY, Judas + 20 min, H4, 2R : +2,7 / −3,9 / +1,2 / +7,7 / +0,8 / +2,6 (+11,1 R en 6 mois, 3 à 7 trades par mois, frais 0,16 R par trade) ; Nikkei à Tokyo, règle or, H4, 2R : +1,1 / +1,3 / +0,9 / −0,4 / +0,7 / +0,9 (+4,5 R, 2 à 6 trades) ; Nikkei à 9:00 NY : −6,0 R au mieux ; ASX à Sydney : −0,2 R au mieux ; Hang Seng à 9:00 NY : +0,3 R au mieux.
+- Repère : le FTSE (réglage en ligne) sur les mêmes mois, prix FTMO : +3,5 / +0,5 / −3,3 / +4,9 / −3,2 / +7,8 (+10,2 R).
+- Pratique : les ouvertures de Tokyo (1:00 ou 2:00 Paris) et de Sydney (0:00 ou 1:00 Paris) tombent la nuit en France, intradables à la main.
+
+**Conclusion.** Pas d'indice asiatique solide avec la règle Desk Key. Seule piste : l'ASX 200 à 9:00 NY (de jour en France, comme le FTSE), aussi bon que le FTSE sur ces 6 mois mais choisi parmi 120 variantes et irrégulier ; à confirmer sur 3 ans aux prix FTMO (export AUS200.cash) avant toute décision.
+
 ## 4 duosexagies. Le compte avec le FTSE à 2R : apport par actif, challenge, jours en commun — 02/12/2026
 
 Précision de l'utilisateur : le FTSE peut rester à 2R, mais il doit être combiné à ses trois actifs à 3R tels qu'ils sont tradés (c'est ce que faisait déjà 4 sexagies ; la remarque « cadre 3R » de 4 unsexagies portait sur ce point). FTSE : UK100.cash, séance de l'US100 (pré-marché 7:00 – 8:30 NY, entrées 9:00 – 10:00, sortie 12:00), filtre H1 + H4 d'accord, Judas dont l'extrême se forme au moins 20 min après 8:30 NY (minext 20, filtre du SP500), MSS M1 sans FVG, limite à 50 %, stop Judas + 3 pts, objectif 2R, sans feu rouge. Scripts `asia/combo.py`, `asia/chal3.js` ; sens des trades extrait de desk_bt puis lignes temporaires effacées.
