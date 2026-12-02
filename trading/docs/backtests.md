@@ -547,6 +547,31 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 novemsexagies. FTSE du matin (London reversal) ajouté au compte : challenge, séries, Monte Carlo — 02/12/2026
+
+Demande de l'utilisateur : ajouter le FTSE du matin (liquidité externe + H4 pas contre) au compte et simuler le challenge ; voir s'il est possible et rentable de ne pas prendre de trade l'après-midi tant que le trade du matin est ouvert ; voir s'il se combine mieux avec les 3 actifs, avec ou sans le FTSE de l'après-midi ; séries de pertes, pire creux, Monte Carlo, réussite, win rate du FTSE au global.
+
+Scripts : `asia/lr_combo.py`, `asia/lr_combo2.py`, `asia/lr_final.py` ; challenge `asia/chal3.js` (moteur du simulateur, deux phases, 20 000 parcours, moyenne de 5 tirages). Compte de base : US100 + SP500 + or tels que tradés (3R, feu rouge, second trade de l'or, frais 0,05 R). FTSE après-midi : 2R, Judas après 8:50 NY, H1 + H4. FTSE matin : règle 4 octosexagies, frais au moins 0,05 R. Séances du 02/01/2024 au 25/11/2026.
+
+| Compte | 2024 | 2025 | 2026 | Gagnants | Pire série | Pire creux | Challenge 1,5 % | Challenge 1,25 % |
+|---|---|---|---|---|---|---|---|---|
+| 3 actifs | +65,4 | +50,8 | +87,2 | 46 % | 8 (−8,4 R) | −13,1 | 81,6 % · 39 séances | 87,6 % · 47 |
+| + FTSE après-midi (actuel, 4 graphiques) | +82,1 | +56,5 | +95,5 | 46 % | 10 (−10,6) | −14,9 | 85,3 % · 36 | 87,1 % · 42 |
+| + FTSE matin à la place (4 graphiques) | +86,9 | +93,2 | +114,1 | 44 % | 10 (−10,0) | −16,3 | 75,5 % · 29 | 82,0 % · 35 |
+| + les deux FTSE (5 graphiques) | +103,6 | +98,9 | +122,4 | 45 % | 12 (−11,8) | −13,5 | 75,9 % · 28 | 90,3 % · 32 |
+| + les deux, matin H4 dans le sens | +98,6 | +90,9 | +123,1 | 46 % | 14 (−15,1) | −15,7 | 84,7 % · 26 | 92,0 % · 33 |
+| + les deux, matin à 2R | +101,3 | +75,6 | +105,4 | 46 % | 11 (−10,8) | −13,8 | 77,2 % · 30 | 94,1 % · 38 |
+
+- Monte Carlo (années de 12 mois tirés parmi les 35 mois) : actuel médiane +80 R, 5 % pire +39 R, creux à 95 % −17,3 R ; les deux FTSE +107 à +111 R, 5 % +62 à +67 R, creux à 95 % −17,1 à −18,4 R ; série de pertes à 95 % 12 à 15 ; année négative ≤ 1 sur 10 000.
+- Pourquoi 1,5 % coince : pire jour −3,56 R (−5,3 % à 1,5 %, limite du jour), jours à −2,67 R ou pire : 9 contre 2 ; avec le H4 dans le sens du trade, le matin trade moins et la réussite reste à 85 %, en 26 séances au lieu de 36. À 1,25 %, toutes les versions « les deux FTSE » dépassent l'actuel (90 à 94 %, 32 à 38 séances).
+- 4 ou 5 graphiques : garder le FTSE de l'après-midi est mieux (6 à 17 R de plus par an ; à 1,25 % 90 – 92 % contre 82 – 88 % ; à 1,5 % égalité).
+- Pas d'entrée l'après-midi tant que le matin est ouvert : faisable (Desk Key voit la position du matin), pas rentable. FTSE après-midi seulement : 2 trades retirés (+3,0 R), réussite 75,9 → 73,5 % ; toutes les entrées : 12 trades retirés (+9,9 R : US100 3, SP500 1, or 6, FTSE 2), 73,0 % ; FTSE matin seul avec les 3 actifs : 10 trades (+6,9 R), 75,5 → 75,4 %.
+- FTSE au global (matin H4 pas contre + après-midi) : 277 trades sur 3 ans (≈ 8 par mois), 42 % de gagnants (45 / 44 / 37 % par année ; matin 39 %, après-midi 47 %), +38,2 / +48,0 / +35,2 R, pire série 12 (−13,1 R), pire creux −13,1 R. Avec le matin H4 dans le sens : 211 trades, 44 %, +33,2 / +40,1 / +35,9 R.
+
+Page : https://claude.ai/artifact/75Lg8ZwomeUoLjyQDeaqSu
+
+**Conclusion.** Le FTSE du matin fait beaucoup progresser le compte en R, mais au risque actuel de 1,5 % il fait baisser la réussite du challenge, sauf avec le filtre H4 dans le sens du trade (même réussite, 10 séances de moins). À 1,25 %, ajouter les deux FTSE donne plus de réussite et un délai égal ou plus court qu'aujourd'hui. Garder le FTSE de l'après-midi. Ne pas bloquer l'après-midi. Choix du risque : à l'utilisateur.
+
 ## 4 octosexagies. London reversal de l'utilisateur, cassure nette, objectifs 2R / 3R / liquidité externe, annonces — 02/12/2026
 
 Demande de l'utilisateur : viser 2 – 3R ou la liquidité externe ; mesurer combien de fois la liquidité externe est touchée et ce qu'elle rapporte ; « les trades souvent gagnants se font avec des cassures nettes qui créent de l'imbalance » ; se concentrer sur FTSE, EUR/USD et GBP/USD ; vérifier si les annonces économiques pilotent les entrées forex ; donner le win rate.
