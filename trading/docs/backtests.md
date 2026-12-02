@@ -547,7 +547,27 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
-## 4 unsexagies. Dans le cadre en place (3R, feu rouge à 3R) : le FTSE et le Dow ne bonifient pas le compte — 02/12/2026
+## 4 duosexagies. Le compte avec le FTSE à 2R : apport par actif, challenge, jours en commun — 02/12/2026
+
+Précision de l'utilisateur : le FTSE peut rester à 2R, mais il doit être combiné à ses trois actifs à 3R tels qu'ils sont tradés (c'est ce que faisait déjà 4 sexagies ; la remarque « cadre 3R » de 4 unsexagies portait sur ce point). FTSE : UK100.cash, séance de l'US100 (pré-marché 7:00 – 8:30 NY, entrées 9:00 – 10:00, sortie 12:00), filtre H1 + H4 d'accord, Judas dont l'extrême se forme au moins 20 min après 8:30 NY (minext 20, filtre du SP500), MSS M1 sans FVG, limite à 50 %, stop Judas + 3 pts, objectif 2R, sans feu rouge. Scripts `asia/combo.py`, `asia/chal3.js` ; sens des trades extrait de desk_bt puis lignes temporaires effacées.
+
+| R par année (2026 → 25/11) | 2024 | 2025 | 2026 | Gagnants | Pire série de pertes | Pire baisse |
+|---|---|---|---|---|---|---|
+| US100 (3R, feu rouge) | +37,8 (69 tr.) | +7,3 (35) | +22,1 (51) | 41 % | 12 | −12,6 |
+| SP500 (3R, feu rouge) | +18,4 (33) | −2,2 (17) | +19,0 (29) | 43 % | 4 | −5,6 |
+| Or (3R, second trade) | +9,2 (91) | +45,8 (82) | +46,1 (61) | 51 % | 8 | −17,0 |
+| FTSE (2R) | +16,7 (34) | +5,6 (27) | +8,3 (36) | 47 % | 7 | −7,5 |
+| Compte sans FTSE | +65,4 | +50,8 | +87,2 | 46 % | 8 trades / 7 jours | −13,1 |
+| Compte avec FTSE | +82,1 | +56,5 | +95,5 | 46 % | 10 trades / 9 jours | −14,9 |
+
+- Compte : mois négatifs 6 → 7 sur 35, pire mois −6,1 → −7,1 R, plus longue période sans nouveau plus haut 141 → 76 séances, jours de trading 352 → 405 sur 750.
+- Challenge (deux phases, 1,5 %, 8 × 5 000 parcours) : réussite 81,5 → 85,4 % ; phase 1 92,1 → 91,4 % ; phase 2 88,5 → 93,5 % ; délai médian 39 → 36 séances ; réussi en 2 mois 46 → 54 % ; 9 réussites sur 10 en moins de 75 → 68 séances.
+- Fréquence du FTSE : 97 trades sur 750 séances (un jour sur 8, environ 2,7 par mois). 53 tombent des jours sans autre trade (+19,7 R) ; jours en commun : 18 avec l'US100, 8 avec le SP500, 27 avec l'or.
+- Sens : même sens que l'US100 13 fois sur 18, que le SP500 2 fois sur 8. Résultats les jours communs avec l'US100 : ensemble gagnants 2, ensemble perdants 6, l'un compense l'autre 10 ; avec l'or 5 / 9 / 13 ; avec le SP500 1 / 2 / 5. Les jours où les trois actifs perdent, le FTSE fait +4,7 R (27 trades) ; les jours où ils gagnent, +6,3 R (17).
+
+**Conclusion.** Le FTSE à 2R améliore le compte chaque année, la réussite du challenge (+4 points) et son délai, et divise par deux la plus longue période sans nouveau plus haut ; il allonge un peu les séries de pertes (+2) et la pire baisse (−1,8 R). Réglage choisi parmi une centaine sur les mêmes années : à valider « à blanc ». Session de Londres : DAX, FTSE et or y perdent avec nos règles ; prochains candidats EUR/USD et GBP/USD (historique à exporter, environ 20 Mo par actif ; la base est à environ 400 Mo pour 500).
+
+## 4 unsexagies. FTSE et Dow entièrement à 3R avec le feu rouge (malentendu, voir 4 duosexagies) — 02/12/2026
 
 Remarque de l'utilisateur : rester dans le cadre établi (objectif 3R sur les trois actifs, feu rouge sur les indices, rien de modifié sur l'existant) et chercher un actif qui s'y accorde et le bonifie ; interpréter les chiffres au lieu d'empiler des tableaux. Même méthode qu'en 4 sexagies (série du simulateur Desk Key 1.15, réussite des deux phases du challenge à 1,5 %, moyenne de 3 à 6 × 5 000 parcours). Dow : 3 règles relancées (`asia/dow_run.py`, US30.cash, séance de 9:00 NY : règle US100 FVG + stop 7 pts + minbrk 0,05 ; règle or stop 15 pts ; Judas après 8:50 stop 15 pts), spread 2,5 pts, lignes temporaires effacées (0 restante), combinaison `asia/dow_feu.py`.
 
