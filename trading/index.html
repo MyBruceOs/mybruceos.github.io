@@ -100,9 +100,10 @@
       <div class="card c6">
         <h2>Desk Key (exécution en une touche)</h2>
         <ol style="padding-left:18px;margin:0;font-size:14px" class="stack">
-          <li><a href="mt5/DeskUS_Key.mq5" download>Télécharger Desk Key 1.16</a> et la dernière version du <a href="mt5/DeskUS_Bridge.mq5" download>robot DeskUS_Bridge</a> (il transmet votre clé à Desk Key et exporte l'historique pour les backtests).</li>
+          <li><a href="mt5/DeskUS_Key.mq5" download>Télécharger Desk Key 1.17</a> et la dernière version du <a href="mt5/DeskUS_Bridge.mq5" download>robot DeskUS_Bridge</a> (il transmet votre clé à Desk Key et exporte l'historique pour les backtests).</li>
           <li>Copier les deux fichiers dans <b>MQL5 → Experts</b> (Fichier → Ouvrir le dossier des données), puis les compiler dans MetaEditor.</li>
           <li>Ouvrir <b>un graphique M1 par actif</b> (US100.cash, US500.cash, XAUUSD, UK100.cash) et glisser Desk Key sur chacun : le profil se choisit tout seul et refuse un symbole qui ne correspond pas. Objectif : 3R par défaut, 2R pour le FTSE.</li>
+          <li><b>FTSE matin</b> (1.17) : ouvrir un <b>second graphique M1 UK100.cash</b>, y glisser Desk Key et choisir le profil <b>« FTSE matin »</b>. Il trade le matin (range asiatique, entrée au marché entre 8:00 et 12:00 Paris), avec un risque × 0,8 par défaut. Pas à pas : <a href="docs/installation.md">installation, section 12</a>.</li>
           <li>Cocher « Autoriser le trading algorithmique » (nécessaire même pour l'exécution en une touche) et régler le risque par trade.</li>
           <li>Touche <b>K</b> : placer l'ordre (ou l'armer avant 10:00 NY) · <b>X</b> : annuler · bouton <b>–</b> : réduire le panneau · <b>HISTO</b> : setups passés sur le graphique · <b>PÉRIODE</b> : 7, 30, 90 ou 250 séances.</li>
           <li><b>RISQUE</b> : montant, % du solde ou lot fixe, réglable dans le panneau (– / + ou saisie). <b>TESTER LES NOTIFS</b> : notification sur le téléphone (application MT5), Telegram ou WhatsApp. Mode d'emploi : <a href="docs/regles.md">règles, section Notifications</a>.</li>
@@ -138,6 +139,6 @@
 
 <footer>Desk US · outil d'aide à la décision, pas un conseil en investissement. Les résultats passés et simulés ne garantissent pas les résultats futurs.</footer>
 <script src="assets/sim.js?v=20261130b"></script>
-<script src="assets/app.js?v=20261202a"></script>
+<script src="assets/app.js?v=20261202b"></script>
 </body>
 </html>

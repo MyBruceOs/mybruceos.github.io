@@ -547,6 +547,37 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 unseptuagies. Money management : risque par actif, par phase, départs réels, mois par actif — 02/12/2026
+
+Demande de l'utilisateur : protéger et augmenter la réussite du challenge par le money management (même risque partout, ou risque par actif, ou 1,25 % / 1 %) ; tableaux mois par mois pour chaque actif ; réussite phase 1 et phase 2 à 1 %, 1,25 % et 1,5 % ; l'hiver est une période faible ; avis. Puis : mettre en ligne et écrire le profil FTSE matin.
+
+Scripts : `asia/mm_an.py` (séries en % par schéma de risque, départs réels, R par mois et par actif), `asia/mm_phase.py` (risque différent en phase 1 et en phase 2, même méthode que le simulateur), `asia/mm_hist2.py` ; challenge `asia/chal3.js` (20 000 parcours × 5). FTSE matin : liquidité externe, H4 pas contre.
+
+| Risque par trade | Phase 1 | Phase 2 | Réussite | Délai médian |
+|---|---|---|---|---|
+| Aujourd'hui (sans FTSE matin), tout à 1 % | 97,4 % | 96,1 % | 93,6 % | 51 séances |
+| Aujourd'hui, tout à 1,25 % | 93,0 % | 93,6 % | 87,1 % | 42 |
+| Aujourd'hui, tout à 1,5 % (actuel) | 91,3 % | 93,3 % | 85,3 % | 36 |
+| Aujourd'hui, 1,5 % puis 1 % en phase 2 | 91,5 % | 97,2 % | 88,9 % | 41 |
+| Avec FTSE matin, tout à 1 % | 99,1 % | 93,7 % | 92,8 % | 41 |
+| Avec FTSE matin, tout à 1,25 % | 97,8 % | 92,3 % | 90,3 % | 32 |
+| Avec FTSE matin, tout à 1,5 % | 87,0 % | 87,3 % | 75,9 % | 28 |
+| 1,5 %, FTSE matin 1 % | 95,1 % | 91,1 % | 86,7 % | 29 |
+| 1,5 %, les deux FTSE 1 % | 96,1 % | 92,6 % | 89,0 % | 29 |
+| or 1,5 %, indices 1,25 %, FTSE 1 % | 96,7 % | 91,4 % | 88,4 % | 33 |
+| 1,25 %, FTSE matin 1 % | 97,9 % | 92,7 % | 90,7 % | 34 |
+| Phase 1 à 1,5 % (matin 1 %), phase 2 à 1 % | 95,2 % | 94,6 % | 90,0 % | 32 |
+| **Phase 1 à 1,25 % (matin 1 %), phase 2 à 1 %** | **97,8 %** | **94,4 %** | **92,3 %** | **36** |
+| Phase 1 à 1,5 % (matin 1 %), phase 2 à 1,25 % (matin 1 %) | 95,2 % | 92,9 % | 88,4 % | 30 |
+
+**Départs réels** (un challenge démarré à chaque séance de 2024 à 2026, joué sur les séances qui suivent, ≈ 700 départs) : aujourd'hui à 1,5 % : 81 % (hiver 69 %, printemps 67 %, été 96 %, automne 90 % ; janvier 55 %, février 61 %, mars 51 %, avril 52 %) ; aujourd'hui 1,5 % puis 1 % : 87 % ; avec FTSE matin tout à 1,5 % : 81 % (automne 69 %) ; 1,5 % (matin 1 %) puis 1 % : 88 % ; **1,25 % (matin 1 %) puis 1 % : 92 %** (hiver 97 %, printemps 84 %, été 99 %, automne 87 % ; avril et septembre 72 %).
+
+**Par actif** (R bruts frais déduits, 2024 / 2025 / 2026 ; R par trade ; gagnants) : US100 +37,8 / +7,3 / +22,1, +0,43, 41 % ; SP500 +18,4 / −2,2 / +19,0, +0,44, 43 % ; or +9,2 / +45,8 / +46,1, +0,43, 51 % ; FTSE après-midi +16,7 / +5,6 / +8,3, +0,32, 47 % ; FTSE matin +21,5 / +42,4 / +26,9, +0,50, 39 %. Corrélations des mois entre actifs : de −0,25 à +0,30. Octobre faible sur le compte les trois années (FTSE matin négatif chaque année, US100 et FTSE après-midi deux fois sur trois).
+
+Page : https://claude.ai/artifact/AMw62EKPNbqyKQaTLbSMsw
+
+**Conclusion.** Avec le FTSE du matin, ne pas jouer 1,5 % partout. Proposé : phase 1 à 1,25 % (FTSE matin 1 %), phase 2 à 1 % (92 % au tirage et sur les départs réels, 34 à 36 séances) ; plus offensif : phase 1 à 1,5 % (FTSE matin 1 %), phase 2 à 1 % (88 à 90 %, 32 séances). Mis en ligne : Desk Key 1.17 (profil FTSE matin, coefficient de risque par graphique, 0,8 par défaut).
+
 ## 4 septuagies. Séries de pertes des deux FTSE, risque, fréquence, mois par mois — 02/12/2026
 
 Demande de l'utilisateur : trouver comment réduire les séries de pertes du FTSE (matin + après-midi) sans baisser la performance (le feu rouge actuel ne conviendrait pas tel quel) ; fréquence des trades ; périodes faibles et fortes mois par mois, chaque année, et en moyenne. Mise en ligne et tuto du second graphique FTSE : après ce choix.

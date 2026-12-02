@@ -94,6 +94,27 @@ Même mécanique que les indices (section 1 : liquidité du pré-marché 8:00–
 | Résultats du backtest (2R, avant spread) | 97 trades sur 3 ans (environ 32 par an, un jour sur 8), 48 % de gagnants, +40 120 $ pour 1 000 $ de risque, pire baisse −7 000 $, au plus 7 pertes d'affilée ; par année +20,3 / +8,4 / +11,4 R ; nets d'un spread de 1 pt : +16,7 / +5,6 / +8,3 R. |
 | Avec l'US100, le SP500 et l'or | Compte +65,4 / +50,8 / +87,2 → **+82,1 / +56,5 / +95,5 R** par année ; réussite du challenge (deux phases, 1,5 %) **81,5 % → 85,4 %**, délai médian 39 → 36 séances ; séries de pertes +2, pire baisse −13,1 → −14,9 R. 55 % de ses trades tombent des jours où les trois autres ne tradent pas. |
 
+## 3 quinquies. Profil FTSE matin (UK100) : London reversal — Desk Key 1.17
+
+*Ajouté le 02/12/2026 (backtests.md 4 octosexagies à 4 unseptuagies). Second graphique UK100.cash, en plus du FTSE de l'après-midi (section 3 quater). Règle de l'utilisateur, codée et testée sur 2024 – nov. 2026.*
+
+| Règle | Valeur |
+|---|---|
+| Liquidité | **Range asiatique** : haut et bas de **0:00 à 6:00 Paris** (au moins 180 bougies M1). |
+| Prise de liquidité | À partir de **8:00 Paris**, le prix dépasse le haut ou le bas du range (mèche ou clôture, peu importe). Le sens vient du côté pris : haut pris → vente, bas pris → achat. |
+| Cassure | Bougie **M1** qui clôture au-delà du dernier creux (vente) ou sommet (achat) de 2 bougies formé avant l'extrême. Première cassure valide de la journée seulement. |
+| Cassure nette | La clôture dépasse ce creux / sommet d'au moins **10 % de la jambe** de retournement (de l'extrême au point le plus loin atteint). Sinon : pas de trade ce jour-là. |
+| Tendance | **H4 pas contre le trade** (H4 calculé à 7:55 Paris) ; H4 neutre : les deux sens. |
+| Entrée | **Au marché, à la clôture** de la bougie de cassure, avant **12:00 Paris** (Desk Key : 3 minutes et 0,2 R d'écart au plus). |
+| Stop | Derrière l'extrême de la prise de liquidité, **+ 0,015 % du prix** (environ 1,5 pt). Stop d'au moins 3 pts. |
+| Objectif | **Liquidité externe** : l'autre côté du range. **Pas de trade si elle est à moins de 1R.** 2R et 3R fixes possibles (boutons), moins bons. |
+| Sortie | Objectif, stop, ou **17:30 Paris**. |
+| Risque | **× 0,8** du risque des autres graphiques par défaut (1 % quand ils sont à 1,25 %). |
+| Ventes | Stop et objectif décalés du spread. |
+| Résultats (frais déduits) | +21,5 / +42,4 / +26,9 R (2024 / 2025 / 2026), 41 / 44 / 32 % de gagnants, environ 5 trades par mois, pire série 9, pire baisse −10 R. Liquidité externe à 3,1 R en médiane, touchée avant le stop une fois sur trois. |
+| Avec le compte | US100 + SP500 + or + FTSE après-midi : +82 / +57 / +96 R → **+104 / +99 / +122 R** par année. Challenge : à 1,5 % partout 76 % ; **1,25 % (FTSE matin 1 %) en phase 1 puis 1 % en phase 2 : 92 %** en 34 à 36 séances (aujourd'hui 85 % en 36). |
+| À savoir | Le seuil de 10 % vient de ces données (vérifié hors échantillon sur 2026). Les pertes du FTSE ne s'enchaînent pas plus que le hasard : pas de feu rouge, la protection passe par le risque. Le FTSE du matin perd en août et en octobre les trois années (à surveiller). |
+
 ## 3 ter. PO3 sur le DAX (GER40) et le FTSE (UK100) — candidat, pas encore validé
 
 *30/11/2026 : rejeté sur 3 ans aux prix FTMO (backtests.md 4 quatertricies). Le FTSE se trade avec la règle de la section 3 quater.*
@@ -245,6 +266,13 @@ Le graphique MT5 et le backtest utilisent le prix **Bid**. Or un **achat limite 
 - Mettre Desk Key sur un **graphique M1 UK100.cash** : le profil FTSE se choisit tout seul (symbole contenant UK100 ou FTSE). Règles : section 3 quater.
 - **Objectif** : le réglage « Objectif en R » vaut maintenant **0 = objectif du profil** (3R pour l'US100, le SP500 et l'or ; **2R pour le FTSE**). Un fichier `.set` qui contient « 3 » forcerait le FTSE à 3R : mettre 0 (ou 2 sur le graphique du FTSE).
 - Pas de feu rouge ni de second trade ; le panneau affiche « H1 + H4 » et « Judas après 14:50 Paris » (heure de Paris de 8:50 NY).
+
+### FTSE matin (UK100) — Desk Key 1.17
+- **Second graphique M1 UK100.cash**, profil **« FTSE matin (UK100) »** à choisir à la main (le choix automatique donne le FTSE de l'après-midi). Règles : section 3 quinquies ; installation pas à pas : installation.md, section 12.
+- **Entrée au marché** (pas d'ordre limite) : à la clôture de la bougie de cassure nette. Touche **K** dès la prise de liquidité pour **armer** : l'ordre part tout seul à la cassure. Sans armement ni AUTO, Desk Key accepte l'entrée pendant 3 minutes après la clôture si le prix n'est pas parti de plus de 0,2 R (réglages « FTSE matin : minutes » et « écart maximal »).
+- **Objectif** : « Objectif en R » = 0 → liquidité externe (bouton **LIQ.**) ; boutons 2R et 3R possibles.
+- **Coefficient de risque** (nouveau réglage, tous les graphiques) : le risque du panneau reste commun au compte ; chaque graphique le multiplie par son coefficient (0 = celui du profil : 1 ; FTSE matin 0,8). Exemple : 1,25 % dans le panneau → 1,25 % sur l'US100, le SP500, l'or et le FTSE de l'après-midi, 1 % sur le FTSE matin.
+- **Sortie** : 17:30 Paris. Numéro magique **7710300**. Pas de feu rouge, pas de second trade.
 
 ### Or (XAUUSD) et second trade — Desk Key 1.09
 - Mettre Desk Key sur un **graphique M1 XAUUSD** : le profil or se choisit tout seul (symbole contenant XAU ou GOLD).

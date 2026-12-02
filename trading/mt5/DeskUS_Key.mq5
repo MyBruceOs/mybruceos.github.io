@@ -23,6 +23,14 @@
 //|  - 1.16 : profil FTSE (UK100) : séance de 9:00 NY toute l'année, |
 //|    H1 et H4 d'accord, Judas après 8:50 NY, sans FVG, stop Judas  |
 //|    + 3 pts, objectif 2R par défaut, sans feu rouge.              |
+//|  - 1.17 : profil « FTSE matin » (London reversal, second         |
+//|    graphique UK100) : range asiatique 0:00 – 6:00 Paris, prise   |
+//|    d'un côté après 8:00, cassure de structure M1 nette (clôture  |
+//|    au-delà du pivot d'au moins 10 % de la jambe), entrée AU      |
+//|    MARCHÉ à la clôture, stop derrière l'extrême + 0,015 %,       |
+//|    objectif la liquidité externe (autre côté du range, au moins  |
+//|    1R), H4 pas contre le trade, sortie 17:30 Paris. Coefficient  |
+//|    de risque propre au graphique (0,8 par défaut).               |
 //|  - Détecte le setup en direct, exactement comme le backtest :    |
 //|    tendance -> Judas sur le pré-marché -> cassure M1 -> limite   |
 //|    au 50 % (Fibo retracé) -> SL derrière le Judas -> TP en R.    |
@@ -32,12 +40,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.16"
-#property description "Règle A Desk US (US100 / SP500 / or / FTSE) : détection, dessin, historique, feu rouge et exécution en une touche."
+#property version   "1.17"
+#property description "Règle A Desk US (US100 / SP500 / or / FTSE) et London reversal du FTSE matin : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.16"
+#define DK_VERSION "1.17"
 
 enum ENUM_DK_PROFIL
   {
@@ -45,7 +53,8 @@ enum ENUM_DK_PROFIL
    PROFIL_US100 = 1, // US100 (Nasdaq)
    PROFIL_SP500 = 2, // SP500
    PROFIL_OR    = 3, // Or (XAUUSD)
-   PROFIL_UK100 = 4  // FTSE 100 (UK100)
+   PROFIL_UK100 = 4, // FTSE 100 (UK100), séance de 9:00 NY
+   PROFIL_UK100M = 5 // FTSE matin (UK100) : London reversal, second graphique
   };
 
 enum ENUM_DK_RISQUE
@@ -72,10 +81,11 @@ enum ENUM_DK_HEURE
 input ENUM_DK_PROFIL InpProfil      = PROFIL_AUTO;     // Profil (un graphique = un actif)
 input ENUM_DK_RISQUE InpRisqueMode  = RISQUE_MONTANT;  // Calcul du lot
 input double         InpRisque      = 1000;            // Risque par trade (montant ou %) ou lot fixe · modifiable dans le panneau
+input double         InpRisqueCoef  = 0;               // Coefficient de risque de ce graphique (0 = celui du profil : 1 ; FTSE matin 0,8)
 input double         InpFtmoJour    = 5;               // FTMO : perte max du jour (% du capital de départ), pour l'avertissement du risque
 input double         InpFtmoMax     = 10;              // FTMO : perte max totale (% du capital de départ)
 input double         InpCapital     = 0;               // Capital de départ (0 = lu dans les dépôts du compte)
-input double         InpTP          = 0;               // Objectif en R (0 = celui du profil : 3R, FTSE 2R ; ou 2, 2.5, 3)
+input double         InpTP          = 0;               // Objectif en R (0 = celui du profil : 3R, FTSE 2R, FTSE matin liquidité externe ; ou 2, 2.5, 3)
 input string         InpTouche      = "K";             // Touche : placer l'ordre (ou l'armer avant le début des entrées)
 input string         InpToucheAnnul = "X";             // Touche : annuler l'ordre en attente
 input bool           InpAuto        = false;           // Mode automatique (place l'ordre sans vous)
@@ -95,6 +105,8 @@ input string         InpKey         = "";              // Clé Desk US (vide = r
 input ENUM_DK_HEURE  InpHeure       = HEURE_AUTO;      // Heure du serveur
 input bool           InpEteAvance   = true;            // Été américain (mi-mars → début nov.) : séance avancée d'une heure, comme le backtest
 input bool           InpUs100Neuf   = true;            // US100 : séance de 9:00 NY toute l'année (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00)
+input int            InpLrMinutes   = 3;               // FTSE matin : minutes pour entrer au marché après la clôture de la cassure
+input double         InpLrEcartR    = 0.20;            // FTSE matin : écart maximal accepté avec la clôture de la cassure, en R
 input int            InpCoin        = 0;               // Coin du panneau (0 = haut gauche, 1 = haut droit)
 input double         InpEchelle     = 0;               // Taille du panneau (0 = selon la mise à l'échelle de l'écran ; sinon 1, 1.25, 1.5…)
 input group          "Notifications"
@@ -126,7 +138,13 @@ struct Profil
    bool              second;     // second trade de continuation
    bool              venteSpread;// ventes : stop et objectif décalés du spread (1.10, réglage « selon l'actif »)
    bool              avanceToujours; // 1.15 : séance avancée d'une heure toute l'année (US100, FTSE : séance de 9:00 NY)
-   double            tpDef;      // 1.16 : objectif par défaut du profil en R (3 ; FTSE 2)
+   double            tpDef;      // 1.16 : objectif par défaut du profil en R (3 ; FTSE 2 ; FTSE matin 0 = liquidité externe)
+   bool              lr;         // 1.17 : London reversal (FTSE matin)
+   double            bufPct;     // 1.17 : marge du stop en % du prix (FTSE matin 0,015 %)
+   double            nette;      // 1.17 : cassure nette, clôture au-delà du pivot d'au moins X fois la jambe (0,10)
+   double            liqMinR;    // 1.17 : liquidité externe à au moins X R (1)
+   double            spreadRef;  // 1.17 : spread du backtest (stop d'au moins 3 spreads)
+   double            coef;       // 1.17 : coefficient de risque par défaut du profil
    string            unite;      // unité de prix affichée (pts, $)
    long              magic;
    color             couleur;
@@ -141,6 +159,7 @@ struct Ctx
    int               y, mo, d;
    long              t800, t925, t930, t950, t10, t11, t12, t13;
    long              tF;         // fin des entrées du profil (11:00 NY indices, 12:00 NY or)
+   long              tR;         // 1.17 : fin de la zone de liquidité (9:30 NY ; FTSE matin 6:00 Paris)
    int               h4, d1, h1, dir;
    string            raison;
    bool              ok;
@@ -171,6 +190,7 @@ struct Setup
    bool              fvg;
    double            cassurePts, cassureMinPts;
    double            r2, r25, r3;  // résultat simulé (R) à 2R, 2,5R, 3R
+   double            tpLiq, rLiq, tgtR, nettePct, leg;   // 1.17 FTSE matin : liquidité externe (prix, résultat, distance en R), cassure en % de la jambe
    long              exitT;        // sortie (objectif choisi)
    bool              fini;         // résultat définitif
    // second trade (or) : 0 rien, 1 attente de l'impulsion, 2 attente du repli, 3 attente de la cassure du repli,
@@ -193,7 +213,8 @@ int      g_n = 0;
 datetime g_lastBar  = 0;
 bool     g_arme     = false;
 bool     g_auto     = false;
-double   g_tp       = 3.0;
+double   g_tp       = 3.0;     // objectif en R (0 = liquidité externe, FTSE matin)
+double   g_coef     = 1.0;     // 1.17 : coefficient de risque de ce graphique
 bool     g_tradeFait = false;
 bool     g_reduit   = false;
 bool     g_histo    = true;
@@ -246,6 +267,7 @@ bool   FeuBloque();
 void   SuivreNotifs2(long now, ulong pos1);
 string FeuTexte();
 double ResRegle(Setup &s);
+void   ScanDayLR(Bar &b[], int n, Ctx &c, long now, Setup &s);
 
 //+------------------------------------------------------------------+
 //| Heures                                                           |
@@ -297,6 +319,12 @@ long AvanceEte(int y, int mo, int d)
    return (InpEteAvance && UsSummer((long)MkTime(y, mo, d, 12, 0))) ? 3600 : 0;
   }
 long SessT(int y, int mo, int d, int h, int mi) { return NyToUtc(y, mo, d, h, mi) - AvanceEte(y, mo, d); }
+// 1.17 : heure de Paris (FTSE matin : range asiatique 0:00 – 6:00, entrées 8:00 – 12:00, sortie 17:30)
+long ParisToUtc(int y, int mo, int d, int h, int mi)
+  {
+   long noon = (long)MkTime(y, mo, d, 12, 0);
+   return (long)MkTime(y, mo, d, h, mi) - (EuSummer(noon) ? 2 * 3600 : 3600);
+  }
 long NyLocal(long utc)    { return utc + (UsSummer(utc) ? -4 * 3600 : -5 * 3600); }
 long ParisLocal(long utc) { return utc + (EuSummer(utc) ? 2 * 3600 : 3600); }
 string Hm(long localT)    { return TimeToString((datetime)localT, TIME_MINUTES); }
@@ -476,12 +504,29 @@ void Direction(Ctx &c, int nc)
 //+------------------------------------------------------------------+
 //| Contexte d'une journée (m = M1 couvrant au moins 40 jours avant) |
 //+------------------------------------------------------------------+
-void BuildCtx(Bar &m[], int n, int y, int mo, int d, Ctx &c)
+// 1.17 FTSE matin : heures de la journée (Paris) ; t930 = début de la surveillance (8:00), tR = fin du range (6:00), t925 = calcul du H4 (7:55)
+void HeuresLR(int y, int mo, int d, Ctx &c)
   {
    c.y = y; c.mo = mo; c.d = d;
+   c.t800 = ParisToUtc(y, mo, d, 0, 0);  c.tR = ParisToUtc(y, mo, d, 6, 0);
+   c.t930 = ParisToUtc(y, mo, d, 8, 0);  c.t925 = ParisToUtc(y, mo, d, 7, 55); c.t950 = c.t930;
+   c.t10  = c.t930; c.t11 = ParisToUtc(y, mo, d, 12, 0); c.t12 = c.t11; c.tF = c.t11;
+   c.t13  = ParisToUtc(y, mo, d, 17, 30);
+   c.d1 = 0; c.h1 = 0; c.dir = 0; c.raison = ""; c.ok = true;   // le sens vient du côté pris ; filtre : H4 pas contre le trade
+  }
+void BuildCtx(Bar &m[], int n, int y, int mo, int d, Ctx &c)
+  {
+   if(P.lr)
+     {
+      HeuresLR(y, mo, d, c);
+      Bar h4l[]; int n4l = Aggregate(m, n, 14400, -1, c.t925, h4l, 60);
+      c.h4 = TrendOf(h4l, n4l);
+      return;
+     }
+   c.y = y; c.mo = mo; c.d = d; c.tR = 0;
    c.t800 = SessT(y, mo, d, 8, 0);  c.t930 = SessT(y, mo, d, 9, 30); c.t925 = c.t930 - 300; c.t950 = c.t930 + 20 * 60;
    c.t10  = SessT(y, mo, d, 10, 0); c.t11  = SessT(y, mo, d, 11, 0); c.t12 = SessT(y, mo, d, 12, 0); c.t13  = SessT(y, mo, d, 13, 0);
-   c.tF   = SessT(y, mo, d, P.finH, P.finM);
+   c.tF   = SessT(y, mo, d, P.finH, P.finM); c.tR = c.t930;
    Bar h4[], h1[];
    int n4 = Aggregate(m, n, 14400, -1, c.t925, h4, 60);
    int n1 = Aggregate(m, n, 3600, 0, c.t925, h1, 60);
@@ -530,10 +575,11 @@ int TrendDe(Bar &a[], int na, long secs, long fin)
   }
 void BuildCtxFast(Bar &m[], int n, Bar &a4[], int n4, Bar &a1[], int n1, long &dT[], double &dC[], int nd, int y, int mo, int d, Ctx &c)
   {
+   if(P.lr) { HeuresLR(y, mo, d, c); c.h4 = TrendDe(a4, n4, 14400, c.t925); return; }
    c.y = y; c.mo = mo; c.d = d;
    c.t800 = SessT(y, mo, d, 8, 0);  c.t930 = SessT(y, mo, d, 9, 30); c.t925 = c.t930 - 300; c.t950 = c.t930 + 20 * 60;
    c.t10  = SessT(y, mo, d, 10, 0); c.t11  = SessT(y, mo, d, 11, 0); c.t12 = SessT(y, mo, d, 12, 0); c.t13  = SessT(y, mo, d, 13, 0);
-   c.tF   = SessT(y, mo, d, P.finH, P.finM);
+   c.tF   = SessT(y, mo, d, P.finH, P.finM); c.tR = c.t930;
    c.h4 = TrendDe(a4, n4, 14400, c.t925);
    c.h1 = TrendDe(a1, n1, 3600, c.t925);
    int nc = 0; while(nc < nd && dT[nc] < c.t930) nc++;
@@ -656,6 +702,7 @@ void Second(Bar &E[], int n, int k, int d, double e1, double sl1, double far1, C
 // résultat de la règle au TP choisi : trade 1, plus le second trade de l'or s'il a été rempli
 double ResRegle(Setup &s)
   {
+   if(P.lr && g_tp <= 0) return s.rLiq;   // FTSE matin : objectif = liquidité externe
    double r1 = MathAbs(g_tp - 2.0) < 0.01 ? s.r2 : (MathAbs(g_tp - 2.5) < 0.01 ? s.r25 : s.r3);
    if(s.s2etat == 5) return NormalizeDouble(s.s2t1 + s.s2r, 2);
    return r1;
@@ -666,6 +713,7 @@ double ResRegle(Setup &s)
 //+------------------------------------------------------------------+
 void ScanDay(Bar &b[], int n, Ctx &c, long now, Setup &s)
   {
+   if(P.lr) { ScanDayLR(b, n, c, now, s); return; }   // 1.17 : FTSE matin
    s.etape = E_AVANT; s.info = ""; s.ok = false; s.fillT = 0; s.fillI = -1; s.mssT = 0; s.sweepT = 0; s.extT = 0; s.swT = 0;
    s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false;
    s.s2etat = 0; s.s2info = ""; s.s2PL = 0; s.s2SH = 0; s.s2e = 0; s.s2sl = 0; s.s2tp = 0; s.s2rr = 0; s.s2r = 0; s.s2t1 = 0;
@@ -748,6 +796,111 @@ void ScanDay(Bar &b[], int n, Ctx &c, long now, Setup &s)
       return;
      }
    if(now >= c.t11 && !s.ok) { s.etape = E_FINI; s.fini = true; }
+  }
+
+//+------------------------------------------------------------------+
+//| 1.17 · FTSE matin : London reversal (copie de desk-lrev2, réglage |
+//| « 8:00 · cassure de structure M1 · entrée à la clôture », filtres |
+//| H4 pas contre, cassure nette ≥ 10 % de la jambe, liquidité ≥ 1R)  |
+//| Range asiatique 0:00 – 6:00 Paris. À partir de 8:00, le prix      |
+//| dépasse le haut ou le bas du range (mèche ou clôture). Puis une   |
+//| bougie M1 clôture au-delà du dernier pivot de 2 bougies formé     |
+//| avant l'extrême : première cassure de la journée. Entrée à sa     |
+//| clôture, stop derrière l'extrême + 0,015 % du prix, objectif =    |
+//| l'autre côté du range. Si la première cassure ne passe pas les    |
+//| filtres : pas de trade ce jour-là (comme le backtest).            |
+//+------------------------------------------------------------------+
+// résultat depuis la bougie qui suit l'entrée (k = bougie de la cassure), objectif = prix ; sortie à tEnd au dernier cours
+double SimLR(Bar &b[], int n, int k, int d, double entry, double sl, double tgt, long tEnd, long &exitT, bool &fini)
+  {
+   double risk = MathAbs(entry - sl), last = entry;
+   fini = true; exitT = b[k].t + 60;
+   if(risk <= 0) return 0;
+   for(int j = k + 1; j < n && b[j].t < tEnd; j++)
+     {
+      exitT = b[j].t;
+      if(d > 0 ? b[j].l <= sl : b[j].h >= sl) return -1;
+      if(d > 0 ? b[j].h >= tgt : b[j].l <= tgt) return NormalizeDouble((tgt - entry) * d / risk, 2);
+      last = b[j].c;
+     }
+   if(n == 0 || b[n - 1].t < tEnd - 60) fini = false;   // séance pas finie : résultat provisoire
+   exitT = tEnd;
+   return NormalizeDouble((last - entry) * d / risk, 2);
+  }
+bool PivotLR(Bar &b[], int k, int d)   // pivot de 2 bougies : creux (d < 0, ventes) ou sommet (d > 0, achats)
+  {
+   if(d < 0) return b[k].l < b[k - 1].l && b[k].l < b[k - 2].l && b[k].l <= b[k + 1].l && b[k].l <= b[k + 2].l;
+   return b[k].h > b[k - 1].h && b[k].h > b[k - 2].h && b[k].h >= b[k + 1].h && b[k].h >= b[k + 2].h;
+  }
+void ScanDayLR(Bar &b[], int n, Ctx &c, long now, Setup &s)
+  {
+   s.etape = E_AVANT; s.info = ""; s.ok = false; s.fillT = 0; s.fillI = -1; s.mssT = 0; s.sweepT = 0; s.extT = 0; s.swT = 0;
+   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false;
+   s.s2etat = 0; s.s2info = ""; s.s2PL = 0; s.s2SH = 0; s.s2e = 0; s.s2sl = 0; s.s2tp = 0; s.s2rr = 0; s.s2r = 0; s.s2t1 = 0;
+   s.s2T0 = 0; s.s2fillT = 0; s.s2exitT = 0; s.s2fini = false;
+   s.tpLiq = 0; s.rLiq = 0; s.tgtR = 0; s.nettePct = 0; s.leg = 0; s.far = 0; s.farT = 0; s.entry = 0; s.sl = 0; s.L = 0; s.ext = 0; s.sw = 0;
+   s.preHi = -DBL_MAX; s.preLo = DBL_MAX;
+   c.dir = 0; c.raison = "";
+   int nA = 0;
+   for(int i = Lb(b, n, c.t800); i < n && b[i].t < c.tR; i++) { s.preHi = MathMax(s.preHi, b[i].h); s.preLo = MathMin(s.preLo, b[i].l); nA++; }
+   if(now < c.tR) { s.etape = E_AVANT; return; }
+   if(nA < 180 || !(s.preHi > s.preLo)) { s.etape = E_FINI; s.fini = true; s.info = "range asiatique incomplet (" + I(nA) + " bougies)"; s.preHi = -DBL_MAX; s.preLo = DBL_MAX; return; }
+   if(now < c.t930) { s.etape = E_AVANT; return; }
+   int iA = Lb(b, n, c.tR) - 1;
+   double buf = iA >= 0 ? b[iA].c * P.bufPct / 100.0 : 0;
+   int i0 = Lb(b, n, c.t930);
+   s.etape = E_JUDAS;
+   bool up = false, dn = false; double upExt = 0, dnExt = 0; int upI = -1, dnI = -1; long upT1 = 0, dnT1 = 0;
+   for(int i = i0; i < n && b[i].t < c.tF; i++)
+     {
+      if(b[i].h > s.preHi) { if(!up) { up = true; upExt = b[i].h; upI = i; upT1 = b[i].t; } else if(b[i].h > upExt) { upExt = b[i].h; upI = i; } }
+      if(b[i].l < s.preLo) { if(!dn) { dn = true; dnExt = b[i].l; dnI = i; dnT1 = b[i].t; } else if(b[i].l < dnExt) { dnExt = b[i].l; dnI = i; } }
+      if(up || dn)
+        {
+         s.etape = E_CASSURE;
+         bool usUp = up && (!dn || upT1 <= dnT1);   // côté montré tant qu'il n'y a pas de cassure : le premier pris
+         s.sweepT = usUp ? upT1 : dnT1; s.ext = usUp ? upExt : dnExt; s.extT = usUp ? b[upI].t : b[dnI].t; c.dir = usUp ? -1 : 1;
+        }
+      for(int k2 = 0; k2 < 2; k2++)
+        {
+         int d = k2 == 0 ? -1 : 1;          // -1 : vente après la prise du haut ; +1 : achat après la prise du bas
+         bool on = d < 0 ? up : dn; int swI = d < 0 ? upI : dnI; double ext = d < 0 ? upExt : dnExt;
+         if(!on || i <= swI) continue;
+         int pk = -1;
+         for(int k = swI - 2; k >= MathMax(2, i0 - 30); k--) if(PivotLR(b, k, d < 0 ? -1 : 1)) { pk = k; break; }
+         if(pk < 0) continue;
+         double pv = d < 0 ? b[pk].l : b[pk].h;
+         if(d == c.dir) { s.sw = pv; s.swT = b[pk].t; }   // niveau à casser, pour le côté montré
+         if(!(d < 0 ? b[i].c < pv : b[i].c > pv)) continue;
+         double tgt = d < 0 ? s.preLo : s.preHi, entry = b[i].c, sl = d < 0 ? ext + buf : ext - buf, risk = MathAbs(entry - sl);
+         if((tgt - entry) * d <= 0) { if(d < 0) up = false; else dn = false; continue; }   // déjà au-delà de l'objectif : pas de trade de ce côté
+         if(risk < 3 * P.spreadRef) continue;
+         // première cassure valide de la journée : niveaux, puis filtres
+         double far = d < 0 ? DBL_MAX : -DBL_MAX; long farT = 0;
+         for(int k = swI; k <= i; k++) { double v = d < 0 ? b[k].l : b[k].h; if(d < 0 ? v < far : v > far) { far = v; farT = b[k].t; } }
+         double leg = MathAbs(far - ext), nette = leg > 0 ? (entry - pv) * d / leg : 0;
+         c.dir = d; s.sw = pv; s.swT = b[pk].t; s.L = d < 0 ? s.preHi : s.preLo; s.ext = ext; s.extT = b[swI].t; s.sweepT = d < 0 ? upT1 : dnT1;
+         s.mssT = b[i].t; s.entry = entry; s.sl = sl; s.far = far; s.farT = farT; s.tpLiq = tgt; s.tgtR = (tgt - entry) * d / risk;
+         s.leg = leg; s.nettePct = nette; s.cassurePts = (entry - pv) * d; s.cassureMinPts = P.nette * leg;
+         string refus = "";
+         if(c.h4 == -d) refus = "H4 contre le trade";
+         else if(nette < P.nette) refus = "cassure trop molle : +" + Fr(s.cassurePts, 1) + " " + P.unite + ", il faut " + Fr(s.cassureMinPts, 1) + " (" + I((int)MathRound(P.nette * 100)) + " % de la jambe)";
+         else if(s.tgtR < P.liqMinR) refus = "liquidité externe à " + Fr(s.tgtR, 1) + "R seulement (il faut " + Fr(P.liqMinR, 0) + "R)";
+         if(refus != "") { s.etape = E_PAS_TRADE; s.info = "pas de trade : " + refus; c.raison = refus; s.fini = true; return; }
+         s.ok = true; s.fillT = b[i].t + 60; s.fillI = i;
+         long ex; bool fL, f2, f25, f3;
+         s.rLiq = SimLR(b, n, i, d, entry, sl, tgt, c.t13, ex, fL); s.exitT = ex;
+         s.r2  = SimLR(b, n, i, d, entry, sl, entry + d * 2.0 * risk, c.t13, ex, f2);
+         s.r25 = SimLR(b, n, i, d, entry, sl, entry + d * 2.5 * risk, c.t13, ex, f25);
+         s.r3  = SimLR(b, n, i, d, entry, sl, entry + d * 3.0 * risk, c.t13, ex, f3);
+         if(g_tp > 0) { long exSel; bool fs; SimLR(b, n, i, d, entry, sl, entry + d * g_tp * risk, c.t13, exSel, fs); s.exitT = exSel; }
+         s.fini = fL && f2 && f25 && f3;
+         // en direct : entrée au marché pendant InpLrMinutes après la clôture de la cassure ; ensuite, trade de la règle (suivi)
+         s.etape = now < s.fillT + InpLrMinutes * 60 ? E_PRET : E_TOUCHE;
+         return;
+        }
+     }
+   if(now >= c.tF && !s.ok) { s.etape = E_FINI; s.fini = true; c.dir = 0; if(s.sweepT > 0) s.info = "pas de cassure valide avant " + Hm(ParisLocal(c.tF)) + " Paris"; }
   }
 
 string EtapeCode(int e)
@@ -890,6 +1043,9 @@ double RisqueArgent(double entry, double sl, double lots)
    return -p;
   }
 double TpPrix(Setup &s, int dir, double r) { return s.entry + dir * r * MathAbs(s.entry - s.sl); }
+// 1.17 : objectif de la règle (FTSE matin : liquidité externe si g_tp = 0) et son nom
+double TpRegle(Setup &s, int dir) { return P.lr && g_tp <= 0 ? s.tpLiq : TpPrix(s, dir, g_tp); }
+string TpNom() { return P.lr && g_tp <= 0 ? "liquidité externe" : Fr(g_tp, 1) + "R"; }
 // 1.10 : le graphique montre le Bid, comme le backtest. Un achat limite se remplit sur l'Ask, le stop et l'objectif d'une vente
 // se déclenchent sur l'Ask : écart = spread (mesure sur 3 ans : backtests.md 4 unvicies).
 double SpreadPx() { double a = SymbolInfoDouble(_Symbol, SYMBOL_ASK), b = SymbolInfoDouble(_Symbol, SYMBOL_BID); return a > b ? a - b : 0; }
@@ -904,7 +1060,9 @@ void Msg(string s) { g_msg = s; g_msgT = TimeLocal(); Print("Desk Key ", P.nom, 
 //| Money management (panneau, commun aux graphiques du compte)      |
 //+------------------------------------------------------------------+
 string GvNom(string k) { return "DK_" + I(AccountInfoInteger(ACCOUNT_LOGIN)) + "_" + k; }
-double RisqueVoulu() { return g_rMode == RISQUE_MONTANT ? g_rVal : (g_rMode == RISQUE_POURCENT ? AccountInfoDouble(ACCOUNT_BALANCE) * g_rVal / 100.0 : 0); }
+// 1.17 : risque commun aux graphiques du compte × coefficient de ce graphique (FTSE matin 0,8 par défaut)
+double RisqueVoulu() { return g_coef * (g_rMode == RISQUE_MONTANT ? g_rVal : (g_rMode == RISQUE_POURCENT ? AccountInfoDouble(ACCOUNT_BALANCE) * g_rVal / 100.0 : 0)); }
+string CoefTexte() { return MathAbs(g_coef - 1.0) < 1e-9 ? "" : " × " + Fr(g_coef, 2) + " sur ce graphique"; }
 double BorneRisque(int mode, double v)
   {
    if(mode == RISQUE_POURCENT) return MathMax(0.05, MathMin(20, NormalizeDouble(v, 2)));
@@ -946,7 +1104,7 @@ void ChangerRisque(int mode, double v)
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
    if(mode != g_rMode)   // conversion pour garder à peu près le même risque
      {
-      double argent = RisqueVoulu();
+      double argent = g_coef > 0 ? RisqueVoulu() / g_coef : RisqueVoulu();   // risque commun, sans le coefficient de ce graphique
       if(g_rMode == RISQUE_LOT_FIXE) argent = 0;
       if(mode == RISQUE_POURCENT) v = argent > 0 && bal > 0 ? argent / bal * 100.0 : 1.0;
       else if(mode == RISQUE_MONTANT) v = argent > 0 ? argent : bal * 0.01;
@@ -960,9 +1118,9 @@ double PasRisque() { return g_rMode == RISQUE_POURCENT ? (g_rVal < 1 ? 0.1 : 0.2
 string RisqueTexte()
   {
    string cur = AccountInfoString(ACCOUNT_CURRENCY);
-   if(g_rMode == RISQUE_POURCENT) return Fr(g_rVal, 2) + " % du solde (" + Fr(RisqueVoulu(), 0) + " " + cur + ")";
+   if(g_rMode == RISQUE_POURCENT) return Fr(g_rVal, 2) + " % du solde" + CoefTexte() + " (" + Fr(RisqueVoulu(), 0) + " " + cur + ")";
    if(g_rMode == RISQUE_LOT_FIXE) return Fr(g_rVal, 2) + " lot fixe";
-   return Fr(g_rVal, 0) + " " + cur;
+   return Fr(g_rVal, 0) + " " + cur + CoefTexte() + (MathAbs(g_coef - 1.0) < 1e-9 ? "" : " (" + Fr(RisqueVoulu(), 0) + " " + cur + ")");
   }
 double CapitalDepart()
   {
@@ -1152,7 +1310,7 @@ void SuivreTest()
   }
 void Notifier(string texte, bool fort)
   {
-   string m = "Desk Key " + P.nom + " · " + texte;
+   string m = "Desk Key " + (P.lr ? "FTSE matin" : P.nom) + " · " + texte;
    if(InpNotifPush && !MQLInfoInteger(MQL_TESTER))
      {
       string court = StringLen(m) > 250 ? StringSubstr(m, 0, 250) : m;
@@ -1231,10 +1389,37 @@ void SuivreFeu()
    GlobalVariableSet(gv, maint);
   }
 // suit les étapes du setup et la position du jour
+// 1.17 FTSE matin : range, prise de liquidité, cassure nette -> entrée au marché, refus
+void NotifsLR(long now)
+  {
+   string tp = TpNom();
+   if((InpNotifTout || InpAlertesTel) && S.preHi >= S.preLo && now >= G.t930 && now < G.tF)
+      NotifierUneFois(N_SENS, "FTSE matin en marche · range asiatique " + Px(S.preLo) + " – " + Px(S.preHi) + " · H4 " + Sens(G.h4) + " · entrée au marché sur cassure nette jusqu'à 12:00 Paris", false);
+   if(InpNotifTout && S.sweepT > 0 && now < G.tF)
+      NotifierUneFois(N_JUDAS, "prise de liquidité à " + Hm(ParisLocal(S.sweepT)) + " Paris (" + (G.dir < 0 ? "haut" : "bas") + " du range) · attente de la cassure nette", false);
+   if(S.etape == E_PRET && S.ok)
+     {
+      double sl = NormPx(S.sl), tpx = NormPx(TpRegle(S, G.dir)), rk = MathAbs(S.entry - S.sl);
+      double lim = NormPx(S.entry + G.dir * InpLrEcartR * rk), lots = Lot(NormPx(S.entry), sl);
+      string ordre = (G.dir > 0 ? "ACHAT" : "VENTE") + " AU MARCHÉ · SL " + Px(sl) + " · TP " + Px(tpx) + " (" + tp + ", " + Fr(S.tgtR, 1) + "R) · " + Fr(lots, 2) + " lot";
+      if(Manuel())
+         NotifierUneFois(N_PRET, "CASSURE NETTE · À PASSER DEPUIS TON TÉLÉPHONE : " + ordre + " · seulement si le prix est encore " + (G.dir > 0 ? "sous " : "au-dessus de ") + Px(lim)
+                         + " et avant " + Hm(ParisLocal(S.fillT + InpLrMinutes * 60)) + " Paris · sortie 17:30 Paris", true);
+      else
+         NotifierUneFois(N_PRET, "CASSURE NETTE · " + ordre + " · " + (g_auto ? "AUTO : l'ordre part tout seul" : (g_arme ? "armé : l'ordre part" : "touche " + InpTouche + " avant " + Hm(ParisLocal(S.fillT + InpLrMinutes * 60)) + " Paris")), true);
+     }
+   if(S.etape == E_PAS_TRADE && S.sweepT > 0 && now < G.tF + 600)
+      NotifierUneFois(N_AVANT10, "FTSE matin : " + S.info, false);
+   if(S.etape == E_TOUCHE && DejaNotifie(N_PRET) && Manuel() && now >= G.t13 && now < G.t13 + 3600 && S.exitT >= G.t13)
+      NotifierUneFois(N_M_13H, "17:30 Paris : ferme ta position FTSE matin si elle est encore ouverte (sortie de la règle)", true);
+  }
 void SuivreNotifs()
   {
    if(!G.ok || g_jour == "") return;
    long now = NowUtc();
+   if(P.lr) NotifsLR(now);
+   else
+     {
    if((InpNotifTout || InpAlertesTel) && G.dir != 0 && now >= G.t925 && now < G.t11)
       NotifierUneFois(N_SENS, "Desk Key en marche · " + (G.dir > 0 ? "ACHATS" : "VENTES") + " uniquement aujourd'hui (H4 " + Sens(G.h4) + (P.tendance == 1 ? ", Daily " + Sens(G.d1) : (P.tendance == 2 || P.tendance == 3 ? ", H1 " + Sens(G.h1) : "")) + ")"
                       + (FeuBloque() ? " · FEU ROUGE : pas d'ordre aujourd'hui" : ""), false);
@@ -1288,6 +1473,7 @@ void SuivreNotifs()
       NotifierUneFois(N_M_13H, HnYP(G.t13) + " : ferme ta position si elle est encore ouverte (sortie de la règle)", true);
    if(S.etape == E_IGNORE && DejaNotifie(N_PRET))
       NotifierUneFois(N_AVANT10, "setup annulé : le 50 % a été touché avant " + HnY(G.t10) + " (pas de trade, comme le backtest) · annule ton ordre s'il est placé", false);
+     }
    ulong pos = MaPosition(), ord = MonOrdre();
    if(ord != 0) g_ordSuivi = ord;
    else if(g_ordSuivi != 0 && pos == 0)
@@ -1316,7 +1502,7 @@ void SuivreNotifs()
             if(HistoryDealGetInteger(tk, DEAL_ENTRY) == DEAL_ENTRY_OUT)
               {
                long rs = HistoryDealGetInteger(tk, DEAL_REASON);
-               why = rs == DEAL_REASON_TP ? "TP touché" : (rs == DEAL_REASON_SL ? "stop touché" : (rs == DEAL_REASON_EXPERT ? "fermée par Desk Key (" + HnY(G.t13) + ")" : "fermée à la main"));
+               why = rs == DEAL_REASON_TP ? "TP touché" : (rs == DEAL_REASON_SL ? "stop touché" : (rs == DEAL_REASON_EXPERT ? "fermée par Desk Key (" + (P.lr ? Hm(ParisLocal(G.t13)) + " Paris" : HnY(G.t13)) + ")" : "fermée à la main"));
               }
            }
       NotifierUneFois(N_SORTIE, "SORTIE · " + why + " · résultat " + (net >= 0 ? "+" : "") + Fr(net, 0) + " " + AccountInfoString(ACCOUNT_CURRENCY)
@@ -1365,9 +1551,50 @@ void SuivreNotifs2(long now, ulong pos1)
      }
   }
 
+// 1.17 FTSE matin : entrée AU MARCHÉ juste après la clôture de la cassure nette (comme le backtest), stop et objectif posés avec l'ordre
+bool PlacerLR()
+  {
+   long now = NowUtc();
+   if(g_tradeFait || MaPosition() != 0) { Msg("déjà un trade aujourd'hui sur " + P.nom); return false; }
+   if(now >= G.tF) { Msg("fenêtre d'entrée terminée (12:00 Paris)"); return false; }
+   if(S.etape != E_PRET || !S.ok)
+     {
+      if(S.etape == E_TOUCHE) { Msg("trop tard : la cassure date de " + Hm(ParisLocal(S.fillT)) + " Paris (entrée autorisée " + I(InpLrMinutes) + " min)"); return false; }
+      if(S.etape == E_PAS_TRADE || S.etape == E_FINI) { Msg(S.info != "" ? S.info : "pas de setup aujourd'hui"); return false; }
+      g_arme = true; Msg("armé : l'ordre au marché partira à la clôture de la cassure nette (avant 12:00 Paris)"); return false;
+     }
+   int ev;
+   if(Bloque(now, ev)) { g_arme = true; Msg("annonce " + g_evNom[ev] + " : entrée différée (protection)"); return false; }
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK), bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), sp = SpreadPx();
+   double px = G.dir > 0 ? ask : bid, rk = MathAbs(S.entry - S.sl);
+   if(rk <= 0) { Msg("niveaux incohérents, pas d'ordre"); return false; }
+   // le graphique (Bid) doit être resté près de la clôture de la cassure : pas plus de InpLrEcartR × le risque en défaveur
+   double ecart = (G.dir > 0 ? bid - S.entry : S.entry - bid) / rk;
+   if(ecart > InpLrEcartR) { Msg("prix parti : " + Fr(ecart, 2) + "R au-delà de la clôture de la cassure (max " + Fr(InpLrEcartR, 2) + "R), pas d'ordre"); g_arme = false; return false; }
+   double sl = NormPx(S.sl), tp = NormPx(TpRegle(S, G.dir));
+   bool decal = G.dir < 0 && VenteDecalee() && sp > 0;
+   if(decal) { sl = NormPx(sl + sp); tp = NormPx(tp + sp); }   // 1.10 : déclenchés quand le graphique (Bid) touche le stop / l'objectif
+   if((tp - px) * G.dir <= 0 || (px - sl) * G.dir <= 0) { Msg("prix déjà au-delà du stop ou de l'objectif, pas d'ordre"); g_arme = false; return false; }
+   double lots = Lot(px, sl);
+   if(lots <= 0) { Msg("lot impossible : risque trop faible pour le lot minimum"); return false; }
+   string cmt = "DeskKey " + P.nom + " " + (g_tp <= 0 ? "liq" : Fr(g_tp, 1) + "R");
+   bool ok = G.dir > 0 ? trade.Buy(lots, _Symbol, 0, sl, tp, cmt) : trade.Sell(lots, _Symbol, 0, sl, tp, cmt);
+   if(ok && trade.ResultRetcode() == TRADE_RETCODE_DONE)
+     {
+      g_arme = false; g_tradeFait = true;
+      Msg((G.dir > 0 ? "ACHAT" : "VENTE") + " au marché " + Fr(lots, 2) + " lot à " + Px(trade.ResultPrice()) + " · SL " + Px(sl) + " · TP " + Px(tp) + " (" + TpNom() + ")" + (decal ? " (stop et objectif + spread " + Px(sp) + ")" : ""));
+      NotifierUneFois(N_ORDRE, "ORDRE PASSÉ · " + (G.dir > 0 ? "achat" : "vente") + " au marché " + Fr(lots, 2) + " lot à " + Px(trade.ResultPrice()) + " · SL " + Px(sl) + " · TP " + Px(tp) + " · sortie 17:30 Paris", false);
+      return true;
+     }
+   Msg("refusé par le serveur : " + trade.ResultRetcodeDescription());
+   static datetime dernierRefusLR = 0;
+   if(TimeLocal() - dernierRefusLR > 600) { dernierRefusLR = TimeLocal(); Notifier("ORDRE REFUSÉ par le serveur : " + trade.ResultRetcodeDescription() + " · vérifiez MT5 (Algo Trading activé ?)", true); }
+   return false;
+  }
 bool Placer()
   {
    long now = NowUtc();
+   if(P.lr) return PlacerLR();
    if(S.etape != E_PRET) { Msg("pas de setup prêt"); return false; }
    if(FeuBloque()) { g_arme = false; Msg("FEU ROUGE : pas d'ordre aujourd'hui sur " + P.nom + " (bouton FEU pour le désactiver)"); return false; }
    if(now < G.t10) { g_arme = true; Msg("armé : l'ordre partira à " + HnY(G.t10) + " s'il est encore valide"); return false; }
@@ -1582,7 +1809,7 @@ void Gerer()
    ulong ord = MonOrdre(), pos = MaPosition();
    if(pos != 0) g_tradeFait = true;
    if(pos != 0 && InpSortie13h && now >= G.t13 && now < G.t13 + 6 * 3600)
-     { if(trade.PositionClose(pos)) Msg("position fermée à " + HnY(G.t13)); return; }
+     { if(trade.PositionClose(pos)) Msg("position fermée à " + (P.lr ? Hm(ParisLocal(G.t13)) + " Paris" : HnY(G.t13))); return; }
    if(ord != 0)
      {
       if(now >= G.tF) { Annuler(HnY(G.tF) + " sans remplissage"); return; }
@@ -1611,7 +1838,7 @@ void Gerer()
    if(pos != 0 || g_tradeFait) return;
    static datetime essai = 0;
    int evb;
-   if(S.etape == E_PRET && now >= G.t10 && now < G.tF && (g_arme || g_auto) && !FeuBloque() && !Bloque(now, evb) && TimeLocal() - essai >= 30)
+   if(S.etape == E_PRET && now >= G.t10 && now < G.tF && (g_arme || g_auto) && !FeuBloque() && !Bloque(now, evb) && TimeLocal() - essai >= (P.lr ? 5 : 30))
      {
       essai = TimeLocal();
       Placer();
@@ -1644,10 +1871,12 @@ string SetupJson(Ctx &c, Setup &s, bool aujourdhui)
       double r = MathAbs(s.entry - s.sl);
       j += ",\"mss\":{\"t\":" + I(s.mssT) + ",\"niveau\":" + N(s.sw, dg) + ",\"pts\":" + N(s.cassurePts, 2) + ",\"fvg\":" + (s.fvg ? "true" : "false") + "}";
       j += ",\"entry\":" + N(s.entry, dg) + ",\"sl\":" + N(s.sl, dg) + ",\"risk\":" + N(r, 2);
-      j += ",\"tp\":{\"2\":" + N(TpPrix(s, c.dir, 2.0), dg) + ",\"2.5\":" + N(TpPrix(s, c.dir, 2.5), dg) + ",\"3\":" + N(TpPrix(s, c.dir, 3.0), dg) + "}";
+      j += ",\"tp\":{\"2\":" + N(TpPrix(s, c.dir, 2.0), dg) + ",\"2.5\":" + N(TpPrix(s, c.dir, 2.5), dg) + ",\"3\":" + N(TpPrix(s, c.dir, 3.0), dg) + (P.lr ? ",\"liq\":" + N(s.tpLiq, dg) : "") + "}";
+      if(P.lr) j += ",\"lr\":{\"tgtR\":" + N(s.tgtR, 2) + ",\"nette\":" + N(s.nettePct, 3) + ",\"leg\":" + N(s.leg, 2) + "}";
      }
    if(s.fillT > 0) j += ",\"fill\":" + I(s.fillT);
-   if(s.etape == E_TOUCHE) j += ",\"res\":{\"2\":" + N(s.r2, 2) + ",\"2.5\":" + N(s.r25, 2) + ",\"3\":" + N(s.r3, 2) + "}";
+   if(s.etape == E_TOUCHE || (P.lr && s.ok)) j += ",\"res\":{\"2\":" + N(s.r2, 2) + ",\"2.5\":" + N(s.r25, 2) + ",\"3\":" + N(s.r3, 2) + (P.lr ? ",\"liq\":" + N(s.rLiq, 2) : "") + "}";
+   if(P.lr) j += ",\"mode\":\"lr\"" + (s.preHi >= s.preLo ? ",\"range\":{\"t0\":" + I(c.t800) + ",\"t1\":" + I(c.tR) + "}" : "");
    // second trade (or) : étape, niveaux, résultat du second trade et du trade 1 avec le stop remonté
    if(s.s2etat > 0)
      {
@@ -1764,9 +1993,57 @@ void Mark(string name, long t, double price, int code, color c, string label)
   }
 void Efface(string name) { ObjectDelete(0, PFX + name); ObjectDelete(0, PFX + name + "_t"); }
 
+// 1.17 FTSE matin : range asiatique, prise de liquidité, cassure nette, entrée à la clôture, stop, objectif (liquidité externe)
+void DessinerSetupLR(string p, Ctx &c, Setup &s, bool complet)
+  {
+   bool clair = g_clair;
+   color cPre = clair ? (color)0xF3E8F0 : (color)0x2A2238, cLvl = clair ? clrDimGray : clrSlateGray, cSw = clair ? clrDarkGoldenrod : clrGold;
+   color cTp = clair ? clrGreen : clrLimeGreen, cEnt = clair ? clrDarkOrange : clrOrange;
+   if(s.preHi >= s.preLo)
+     {
+      Rect(p + "pre", c.t800, c.tR, s.preHi, s.preLo, cPre);
+      if(complet)
+        {
+         Seg(p + "preHi", c.t800, c.t13, s.preHi, cLvl, STYLE_DASH, 1, "Haut du range asiatique" + (c.dir > 0 ? " = objectif (liquidité externe)" : ""));
+         Seg(p + "preLo", c.t800, c.t13, s.preLo, cLvl, STYLE_DASH, 1, "Bas du range asiatique" + (c.dir < 0 ? " = objectif (liquidité externe)" : ""));
+        }
+     }
+   if(s.sweepT > 0 && s.extT > 0) Mark(p + "ext", s.extT, s.ext, c.dir > 0 ? 233 : 234, clrTomato, "Prise de liquidité"); else Efface(p + "ext");
+   if(complet && s.sweepT > 0 && s.swT > 0 && !s.ok)
+      Seg(p + "sw", s.swT, (long)MathMax((double)c.t930 + 600, (double)NowUtc()) + 300, s.sw, cSw, STYLE_SOLID, 1, "Niveau de cassure (pivot)");
+   else if(!s.ok) Efface(p + "sw");
+   if(!s.ok)
+     {
+      Efface(p + "mss"); Efface(p + "entry"); Efface(p + "sl"); Efface(p + "tp0"); Efface(p + "bw"); Efface(p + "bl"); Efface(p + "res");
+      if(!complet)
+        {
+         string why = s.info != "" ? s.info : (s.sweepT > 0 ? "pas de cassure valide" : "pas de prise de liquidité");
+         if(s.preHi >= s.preLo) Txt(p + "why", c.t930, s.preHi, why, clrGray, 8, ANCHOR_LEFT_LOWER);
+        }
+      return;
+     }
+   Efface(p + "why");
+   long tEnd = complet ? c.t13 : (s.exitT > 0 ? s.exitT : c.tF);
+   double tpx = TpRegle(s, c.dir);
+   Mark(p + "mss", s.mssT, s.sw, 159, cSw, "Cassure nette (" + I((int)MathRound(s.nettePct * 100)) + " % de la jambe)");
+   if(complet) Seg(p + "sw", s.swT, s.mssT + 300, s.sw, cSw, STYLE_SOLID, 1, ""); else Efface(p + "sw");
+   Seg(p + "entry", s.mssT + 60, tEnd, s.entry, cEnt, STYLE_SOLID, 2, complet ? "Entrée au marché " + Px(s.entry) : "");
+   Seg(p + "sl", s.mssT + 60, tEnd, s.sl, clrRed, STYLE_SOLID, 2, complet ? "SL " + Px(s.sl) : "");
+   Seg(p + "tp0", s.mssT + 60, tEnd, tpx, cTp, STYLE_SOLID, 2, complet ? "Objectif " + TpNom() + " " + Px(tpx) + (g_tp <= 0 ? " (" + Fr(s.tgtR, 1) + "R)" : "") : "");
+   if(s.fillT > 0 && (s.etape == E_TOUCHE || s.etape == E_PRET))
+     {
+      long tx = s.exitT > 0 ? s.exitT : c.t13;
+      Rect(p + "bw", s.fillT, tx, s.entry, tpx, clair ? (color)0xB8E6B8 : (color)0x1E4A1E);
+      Rect(p + "bl", s.fillT, tx, s.entry, s.sl, clair ? (color)0xB8B8EE : (color)0x1E1E4A);
+      double rr = ResRegle(s);
+      Txt(p + "res", tx, c.dir > 0 ? tpx : s.sl, (rr > 0 ? "+" : "") + Fr(rr, 1) + "R" + (s.fini ? "" : " (en cours)"), rr > 0 ? cTp : clrRed, 11, ANCHOR_LEFT_LOWER);
+     }
+   else { Efface(p + "bw"); Efface(p + "bl"); Efface(p + "res"); }
+  }
 // dessine un setup (préfixe p) ; complet = setup du jour (niveaux jusqu'à 13:00), sinon résumé historique
 void DessinerSetup(string p, Ctx &c, Setup &s, bool complet)
   {
+   if(P.lr) { DessinerSetupLR(p, c, s, complet); return; }
    bool clair = g_clair;
    color cPre = clair ? (color)0xF3E8F0 : (color)0x2A2238, cLvl = clair ? clrDimGray : clrSlateGray;
    color cSw = clair ? clrDarkGoldenrod : clrGold, cFib = clair ? clrSlateBlue : clrMediumPurple;
@@ -1850,6 +2127,17 @@ void DessinerJour()
   {
    if(!G.ok) return;
    g_clair = FondClair();
+   if(P.lr)
+     {
+      VLine("v930", G.tR, clrGray, "6:00 Paris : fin du range asiatique");
+      VLine("v10", G.t930, clrGoldenrod, "8:00 Paris : début des prises de liquidité et des entrées");
+      VLine("v11", G.tF, clrGoldenrod, "12:00 Paris : fin des entrées");
+      VLine("v13", G.t13, clrIndianRed, "17:30 Paris : sortie");
+      Efface("v950");
+      DessinerSetup("J_", G, S, true);
+      ChartRedraw();
+      return;
+     }
    VLine("v930", G.t930, clrGray, HnY(G.t930) + (G.t930 != NyToUtc(G.y, G.mo, G.d, 9, 30) ? " (séance avancée d'une heure)" : ""));
    VLine("v10", G.t10, clrGoldenrod, HnY(G.t10) + " : début des entrées");
    VLine("v11", G.tF, clrGoldenrod, HnY(G.tF) + " : fin des entrées" + (P.second ? " (et du second trade)" : ""));
@@ -1895,15 +2183,15 @@ void Historique(bool envoyer)
    string rows[]; long rowT[]; double rowR[]; bool rowE[]; int nr = 0;
    long eT[]; double eR[]; int ne = 0, neOld = 0;   // entrées (du plus récent au plus ancien) : 9:30 NY et résultat à 3R
    int found = 0, scanned = 0, nMiss = 0;
-   long ny0 = NyLocal(G.t930);
+   long ny0 = P.lr ? ParisLocal(G.t930) : NyLocal(G.t930);   // FTSE matin : jours de Paris
    for(int back = 1; back <= (g_histN + extra) * 2 + 10; back++)
      {
       if(scanned >= g_histN && (extra == 0 || neOld >= 10 || scanned >= g_histN + extra)) break;
       MqlDateTime t; TimeToStruct((datetime)(ny0 - (long)back * 86400), t);
       if(t.day_of_week == 0 || t.day_of_week == 6) continue;
-      long o930 = SessT(t.year, t.mon, t.day, 9, 30);
+      long o930 = P.lr ? ParisToUtc(t.year, t.mon, t.day, 8, 0) : SessT(t.year, t.mon, t.day, 9, 30);
       int a = Lb(m, n, o930);
-      if(a >= n || m[a].t != o930) continue;   // jour sans séance
+      if(a >= n || (P.lr ? m[a].t >= o930 + 300 : m[a].t != o930)) continue;   // jour sans séance
       Ctx c; BuildCtxFast(m, n, a4, n4, a1, n1, dT, dC, nd, t.year, t.mon, t.day, c);
       Setup s; ScanDay(m, n, c, c.t13 + 60, s);
       bool montre = scanned < g_histN;
@@ -1918,7 +2206,7 @@ void Historique(bool envoyer)
       if(g_histo)
         {
          DessinerSetup(p, c, s, false);
-         VLine(p + "v", c.t930, g_clair ? clrSilver : (color)0x505050, StringFormat("%02d/%02d · ", t.day, t.mon) + HnY(c.t930));
+         VLine(p + "v", c.t930, g_clair ? clrSilver : (color)0x505050, StringFormat("%02d/%02d · ", t.day, t.mon) + (P.lr ? "8:00 Paris" : HnY(c.t930)));
         }
       // résumé pour le panneau
       string lab = StringFormat("%02d/%02d ", t.day, t.mon); color col = clrDimGray;
@@ -1930,7 +2218,7 @@ void Historique(bool envoyer)
         }
       else if(s.etape == E_EXPIRE) { lab += "manqué"; nMiss++; } // setup valide, 50 % pas touché
       else if(s.etape == E_IGNORE) lab += "trop tôt";     // 50 % touché avant le début des entrées
-      else if(s.etape == E_PAS_TRADE) lab += "tendance";  // pas de sens du jour
+      else if(s.etape == E_PAS_TRADE) lab += P.lr ? "refusé" : "tendance";  // pas de sens du jour (FTSE matin : cassure refusée par un filtre)
       else lab += "rien";                                  // pas de Judas ou pas de cassure valide
       int k = ArraySize(g_hLab);
       ArrayResize(g_hLab, k + 1); ArrayResize(g_hCol, k + 1); ArrayResize(g_hT, k + 1);
@@ -1972,7 +2260,7 @@ void Historique(bool envoyer)
          Envoyer(pk + "]");
         }
    g_hStat = "Histo " + I(found) + " séances : " + I(nTr) + " entrées · " + (nTr > 0 ? I((int)MathRound(100.0 * nWin / nTr)) + " % gagnants · " : "")
-             + (sumR >= 0 ? "+" : "") + Fr(sumR, 1) + "R à " + Fr(g_tp, 1) + "R · " + I(nMiss) + " manqués";
+             + (sumR >= 0 ? "+" : "") + Fr(sumR, 1) + "R à " + TpNom() + (P.lr ? "" : " · " + I(nMiss) + " manqués");
    if(P.feu && nTr > nVert) g_hStat += " · sous feu vert " + I(nVert) + " entrées " + (sumVert >= 0 ? "+" : "") + Fr(sumVert, 1) + "R (● = feu rouge)";
    for(int i = ObjectsTotal(0) - 1; i >= 0; i--) if(StringFind(ObjectName(0, i), PFX + "H") == 0) g_hObj++;
    string res = "";
@@ -2059,10 +2347,23 @@ string EtatTexte(color &ce)
          if(S.s2etat == 4 && now < G.t12) { ce = clrLimeGreen; return g_auto ? "EN POSITION · second trade : placement en cours" : "SECOND TRADE PRÊT · appuyez sur " + InpTouche; }
          if(S.s2etat >= 1 && S.s2etat <= 3 && now < G.t12) return "EN POSITION · attente d'une continuation pour le second trade";
         }
-      return "EN POSITION · sortie TP, SL ou " + HnY(G.t13);
+      return "EN POSITION · sortie TP, SL ou " + (P.lr ? Hm(ParisLocal(G.t13)) + " Paris" : HnY(G.t13));
      }
    if(ord != 0) { ce = clrDeepSkyBlue; return "ORDRE PLACÉ · annulé à " + HnY(G.tF) + " s'il n'est pas rempli"; }
    if(g_tradeFait) return "TERMINÉ · trade du jour déjà pris";
+   if(P.lr)   // 1.17 FTSE matin
+     {
+      switch(S.etape)
+        {
+         case E_AVANT:     return now < G.tR ? "RANGE ASIATIQUE EN COURS (jusqu'à 6:00 Paris)" : "AVANT 8:00 PARIS · range asiatique fait";
+         case E_JUDAS:     return "ATTENTE D'UNE PRISE DE LIQUIDITÉ (haut ou bas du range)";
+         case E_CASSURE:   ce = clrGold; return "LIQUIDITÉ PRISE · attente de la cassure nette" + (g_arme ? " · ARMÉ" : (g_auto ? " · AUTO" : " · " + InpTouche + " pour armer"));
+         case E_PRET:      ce = clrLimeGreen; return g_auto || g_arme ? "CASSURE NETTE · entrée au marché en cours" : "CASSURE NETTE · " + InpTouche + " = " + (G.dir > 0 ? "ACHAT" : "VENTE") + " au marché avant " + Hm(ParisLocal(S.fillT + InpLrMinutes * 60)) + " Paris";
+         case E_TOUCHE:    return "TRADE DE LA RÈGLE à " + Hm(ParisLocal(S.fillT)) + " Paris (sans ordre de votre part)";
+         case E_PAS_TRADE: ce = clrOrange; return "PAS DE TRADE AUJOURD'HUI · " + S.info;
+        }
+      return S.info != "" ? "PAS DE SETUP · " + S.info : "PAS DE SETUP AUJOURD'HUI";
+     }
    if(FeuBloque() && (S.etape == E_CASSURE || S.etape == E_PRET || S.etape == E_JUDAS)) { ce = clrTomato; return "FEU ROUGE · setup suivi à blanc, pas d'ordre"; }
    switch(S.etape)
      {
@@ -2080,6 +2381,30 @@ string EtatTexte(color &ce)
    return "PAS DE SETUP AUJOURD'HUI";
   }
 
+// 1.17 FTSE matin : lignes 0 à 10 et 13 du panneau
+void PanneauLR(long now, int d)
+  {
+   Lbl(0, "DESK KEY · FTSE MATIN · London reversal", P.couleur, 11, "Arial Black");
+   Lbl(1, "Paris " + Hm(ParisLocal(now)) + " · range 0:00–6:00 · entrées 8:00–12:00 · sortie 17:30 (heure de Paris)", clrSilver);
+   Lbl(2, "Tendance : H4 " + Sens(G.h4) + (G.h4 != 0 ? " · pas de " + (G.h4 > 0 ? "vente" : "achat") + " (H4 contre)" : " · achats et ventes possibles"), CSens(G.h4));
+   Lbl(3, d > 0 ? "→ ACHAT : le bas du range a été pris, objectif le haut" : (d < 0 ? "→ VENTE : le haut du range a été pris, objectif le bas" : "→ le sens vient du côté du range qui sera pris"), CSens(d), 10, "Arial Bold");
+   Lbl(4, "Objectif : " + TpNom() + (S.ok && g_tp <= 0 ? " à " + Fr(S.tgtR, 1) + "R" : "") + " · pas de trade si la liquidité est à moins de " + Fr(P.liqMinR, 0) + "R", clrSilver, 9);
+   if(S.preHi >= S.preLo) Lbl(5, "Range asiatique : haut " + Px(S.preHi) + " · bas " + Px(S.preLo) + " · " + Fr(S.preHi - S.preLo, 1) + " " + P.unite, clrSilver);
+   else Lbl(5, now < G.tR ? "Range asiatique : en cours jusqu'à 6:00 Paris" : "Range asiatique : " + (S.info != "" ? S.info : "en attente des données"), clrSilver);
+   if(S.sweepT > 0) Lbl(6, "1. Liquidité prise à " + Hm(ParisLocal(S.sweepT)) + " Paris (" + (d < 0 ? "haut" : "bas") + ") · extrême " + Px(S.ext), clrMediumSeaGreen);
+   else Lbl(6, "1. Prise de liquidité : le prix dépasse le haut ou le bas du range (à partir de 8:00)", clrSilver);
+   if(S.ok) Lbl(7, "2. Cassure nette à " + Hm(ParisLocal(S.mssT)) + " Paris · niveau " + Px(S.sw) + " · +" + Fr(S.cassurePts, 1) + " " + P.unite + " = " + I((int)MathRound(S.nettePct * 100)) + " % de la jambe (min " + I((int)MathRound(P.nette * 100)) + " %)", clrMediumSeaGreen);
+   else if(S.etape == E_CASSURE && S.swT > 0) Lbl(7, "2. Cassure : clôture M1 au-delà de " + Px(S.sw) + ", d'au moins " + I((int)MathRound(P.nette * 100)) + " % de la jambe", clrGold);
+   else Lbl(7, "2. Cassure de structure M1 nette (≥ " + I((int)MathRound(P.nette * 100)) + " % de la jambe) dans l'autre sens", clrSilver);
+   Lbl(8, S.info != "" ? "   " + S.info : " ", clrOrange);
+   if(S.ok)
+     {
+      double r = MathAbs(S.entry - S.sl), lots = Lot(NormPx(S.entry), NormPx(S.sl));
+      Lbl(9, "3. " + (d > 0 ? "ACHAT" : "VENTE") + " AU MARCHÉ ~" + Px(S.entry) + " · SL " + Px(S.sl) + " · TP " + Px(TpRegle(S, d)) + " (" + TpNom() + ")", clrOrange, 10, "Arial Bold");
+      Lbl(10, "   Lot " + Fr(lots, 2) + " · risque " + Fr(RisqueArgent(NormPx(S.entry), NormPx(S.sl), lots), 0) + " " + AccountInfoString(ACCOUNT_CURRENCY) + " · " + Fr(r, 1) + " " + P.unite + " · entrée possible " + I(InpLrMinutes) + " min, écart max " + Fr(InpLrEcartR, 2) + "R", clrWhite);
+     }
+   else { Lbl(9, "3. Ordre au marché : à la clôture de la cassure nette", clrSilver); Lbl(10, " ", clrSilver); }
+  }
 void Panneau()
   {
    string bg = PFX + "PANEL";
@@ -2100,6 +2425,7 @@ void Panneau()
    bool pret2 = P.second && g_second && pos != 0 && S.s2etat == 4 && MonOrdre2() == 0 && MaPosition2() == 0 && !g_t2Fait && now < G.t12;
    if(P.second && g_second && pos != 0) { go = pret2 ? "PLACER LE 2e TRADE (" + InpTouche + ")" : (g_arme2 ? "2e TRADE ARMÉ" : "ARMER LE 2e TRADE (" + InpTouche + ")"); pret = pret2; }
    if(FeuBloque() && pos == 0) go = "FEU ROUGE : PAS D'ORDRE";
+   if(P.lr && pos == 0) go = S.etape == E_PRET ? "ENTRER AU MARCHÉ (" + InpTouche + ")" : (g_arme ? "ARMÉ OK" : "ARMER (" + InpTouche + ")");
    Btn("MIN", PW - 46, PY0 + 4, 26, g_reduit ? "+" : "–", clrDimGray, clrWhite);
    if(g_reduit)
      {
@@ -2117,6 +2443,9 @@ void Panneau()
       ChartRedraw();
       return;
      }
+   if(P.lr) PanneauLR(now, d);
+   else
+     {
    Lbl(0, "DESK KEY · " + P.nom + " · règle A", P.couleur, 11, "Arial Black");
    Lbl(1, "NY " + Hm(NyLocal(now)) + " · Paris " + Hm(ParisLocal(now)) + " · entrées " + Hm(ParisLocal(G.t10)) + "–" + Hm(ParisLocal(G.tF)) + " Paris · sortie " + Hm(ParisLocal(G.t13)), clrSilver);
    string tend = "Tendance : H4 " + Sens(G.h4);
@@ -2167,8 +2496,11 @@ void Panneau()
       Lbl(10, "   Lot " + Fr(lots, 2) + " · risque " + Fr(RisqueArgent(NormPx(S.entry), NormPx(S.sl), lots), 0) + " " + AccountInfoString(ACCOUNT_CURRENCY) + " · " + Fr(r, 1) + " " + P.unite, clrWhite);
      }
    else { Lbl(9, "3. Ordre : en attente du setup", clrSilver); Lbl(10, " ", clrSilver); }
+     }
    Lbl(11, "État : " + etat, ce, 10, "Arial Bold");
    Lbl(12, g_msg != "" && TimeLocal() - g_msgT < 120 ? "› " + g_msg : " ", clrLightSkyBlue);
+   if(P.lr) Lbl(13, "Profil FTSE matin : stop extrême + " + Fr(P.bufPct, 3) + " % · cassure nette ≥ " + I((int)MathRound(P.nette * 100)) + " % de la jambe · H4 pas contre · objectif " + TpNom() + " · magic " + I(P.magic), clrDimGray, 8);
+   else
    Lbl(13, "Profil " + P.nom + " : stop Judas ± " + Fr(P.marge, 1) + " " + P.unite + " · " + (P.fvg ? "FVG obligatoire" : "sans FVG") + " · " + (P.tendance == 1 ? "H4 + Daily" : (P.tendance == 2 ? "H4 ou H1" : (P.tendance == 3 ? "H1 + H4" : "H4")))
        + " · entrées jusqu'à " + HnY(G.tF) + (P.feu ? " · feu rouge " + (g_feuOn ? "ON" : "OFF") : "") + (P.second ? " · 2e trade " + (g_second ? "ON" : "OFF") : ""), clrDimGray, 8);
    string ann = AnnoncesTexte();
@@ -2189,6 +2521,8 @@ void Panneau()
    else if(P.second) Btn("OPT", 406, by, 134, g_second ? "2e TRADE : OUI" : "2e TRADE : NON", g_second ? clrSteelBlue : clrDimGray, clrWhite);
    else ObjectDelete(0, PFX + "BOPT");
    Btn("T2", 0, by + 30, 60, "2R", MathAbs(g_tp - 2.0) < 0.01 ? P.couleur : clrDimGray, clrWhite);
+   if(P.lr) Btn("T25", 66, by + 30, 60, "LIQ.", g_tp <= 0 ? P.couleur : clrDimGray, clrWhite);
+   else
    Btn("T25", 66, by + 30, 60, "2,5R", MathAbs(g_tp - 2.5) < 0.01 ? P.couleur : clrDimGray, clrWhite);
    Btn("T3", 132, by + 30, 60, "3R", MathAbs(g_tp - 3.0) < 0.01 ? P.couleur : clrDimGray, clrWhite);
    Btn("ANN", 196, by + 30, 90, g_protect ? "ANNONCES : OUI" : "ANNONCES : NON", g_protect ? clrSteelBlue : clrDimGray, clrWhite);
@@ -2228,7 +2562,9 @@ bool ChoisirProfil()
    if(pf == PROFIL_SP500 && !isSp) { Alert("Desk Key : le profil SP500 ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_OR && !isAu)    { Alert("Desk Key : le profil or ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_UK100 && !isUk) { Alert("Desk Key : le profil FTSE ne peut pas tourner sur ", _Symbol); return false; }
+   if(pf == PROFIL_UK100M && !isUk) { Alert("Desk Key : le profil FTSE matin ne peut pas tourner sur ", _Symbol); return false; }
    P.finH = 11; P.finM = 0; P.feu = false; P.second = false; P.unite = "pts"; P.tendance = 0; P.venteSpread = false; P.avanceToujours = false; P.tpDef = 3.0;
+   P.lr = false; P.bufPct = 0; P.nette = 0; P.liqMinR = 0; P.spreadRef = 0; P.coef = 1.0;
    if(pf == PROFIL_US100)
      { P.nom = "US100"; P.fvg = true;  P.marge = 3.0; P.cassureMin = 0.05; P.judasMin = 0;  P.daily = false; P.magic = 7710100; P.couleur = clrDodgerBlue; P.feu = true; P.avanceToujours = InpUs100Neuf; }
    else if(pf == PROFIL_SP500)
@@ -2237,7 +2573,10 @@ bool ChoisirProfil()
      { P.nom = "XAUUSD"; P.fvg = false; P.marge = 1.0; P.cassureMin = 0; P.judasMin = 0; P.daily = false; P.tendance = 2; P.finH = 12; P.magic = 7710900; P.couleur = clrGoldenrod; P.second = true; P.unite = "$"; P.venteSpread = true; }
    else if(pf == PROFIL_UK100) // backtests.md 4 sexagies / 4 duosexagies : séance de 9:00 NY toute l'année, H1 + H4, Judas après 8:50 NY, 2R, sans feu rouge
      { P.nom = "UK100"; P.fvg = false; P.marge = 3.0; P.cassureMin = 0; P.judasMin = 20; P.daily = false; P.tendance = 3; P.magic = 7710200; P.couleur = clrMediumOrchid; P.venteSpread = true; P.avanceToujours = true; P.tpDef = 2.0; }
-   else { Alert("Desk Key : symbole ", _Symbol, " non reconnu. Choisissez le profil US100, SP500, or ou FTSE."); return false; }
+   else if(pf == PROFIL_UK100M) // 1.17 · backtests.md 4 octosexagies à 4 unseptuagies : London reversal, cassure nette ≥ 10 % de la jambe, liquidité externe ≥ 1R, H4 pas contre, risque × 0,8
+     { P.nom = "UK100M"; P.lr = true; P.fvg = false; P.marge = 0; P.bufPct = 0.015; P.nette = 0.10; P.liqMinR = 1.0; P.spreadRef = 1.0; P.cassureMin = 0; P.judasMin = 0; P.daily = false;
+       P.tendance = 4; P.magic = 7710300; P.couleur = clrHotPink; P.venteSpread = true; P.tpDef = 0; P.coef = 0.8; }
+   else { Alert("Desk Key : symbole ", _Symbol, " non reconnu. Choisissez le profil US100, SP500, or, FTSE ou FTSE matin."); return false; }
    PFX = "DK_" + P.nom + "_";
    return true;
   }
@@ -2246,16 +2585,16 @@ void Tick()
   {
    UpdateServerOffset();
    long now = NowUtc();
-   long ny = NyLocal(now);
+   long ny = P.lr ? ParisLocal(now) : NyLocal(now);   // 1.17 : le FTSE matin vit en heure de Paris
    MqlDateTime t; TimeToStruct((datetime)ny, t);
    string jour = StringFormat("%04d-%02d-%02d", t.year, t.mon, t.day);
-   string cle = jour + (now >= SessT(t.year, t.mon, t.day, 9, 26) ? "F" : "P");
+   string cle = jour + (now >= (P.lr ? ParisToUtc(t.year, t.mon, t.day, 7, 56) : SessT(t.year, t.mon, t.day, 9, 26)) ? "F" : "P");
    if(cle != g_jour)
      {
       g_jour = cle;
-      long t930 = SessT(t.year, t.mon, t.day, 9, 30);
+      long tB = P.lr ? ParisToUtc(t.year, t.mon, t.day, 7, 55) : SessT(t.year, t.mon, t.day, 9, 30) - 300;   // tendance calculée à cette heure
       Bar m[];
-      int n = LoadM1(t930 - 300 - 40 * 86400, t930 - 301, m);
+      int n = LoadM1(tB - 40 * 86400, tB - 1, m);
       BuildCtx(m, n, t.year, t.mon, t.day, G);
       ChargerAnnonces(G);
       g_tradeFait = TradeDejaFait();
@@ -2308,6 +2647,7 @@ int OnInit()
       g_second = ChargerOption("second", InpSecond);
      }
    ChargerRisque();
+   g_coef = InpRisqueCoef > 0 ? MathMin(3.0, InpRisqueCoef) : P.coef;   // 1.17 : coefficient de risque de ce graphique (FTSE matin 0,8)
    LireNotifs();
    UpdateServerOffset();
    EventSetTimer(1);
@@ -2404,7 +2744,7 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
          else { g_auto = false; Msg("mode automatique désactivé"); }
         }
       else if(b == "T2")  { g_tp = 2.0; redessiner = true; }
-      else if(b == "T25") { g_tp = 2.5; redessiner = true; }
+      else if(b == "T25") { g_tp = P.lr ? 0 : 2.5; redessiner = true; }
       else if(b == "T3")  { g_tp = 3.0; redessiner = true; }
       ObjectSetInteger(0, sparam, OBJPROP_STATE, false);
       if(redessiner) { ScanDay(B, g_n, G, NowUtc(), S); DessinerJour(); Historique(false); }
