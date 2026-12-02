@@ -262,7 +262,7 @@
     box.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" width="100%" style="display:block" role="img">${g}</svg>`;
   }
 
-  const BEST = /*BEST*/null;
+  const BEST = {"n":4480,"res":{"12":{"set":{"size0":100000,"n0":1,"stagger":0,"reinvest":200000,"rc":1.5,"rp2":"","rf":1.5,"cushion":5,"backup":"none"},"mean":312239,"med":314210,"p10":118155,"p90":500905,"neverPaid":0.038,"firstPay":45,"bought":4.247,"funded":3.564,"lostShare":0.2165,"chal":{"p1":0.9598,"p2":0.9125,"both":0.8758,"med":29},"half":{"mean":89989,"med":68569,"p10":-1080,"neverPaid":0.2025},"plan":{"mean":263679,"med":259660,"p10":79041,"neverPaid":0.0035,"half":61849,"chal":0.9267}},"24":{"set":{"size0":50000,"n0":1,"stagger":0,"reinvest":100000,"rc":1.5,"rp2":"","rf":1.5,"cushion":5,"backup":"none"},"mean":1019443,"med":1012304,"p10":641577,"p90":1423881,"neverPaid":0.005,"firstPay":47,"bought":8.6195,"funded":7.2395,"lostShare":0.3448,"chal":{"p1":0.9598,"p2":0.9125,"both":0.8758,"med":29},"half":{"mean":329333,"med":321768,"p10":-1035,"neverPaid":0.08},"plan":{"mean":969938,"med":963243,"p10":586580,"neverPaid":0.0045,"half":300401,"chal":0.9267}},"36":{"set":{"size0":50000,"n0":1,"stagger":0,"reinvest":100000,"rc":1.5,"rp2":"","rf":1.5,"cushion":5,"backup":"none"},"mean":1975003,"med":1992996,"p10":1292232,"p90":2715084,"neverPaid":0.0085,"firstPay":46,"bought":10,"funded":8.566,"lostShare":0.4471,"chal":{"p1":0.9598,"p2":0.9125,"both":0.8758,"med":29},"half":{"mean":642091,"med":646630,"p10":-1035,"neverPaid":0.0765},"plan":{"mean":1914535,"med":1925565,"p10":1255906,"neverPaid":0.006,"half":611895,"chal":0.9267}}},"note":"Classement : gain net moyen sur 2 000 parcours ; à 1 % près, le réglage qui a le moins de parcours sans aucun versement. Sur les trois durées, le meilleur joue 1,5 % en challenge (phases 1 et 2, FTSE matin 1,2 %) et 1,5 % en compte financé, coussin de 5 %, sans compte au repos ; il démarre avec un 50k (un 100k si l'on ne regarde qu'une année). Ton plan (50k, 1,25 % puis 1 %, financé 1,5 %) gagne 3 à 5 % de moins sur 24 et 36 mois et 16 % de moins sur 12 mois, mais réussit le challenge plus souvent (93 % contre 88 %). Recherche du 02/12/2026 sur le compte à 5 graphiques ; les résultats futurs seront différents."};
   // ---------- comptes à partir des réglages ----------
   const rp2Of = s => { const x = parseFloat(String(s.rp2 == null ? '' : s.rp2).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };   // 0 = comme la phase 1
   function accountsOf(s) {
@@ -296,14 +296,14 @@
 <details class="card c12" id="smPlan">
   <summary>Ma stratégie : des challenges FTMO au compte propre</summary>
   <div class="stack" style="margin-top:12px;font-size:14px">
-    <div><b>1 · Démarrage (1 200 €)</b> : un seul challenge 50k à 1,5 % par trade (345 €), les 855 € restants pour deux autres essais. Compte financé à 1,5 % (plan d'évolution FTMO : +25 % et 90 % tous les 4 mois), coussin de 5 % laissé à chaque versement (si FTMO l'autorise). Rien d'autre avant le premier versement (vers le 3e mois).</div>
-    <div><b>2 · Montée en charge</b> : chaque versement va dans la caisse challenges ; dès qu'elle le permet, un challenge 100k à 1,5 %, jusqu'à 400 k$ au total. Compte perdu ou challenge raté : racheter tout de suite. <b>Ne rien sortir de la caisse tant qu'elle n'a pas 10 000 €</b> (tous les comptes tombent ensemble : il faut pouvoir tout relancer plusieurs fois).</div>
+    <div><b>1 · Démarrage (1 200 €)</b> : un seul challenge 50k (345 €) : phase 1 à 1,25 % par trade (FTSE matin 1 %), phase 2 à 1 % ; les 855 € restants pour deux autres essais. Compte financé à 1,5 % (FTSE matin 1,2 % ; plan d'évolution FTMO : +25 % et 90 % tous les 4 mois), coussin de 5 % laissé à chaque versement (si FTMO l'autorise). Rien d'autre avant le premier versement (vers le 3e mois).</div>
+    <div><b>2 · Montée en charge</b> : chaque versement va dans la caisse challenges ; dès qu'elle le permet, un challenge 100k aux mêmes risques, jusqu'à 400 k$ au total. Compte perdu ou challenge raté : racheter tout de suite. <b>Ne rien sortir de la caisse tant qu'elle n'a pas 10 000 €</b> (tous les comptes tombent ensemble : il faut pouvoir tout relancer plusieurs fois).</div>
     <div><b>3 · Compte propre</b> : chaque fin de mois, ce qui dépasse 10 000 € : 70 % sur le compte propre, 30 % pour toi, jusqu'à 100 000 € sur le compte propre. Ensuite, tout l'excédent FTMO est pour toi.</div>
     <div><b>4 · Retraits du compte propre</b> : risque 1 % du solde par trade (moins que sur FTMO : c'est ton argent). Le 1er du mois : si le compte est au-dessus de son plus haut, retirer 50 % de ce qui dépasse ; sinon ne rien retirer. Ne jamais toucher au capital déposé. Mettre de côté une part pour les impôts.</div>
-    <div class="tbl-wrap sm-tbl"><table><thead><tr><th>Sur 3 ans</th><th>Avantage du backtest</th><th>Avantage réduit de moitié</th></tr></thead><tbody>
-      <tr><td>Argent touché par toi</td><td class="mono">≈ 1 170 k€</td><td class="mono">≈ 297 k€</td></tr>
-      <tr><td>Compte propre à la fin</td><td class="mono">≈ 213 k€</td><td class="mono">≈ 108 k€</td></tr>
-      <tr><td>Mois sans revenu, 3e année</td><td class="mono">≈ 2 sur 12</td><td class="mono">≈ 5 sur 12</td></tr>
+    <div class="tbl-wrap sm-tbl"><table><thead><tr><th>Sur 3 ans (5 graphiques)</th><th>Avantage du backtest</th><th>Avantage réduit de moitié</th></tr></thead><tbody>
+      <tr><td>Argent touché par toi</td><td class="mono">≈ 2 010 k€</td><td class="mono">≈ 546 k€</td></tr>
+      <tr><td>Compte propre à la fin</td><td class="mono">≈ 352 k€</td><td class="mono">≈ 148 k€</td></tr>
+      <tr><td>Mois sans revenu, 3e année</td><td class="mono">≈ 1 sur 12</td><td class="mono">≈ 4 sur 12</td></tr>
     </tbody></table></div>
     <div class="row"><button class="btn small primary" id="smPlanLoad">Charger ces réglages dans le simulateur</button><a href="docs/strategie-financement.md" target="_blank" rel="noopener" style="font-size:13px">document complet</a></div>
   </div>
@@ -499,8 +499,9 @@
       ${row('Aucun versement', b => pc(b.neverPaid))}
       ${row('1er versement (médiane)', b => mo(b.firstPay))}
       ${row('Challenges achetés · comptes perdus', b => `${nf(b.bought, 1)} · ${pc(b.lostShare)}`)}
-      ${row('Avec la moitié de l\'avantage', b => k$(b.half.mean))}
-      ${row('Ton plan actuel (même durée)', b => k$(b.plan.mean))}
+      ${row('Challenge réussi (les 2 phases)', b => pc(b.chal.both))}
+      ${row('Avec la moitié de l\'avantage', b => `${k$(b.half.mean)} · aucun versement ${pc(b.half.neverPaid)}`)}
+      ${row('Ton plan (1,25 % puis 1 %, même durée)', b => `${k$(b.plan.mean)} · challenge ${pc(b.plan.chal)}`)}
       <tr><td></td>${Hs.map(h => `<td><button class="btn small primary" data-best="${h}">Charger</button></td>`).join('')}</tr></tbody>`;
     $('#smBestNote').innerHTML = BEST.note;
     document.querySelectorAll('#smBestT [data-best]').forEach(btn => btn.onclick = () => {
