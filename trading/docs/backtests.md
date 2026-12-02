@@ -547,6 +547,28 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 duoseptuagies. FTSE matin : durée des trades, gagnants ou perdants — 02/12/2026
+
+Question de l'utilisateur : le FTSE du matin peut durer toute la journée ; ceux qui durent finissent-ils gagnants ou perdants ? Le win rate est bas mais le ratio est bon.
+
+Règle finale (4 octosexagies : 8:00, cassure nette ≥ 10 % de la jambe, H4 pas contre, liquidité externe ≥ 1R, sortie 17:30 Paris), 180 trades du 02/01/2024 au 25/11/2026, objectif liquidité externe, frais déduits (au moins 0,05 R). Script `asia/ftse_duree.py`.
+
+| Fin du trade | Trades | Gagnants | R par trade | Total |
+|---|---|---|---|---|
+| Le matin (avant 12:00 Paris) | 144 (80 %) | 34 % | +0,12 | +17,8 R |
+| L'après-midi (12:00 – 17:29) | 28 (16 %) | 54 % | +2,11 | +59,1 R |
+| Encore ouvert à 17:30 (sortie à l'heure) | 8 (4 %) | 6 sur 8 | +1,73 | +13,8 R |
+
+| Durée | Trades | Gagnants | R par trade |
+|---|---|---|---|
+| Moins de 30 min | 54 | 11 % | −0,77 |
+| 30 min – 1 h | 54 | 39 % | +0,10 |
+| 1 – 2 h | 28 | 50 % | +0,87 |
+| 2 – 4 h | 15 | 80 % | +2,76 |
+| Plus de 4 h | 29 | 59 % | +2,11 |
+
+Lecture : les pertes arrivent vite (stop touché en 36 min en médiane), les gains prennent du temps (liquidité touchée en 70 min en médiane). Un trade encore ouvert après 1 h gagne 60 % du temps (+1,76 R par trade). Les trades qui durent jusqu'à l'après-midi font les deux tiers du résultat, chaque année (2024 +21,9 R, 2025 +16,0, 2026 +21,2). Gain moyen 3,1 R pour une perte moyenne de 1 R : la règle gagne dès 24 % de gagnants ; elle en a 39 %. À ne pas faire : couper le trade à midi ou le resserrer tôt ; c'est le trade long qui paie. Le journal de l'application montre maintenant la durée de chaque trade (colonne « Durée », Desk Key 1.18).
+
 ## 4 unseptuagies. Money management : risque par actif, par phase, départs réels, mois par actif — 02/12/2026
 
 Demande de l'utilisateur : protéger et augmenter la réussite du challenge par le money management (même risque partout, ou risque par actif, ou 1,25 % / 1 %) ; tableaux mois par mois pour chaque actif ; réussite phase 1 et phase 2 à 1 %, 1,25 % et 1,5 % ; l'hiver est une période faible ; avis. Puis : mettre en ligne et écrire le profil FTSE matin.

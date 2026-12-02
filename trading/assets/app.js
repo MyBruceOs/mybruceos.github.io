@@ -3,6 +3,8 @@
    1.10 : Desk Key aligne l'exécution sur le graphique (spread) ; règles mises à jour.
    1.16 : FTSE (UK100) ; un actif peut avoir son propre objectif (rules.tpFixe : le FTSE est compté à 2R, les autres à l'objectif choisi).
    1.17 : FTSE matin (UK100M, London reversal) : objectif « liquidité externe » (rules.tpRef = 'liq'), range asiatique au lieu du pré-marché.
+   1.18 : durée de chaque trade dans le journal (data.out : heure de sortie par objectif, envoyée par Desk Key 1.18 ou recalculée sur l'historique M1).
+   Onglet Risque (assets/risque.js) : plan de risque choisi, réussite du challenge, mois par actif.
    Onglet Simulateur (assets/sim.js) : challenge FTMO à plusieurs comptes et compte propre, sur les 3 ans de résultats.
    Les actifs (profils) sont lus dans la base : ajouter un actif validé en backtest suffit pour qu'il apparaisse partout. */
 (function () {
@@ -198,6 +200,28 @@
   // délai entre la cassure (clôture M1) et la touche du 50 %, en minutes
   const delayOf = d => d && d.mss && d.mss.t && d.fill ? Math.round((d.fill - d.mss.t) / 60) : NaN;
   const delayCell = d => { const m = delayOf(d); return isFinite(m) ? (m > 20 ? `<span class="tag D" title="touché plus de 20 min après la cassure">${m} min</span>` : `<span class="mono">${m} min</span>`) : '—'; };
+  // durée du trade (Desk Key 1.18 ou recalculée sur l'historique) : de l'entrée à la sortie, à l'objectif retenu ; or avec second trade : jusqu'à la sortie du dernier des deux
+  const outOf = d => {
+    if (!d || !d.out || !d.fill) return NaN;
+    const tp = tpFor(d);
+    if (s2Filled(d) && num(d.s2.tpR || 3) === tp) { const a = num(d.out.t1), b = num(d.out.s2); return isFinite(a) && isFinite(b) ? Math.max(a, b) : NaN; }
+    return num(d.out[String(tp)]);
+  };
+  const durOf = d => { const x = outOf(d); return isFinite(x) ? Math.max(0, Math.round((x - d.fill) / 60)) : NaN; };
+  const fmtDur = m => !isFinite(m) ? '—' : m < 1 ? '< 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60);
+  // comment le trade est sorti : objectif, stop ou heure de fin de la règle
+  const exitKind = d => {
+    const tp = tpFor(d), r = num(d.res && d.res[String(tp)]);
+    if (s2Filled(d) && num(d.s2.tpR || 3) === tp) return '';
+    if (r === -1) return 'stop';
+    if (tp === 'liq') return d.lr && Math.abs(r - num(d.lr.tgtR)) < 0.03 ? 'liquidité' : 'heure';
+    return Math.abs(r - num(tp)) < 0.01 ? 'TP' : 'heure';
+  };
+  const durCell = d => {
+    const m = durOf(d); if (!isFinite(m)) return d.etat === 'rempli' && !d.fini ? '<span class="muted">en cours</span>' : '—';
+    const k = exitKind(d), x = outOf(d);
+    return `<span class="mono" title="sortie à ${hmP(x)} Paris${k ? ' (' + (k === 'heure' ? 'heure de fin de la règle' : k) + ')' : ''}">${fmtDur(m)}</span>${k ? ` <small class="${k === 'stop' ? 'r-neg' : k === 'heure' ? 'muted' : 'r-pos'}">${k === 'heure' ? 'fin' : k}</small>` : ''}`;
+  };
   const takenIds = () => { const m = new Map(); SETUPS.forEach(s => { if (s.data.pris) m.set(String(s.data.pris.id), s); if (s.data.pris2) m.set(String(s.data.pris2.id), s); }); return m; };
   const todaySetup = p => SETUPS.find(s => s.profile === p.id && s.date === nyToday().str);
 
@@ -477,6 +501,7 @@
     // touches lentes (plus de 20 min après la cassure) contre rapides : piste suivie (backtests.md 4 quindecies)
     const withD = filled.filter(s => isFinite(delayOf(s.data))), slow = withD.filter(s => delayOf(s.data) > 20), fast = withD.filter(s => delayOf(s.data) <= 20);
     const sumOf = arr => arr.reduce((a, s) => a + (resOf(s.data) || 0), 0);
+    const withDur = filled.filter(s => isFinite(durOf(s.data))), durShort = withDur.filter(s => durOf(s.data) < 60), durMid = withDur.filter(s => durOf(s.data) >= 60 && durOf(s.data) < 120), durLong = withDur.filter(s => durOf(s.data) >= 120);
     const dKpi = (lab, arr) => `<div class="kpi"><small>${lab}</small><b class="${cls(sumOf(arr))}">${arr.length ? fmtR(sumOf(arr)) : '—'}</b>${arr.length ? `<div class="muted" style="font-size:12px;margin-top:2px">${arr.length} entrée${arr.length > 1 ? 's' : ''} · ${fmtR(sumOf(arr) / arr.length)} par entrée · ${pct(arr.filter(s => resOf(s.data) > 0).length / arr.length)} gagnants</div>` : ''}</div>`;
     const waitHist = +$('#jPeriod').value > 400 && !HIST;
     $('#jSummary').innerHTML = (waitHist ? '<p class="muted" style="margin:0 0 8px;width:100%">Chargement de l\'historique sur 3 ans…</p>' : '') + `
@@ -487,6 +512,7 @@
       <div class="kpi"><small>Règle (${tpLabel()})</small><b class="${cls(sumR)}">${fmtR(sumR)}</b></div>
       <div class="kpi"><small>Équivalent à ${fmtE(PREF.risk)} / trade</small><b class="${cls(sumR)}">${fmtM(sumR * PREF.risk)}</b></div>
       ${withD.length ? dKpi('Touché dans les 20 min après la cassure', fast) + dKpi('Touché plus de 20 min après la cassure', slow) : ''}
+      ${withDur.length ? dKpi('Trade de moins d\'une heure', durShort) + dKpi('Trade de 1 h à 2 h', durMid) + dKpi('Trade de 2 h et plus', durLong) : ''}
       ${redDays ? `<div class="kpi"><small>Jours sous feu rouge</small><b>${redDays}</b></div><div class="kpi"><small>Règle telle que tradée (sans le feu rouge)</small><b class="${cls(tradedR)}">${fmtR(tradedR)}</b></div>` : ''}
       <div class="kpi"><small>Trades pris</small><b>${taken.length}</b></div>
       <div class="kpi"><small>Résultat réel</small><b class="${cls(realNet)}">${reals.length ? fmtM(realNet) : '—'}</b></div>`;
@@ -498,12 +524,12 @@
       const main = `<tr class="jrow" data-k="${esc(key)}">
         <td class="mono">${dateFr(s.date)}</td><td>${pname(s.profile)}</td><td>${dirTag(d.dir)}</td><td>${feuTag(d)}</td>
         <td><span class="tag ${e[0] === 'live' || e[0] === 'info' ? 'bull' : e[0] === 'warn' ? 'D' : 'range'}">${esc(e[1])}</span>${d.etat === 'pas_de_trade' && d.raison ? ` <small class="muted">${esc(d.raison)}</small>` : ''}${d.live ? '' : d.src === 'backtest' ? ' <small class="muted" title="jour avant l\'installation de Desk Key : résultat du moteur de backtest (mêmes règles)">backtest</small>' : ' <small class="muted" title="calculé après coup par Desk Key">histo</small>'}</td>
-        <td class="mono">${d.entry ? fmtP(d.entry) : '—'}</td><td class="mono">${d.sl ? fmtP(d.sl) : '—'}</td><td class="mono">${isFinite(tp) ? fmtP(tp) : '—'}</td><td>${d.etat === 'rempli' ? delayCell(d) : '—'}</td>
+        <td class="mono">${d.entry ? fmtP(d.entry) : '—'}</td><td class="mono">${d.sl ? fmtP(d.sl) : '—'}</td><td class="mono">${isFinite(tp) ? fmtP(tp) : '—'}</td><td>${d.etat === 'rempli' ? delayCell(d) : '—'}</td><td>${d.etat === 'rempli' ? durCell(d) : '—'}</td>
         <td class="${res > 0 ? 'r-pos' : res < 0 ? 'r-neg' : 'r-zero'}">${d.etat === 'rempli' ? fmtR(res) + (d.fini && (!s2Filled(d) || d.s2.fini) ? '' : ' …') + (s2Filled(d) ? ' <small class="muted" title="trade 1 avec stop remonté + second trade">2 trades</small>' : '') : '—'}</td>
         <td>${d.pris ? (real && !real.open ? `<span class="${real.r >= 0 ? 'r-pos' : 'r-neg'}">${fmtR(real.r)} · ${fmtM(real.net)}</span>${real.n > 1 ? ' <small class="muted">2 trades</small>' : ''}` : '<span class="tag mt5">en cours</span>') : d.etat === 'rempli' ? (bloqueRouge(d) ? '<span class="muted">feu rouge</span>' : '<span class="muted">non pris</span>') : ''}</td></tr>`;
       if (openRow !== key) return main;
       const tr = v => isFinite(v) ? fmtR(v) : '—';
-      return main + `<tr class="jdetail"><td colspan="11"><div class="steps">
+      return main + `<tr class="jdetail"><td colspan="12"><div class="steps">
         ${stepRow(null, 'Tendance', `H4 ${sens(d.h4)} · Daily ${sens(d.d1)} · H1 ${sens(d.h1)}${d.raison ? ' · ' + esc(d.raison) : ''}`)}
         ${d.feu ? stepRow(sousRouge(d) ? false : true, 'Feu', feuTag(d, true)) : ''}
         ${d.pre ? stepRow(null, d.mode === 'lr' ? 'Range asiatique' : 'Pré-marché', `haut <span class="mono">${fmtP(d.pre.hi)}</span> · bas <span class="mono">${fmtP(d.pre.lo)}</span>`) : ''}
@@ -511,13 +537,14 @@
         ${d.mss ? stepRow(true, 'Cassure M1', `à ${hmP(d.mss.t)} · niveau <span class="mono">${fmtP(d.mss.niveau)}</span> · +${fmtN(d.mss.pts, 1)} ${unit}${d.mss.fvg ? ' · FVG' : ''}`) : d.info ? stepRow(false, 'Cassure', esc(d.info)) : ''}
         ${d.entry ? stepRow(d.etat === 'rempli', 'Ordre', `entrée <span class="mono">${fmtP(d.entry)}</span> · SL <span class="mono">${fmtP(d.sl)}</span> · risque ${fmtN(d.risk, 1)} ${unit} · TP 2R <span class="mono">${fmtP(d.tp && d.tp['2'])}</span> · 2,5R <span class="mono">${fmtP(d.tp && d.tp['2.5'])}</span> · 3R <span class="mono">${fmtP(d.tp && d.tp['3'])}</span>${d.tp && d.tp.liq ? ` · liquidité <span class="mono">${fmtP(d.tp.liq)}</span>${d.lr ? ` (${fmtN(d.lr.tgtR, 1)}R)` : ''}` : ''}${d.fill ? ` · touché à ${hmP(d.fill)}${isFinite(delayOf(d)) ? ', ' + delayOf(d) + ' min après la cassure' : ''}` : ''}`) : ''}
         ${d.res ? stepRow(null, 'Résultat de la règle', `${d.res.liq != null ? `liquidité ${tr(num(d.res.liq))} · ` : ''}2R ${tr(num(d.res['2']))} · 2,5R ${tr(num(d.res['2.5']))} · 3R ${tr(num(d.res['3']))}${s2Filled(d) ? ' (trade 1 seul, sans second trade)' : ''}`) : ''}
+        ${isFinite(durOf(d)) ? stepRow(null, 'Sortie', `à ${hmP(outOf(d))} Paris · durée ${fmtDur(durOf(d))}${exitKind(d) ? ' · ' + (exitKind(d) === 'heure' ? 'heure de fin de la règle' : exitKind(d) === 'stop' ? 'stop touché' : exitKind(d) === 'TP' ? 'objectif touché' : 'liquidité touchée') : ''} (${tpName(tpFor(d))})${d.out && d.out.liq && tpFor(d) !== 'liq' ? ` · liquidité : ${hmP(d.out.liq)}` : ''}`) : ''}
         ${d.s2 ? stepRow(d.s2.etat === 'rempli' ? true : d.s2.etat === 'annule' ? false : null, 'Second trade', s2Text(d)) : ''}
         ${s2Filled(d) ? stepRow(null, 'Or : résultat des 2 trades', `trade 1 avec stop remonté ${tr(num(d.s2.t1))} + second trade ${tr(num(d.s2.r))} = <b>${tr(num(d.s2.t1) + num(d.s2.r))}</b>`) : ''}
         ${d.pris ? stepRow(null, 'Trade réel', (() => { const a = realOf(d); return a && !a.open ? `${fmtN(a.vol, 2)} lot · entrée <span class="mono">${fmtP(a.pi)}</span> · sortie <span class="mono">${fmtP(a.px)}</span> · ${fmtR(a.r)} · ${fmtM(a.net)}` : 'position ouverte'; })()) : ''}
         ${d.pris2 ? stepRow(null, 'Second trade réel', (() => { const b = realOf(d, 'pris2'); return b && !b.open ? `${fmtN(b.vol, 2)} lot · entrée <span class="mono">${fmtP(b.pi)}</span> · sortie <span class="mono">${fmtP(b.px)}</span> · ${fmtR(b.r)} · ${fmtM(b.net)}` : 'position ouverte'; })()) : ''}
       </div></td></tr>`;
     }).join('');
-    $('#jTable').innerHTML = rows.length ? `<thead><tr><th>Date</th><th>Actif</th><th>Sens</th><th title="feu rouge de l'indice ce jour-là">Feu</th><th>Étape</th><th>Entrée</th><th>SL</th><th>TP ${tpLabel()}</th><th title="délai entre la cassure et la touche du 50 %">Délai</th><th>Règle</th><th>Trade réel</th></tr></thead><tbody>${body}</tbody>`
+    $('#jTable').innerHTML = rows.length ? `<thead><tr><th>Date</th><th>Actif</th><th>Sens</th><th title="feu rouge de l'indice ce jour-là">Feu</th><th>Étape</th><th>Entrée</th><th>SL</th><th>TP ${tpLabel()}</th><th title="délai entre la cassure et la touche du 50 %">Délai</th><th title="durée du trade, de l'entrée à la sortie (objectif, stop ou heure de fin de la règle)">Durée</th><th>Règle</th><th>Trade réel</th></tr></thead><tbody>${body}</tbody>`
       : '<tbody><tr><td class="muted">Aucun setup sur cette période. Desk Key envoie les 7 derniers jours dès son installation, puis chaque séance.</td></tr></tbody>';
     // trades MT5 hors Desk Key
     const linked = takenIds();
@@ -530,10 +557,10 @@
   $('#jTable').addEventListener('click', ev => { const tr = ev.target.closest('tr.jrow'); if (!tr) return; openRow = openRow === tr.dataset.k ? null : tr.dataset.k; renderJournal(); });
   ['#jProfile', '#jPeriod', '#jType'].forEach(s => $(s).addEventListener('change', renderJournal));
   $('#jCsv').addEventListener('click', () => {
-    const head = ['date', 'actif', 'sens', 'feu', 'feu_10_setups_R', 'etape', 'raison', 'entree', 'sl', 'tp2', 'tp2.5', 'tp3', 'risque_pts', 'judas', 'cassure', 'touche', 'delai_min', 'regle_2R', 'regle_2.5R', 'regle_3R', 'or_2e_trade_entree', 'or_2e_trade_sl', 'or_2e_trade_R', 'or_trade1_stop_remonte_R', 'regle_retenue_R', 'pris', 'reel_R', 'reel_net'];
+    const head = ['date', 'actif', 'sens', 'feu', 'feu_10_setups_R', 'etape', 'raison', 'entree', 'sl', 'tp2', 'tp2.5', 'tp3', 'risque_pts', 'judas', 'cassure', 'touche', 'delai_min', 'sortie', 'duree_min', 'regle_2R', 'regle_2.5R', 'regle_3R', 'or_2e_trade_entree', 'or_2e_trade_sl', 'or_2e_trade_R', 'or_trade1_stop_remonte_R', 'regle_retenue_R', 'pris', 'reel_R', 'reel_net'];
     const lines = filteredSetups().map(s => {
       const d = s.data, real = realAll(d) || {}, t = v => v ? hmP(v) : '', f = feuOf(d), s2 = d.s2 || {};
-      return [s.date, s.profile, d.dir, f ? (f.rouge ? 'rouge' : 'vert') : '', f ? f.s : '', d.etat, d.raison || d.info || '', d.entry, d.sl, d.tp && d.tp['2'], d.tp && d.tp['2.5'], d.tp && d.tp['3'], d.risk, d.judas ? t(d.judas.t) : '', d.mss ? t(d.mss.t) : '', t(d.fill), isFinite(delayOf(d)) ? delayOf(d) : '', d.res && d.res['2'], d.res && d.res['2.5'], d.res && d.res['3'],
+      return [s.date, s.profile, d.dir, f ? (f.rouge ? 'rouge' : 'vert') : '', f ? f.s : '', d.etat, d.raison || d.info || '', d.entry, d.sl, d.tp && d.tp['2'], d.tp && d.tp['2.5'], d.tp && d.tp['3'], d.risk, d.judas ? t(d.judas.t) : '', d.mss ? t(d.mss.t) : '', t(d.fill), isFinite(delayOf(d)) ? delayOf(d) : '', isFinite(outOf(d)) ? hmP(outOf(d)) : '', isFinite(durOf(d)) ? durOf(d) : '', d.res && d.res['2'], d.res && d.res['2.5'], d.res && d.res['3'],
         s2.etat === 'rempli' ? s2.e : '', s2.etat === 'rempli' ? s2.sl : '', s2.etat === 'rempli' ? s2.r : '', s2.etat === 'rempli' ? s2.t1 : '', d.etat === 'rempli' && isFinite(resOf(d)) ? resOf(d).toFixed(2) : '', d.pris ? (d.pris2 ? 'oui (2 trades)' : 'oui') : '', isFinite(real.r) ? real.r.toFixed(2) : '', real.net != null ? real.net : '']
         .map(v => v == null ? '' : /[;"\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v)).join(';');
     });

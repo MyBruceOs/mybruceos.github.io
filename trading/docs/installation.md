@@ -160,7 +160,7 @@ Le PO3 du DAX et du FTSE a été rejeté sur 3 ans. Le FTSE se trade avec la rè
 
 Le FTSE se trade deux fois par jour, avec deux règles différentes : l'après-midi (règle Judas → MSS de 9:00 NY, graphique de l'étape 6) et le matin (London reversal, ce second graphique). Règles : regles.md, section 3 quinquies.
 
-1. **Mettre à jour Desk Key** : télécharger Desk Key 1.17 depuis l'application (Réglages), le copier dans **MQL5 → Experts** à la place de l'ancien, le compiler dans MetaEditor (F7). Les graphiques déjà ouverts reprennent la nouvelle version au prochain chargement (clic droit → Liste des experts, ou fermer et rouvrir MT5).
+1. **Mettre à jour Desk Key** : télécharger Desk Key (1.17 ou plus récent) depuis l'application (Réglages), le copier dans **MQL5 → Experts** à la place de l'ancien, le compiler dans MetaEditor (F7). Les graphiques déjà ouverts reprennent la nouvelle version au prochain chargement (clic droit → Liste des experts, ou fermer et rouvrir MT5).
 2. **Ouvrir un second graphique** : Fichier → Nouveau graphique → **UK100.cash**, unité de temps **M1**. Garder le premier graphique UK100.cash tel quel (FTSE de l'après-midi).
 3. **Glisser Desk Key** sur ce second graphique. Dans l'onglet **Paramètres d'entrée** :
    - **Profil** = **FTSE matin (UK100)** (le choix automatique donne le FTSE de l'après-midi : il faut le changer ici) ;
