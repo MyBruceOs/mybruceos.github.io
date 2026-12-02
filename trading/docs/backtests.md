@@ -547,6 +547,25 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexagies. FTSE avec le feu rouge, ajouté à US100 + SP500 + or — 02/12/2026
+
+Demande de l'utilisateur : avec la règle du feu rouge, le meilleur réglage FTSE en performance, régularité et séries de pertes, celui qui améliore la réussite du compte avec les trois autres actifs. Trois réglages relancés (desk-bt-m1 v15, scratchpad `asia/ftse_run2.py`, 36 appels), trades extraits puis **lignes temporaires effacées** (0 restante). Combinaison : `asia/ftse_feu.py` (série du simulateur Desk Key 1.15, `pf/rebuild_new.py`, US100 et SP500 avec feu rouge, or avec second trade, frais 0,05 R ; FTSE net du spread, au moins 0,05 R par trade). Feu rouge FTSE : somme des 10 derniers setups négative (à l'objectif tradé ou à 3R comme l'US100). Réussite du challenge : moteur du simulateur (`trading/assets/sim.js`, deux phases, 1,5 % par trade, mois tirés au hasard), moyenne de 6 × 5 000 parcours (écart entre tirages ±0,5 point). Page : https://claude.ai/artifact/PPkcePzqGQMWnVDEMpeexL (sections 0a – 0d).
+
+| Compte (2R sur le FTSE) | Réussite challenge | En 2 mois | 2024 | 2025 | 2026 (→ 25/11) | Pire baisse | Jours perdants d'affilée |
+|---|---|---|---|---|---|---|---|
+| Actuel : US100 + SP500 + or | 81,5 % | 46 % | +65,4 | +50,8 | +87,2 | −13,1 | 7 |
+| + FTSE Judas après 8:50, H1 + H4, sans feu | **85,4 %** | 54 % | +82,2 | +56,5 | +95,5 | −14,9 | 9 |
+| + FTSE Judas après 8:50, H1 + H4, stop à l'entrée à +1R, sans feu | 84,7 % | 53 % | +79,2 | +58,7 | +91,5 | −14,9 | 9 |
+| + FTSE Judas après 8:50, H1 + H4, feu à 3R | 83,6 % | 52 % | +77,9 | +52,3 | +92,8 | −14,9 | 7 |
+| + FTSE règle or, H4, feu à 3R | 83,9 % | 55 % | +90,4 | +49,2 | +90,0 | −14,1 | 9 |
+| + FTSE règle or, H4, sans feu | 80,4 % | 54 % | +92,1 | +50,8 | +97,7 | −14,7 | 9 |
+| + FTSE entrées jusqu'à 10:30, H4, sans feu | 76,0 % | 55 % | +84,1 | +50,9 | +107,1 | −17,0 | 10 |
+
+- **Le feu rouge n'aide pas le FTSE seul** : il coupe de 13 à 40 % des setups et, sur les trois ans, chaque réglage gagne moins avec lui (Judas après 8:50 H1 + H4 : sans feu +16,7 / +5,6 / +8,3 ; feu à 2R +13,0 / −0,9 / +1,8 ; feu à 3R +12,4 / +1,4 / +5,6 ; règle or H4 : +26,6 / −0,1 / +10,5 sans feu, +24,9 / −1,6 / +2,8 avec le feu à 3R). Exception : sur la règle or H4, le feu à 3R fait monter la réussite du challenge (80,4 → 83,9 %) alors que le FTSE y gagne moins.
+- **Meilleur réglage pour le compte** : Judas après 8:50 NY (règle SP500, minext 20), H1 + H4, 2R, sans feu. Seul : positif les 6 semestres (+3,8 / +13,0 / +0,9 / +4,7 / +3,5 / +4,8), environ 30 trades par an, au plus 7 pertes d'affilée, pire baisse −7,5 R. Il gagne au premier semestre 2025 (période faible des trois actifs : compte +5,5 → +6,4 R), où la règle or H4 perd −5,9 R (compte −0,4 R). 53 de ses 97 trades tombent des jours sans trade des trois autres.
+- Coût : pire baisse du compte −13,1 → −14,9 R, jours perdants d'affilée 7 → 9, mois négatifs 6 → 7 ; plus longue période sans nouveau plus haut 141 → 76 séances.
+- Prudence : le FTSE seul fait +6 à +8 R en 2025 et 2026 (zone jugée peu intéressante par l'utilisateur) ; réglage choisi parmi ~100 variantes sur les mêmes années, gain de réussite probablement flatteur d'un ou deux points ; à suivre « à blanc » avant tout argent réel.
+
 ## 4 novoquinquagies. FTSE (UK100) : réglages comparés année par année — 02/12/2026
 
 Demande de l'utilisateur : les performances du FTSE avec les différents réglages, dans un tableau comparatif par année. Même moteur et même méthode qu'en 4 octoquinquagies (desk-bt-m1 v15, dst=1, 2024 – nov. 2026, scratchpad `asia/ftse_run.py`, 10 séries × 12 trimestres, 120 appels réussis), résumés extraits puis **lignes temporaires effacées** (0 restante). R nets du spread (1 pt), par année 2024 / 2025 / 2026 (janv. – nov.). Séance de 9:00 NY sauf mention (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00). Page : https://claude.ai/artifact/PPkcePzqGQMWnVDEMpeexL.
@@ -558,7 +577,7 @@ Filtre H4, objectif 2R (trades par an ; pire baisse du solde sur 2024 – 2026) 
 | US100 (référence, nos règles, H4) | +26,4 (91) | +3,6 (76) | +16,3 (61, au 20/11) | −16,9 |
 | Règle or telle quelle (sans FVG, stop Judas + 3 pts) | +26,6 (58) | 0,0 (47) | +12,5 (54) | −12,0 |
 | Entrées jusqu'à 10:30 | +18,6 (75) | +0,2 (69) | +21,9 (70) | −13,6 |
-| Règle SP500 (extension min. 20 pts) | +24,5 (51) | −2,8 (43) | +11,1 (54) | −12,5 |
+| Règle SP500 : Judas formé au moins 20 min après 8:30 NY (minext 20) | +24,5 (51) | −2,8 (43) | +11,1 (54) | −12,5 |
 | Entrée à 70,5 % | +26,9 (53) | +3,4 (39) | −0,8 (41) | −13,0 |
 | Entrée à 61,8 % | +23,9 (56) | +15,2 (46) | −7,8 (47) | −19,4 |
 | Stop + 2 pts | +21,4 | −3,1 | +8,8 | −15,2 |
@@ -567,7 +586,7 @@ Filtre H4, objectif 2R (trades par an ; pire baisse du solde sur 2024 – 2026) 
 | Séance 10:00 NY | −21,4 | +2,5 | −8,3 | −26,0 |
 | Ouverture de Londres (3:00 NY) | −10,2 | −19,8 | +2,5 | −40,9 |
 
-- **Filtres (règle or, 2R)** : sans filtre +5,3 / +0,4 / +3,0 (−28,9) ; H1 + H4 +13,2 / +4,3 / +11,5 (−7,8) ; H4 + Daily +10,9 / −0,2 / +12,5 (−7,6) ; Daily +7,9 / +4,2 / +10,3 ; H1 +4,5 / +11,7 / +4,0. Règle SP500 + H1 + H4 : +16,7 / +5,7 / +10,3, pire baisse −7,5 (le plus régulier, mais petit). Entrées jusqu'à 10:30 + H1 + H4 : +3,6 / +4,8 / +19,0.
+- **Filtres (règle or, 2R)** : sans filtre +5,3 / +0,4 / +3,0 (−28,9) ; H1 + H4 +13,2 / +4,3 / +11,5 (−7,8) ; H4 + Daily +10,9 / −0,2 / +12,5 (−7,6) ; Daily +7,9 / +4,2 / +10,3 ; H1 +4,5 / +11,7 / +4,0. Règle SP500 (Judas après 8:50 NY) + H1 + H4 : +16,7 / +5,7 / +10,3, pire baisse −7,5 (le plus régulier, mais petit). Entrées jusqu'à 10:30 + H1 + H4 : +3,6 / +4,8 / +19,0.
 - **Objectifs (règle or, H4)** : 1R +16,2 / +2,2 / +7,3 ; 1,5R +19,4 / +6,5 / +1,5 ; 2R +26,6 / 0,0 / +12,5 ; 2,5R +17,6 / −8,6 / +14,7 ; 3R +12,7 / −6,1 / +15,3 ; 2R avec stop à l'entrée à +1R +27,9 / +3,2 / +8,4 ; moitié à 1R, reste à 2R +22,1 / +2,7 / +7,9. Entrées jusqu'à 10:30 : 2R +18,6 / +0,2 / +21,9, 3R +4,4 / −3,1 / +25,6.
 - **Par semestre (2R)** : règle or H4 +3,7 / +22,9 / −5,8 / +5,8 / +8,1 / +4,5 ; entrées jusqu'à 10:30 H4 −3,6 / +22,3 / −4,6 / +4,8 / +14,8 / +7,2 ; règle SP500 H1 + H4 +3,8 / +13,0 / +0,9 / +4,7 / +3,5 / +6,7.
 - **Avec l'US100 (H4, 2R, même risque)** : 45 jours en commun sur 159 trades FTSE ; ces jours-là, résultats plutôt opposés (corrélation −0,32). Ensemble +52,9 / +3,5 / +28,8 R, pire baisse −11,0 R contre −16,9 pour l'US100 seul.
