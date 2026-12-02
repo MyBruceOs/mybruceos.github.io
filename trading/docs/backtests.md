@@ -547,6 +547,17 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quattuorsexagies. EUR/USD, GBP/USD et ASX 200 avec la règle Desk Key, 3 ans aux prix FTMO — 02/12/2026
+
+Demande de l'utilisateur : trouver des actifs de la session de Londres pour compléter le compte (forex accepté « même s'il est très lié au fondamental »), et vérifier l'ASX 200, seule piste des indices asiatiques (4 tresexagies). Historique exporté par l'utilisateur avec DeskUS_Bridge 1.08 (EURUSD, GBPUSD, AUS200.cash, M1 et M5, 27/11/2023 – 02/12/2026) : bougies déjà à la bonne heure, d'où **desk-bt-m1 v16** (paramètre dst=2 : pas de décalage des bougies, H4 alignées sur l'heure du serveur FTMO ; vérifié identique à v15 avec dst=1 sur un trimestre du FTSE). Script `asia/fx_run.py` ; séances : Londres (pré-marché 6:00 – 7:30 Londres, entrées 8:00 – 9:00, sortie 11:00) et 9:00 New York (comme l'US100) ; règles US100 (FVG, stop 1 pip, cassure ≥ 5 %), or (stop 2 pips), Judas + 20 min ; ASX : stops 1,5 / 2,5 pts, 9:00 NY seulement. Frais : EUR/USD 0,7 pip, GBP/USD 0,9 pip (spread + commission), ASX 1,5 pt ; sur le forex le moteur arrondit le risque à 2 décimales, le coût est donc calculé avec risque / ATR × ATR. Lignes temporaires effacées, table compactée (base 425 Mo).
+
+- **Aucune variante positive les trois années**, sur aucun des trois actifs (2R ou 3R, nets des frais).
+- **EUR/USD** : ouverture de Londres négative presque partout chaque année. 9:00 NY : règle or H4 2R −6,2 (2024) / +11,9 (2025, avril – déc.) / −19,9 (2026) ; 2026 négatif même avant frais. Stops de 5 à 10 pips : environ 0,1 R de frais par trade.
+- **GBP/USD** : meilleures variantes à Londres, règle or H1 + H4 2R +0,2 / +6,0 / −6,5, règle US100 H1 + H4 −3,8 / +4,5 / −3,4 ; 2025 bon, 2026 mauvais. 9:00 NY : négatif.
+- **ASX 200 à 9:00 NY** : Judas + 20 min, H4, 2R −10,4 / +10,6 / −2,5 ; la piste vue sur 6 mois de prix Dukascopy ne tient pas aux prix FTMO sur 3 ans.
+
+**Conclusion.** Ni le forex à Londres ou à New York, ni l'ASX ne complètent le compte avec la règle Desk Key : pas de combinaison à tester. Le compte reste US100 + SP500 + or (3R) + FTSE (2R).
+
 ## 4 tresexagies. Indices asiatiques avec la règle Desk Key (Judas → MSS → 50 %) — 02/12/2026
 
 Question de l'utilisateur : « et les indices asiatiques ». Les études de 4 sexquinquagies et 4 septenquinquagies testaient AMD et PO3 (et l'ouverture de New York ou de Londres avec la logique PO3), pas la règle Desk Key. Ici : le moteur desk-bt-m1 v15 exécuté en local (`asia/local_bt.mjs`, heures de séance dans le fuseau de la place) sur les bougies M1 Dukascopy déjà téléchargées (Nikkei et ASX 200 juin – nov. 2026, Hang Seng sept. – nov. 2026), rien chargé en base. Séances : 9:00 New York (comme l'US100 et le FTSE), Tokyo 9:00 (pré-marché 7:30), Sydney 10:00 (pré-marché 8:30) ; Hang Seng à 9:00 NY seulement (pas coté avant l'ouverture de Hong Kong). Règles : US100 (FVG, cassure ≥ 5 % du risque), or (sans FVG), Judas + 20 min ; filtres sans / H4 / H1 + H4 / H4 + Daily ; 2R et 3R. Spreads : Nikkei 10, Hang Seng 10, ASX 1,5 pt. Script `asia/rule_a_asia.py`.
