@@ -50,7 +50,7 @@ La clé Desk US et le jeton Telegram sont des secrets : ne les envoie à personn
 | Or | `XAUUSD` | trading (Desk Key) |
 | DAX 40 | `GER40.cash` | historique pour les backtests (règles rejetées sur le DAX) |
 | FTSE 100 | `UK100.cash` | trading (Desk Key 1.16, objectif 2R) |
-| Dow Jones, dollar, pétrole | `US30.cash`, `DXY.cash`, `USOIL.cash` | intermarché affiché dans l'application |
+| Dow Jones, dollar, pétrole | `US30.cash`, `DXY.cash`, `USOIL.cash` | intermarché affiché dans l'application (le Dow n'est plus exporté pour les backtests) |
 
 Prendre la version **`.cash`** de chaque indice.
 

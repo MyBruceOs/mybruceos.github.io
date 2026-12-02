@@ -4,7 +4,7 @@
 
 > **Un actif = un profil = un graphique.** On ne mélange jamais les règles de l'US100, du SP500, de l'or et du FTSE.
 
-*2 décembre 2026 : Desk Key 1.16 ajoute le profil FTSE (UK100), section 3 quater (préparé sur la branche de travail, pas encore en ligne).*
+*2 décembre 2026 : Desk Key 1.16 ajoute le profil FTSE (UK100), section 3 quater (en ligne le 02/12).*
 
 ---
 
