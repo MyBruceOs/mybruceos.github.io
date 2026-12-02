@@ -805,6 +805,7 @@
     if (active('regles')) renderRules();
     if (active('reglages')) renderMt5Settings();
     if (active('simu') && window.DeskSim) window.DeskSim.show();
+    if (active('risque') && window.DeskRisque) window.DeskRisque.show();
   }
 
   let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (active('compte')) renderCompte(); }, 250); });
