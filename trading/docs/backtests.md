@@ -547,6 +547,17 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quinsexagies. PO3 à l'ouverture de Londres : EUR/USD, GBP/USD, or — 02/12/2026
+
+Demande de l'utilisateur : « teste le PO3 ouverture de Londres » (il garde l'historique EUR/USD, GBP/USD, ASX). Moteur desk-po3eu v5 (lecture seule, rien écrit en base) : règle de la section 3 ter de regles.md (référence minuit NY, 8:00 ou 9:00 Paris ; pré-marché 8:00 – 9:00 Paris ; reclôture au-delà de la référence entre 9:00 et 11:00 Paris ; stop derrière la manipulation ± 0,015 % ; sortie 14:30 Paris), toutes ses variantes (filtre aucun / H4 / H4 + Daily / H1 + H4, prise du pré-marché ou non, M1 ou M5) × objectifs 1 / 1,5 / 2 / 3R = 192 par actif, année par année 2024 – 2026. Prix FTMO ; forex : dst=0 (Bridge 1.08), spread + commission 0,7 pip (EUR/USD) et 0,9 pip (GBP/USD) ; or : dst=1, spread 0,3 $. Scripts `asia/po3_fx.py`, `asia/po3_xau.py`. Critère : positif chaque année avec au moins 15 trades par an ; hasard : signe de chaque trade tiré au sort (200 tirages).
+
+- **EUR/USD** : 2 sur 192 positives les trois années (le hasard en donne 24 en médiane), et petites : référence 8:00, H1 + H4, M5, 1,5R +3,7 / +2,7 / +0,8 R ; minuit NY, H4 + Daily, pré-marché pris, M5, 1,5R +2,3 / +0,7 / +9,4 R.
+- **GBP/USD** : 0 sur 192 (hasard 24).
+- **Or à l'ouverture de Londres** : 1 sur 192 (hasard 24) : minuit NY, H4 + Daily, pré-marché pris, M5, 2R +0,5 / +0,3 / +3,1 R.
+- Les meilleures variantes en total ont toujours une année fortement négative (EUR/USD référence 8:00 sans filtre, 3R : +57,3 / −20,7 / −12,9).
+
+**Conclusion.** Bien moins de variantes positives chaque année que le hasard : le PO3 à l'ouverture de Londres perd régulièrement sur ces trois actifs, frais compris. Rejeté.
+
 ## 4 quattuorsexagies. EUR/USD, GBP/USD et ASX 200 avec la règle Desk Key, 3 ans aux prix FTMO — 02/12/2026
 
 Demande de l'utilisateur : trouver des actifs de la session de Londres pour compléter le compte (forex accepté « même s'il est très lié au fondamental »), et vérifier l'ASX 200, seule piste des indices asiatiques (4 tresexagies). Historique exporté par l'utilisateur avec DeskUS_Bridge 1.08 (EURUSD, GBPUSD, AUS200.cash, M1 et M5, 27/11/2023 – 02/12/2026) : bougies déjà à la bonne heure, d'où **desk-bt-m1 v16** (paramètre dst=2 : pas de décalage des bougies, H4 alignées sur l'heure du serveur FTMO ; vérifié identique à v15 avec dst=1 sur un trimestre du FTSE). Script `asia/fx_run.py` ; séances : Londres (pré-marché 6:00 – 7:30 Londres, entrées 8:00 – 9:00, sortie 11:00) et 9:00 New York (comme l'US100) ; règles US100 (FVG, stop 1 pip, cassure ≥ 5 %), or (stop 2 pips), Judas + 20 min ; ASX : stops 1,5 / 2,5 pts, 9:00 NY seulement. Frais : EUR/USD 0,7 pip, GBP/USD 0,9 pip (spread + commission), ASX 1,5 pt ; sur le forex le moteur arrondit le risque à 2 décimales, le coût est donc calculé avec risque / ATR × ATR. Lignes temporaires effacées, table compactée (base 425 Mo).
