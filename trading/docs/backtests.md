@@ -547,6 +547,35 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septuagies. Séries de pertes des deux FTSE, risque, fréquence, mois par mois — 02/12/2026
+
+Demande de l'utilisateur : trouver comment réduire les séries de pertes du FTSE (matin + après-midi) sans baisser la performance (le feu rouge actuel ne conviendrait pas tel quel) ; fréquence des trades ; périodes faibles et fortes mois par mois, chaque année, et en moyenne. Mise en ligne et tuto du second graphique FTSE : après ce choix.
+
+Scripts : `asia/ftse_ser.py`, `asia/ftse_rules.py`, `asia/ftse_mc.py`, `asia/ftse_size.py`, `asia/ftse_freq.py`. FTSE matin : liquidité externe, H4 pas contre ; FTSE après-midi : actuel (2R).
+
+**Les pertes ne s'enchaînent pas.** 277 trades FTSE : 58,1 % de pertes ; après une perte 60,2 % ; après deux 57,7 %. Pire série observée 12 ; si l'ordre des trades était dû au hasard : médiane 9, 90 % 12, 95 % 13.
+
+**Règles testées (FTSE matin + après-midi, R 2024 / 2025 / 2026, pire série)** : sans règle +38,2 / +48,0 / +35,2, 12 ; feu rouge 10 derniers setups < 0 : +23,7 / +45,8 / −1,9, 12 ; feu rouge 5 derniers : +24,3 / +39,6 / +10,2, 9 ; feu rouge 20 derniers : +36,1 / +48,0 / −5,5, 11 ; feu rouge séparé par FTSE (5) : +24,2 / +34,4 / +6,6, 6 ; pause après 4 pertes jusqu'à un setup gagnant : +33,5 / +45,5 / +24,5, 8 ; après 5 : +31,3 / +46,2 / +22,1, 9 ; après 6 : +31,9 / +48,0 / +36,8, 9 ; une seule perte FTSE par jour : +33,1 / +46,6 / +35,4, 12 ; arrêt de la semaine après 2 pertes : +31,3 / +47,3 / +24,3, 12 ; matin moitié à 1R : +33,7 / +29,8 / +27,8, 12 (série −9,1 R au lieu de −13,1 R).
+- Monte Carlo (3 ans de trades tirés au hasard, 5 000 fois) : sans règle, pire série médiane 9, 95 % 14, R médian 122 ; pause après 4 / 5 / 6 / 7 pertes : 95 % 13 / 13 / 13 / 14, R médian 108 / 113 / 117 / 119. Les pauses ne réduisent presque pas les séries et coûtent ; le 12 → 9 du passé tient à l'ordre des trades.
+
+**Risque sur le FTSE (compte entier, R au risque de 1,5 %, challenge deux phases, 20 000 parcours × 5)** :
+- aujourd'hui : +82,1 / +56,5 / +95,5, creux −14,9, 85,3 %, 36 séances ;
+- les deux FTSE tout à 1,5 % : +103,6 / +98,9 / +122,4, −13,5, 75,9 %, 28 ;
+- FTSE matin à 1 % : +96,4 / +84,7 / +113,4, −12,8, 86,7 %, 29 ;
+- FTSE matin à 1,25 % : +100,0 / +91,8 / +117,9, −13,1, 79,4 %, 28 ;
+- les deux FTSE à 1 % : +90,9 / +82,9 / +110,6, −12,0, 89,0 %, 29 ;
+- tout à 1,25 % : 90,3 %, 32 séances ;
+- matin H4 dans le sens, matin à 1 % : +93,1 / +79,4 / +113,9, −14,2, 87,2 %, 29.
+Raison principale : le pire jour (02/11/2026, US100, or ×2, FTSE matin) fait −3,56 R, −5,3 % à 1,5 % (limite du jour) ; avec le matin à 1 %, −3,17 R.
+
+**Fréquence** : aujourd'hui 16,1 trades par mois, 3,7 par semaine (max 9), 54 % des séances, 7 semaines sans trade en 3 ans ; avec le FTSE matin 21,3 par mois, 4,9 par semaine (max 11), 66 % des séances, 1 semaine sans trade, 50 jours à 3 trades ou plus (27 aujourd'hui). FTSE matin 5,1 par mois, FTSE total 7,9.
+
+**Mois par mois** (compte avec les deux FTSE, matin à 1 %, moyenne des 3 ans) : janv. +10,7, févr. +3,8, mars +6,7, avr. +9,2, mai +14,6, juin +5,7, juil. +15,5, août +9,0, sept. +13,0, oct. −0,1 (+1,3 / +1,3 / −3,0), nov. +7,8, déc. +3,5. Mois négatifs : 4 sur 35 (févr. et mars 2024, juin 2025, oct. 2026) contre 7 aujourd'hui. Saisons (2024 / 2025 / 2026) : hiver +15 / +12 / +23, printemps +47 / +25 / +20, été +21 / +26 / +44, automne +14 / +22 / +27. FTSE matin seul : août et octobre négatifs les trois années (à surveiller) ; février – avril 2025 +10,6 / +12,2 / +8,9.
+
+Page : https://claude.ai/artifact/9raipkHLfwZv23ADG9dwMm
+
+**Conclusion.** Pas de feu rouge ni de pause pour le FTSE : ses pertes sont indépendantes. Le levier est le risque du FTSE du matin : 1 % (les autres à 1,5 %) donne plus de réussite et plus de R qu'aujourd'hui. Prochaine étape, après accord de l'utilisateur : Desk Key 1.17 (profil « FTSE matin » avec risque propre), tuto du second graphique UK100, mise en ligne.
+
 ## 4 novemsexagies. FTSE du matin (London reversal) ajouté au compte : challenge, séries, Monte Carlo — 02/12/2026
 
 Demande de l'utilisateur : ajouter le FTSE du matin (liquidité externe + H4 pas contre) au compte et simuler le challenge ; voir s'il est possible et rentable de ne pas prendre de trade l'après-midi tant que le trade du matin est ouvert ; voir s'il se combine mieux avec les 3 actifs, avec ou sans le FTSE de l'après-midi ; séries de pertes, pire creux, Monte Carlo, réussite, win rate du FTSE au global.
