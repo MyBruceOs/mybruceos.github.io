@@ -31,6 +31,9 @@
 //|    objectif la liquidité externe (autre côté du range, au moins  |
 //|    1R), H4 pas contre le trade, sortie 17:30 Paris. Coefficient  |
 //|    de risque propre au graphique (0,8 par défaut).               |
+//|  - 1.18 : envoie à l'application l'heure de sortie de chaque     |
+//|    trade (objectifs 2R, 2,5R, 3R, liquidité, or : second trade   |
+//|    et trade 1 au stop remonté) : durée du trade dans le journal. |
 //|  - Détecte le setup en direct, exactement comme le backtest :    |
 //|    tendance -> Judas sur le pré-marché -> cassure M1 -> limite   |
 //|    au 50 % (Fibo retracé) -> SL derrière le Judas -> TP en R.    |
@@ -40,12 +43,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.17"
+#property version   "1.18"
 #property description "Règle A Desk US (US100 / SP500 / or / FTSE) et London reversal du FTSE matin : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.17"
+#define DK_VERSION "1.18"
 
 enum ENUM_DK_PROFIL
   {
@@ -192,6 +195,7 @@ struct Setup
    double            r2, r25, r3;  // résultat simulé (R) à 2R, 2,5R, 3R
    double            tpLiq, rLiq, tgtR, nettePct, leg;   // 1.17 FTSE matin : liquidité externe (prix, résultat, distance en R), cassure en % de la jambe
    long              exitT;        // sortie (objectif choisi)
+   long              x2, x25, x3, xLiq, xs2, xt1;   // 1.18 : heure de sortie par objectif (0 tant que le trade est ouvert) ; or : second trade, trade 1 au stop remonté
    bool              fini;         // résultat définitif
    // second trade (or) : 0 rien, 1 attente de l'impulsion, 2 attente du repli, 3 attente de la cassure du repli,
    // 4 prêt (limite au 50 % de la nouvelle jambe), 5 rempli, 6 annulé
@@ -680,15 +684,16 @@ void Second(Bar &E[], int n, int k, int d, double e1, double sl1, double far1, C
          if(tpR <= 0) { f2 = true; ex2 = E[j].t; }
          s.s2exitT = ex2;
          // trade 1 avec son stop remonté au stop du second trade
-         double stop1 = d > 0 ? MathMax(sl1, sl2) : MathMin(sl1, sl2), lastC = E[j].c, exP = 0; bool sortie = false;
-         if(d > 0 ? E[j].l <= sl2 : E[j].h >= sl2) { exP = stop1; sortie = true; }
+         double stop1 = d > 0 ? MathMax(sl1, sl2) : MathMin(sl1, sl2), lastC = E[j].c, exP = 0; bool sortie = false; long x1 = 0;
+         if(d > 0 ? E[j].l <= sl2 : E[j].h >= sl2) { exP = stop1; sortie = true; x1 = E[j].t; }
          for(int q = j + 1; !sortie && q < n && E[q].t < c.t13; q++)
            {
-            if(d > 0 ? E[q].l <= stop1 : E[q].h >= stop1) { exP = stop1; sortie = true; break; }
-            if(d > 0 ? E[q].h >= tp1 : E[q].l <= tp1) { exP = tp1; sortie = true; break; }
+            if(d > 0 ? E[q].l <= stop1 : E[q].h >= stop1) { exP = stop1; sortie = true; x1 = E[q].t; break; }
+            if(d > 0 ? E[q].h >= tp1 : E[q].l <= tp1) { exP = tp1; sortie = true; x1 = E[q].t; break; }
             lastC = E[q].c;
            }
          bool f1 = sortie || (n > 0 && E[n - 1].t >= c.t13 - 60);
+         s.xs2 = f2 ? ex2 : 0; s.xt1 = sortie ? x1 : (f1 ? c.t13 : 0);   // 1.18 : heure de sortie des deux trades de l'or
          if(!sortie) exP = lastC;
          s.s2t1 = NormalizeDouble((exP - e1) * d / risk1, 2);
          s.s2fini = f1 && f2;
@@ -715,7 +720,7 @@ void ScanDay(Bar &b[], int n, Ctx &c, long now, Setup &s)
   {
    if(P.lr) { ScanDayLR(b, n, c, now, s); return; }   // 1.17 : FTSE matin
    s.etape = E_AVANT; s.info = ""; s.ok = false; s.fillT = 0; s.fillI = -1; s.mssT = 0; s.sweepT = 0; s.extT = 0; s.swT = 0;
-   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false;
+   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
    s.s2etat = 0; s.s2info = ""; s.s2PL = 0; s.s2SH = 0; s.s2e = 0; s.s2sl = 0; s.s2tp = 0; s.s2rr = 0; s.s2r = 0; s.s2t1 = 0;
    s.s2T0 = 0; s.s2fillT = 0; s.s2exitT = 0; s.s2fini = false;
    s.preHi = -DBL_MAX; s.preLo = DBL_MAX;
@@ -779,10 +784,11 @@ void ScanDay(Bar &b[], int n, Ctx &c, long now, Setup &s)
             s.far = far; s.farT = farT; s.entry = entry; s.fillT = b[k].t; s.fillI = k;
             s.etape = b[k].t < c.t10 ? E_IGNORE : E_TOUCHE;
             if(s.etape == E_IGNORE) { s.fini = true; return; }
-            long ex; bool f2, f25, f3;
-            s.r2  = SimR(b, n, k, d, entry, sl, 2.0, c.t13, ex, f2);
-            s.r25 = SimR(b, n, k, d, entry, sl, 2.5, c.t13, ex, f25);
-            s.r3  = SimR(b, n, k, d, entry, sl, 3.0, c.t13, ex, f3);
+            long ex2, ex25, ex3; bool f2, f25, f3;
+            s.r2  = SimR(b, n, k, d, entry, sl, 2.0, c.t13, ex2, f2);
+            s.r25 = SimR(b, n, k, d, entry, sl, 2.5, c.t13, ex25, f25);
+            s.r3  = SimR(b, n, k, d, entry, sl, 3.0, c.t13, ex3, f3);
+            s.x2 = f2 ? ex2 : 0; s.x25 = f25 ? ex25 : 0; s.x3 = f3 ? ex3 : 0;   // 1.18 : heure de sortie (durée du trade)
             long exSel; bool fs; SimR(b, n, k, d, entry, sl, g_tp, c.t13, exSel, fs);
             s.exitT = exSel; s.fini = f2 && f25 && f3;
             bool slNow = d > 0 ? b[k].l <= sl : b[k].h >= sl;
@@ -835,7 +841,7 @@ bool PivotLR(Bar &b[], int k, int d)   // pivot de 2 bougies : creux (d < 0, ven
 void ScanDayLR(Bar &b[], int n, Ctx &c, long now, Setup &s)
   {
    s.etape = E_AVANT; s.info = ""; s.ok = false; s.fillT = 0; s.fillI = -1; s.mssT = 0; s.sweepT = 0; s.extT = 0; s.swT = 0;
-   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false;
+   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
    s.s2etat = 0; s.s2info = ""; s.s2PL = 0; s.s2SH = 0; s.s2e = 0; s.s2sl = 0; s.s2tp = 0; s.s2rr = 0; s.s2r = 0; s.s2t1 = 0;
    s.s2T0 = 0; s.s2fillT = 0; s.s2exitT = 0; s.s2fini = false;
    s.tpLiq = 0; s.rLiq = 0; s.tgtR = 0; s.nettePct = 0; s.leg = 0; s.far = 0; s.farT = 0; s.entry = 0; s.sl = 0; s.L = 0; s.ext = 0; s.sw = 0;
@@ -888,11 +894,12 @@ void ScanDayLR(Bar &b[], int n, Ctx &c, long now, Setup &s)
          else if(s.tgtR < P.liqMinR) refus = "liquidité externe à " + Fr(s.tgtR, 1) + "R seulement (il faut " + Fr(P.liqMinR, 0) + "R)";
          if(refus != "") { s.etape = E_PAS_TRADE; s.info = "pas de trade : " + refus; c.raison = refus; s.fini = true; return; }
          s.ok = true; s.fillT = b[i].t + 60; s.fillI = i;
-         long ex; bool fL, f2, f25, f3;
-         s.rLiq = SimLR(b, n, i, d, entry, sl, tgt, c.t13, ex, fL); s.exitT = ex;
-         s.r2  = SimLR(b, n, i, d, entry, sl, entry + d * 2.0 * risk, c.t13, ex, f2);
-         s.r25 = SimLR(b, n, i, d, entry, sl, entry + d * 2.5 * risk, c.t13, ex, f25);
-         s.r3  = SimLR(b, n, i, d, entry, sl, entry + d * 3.0 * risk, c.t13, ex, f3);
+         long exL, ex2, ex25, ex3; bool fL, f2, f25, f3;
+         s.rLiq = SimLR(b, n, i, d, entry, sl, tgt, c.t13, exL, fL); s.exitT = exL;
+         s.r2  = SimLR(b, n, i, d, entry, sl, entry + d * 2.0 * risk, c.t13, ex2, f2);
+         s.r25 = SimLR(b, n, i, d, entry, sl, entry + d * 2.5 * risk, c.t13, ex25, f25);
+         s.r3  = SimLR(b, n, i, d, entry, sl, entry + d * 3.0 * risk, c.t13, ex3, f3);
+         s.xLiq = fL ? exL : 0; s.x2 = f2 ? ex2 : 0; s.x25 = f25 ? ex25 : 0; s.x3 = f3 ? ex3 : 0;   // 1.18 : heure de sortie (durée du trade)
          if(g_tp > 0) { long exSel; bool fs; SimLR(b, n, i, d, entry, sl, entry + d * g_tp * risk, c.t13, exSel, fs); s.exitT = exSel; }
          s.fini = fL && f2 && f25 && f3;
          // en direct : entrée au marché pendant InpLrMinutes après la clôture de la cassure ; ensuite, trade de la règle (suivi)
@@ -1858,6 +1865,18 @@ string LireCle()
    StringTrimLeft(k); StringTrimRight(k);
    return k;
   }
+// 1.18 : heures de sortie connues (objectifs finis seulement)
+string OutJson(Setup &s)
+  {
+   string o = "";
+   if(s.x2 > 0)   o += (o == "" ? "" : ",") + "\"2\":" + I(s.x2);
+   if(s.x25 > 0)  o += (o == "" ? "" : ",") + "\"2.5\":" + I(s.x25);
+   if(s.x3 > 0)   o += (o == "" ? "" : ",") + "\"3\":" + I(s.x3);
+   if(s.xLiq > 0) o += (o == "" ? "" : ",") + "\"liq\":" + I(s.xLiq);
+   if(s.xs2 > 0)  o += (o == "" ? "" : ",") + "\"s2\":" + I(s.xs2);
+   if(s.xt1 > 0)  o += (o == "" ? "" : ",") + "\"t1\":" + I(s.xt1);
+   return o;
+  }
 string SetupJson(Ctx &c, Setup &s, bool aujourdhui)
   {
    int dg = _Digits;
@@ -1876,6 +1895,7 @@ string SetupJson(Ctx &c, Setup &s, bool aujourdhui)
      }
    if(s.fillT > 0) j += ",\"fill\":" + I(s.fillT);
    if(s.etape == E_TOUCHE || (P.lr && s.ok)) j += ",\"res\":{\"2\":" + N(s.r2, 2) + ",\"2.5\":" + N(s.r25, 2) + ",\"3\":" + N(s.r3, 2) + (P.lr ? ",\"liq\":" + N(s.rLiq, 2) : "") + "}";
+   string ox = OutJson(s); if(ox != "") j += ",\"out\":{" + ox + "}";   // 1.18 : heure de sortie par objectif (durée du trade dans le journal)
    if(P.lr) j += ",\"mode\":\"lr\"" + (s.preHi >= s.preLo ? ",\"range\":{\"t0\":" + I(c.t800) + ",\"t1\":" + I(c.tR) + "}" : "");
    // second trade (or) : étape, niveaux, résultat du second trade et du trade 1 avec le stop remonté
    if(s.s2etat > 0)
