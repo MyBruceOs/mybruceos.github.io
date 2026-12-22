@@ -547,6 +547,40 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 duooctogies. Pullback or sans NFP : 2R contre 3R et simulateur de challenge FTMO — 22/12/2026
+
+Demande : éviter le NFP ; comparer 2R et 3R (win rate, fréquence, drawdown) ; simulateur pour choisir le money management et l'objectif sur un challenge FTMO. Page : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/sm0.py` à `sm2.py`, moteur `sm_engine.js`, page `sm_page.py`.
+
+Règle : deux filtres (H4 obligatoire, pas d'entrée 13:00 – 14:30), délai d'une heure au plus entre la zone et l'entrée, **aucun trade les jours de NFP** (journée entière), frais déduits.
+
+| Année | Objectif | Win rate | Trades / mois | Pire drawdown | Résultat | Pertes de suite | Objectif touché |
+|---|---|---|---|---|---|---|---|
+| 2024 | 2R | 53 % | 7,5 | 5,3 R | +23,7 R | 5 | 29 % |
+| 2024 | 3R | 50 % | 7,3 | 5,9 R | +33,9 R | 6 | 22 % |
+| 2025 | 2R | 48 % | 6,2 | 6,2 R | +21,8 R | 6 | 29 % |
+| 2025 | 3R | 47 % | 6,1 | 6,2 R | +30,6 R | 6 | 22 % |
+| 2026 (→ 26/11) | 2R | 52 % | 5,6 | 4,1 R | +20,6 R | 4 | 33 % |
+| 2026 (→ 26/11) | 3R | 51 % | 5,6 | 4,1 R | +31,2 R | 4 | 25 % |
+
+Sur les 68 trades qui touchent 2R, 50 vont à 3R, 14 ferment en gain avant, 4 finissent en perte. Semaines tirées au hasard : 3R bat 2R dans 99,9 % des tirages, 2,5R dans 98 %, 4R dans 68 %. Autres objectifs : 1,5R +27,5 / +12,6 / +16,8 ; 2,5R +28,4 / +24,6 / +28,9 ; 4R +31,7 / +29,6 / +28,4. Stop à l'entrée dès +1R (objectif 3R) : +24,4 / +20,7 / +31,2 ; dès +2R : +37,1 / +27,7 / +31,0.
+
+**Simulateur** : semaines réelles tirées au hasard, 2 000 challenges par réglage, or seul sur le compte, perte flottante comptée. Colonnes : avantage du backtest, puis divisé par deux.
+
+| Réglage (3R) | Réussite | Durée médiane | Pire drawdown moyen |
+|---|---|---|---|
+| Deux étapes, 1,25 % puis 1 %, sans protection | 96 % · 79 % | 4,6 · 6,9 mois | 5,1 · 8,0 % |
+| **Deux étapes, 1,25 % puis 1 %, risque / 2 sous −3 %, arrêt après 2 pertes par jour** | plus de 99 % · 88 % | 5,1 · 8,5 mois | 4,8 · 7,6 % |
+| Le même à 2R | 99 % · 84 % | 6,9 · 11,0 mois | 5,4 · 8,1 % |
+| Deux étapes, 0,75 %, mêmes protections | plus de 99 % · 94 % | 7,4 · 13,3 mois | 3,8 · 6,3 % |
+| Une étape, 1 %, mêmes protections | plus de 99 % · 90 % | 3,7 · 6,4 mois | 3,5 · 5,4 % |
+| Une étape, 1 %, frein mais sans arrêt journalier | 87 % · 78 % | 3,5 · 5,8 mois | 3,4 · 5,1 % |
+
+Le frein est la règle la plus utile. L'arrêt après 2 pertes par jour ne compte vraiment qu'en une étape (trois pertes à 1 % dépassent la limite de 3 % par jour). Augmenter le risque quand le compte gagne n'apporte rien. Sans aucun avantage, le plan conseillé réussirait encore 30 % du temps.
+
+Règles supposées : deux étapes +10 % / +5 %, 5 % par jour, 10 % depuis le départ, 4 jours par phase ; une étape +10 %, 3 % par jour, 10 % sous le plus haut solde de fin de journée, meilleur jour au plus la moitié du gain. Règles et prix en une étape (79 / 199 / 319 / 499 / 999 €) lus sur des sites tiers, ftmo.com n'étant pas accessible depuis la session : à vérifier.
+
+Conseil donné : 3R, deux étapes, 1,25 % puis 1 %, risque divisé par deux sous −3 %, arrêt après 2 pertes par jour. En attente de la décision de l'utilisateur. Robot non codé.
+
 ## 4 unoctogies. Pullback or : motifs des pertes, délai d'entrée, mois, saisons, sessions, annonces — 22/12/2026
 
 Demande : chercher tout motif de perte à supprimer sans toucher à la performance ; regarder les mois, les saisons, les annonces, Londres contre New York. Page : https://claude.ai/artifact/3wvo76eJJr8UdTVY7PSb3p. Scripts `pullback/an0.py` à `an8.py`, calendrier `pullback/cal.py`. Base : les 351 trades de la règle à deux filtres (4 octogies).
