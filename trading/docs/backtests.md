@@ -547,6 +547,344 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septoctogies. Robot or avec les actifs réellement tradés — 22/12/2026
+
+Demande : le plan or avec les autres actifs tradés pour de vrai (US100, SP500, or, FTSE après-midi et matin, chacun avec sa règle Desk Key). Scripts `pullback/all1.js` à `all4.js`, `all2.py`, `all3.py`. Challenge en une étape, frein à −3 %, garde-fou 2,8 %, or sans NFP ; avantage du backtest → divisé par deux.
+
+| Risque robot / or DK / autres (FTSE matin × 0,8) | Réussite | Médiane (mois) | En 2 mois |
+|---|---|---|---|
+| 1,5 / 1 / 0 (plan or) | 97 → 79 % | 1,7 → 2,4 | 57 → 35 % |
+| 0 / 1 / 1 (5 graphiques seuls) | 97 → 81 % | 1,3 → 2,2 | 66 → 38 % |
+| **1,5 / 1 / 0,75** | **99 → 84 %** | **1,0 → 1,7** | 76 → 48 % |
+| 1,5 / 1 / 1 | 97 → 79 % | 1,0 → 1,5 | 79 → 49 % |
+
+R par année (2024 / 2025 / 2026 au 26/11) : robot +34,0 / +30,5 / +31,2 ; US100 +37,8 / +7,3 / +22,1 ; SP500 +18,4 / −2,2 / +19,0 ; or Desk Key +10,1 / +45,9 / +46,1 ; FTSE après-midi +16,7 / +5,7 / +8,3 ; FTSE matin +21,5 / +42,3 / +26,9.
+Rejeu 100 000 $ (1,5 / 1 / 0,75) : validé le 25/01/2024 ; versé 79 970 / 93 900 / 99 760 $ ; avantage divisé par deux (médiane de 150 tirages) 20 900 / 33 400 / 49 300 $, 2,6 challenges achetés. Retirer un actif n'améliore pas la vitesse, quel que soit l'actif. Sans garde-fou : réussite 83 → 65 %, 15 → 24 % d'échecs sur la perte du jour. Corrélation par jour robot / reste : 0,02.
+
+Règle du robot appliquée telle quelle à d'autres marchés : ne marche pas (US100 +6,6 / −0,8 / +8,2 ; SP500 −4,6 / +7,2 / −24,5 ; FTSE −16,5 / −12,1 / −32,1). Lecture `desk-bars` : FTSE, DAX, EUR/USD, GBP/USD et ASX sortent décalés d'une heure l'été (déjà exportés à la bonne heure) : ajouter 1 h.
+
+## 4 sexoctogies. Robot or 1.00 : code MT5 vérifié contre le backtest — 22/12/2026
+
+Le code du robot (`mt5/DeskUS_RobotOr.mq5`) est converti en C++ et exécuté dans un faux MT5 qui rejoue les bougies M1 de `desk_hist` (dossier `mt5/tests`). Janvier 2024 – novembre 2026 :
+
+- **Signaux : 252 sur 252 identiques** (heure, sens, prix d'entrée et stop au centième), aucun en trop.
+- **Trades : 222 sur 222**, un à la fois. Spread de 0,35 $ simulé : +33,9 / +30,1 / +31,3 R par année contre +33,9 / +30,6 / +31,2 au backtest. Les écarts viennent des fermetures plus tôt que 22:00.
+- **Jours où l'or ferme plus tôt** : sans correction, 4 trades auraient passé la nuit ou le week-end (jours fériés américains, fin de séance entre 19:00 et 20:45 Paris). Le robot ferme à 18:45 ces jours-là, et à 21:40 les semaines de décalage d'heure d'été (fin de séance à 21:50).
+- **Frein et garde-fou** : risque recalculé à part pour chaque trade, 0 écart, en une et en deux étapes. 30 cas particuliers contrôlés (versement, minuit à Paris, ordre en attente de Desk Key, position sans stop, NFP, jours fériés, compte réel refusé).
+- **Desk Key 1.19** : lots identiques à la 1.18 sur 3 000 cas quand les règles du compte sont coupées. Le bloc des règles est le même, caractère pour caractère, dans les deux programmes.
+
+Pas vérifié ici : la compilation dans MetaEditor, l'affichage du panneau et l'exécution chez le courtier (glissement, refus). C'est le rôle de la démo.
+
+## 4 quinoctogies. Plan or : résultat en R et en argent sur un compte de 100 000 $, 2024 – 2026 — 22/12/2026
+
+Demande : résultat annuel en R puis en argent réel, puis mois par mois, en partant d'un challenge FTMO 100k. Page : https://claude.ai/artifact/7L5apDWj8Pkr4CdRexB1jD. Scripts `pullback/an_real.py` (rejeu jour par jour), `an_real2.py`, `res_page.py`.
+
+Règles : 4 quatuoroctogies (une étape, robot or 1,5 %, or de Desk Key 1 %, sans NFP, frein à −3 %, garde-fou 2,8 %). Challenge acheté le 01/01/2024, **validé le 22/07/2024** (6,7 mois : +10 % atteint fin janvier, mais la journée du 25/01 à +10,4 % bloque la règle du meilleur jour). Versement de 90 % en fin de mois, au moins 14 jours après le premier trade financé, reporté si le meilleur jour dépasse la moitié du gain ; le compte repart de 100 000 $ après chaque versement.
+
+| Année | Robot | Or Desk Key | Total | Résultat du compte | Versé (90 %) | Versé si avantage divisé par deux (médiane de 400 tirages) |
+|---|---|---|---|---|---|---|
+| 2024 | +34,0 R | +10,1 R | +44,1 R | +43 490 $ (dont 22 640 $ pendant le challenge) | 20 480 $ (1 versement) | 0 $ |
+| 2025 | +30,5 R | +45,9 R | +76,5 R | +70 830 $ | 63 940 $ (5) | 23 300 $ |
+| 2026 (→ 26/11) | +31,2 R | +46,1 R | +77,3 R | +71 700 $ | 64 710 $ (4) | 37 100 $ |
+
+Compte déjà financé en janvier 2024 : 40 450 $ versés en 2024. Mois perdants : 5 / 3 / 2. Un seul challenge acheté (2,7 en moyenne avec l'avantage divisé par deux). Un plafond de gain du jour (3 à 5 %) ne change rien. Part de 90 %, règle du meilleur jour et remise à zéro après versement : sites tiers, à vérifier.
+
+## 4 quatuoroctogies. Challenge en 2 mois en médiane, seulement sur l'or — 22/12/2026
+
+Précision de l'utilisateur : des règles **sur l'or uniquement**, 2 mois en **médiane**, réussite d'au moins 75 %. Page (même lien, mise à jour) : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/om2.py` à `om9.js`, `om_page_build.py`.
+
+**Pistes pour ajouter de bons trades** (R par année 2024 / 2025 / 2026, 3R, frais déduits, par rapport au robot : +33,9 / +30,6 / +31,2) :
+
+| Piste | 2024 | 2025 | 2026 | Verdict |
+|---|---|---|---|---|
+| Or de Desk Key (sans NFP, 230 trades) | +10,1 | +45,9 | +46,1 | retenu |
+| Ajout d'une position à +1R (stop à l'entrée, même objectif, 105 ajouts) | +9,5 | +14,9 | +22,5 | en option |
+| Ré-entrée après un stop | −0,7 | +6,7 | +7,8 | irrégulier |
+| Zones H1 sans H4 | +3,0 | +7,0 | −9,1 | non |
+| Entrées 13:00 – 14:30 | −2,8 | +6,3 | −3,7 | non |
+| Délai 60 – 75 min | −7,1 | +5,5 | −0,2 | non |
+| Tendance MM50 seule | −3,4 | +13,3 | −5,0 | non |
+| Contre-tendance sur H4 | −31,7 | −15,4 | −4,4 | non |
+| Garder jusqu'au lendemain (écart) | −8,2 | −2,5 | −11,2 | non |
+| Stop suiveur dès +2R à 1R (écart) | +4,1 | −7,6 | −7,3 | non |
+
+Ajout à +1R : tient de +0,75R à +1,5R chaque année, mais moyenne nulle sur les 559 mêmes ajouts des signaux refusés (−0,01 R) : il amplifie l'avantage de la stratégie, il n'en crée pas. Corrélation par jour robot / or de Desk Key : 0,02.
+
+**Réglages** (frein à −3 %, garde-fou du jour 4,6 % en deux étapes, 2,8 % en une ; backtest → avantage divisé par deux) :
+
+| Réglage | Médiane | Réussite | En 2 mois |
+|---|---|---|---|
+| Robot seul 2 %, deux étapes | 2,9 → 3,8 mois | 94 → 71 % | 32 → 19 % |
+| Robot seul 3 %, deux étapes | 2,0 → 2,2 | 84 → 58 % | 42 → 27 % |
+| Robot seul 2 %, une étape | 2,1 → 2,6 | 93 → 70 % | 45 → 28 % |
+| Robot 2 % + or Desk Key 1,25 %, deux étapes | 1,9 → 2,5 | 94 → 71 % | 50 → 29 % |
+| **Robot 1,5 % + or Desk Key 1 %, une étape** | **1,7 → 2,4** | **97 → 81 %** | 57 → 36 % |
+
+Départs réels chaque lundi (réglage conseillé) : médiane 2,8 / 1,5 / 1,7 mois en 2024 / 2025 / 2026, aucun perdu. 1 134 réglages parcourus : une dizaine tiennent les deux critères même avec l'avantage divisé par deux (une étape, frein à −5 %), de justesse et dans la marge d'erreur du tirage.
+
+Conseil donné : une étape, robot 1,5 %, or de Desk Key 1 %, aucun trade les jours de NFP. Règles en une étape à vérifier sur ftmo.com (sites tiers ; frais non remboursés selon eux). En attente de la décision de l'utilisateur.
+
+## 4 treoctogies. Challenge en 2 mois à 2 % : robot or avec les 5 graphiques — 22/12/2026
+
+Demande de l'utilisateur : valider le challenge au plus tard en 2 mois, 2 % de risque par trade, risque divisé par deux à −3 %, réussite d'au moins 75 %. Page (même lien, mise à jour) : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/tm4.py` (données), `tm_engine.js` (moteur), `tm5.js`, `tm_page.py`.
+
+**Méthode.** Trades datés du robot or (3R, sans NFP) et des 5 graphiques (745 trades de l'onglet Simulateur, FTSE matin × 0,8), positions simultanées avec leurs vraies heures de sortie (`desk_setups.data.out` ; 35 manquantes remplacées par la durée médiane). Semaines tirées au hasard, 2 000 challenges ; la phase 2 démarre le lundi suivant. **Garde-fou du jour** : perte du jour + stops des positions ouvertes + nouveau trade ≤ 4,6 % (2,8 % en une étape), sinon le trade est réduit ou refusé. Moteur recoupé par un second calcul en Python : 151 départs réels, 0 écart.
+
+Deux étapes, robot or à 2 %, frein à −3 %, garde-fou ; avantage du backtest → avantage divisé par deux :
+
+| Compte | Validé en 2 mois | Validé au total | Durée médiane | Pire drawdown moyen |
+|---|---|---|---|---|
+| Or seul | 32 → 20 % | 94 → 71 % | 2,9 → 3,8 mois | 6,1 → 8,6 % |
+| **Or + 5 graphiques à 1 %** | **75 → 45 %** | **97 → 77 %** | 1,3 → 1,7 mois | 6,0 → 8,7 % |
+| Or + 5 graphiques à 1,25 % | 78 → 48 % | 95 → 71 % | 1,1 → 1,5 mois | 6,4 → 9,0 % |
+| 2 % partout | 80 → 51 % | 86 → 60 % | 0,8 → 1,0 mois | 7,2 → 9,5 % |
+| 2 % partout, sans frein ni garde-fou | 62 → 40 % | 63 → 41 % | 0,6 → 0,7 mois | 6,9 → 8,5 % |
+
+- Sans garde-fou, le réglage conseillé perd 10 % des challenges sur la perte du jour (total 87 → 68 %). Sans frein : 79 % en 2 mois, total 90 → 68 %.
+- Une étape, mêmes risques : 76 → 48 % en 2 mois, total 96 → 75 %.
+- Corrélation par jour entre le robot or et les 5 graphiques : 0,02 (avec l'or de Desk Key : 0,04).
+- Départs réels chaque lundi (réglage conseillé) : 2024 74 % validés en 2 mois et 3 perdus sur 53 ; 2025 79 %, 0 perdu sur 52 ; 2026 76 %, 0 perdu sur 38.
+
+Conseil donné : robot or 2 %, 5 graphiques 1 %, frein à −3 %, garde-fou commun (à coder dans le robot et dans Desk Key, qui n'a qu'un avertissement). « Au plus tard en 2 mois » reste un objectif, pas une garantie. En attente de la décision de l'utilisateur.
+
+## 4 duooctogies. Pullback or sans NFP : 2R contre 3R et simulateur de challenge FTMO — 22/12/2026
+
+Demande : éviter le NFP ; comparer 2R et 3R (win rate, fréquence, drawdown) ; simulateur pour choisir le money management et l'objectif sur un challenge FTMO. Page : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/sm0.py` à `sm2.py`, moteur `sm_engine.js`, page `sm_page.py`.
+
+Règle : deux filtres (H4 obligatoire, pas d'entrée 13:00 – 14:30), délai d'une heure au plus entre la zone et l'entrée, **aucun trade les jours de NFP** (journée entière), frais déduits.
+
+| Année | Objectif | Win rate | Trades / mois | Pire drawdown | Résultat | Pertes de suite | Objectif touché |
+|---|---|---|---|---|---|---|---|
+| 2024 | 2R | 53 % | 7,5 | 5,3 R | +23,7 R | 5 | 29 % |
+| 2024 | 3R | 50 % | 7,3 | 5,9 R | +33,9 R | 6 | 22 % |
+| 2025 | 2R | 48 % | 6,2 | 6,2 R | +21,8 R | 6 | 29 % |
+| 2025 | 3R | 47 % | 6,1 | 6,2 R | +30,6 R | 6 | 22 % |
+| 2026 (→ 26/11) | 2R | 52 % | 5,6 | 4,1 R | +20,6 R | 4 | 33 % |
+| 2026 (→ 26/11) | 3R | 51 % | 5,6 | 4,1 R | +31,2 R | 4 | 25 % |
+
+Sur les 68 trades qui touchent 2R, 50 vont à 3R, 14 ferment en gain avant, 4 finissent en perte. Semaines tirées au hasard : 3R bat 2R dans 99,9 % des tirages, 2,5R dans 98 %, 4R dans 68 %. Autres objectifs : 1,5R +27,5 / +12,6 / +16,8 ; 2,5R +28,4 / +24,6 / +28,9 ; 4R +31,7 / +29,6 / +28,4. Stop à l'entrée dès +1R (objectif 3R) : +24,4 / +20,7 / +31,2 ; dès +2R : +37,1 / +27,7 / +31,0.
+
+**Simulateur** : semaines réelles tirées au hasard, 2 000 challenges par réglage, or seul sur le compte, perte flottante comptée. Colonnes : avantage du backtest, puis divisé par deux.
+
+| Réglage (3R) | Réussite | Durée médiane | Pire drawdown moyen |
+|---|---|---|---|
+| Deux étapes, 1,25 % puis 1 %, sans protection | 96 % · 79 % | 4,6 · 6,9 mois | 5,1 · 8,0 % |
+| **Deux étapes, 1,25 % puis 1 %, risque / 2 sous −3 %, arrêt après 2 pertes par jour** | plus de 99 % · 88 % | 5,1 · 8,5 mois | 4,8 · 7,6 % |
+| Le même à 2R | 99 % · 84 % | 6,9 · 11,0 mois | 5,4 · 8,1 % |
+| Deux étapes, 0,75 %, mêmes protections | plus de 99 % · 94 % | 7,4 · 13,3 mois | 3,8 · 6,3 % |
+| Une étape, 1 %, mêmes protections | plus de 99 % · 90 % | 3,7 · 6,4 mois | 3,5 · 5,4 % |
+| Une étape, 1 %, frein mais sans arrêt journalier | 87 % · 78 % | 3,5 · 5,8 mois | 3,4 · 5,1 % |
+
+Le frein est la règle la plus utile. L'arrêt après 2 pertes par jour ne compte vraiment qu'en une étape (trois pertes à 1 % dépassent la limite de 3 % par jour). Augmenter le risque quand le compte gagne n'apporte rien. Sans aucun avantage, le plan conseillé réussirait encore 30 % du temps.
+
+Règles supposées : deux étapes +10 % / +5 %, 5 % par jour, 10 % depuis le départ, 4 jours par phase ; une étape +10 %, 3 % par jour, 10 % sous le plus haut solde de fin de journée, meilleur jour au plus la moitié du gain. Règles et prix en une étape (79 / 199 / 319 / 499 / 999 €) lus sur des sites tiers, ftmo.com n'étant pas accessible depuis la session : à vérifier.
+
+Conseil donné : 3R, deux étapes, 1,25 % puis 1 %, risque divisé par deux sous −3 %, arrêt après 2 pertes par jour. En attente de la décision de l'utilisateur. Robot non codé.
+
+## 4 unoctogies. Pullback or : motifs des pertes, délai d'entrée, mois, saisons, sessions, annonces — 22/12/2026
+
+Demande : chercher tout motif de perte à supprimer sans toucher à la performance ; regarder les mois, les saisons, les annonces, Londres contre New York. Page : https://claude.ai/artifact/3wvo76eJJr8UdTVY7PSb3p. Scripts `pullback/an0.py` à `an8.py`, calendrier `pullback/cal.py`. Base : les 351 trades de la règle à deux filtres (4 octogies).
+
+**Seul motif retenu : le délai** entre le contact avec la zone (creux ou sommet du repli) et la bougie d'entrée.
+
+| Délai (min) | Trades | Gagnants | R par trade |
+|---|---|---|---|
+| moins de 20 | 46 | 46 % | +0,49 |
+| 20 à 40 | 101 | 50 % | +0,46 |
+| 40 à 60 | 76 | 45 % | +0,27 |
+| 60 à 90 | 77 | 38 % | −0,11 |
+| plus de 90 | 51 | 37 % | −0,23 |
+
+**Règle d'une heure** (délai ≤ 60 min), re-simulée un trade à la fois :
+
+| Année | R avant → après | Trades | Pertes | Pire creux |
+|---|---|---|---|---|
+| 2024 | +21,2 → +30,0 | 139 → 93 | 77 → 48 | 10,6 → 7,1 R |
+| 2025 | +26,1 → +28,5 | 105 → 75 | 59 → 41 | 6,2 → 6,2 R |
+| 2026 (→ 26/11) | +21,7 → +29,0 | 107 → 67 | 61 → 35 | 5,4 → 4,4 R |
+
+Seuils de 50 à 80 min : chaque année entre +21,5 et +32,0 R. Seuil choisi sur 2024 seul (50 min) : +22,3 R en 2025, +30,2 R en 2026. Séries de pertes inchangées (7, 6, 4).
+
+**Contrôles.** 227 filtres simples essayés ; sur résultats mélangés, le meilleur filtre est aussi net dans 3 % des cas. Retirer autant de signaux au hasard ne fait jamais aussi bien sur la pire année (3 000 tirages). Contre-indication : sur les 2 849 signaux hors stratégie, le délai ne change rien (corrélation 0,01), et l'effet ne se retrouve pas sur les signaux propres aux tendances MM50 / MM200. Troisième filtre choisi sur les mêmes données : prévoir moins en réel. Après cette règle, 226 autres filtres testés, aucun ne bat le hasard (meilleur : 63 %).
+
+**Mois et saisons (après la règle, 2024 / 2025 / 2026)** : hiver +3,8 / +9,7 / +1,5 ; printemps +7,4 / +2,2 / +9,7 ; été +18,8 / +12,0 / +17,7 ; automne 0,0 / +4,6 / +0,2. Juillet et mai gagnent chaque année, aucun mois ne perd trois fois. Pas de filtre.
+
+**Sessions (après la règle)** : Londres 8:00 – 13:00 +21,2 / +29,8 / +11,5 (+0,61 R par trade, 3R touché 38 %) ; New York 14:30 – 20:00 +8,8 / −1,3 / +17,6 (+0,19 R, 3R touché 10 %, 58 % fermés à 22:00). Garder les deux. New York à 2R ou 1,5R : pas mieux.
+
+**Annonces US (après la règle)** : jours sans +0,49 R par trade (145), jours avec +0,19 (90), écart dû au hasard 16 fois sur 100. NFP −4,0 / −2,1 / −2,1 (13 trades), CPI +6,4 / −2,0 / −2,1 (11), Fed +4,7 / +3,0 / +4,9 (7). Dates 2024 reprises de calendriers publics (sites officiels non accessibles depuis la session), 2025 – 2026 de `desk_events`, ISM corrigé des jours fériés ; pics de prix nets pour CPI, NFP et Fed, moins nets pour les petites annonces.
+
+**Monte Carlo refait** (10 000 années) : médiane +29,9 R, pire creux moyen 7,2 R (10,0 avant), 1 sur 20 à 12,2 R (17,3), années négatives 1 % (5 %). Avantage divisé par deux : médiane +14,7 R, creux moyen 9,9 R, 12 % d'années négatives. Challenge en deux phases, avant → après (avantage / 2) : 0,5 % 98 → plus de 99 % (75 → 89) ; 0,75 % 93 → 99 % (71 → 87) ; 1 % 86 → 96 % (63 → 79) ; 1,25 % 78 → 92 % (56 → 72).
+
+Conseil donné : ajouter la règle d'une heure, 0,5 % en démo puis 0,75 % si les nouveaux trades confirment. En attente de la décision de l'utilisateur.
+
+## 4 octogies. Pullback or avec les deux filtres : Monte Carlo, séries de pertes et drawdown — 22/12/2026
+
+L'utilisateur retient les deux filtres ensemble (niveau H4 obligatoire, pas d'entrée de 13:00 à 14:30) et demande un Monte Carlo. Page : https://claude.ai/artifact/YXDzWco5kSFLdFJqhTVW6R. Scripts `pullback/mc*.py`.
+
+**Réel** (351 trades, 44 % gagnants, +0,20 R par trade) :
+
+| Année | R | Plus longue série de pertes | Pire creux |
+|---|---|---|---|
+| 2024 | +21,2 (139) | 7 (02/02 – 22/02, −7,1 R ; 25/11 – 05/12, −6,6 R) | 10,6 R (16/08 – 06/12) |
+| 2025 | +26,1 (105) | 6 (08/08 – 13/08, −6,2 R) | 6,2 R |
+| 2026 (→ 26/11) | +21,7 (107) | 4 (trois fois) | 5,4 R |
+
+**Monte Carlo** : 10 000 années de 52 semaines tirées avec remise parmi les 151 vraies semaines (~121 trades par an). Chaque colonne est classée à part.
+
+| Année simulée | Pertes de suite | Pire creux | Semaines sans record | Résultat |
+|---|---|---|---|---|
+| Normale (médiane) | 6 | 9,2 R | 16 | +23,5 R |
+| 1 sur 10 | 9 | 15,0 R | 33 | +4,9 R |
+| 1 sur 20 | 10 | 17,3 R | 41 | −0,2 R |
+| 1 sur 100 | 13 | 22,4 R | 50 | −10,1 R |
+| Pire des 10 000 | 19 | 39,1 R | 52 | −26,0 R |
+
+Moyennes : pire creux annuel 10,0 R, série 6,7 pertes, creux permanent 3,2 R sous le plus haut. 59 % des années font au moins +20 R, 5 % sont négatives. Avec un avantage divisé par deux (+0,10 R par trade) : creux moyen 12,8 R, 1 sur 20 à 22,9 R, série moyenne 7,7, médiane +11,7 R, 21 % d'années négatives.
+
+| Risque par trade | Creux moyen | Creux 1 sur 20 | Challenge (2 phases) | Si avantage / 2 | Durée médiane |
+|---|---|---|---|---|---|
+| 0,5 % | 5,0 % | 8,6 % | 98 % | 76 % | 14 mois |
+| 0,75 % | 7,5 % | 12,9 % | 93 % | 71 % | 9 mois |
+| 1 % | 10,0 % | 17,3 % | 86 % | 63 % | 6 mois |
+| 1,25 % | 12,5 % | 21,6 % | 79 % | 57 % | 4 mois |
+| 1,5 % | 14,9 % | 25,9 % | 72 % | 53 % | 3 mois |
+
+Or seul sur le compte, trades fermés uniquement (perte flottante non comptée), filtres choisis sur ces mêmes trades. Conseil : 0,5 % au départ, 0,75 % au plus sans confirmation ; pause au-delà de 13 pertes de suite ou de 22 R de creux. Non testé : l'effet combiné avec les autres actifs du compte.
+
+## 4 novoseptuagies. Pullback or MM100 : les 79 trades perdants de 2026 — 22/12/2026
+
+Demande de l'utilisateur : isoler les pertes de 2026 et montrer ce qui se passe. Règle : MM100 + pente H1, zone H1/H4, 3R (4 octoseptuagies). 130 trades du 01/01 au 26/11/2026 : 51 gagnants +83,9 R, 79 perdants −75,5 R. Scripts `pullback/lo*.py`.
+
+| Situation (2026) | Trades | R | Ce qui se passe |
+|---|---|---|---|
+| Le prix ne part pas | 42 | −42,8 | 32 fois moins de 0,5R en faveur ; 22 fois le prix continue de plus de 1R au-delà du stop |
+| Stop touché, puis ça repart | 17 | −17,4 | le prix refait au moins +1R au-delà de l'entrée le même jour, 9 fois les 3R ; 10 fois dépassement du stop ≤ 0,5R |
+| Gain rendu | 12 | −12,3 | au moins +1R avant le stop, 5 fois plus de 1,8R |
+| Fermé à 22:00 en perte | 8 | −2,9 | de −0,04 à −0,64 R |
+
+**Comparé au hasard** (même minute, même risque relatif, jour et sens au hasard) : stop 55 % contre 52 % ; retour à l'entrée après le stop 52 % contre 56 % ; +1R avant le stop 17 % contre 21 %. Les pertes ne montrent pas d'anomalie, le stop n'est pas chassé plus qu'au hasard. Perdants et gagnants ont la même heure, le même risque, la même place devant et le même état du H1 à l'entrée.
+
+| Correction, R par année | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| Règle actuelle | +16,0 | +30,0 | +8,4 |
+| Stop + 0,25 ATR H1 | +5,6 | +17,8 | +10,0 |
+| Stop à l'entrée dès +1R | +5,8 | +14,9 | +10,5 |
+| Reprise après un stop | +19,3 | +26,2 | +9,7 |
+| Arrêt après une perte dans la journée | +17,7 | +20,4 | +10,4 |
+| Tout fermer à 14:29 | +2,4 | +3,2 | +4,8 |
+| Couper à 120 min si perdant | +28,1 | +21,7 | +11,1 |
+| **Niveau H4 obligatoire** | +15,7 (156) | +24,4 (123) | +15,6 (112) |
+| **Pas d'entrée 13:00 – 14:30** | +23,2 (147) | +27,7 (118) | +12,6 (123) |
+| **Les deux ensemble** | +21,2 (139) | +26,1 (105) | +21,7 (107) |
+
+Les deux ensemble : pire creux 10,6 R au lieu de 17,6. Prudence : filtres trouvés en regardant les pertes de 2026, une quinzaine d'essais ; retirer autant de signaux au hasard fait aussi bien que le filtre H4 dans 29 % des cas sur le total des trois années, 4 % des cas sur 2026. Achats 2026 −11,6 R, ventes +20,0 R, mais l'inverse en 2024 et 2025 : ne pas supprimer un sens. À suivre sur de nouveaux trades.
+
+## 4 octoseptuagies. Pullback or avec moyenne mobile H1 et supports / résistances H1-H4 — 3 ans — 22/12/2026
+
+Demande de l'utilisateur : tendance H1 par une moyenne mobile (tester 50, 100, 200), prix sur un support ou une résistance important (H1 et H4), puis en petite unité cassure de la moyenne et CHoCH avant le pullback. Page : https://claude.ai/artifact/UJUvMfUV9RbsFVEqZP6tTk
+
+**Règle** (`pullback/ma_bt.py`, M1, 02/01/2024 – 26/11/2026) : creux = plus bas des 60 dernières minutes, clôturé sous la moyenne M1 ; support = pivot H4 (3 bougies de chaque côté, 60 jours, bougies alignées sur le serveur) ou au moins 2 pivots H1 (5 bougies, 15 jours) à moins de 0,25 amplitude H1 moyenne (14) ; clôture M1 au-dessus de la moyenne et du dernier sommet (CHoCH) ; petit repli ≥ 3 bougies et 25 % ; entrée à la clôture verte au-dessus du dernier plus haut ; stop 0,50 $ sous le creux ; 8:00 – 20:00, fermeture à 22:00 ; un trade à la fois ; frais 0,35 $. Ventes : l'inverse. Même moyenne en H1 et en M1. Setups contrôlés à l'œil avant les résultats.
+
+| R par année, frais déduits (trades), sur zone | 2024 | 2025 | 2026 (→ 26/11) |
+|---|---|---|---|
+| MM50, sens H1, 3R | +9,2 (232) | +49,8 (207) | −6,8 (178) |
+| MM100, sens H1, 3R | +24,5 (211) | +49,2 (183) | −12,1 (171) |
+| MM200, sens H1, 3R | +5,6 (156) | +20,7 (143) | −12,5 (126) |
+| MM50 + pente H1 (10 h), 3R | +3,6 | +33,6 | −10,2 |
+| **MM100 + pente H1, 3R** | **+16,0 (164)** | **+30,0 (136)** | **+8,4 (130)** |
+| MM200 + pente H1, 3R | +8,3 | +16,2 | −16,5 |
+| MM100 + pente, 2R | +7,5 | +19,7 | −0,4 |
+| MM100 + pente, **hors zone**, 3R | −34,3 | +18,6 | −10,3 |
+| MM100, contre le H1 (retournement), 2R | −18,6 | −27,7 | +12,1 |
+| M5, MM100, sens H1, 2R | −0,5 (56) | −2,5 (60) | −5,8 (51) |
+| Exponentielle 200 + pente, 3R | +16,6 | +18,9 | +2,8 |
+
+MM100 + pente, 3R : ~12 trades par mois, 41 % gagnants (16 % à l'objectif, 49 % au stop, 35 % fermés à 22:00), pire creux 17,6 R, 8 pertes d'affilée au pire, 12 derniers mois +10,2 R (138 trades), +0,13 R par trade ± 0,07 ; hasard −0,01, 1,4 % des tirages font aussi bien. Solidité : moyenne H1 de 80 / 90 / 110 / 120 (M1 = 100, pente) : 2024 et 2025 toujours positifs, 2026 −6,6 / +2,4 / +5,9 / −9,9 ; pente sur 5 / 20 / 40 h : 2026 +6,8 / +6,8 / −1,7.
+
+Lecture : les zones H1/H4 et le sens du H1 apportent un vrai plus en M1 ; les retournements contre la moyenne perdent en 2024 et 2025 ; le M5 n'apporte rien. Environ 200 réglages comparés : le meilleur contient de la chance, et 2026 n'est pas confirmé (choisi sur 2024-2025, on aurait pris MM100 sans pente : −12,1 R en 2026). Creux trop grand pour 1 % de risque. Robot non codé.
+
+## 4 septseptuagies. Pullback de tendance sur l'or, entrée à la clôture M1 au-dessus du dernier plus haut — 3 ans — 22/12/2026
+
+Demande de l'utilisateur : robot automatique sur l'or, stratégie de tendance, pullback sur une zone de l'unité supérieure, entrée en M1. Règle finale : « lorsque le prix clôture en bougie verte au-dessus du dernier plus haut… le stop loss reste le même et l'objectif de 2R ». Page (schéma, vrais trades, tableaux) : https://claude.ai/artifact/UJUvMfUV9RbsFVEqZP6tTk
+
+**Règle** (`pullback/pb_bt.py`, bougies M1 de desk_hist, 02/01/2024 – 26/11/2026) : tendance M15 par pivots de 2 bougies (sommet et creux plus hauts) ; zone = dernière bougie contraire avant la cassure de l'ancien sommet ; le prix revient toucher la zone ; CHoCH = clôture M1 au-delà du dernier sommet du repli (pivot 3 bougies) ; petit repli d'au moins 3 bougies et 25 % du rebond ; entrée à la clôture d'une bougie verte au-dessus du dernier plus haut ; stop à 0,50 $ sous le creux du pullback ; 2R ; 8:00 – 20:00 Paris, fermeture à 22:00 ; un trade à la fois ; annulé si clôture M15 sous la zone, nouveau sommet avant l'entrée ou 24 h ; frais 0,35 $. Ventes : l'inverse. Setups contrôlés à l'œil avant de regarder les résultats.
+
+**12 derniers mois (27/11/2025 – 26/11/2026, demande de l'utilisateur)** : 157 trades, **−4,6 R**, 34 % gagnants (43 objectifs, 93 stops, 21 fermetures à 22:00), gain moyen +1,74 R, perte moyenne −0,96 R, frais 4,4 R, pire creux 15,8 R (24/06 → 20/11), 11 pertes d'affilée au pire, durée médiane 1 h 43. Hasard : 35 % des tirages font aussi bien. Par mois : nov. (3 trades) +3,6 ; déc. −10,2 ; janv. +0,6 ; févr. +7,1 ; mars +3,7 ; avr. −0,1 ; mai +1,0 ; juin +3,3 ; juil. −2,0 ; août −7,8 ; sept. +7,0 ; oct. −2,2 ; nov. −8,5. Achats −14,3 R, ventes +9,8 R. 12 – 16 h perd 18,5 R mais gagnait 17,5 R l'année d'avant : filtre rejeté. 8 – 10 h est positif trois années de suite (+9,7 / +2,3 / +9,1 R, environ 30 trades par an), piste choisie après coup parmi 6 tranches.
+
+| R par année, frais déduits (trades) | 2024 | 2025 | 2026 (→ 26/11) |
+|---|---|---|---|
+| **Règle de l'utilisateur, 2R** | +10,5 (133) | −5,0 (158) | +2,0 (136) |
+| Objectif 3R | +7,6 | +1,2 | +13,0 |
+| Londres seul (8 – 14 h), 2R | +4,0 (79) | +2,1 (86) | +5,9 (73) |
+| Londres seul, 3R | +1,2 | +7,2 | +15,9 |
+| New York seul (14 – 20 h) | −2,2 | −1,5 | −4,2 |
+| Tendance H1 d'accord | −3,2 | −3,6 | +6,0 |
+| Tendance H4 d'accord | +2,1 (41) | −6,1 (58) | +14,4 (50) |
+| Zone et tendance en H1 | −19,8 | +22,0 | −7,2 |
+| Zone FVG / ancien sommet / sous 50 % | +2,3 / +1,6 / −7,1 | −12,2 / −25,0 / −18,3 | −0,9 / −3,0 / −13,2 |
+| Entrée dès le CHoCH (même stop) | −24,0 | −12,7 | −14,1 |
+| Stop sous le petit repli | −1,8 | −26,7 | +4,8 |
+
+Environ 12 trades par mois, 39 % de trades gagnants (28 % à l'objectif, 56 % au stop, 16 % fermés à 22:00), pire creux 18,2 R. Hasard (même minute, même stop, sens tiré au sort) : −0,09 R par trade, 2,8 % des tirages font aussi bien : un petit avantage, mangé par les frais. Grille de 50 combinaisons en 2R (zone × M15 / H1 × horaires × filtre) : 1 positive les trois années (au plus +2,0 R par an), aucune à +10 R chaque année. Londres 3R : meilleur réglage, choisi après coup ; pire creux 25,1 R.
+
+Correction : la première version laissait un trade ouvert après 22:00 les jours où les bougies s'arrêtent plus tôt (jours fériés US) ; les chiffres ci-dessus sont corrigés (écart de 3 R par an au plus sur la règle de base). Les moteurs Desk Sniper n'ont pas ce défaut.
+
+Lecture : attendre la clôture vaut mieux qu'entrer dès le CHoCH, mais la règle ne suffit pas pour un challenge. Rejetée en l'état, robot non codé.
+
+## 4 sexseptuagies. Desk Sniper v3 : rectangle M1, sortie d'un côté puis de l'autre, retournement — 3 ans, or et FTSE — 22/12/2026
+
+Précision de l'utilisateur : « que le marché passe d'un côté et de l'autre du rectangle… c'est quand il casse l'autre côté que j'attends mon retournement », sur de petites unités de temps. Page (vrais exemples, année par année) : https://claude.ai/artifact/Go1WwgDiaQBxXhUEptxAhv
+
+**Règle** (`snbt/accum2_bt.py`, M1, 02/01/2024 – 26/11/2026, bougies de desk_hist via `desk-bars`) : rectangle M1 de 20 min à 2 h (hauteur ≥ 4 bougies M1 médianes de la veille et ≤ 25 % de l'amplitude journalière médiane ; 3 touches en haut et 3 en bas ; 4 traversées du milieu ; chaque tiers au milieu). 1re sortie d'un côté au plus à 0,75 hauteur (sinon vraie cassure), retour dans le rectangle, puis sortie de l'autre côté dans l'heure (et pas plus tard que la durée du rectangle), pendant la séance (FTSE 8:00 – 16:30, or 8:00 – 20:00 Paris) ; au plus 0,75 hauteur au-delà avant la cassure M1 du dernier pivot dans l'heure, ordre au 50 % suivi 30 min, stop extrême ± marge ; objectif : côté de la 1re sortie (au moins 1R, sinon pas de trade), 2R ou 3R ; frais FTSE 1 pt, or 0,35 $. Premier réglage (sortie à 1 hauteur, 90 min, sans retour dans le rectangle ni cible ≥ 1R) rejeté au contrôle visuel : 2e sortie trop loin du rectangle.
+
+Entonnoir sur 3 ans : or 4 590 rectangles dont le prix sort → 219 trades (1 826 vraies cassures du 1er côté, 1 792 sans sortie de l'autre côté, 413 vraies cassures de l'autre côté, 70 sans cassure M1, 108 non remplis, 162 cibles < 1R) ; FTSE 3 475 → 110 trades.
+
+| R par année, frais déduits (trades) | 2024 | 2025 | 2026 (→ 26/11) |
+|---|---|---|---|
+| Or, côté de la 1re sortie | −1,6 (65) | +2,9 (86) | +19,2 (68) |
+| Or, 2R | +3,1 | +5,5 | +8,5 |
+| Or, 3R | +6,7 | +2,5 | +11,5 |
+| Or H4 pas contre, côté de la 1re sortie | −4,9 (46) | +2,8 (45) | +11,0 (29) |
+| FTSE, côté de la 1re sortie | −4,1 (25) | +8,7 (41) | −14,4 (44) |
+| FTSE H4 pas contre, côté de la 1re sortie | −6,8 (15) | +7,3 (28) | −8,2 (28) |
+
+Hasard (même minute, même stop, même objectif, sens tiré au sort) : or +0,09 R par trade contre −0,06 au hasard, 3,6 % des tirages font aussi bien ; FTSE comme le hasard. Les 6 derniers mois seuls (or : 43 trades, +0,52 R par trade, aucun mois négatif) venaient surtout de 2026. Lecture : le dessin correspond à la description de l'utilisateur ; l'or a un petit avantage réel mais sous +10 R par an deux années sur trois ; le FTSE, aucun. Pistes : 2e sortie qui prend une liquidité qui compte (plus haut / bas de la veille, range asiatique) ou à une ouverture ; mêmes rectangles en M5 avec la double sortie.
+
+## 4 quinseptuagies. Desk Sniper v2 : accumulations AMD (rectangles), or et FTSE, 3 et 6 mois — 22/12/2026
+
+Correction de l'utilisateur après 4 quattuorseptuagies : le robot ne doit pas s'armer à chaque liquidité prise, mais repérer des **accumulations**, « des gros rectangles de bougies pendant un certain temps », qui ressemblent visuellement à l'AMD. Page avec de vrais exemples : https://claude.ai/artifact/Go1WwgDiaQBxXhUEptxAhv
+
+**Accumulation** (`snbt/accum_bt.py`, bougies M5, connue à la clôture de chaque bougie) : 1 h 30 à 6 h ; hauteur d'au moins 3 bougies M5 médianes et d'au plus 35 % de l'amplitude journalière médiane (20 jours) ; au moins 3 passages dans les 20 % du haut et 3 dans les 20 % du bas ; au moins 4 traversées du milieu ; chaque tiers du rectangle a sa clôture moyenne dans les 60 % du milieu (pas de V ni de pente). Premier réglage (1 h, 2 touches, sans le critère des tiers) rejeté au contrôle visuel : trop de V et de pentes. **Manipulation** : sortie du rectangle pendant la séance (FTSE 8:00 – 16:30, or 8:00 – 20:00 Paris) ; au-delà d'une hauteur de rectangle sans cassure M1 = vraie cassure, pas de trade ; une seule tentative par accumulation. Ensuite la mécanique du robot (cassure M1 du dernier pivot dans l'heure, 50 % suivi 30 min, stop extrême ± marge) ; objectifs 1R, 2R, 3R, côté opposé du rectangle ; frais comme 4 quattuorseptuagies.
+
+Sorties de rectangle en 6 mois (27/05 – 26/11/2026) : FTSE 108 → 64 trades, 19 jamais remplis, 8 sans cassure M1, 17 vraies cassures ; or 162 → 82 trades, 39, 21, 20. Stop de départ touché : 2 trades sur 3 (or), plus d'1 sur 2 (FTSE).
+
+| R par trade, frais déduits, 6 mois | Trades | 1R | 2R | 3R | Côté opposé | 3R par mois (juin → nov.) |
+|---|---|---|---|---|---|---|
+| FTSE sans filtre | 64 | −0,08 | +0,05 | +0,13 | +0,08 | −4,1 / −2,5 / +11,7 / −4,7 / +9,2 / −0,9 |
+| FTSE H4 pas contre | 32 | −0,03 | +0,25 | +0,46 | +0,24 | −1,5 / −1,4 / +1,7 / −2,5 / +11,7 / +6,6 |
+| Or sans filtre | 82 | +0,06 | −0,05 | −0,09 | +0,14 | +5,0 / −3,3 / +3,0 / −5,7 / −0,5 / −6,2 |
+| Or H4 pas contre | 37 | +0,01 | −0,18 | −0,17 | −0,29 | +7,5 / −4,2 / −6,5 / −0,2 / +0,8 / −3,6 |
+
+Sur les 3 derniers mois seuls, le FTSE H4 pas contre semblait fort (16 trades, 3R +0,99 R) : c'étaient octobre et novembre. Lecture : la détection ressemble aux rectangles tracés à la main, mais la sortie du rectangle est trop souvent la vraie cassure ; pas d'avantage régulier, ni sur l'or ni sur le FTSE. Piste : exiger que la manipulation prenne une liquidité qui compte (plus haut / bas de la veille, range asiatique) à une ouverture (Londres, New York), comme le FTSE matin qui tient sur 3 ans.
+
+## 4 quattuorseptuagies. Desk Sniper (robot déclenché à la main) : backtest 3 mois, or et FTSE — 22/12/2026
+
+Demande de l'utilisateur : avant de coder le robot manuel (maquette https://claude.ai/artifact/UpCwL2gu1JTmSX1Py3JBxv), le tester sur les 3 derniers mois, or et FTSE, à chaque prise de liquidité après un range ou des equals, en suivant la tendance ou en l'ignorant.
+
+**Règle simulée** (`snbt/sniper_bt.py`, bougies M1 de desk_hist via la fonction de lecture `desk-bars`, du 27/08 au 26/11/2026, fin de l'export) : niveaux de liquidité sur M5, soit deux sommets (creux) à 0,02 % près non cassés entre eux (equals), soit le haut / bas d'une heure serrée (hauteur ≤ 2,5 bougies M5 médianes : range), valables 4 h. Prise du niveau pendant la fenêtre (FTSE 8:00 – 16:30 Paris, or 8:00 – 20:00) : le robot « s'arme » dans le sens opposé, suit l'extrême, attend dans l'heure une clôture au-delà du dernier pivot avant l'extrême (copie de Desk Key), pose une limite au 50 % suivie tant que la jambe s'allonge (30 min pour remplir), stop extrême ± marge (FTSE 3 pts, or 1 $), sortie forcée 17:30 (FTSE) / 22:00 Paris (or). Objectifs 1R, 1,5R, 2R, 3R, aucun ; stop suiveur : à chaque clôture au-delà du dernier pivot, stop sur le sommet (creux) du rebond + marge. Frais : spread FTSE 1 pt, or 0,35 $ (≈ 0,08 – 0,09 R par trade). Une attente à la fois ; chaque signal compté. Tendance H4 / H1 de Desk Key. Hasard : même heure, même distance de stop, sens tiré au sort.
+
+| (R par trade, frais déduits ; R par mois 27/08 – 26/09 · 27/09 – 26/10 · 27/10 – 26/11) | Trades | 1R | 2R | 3R |
+|---|---|---|---|---|
+| Or M1, sans filtre | 309 | −0,02 | +0,01 | +0,06 (+5 / +26 / −12) |
+| Or M1, H4 dans le sens | 136 | −0,10 | −0,07 | +0,02 |
+| Or M5, sans filtre | 87 | +0,08 | +0,22 (+8 / +2 / +9) | +0,23 |
+| FTSE M1, sans filtre | 210 | −0,10 | −0,03 | +0,04 |
+| FTSE M1, H4 pas contre | 120 | −0,03 | +0,18 (+9 / 0 / +13) | +0,28 (+8 / +6 / +21) |
+| FTSE M1, H1 + H4 dans le sens | 49 | +0,08 | +0,50 | +0,71 (+10 / −7 / +32) |
+| FTSE M5 | 49 | −0,10 | −0,17 | −0,08 |
+
+Lecture : à 1R, aucune version n'a d'avantage clair (le signal pris à chaque prise de liquidité ne suffit pas). Seul le FTSE en M1 avec le H4 pas contre gagne à 2R et 3R, chaque mois à 3R, et fait mieux que le sens au hasard (2,7 % des tirages font aussi bien à 2R) ; mais c'est le meilleur de 160 combinaisons testées sur 3 mois, et les ventes portent presque tout (+0,52 R contre +0,06 R aux achats) : à confirmer sur 6 mois puis 3 ans. Or : rien en M1 ; en M5, +0,22 R à 2R mais pas mieux que le hasard (19 % des tirages) ; les prises de **range** marchent nettement mieux que les **equals** (M1 2R : +0,21 contre −0,13 ; M5 : +0,77 contre −0,12, 33 trades). Stop suiveur : moins de R que les objectifs fixes 2R / 3R, mais plus de gagnants (37 → 42 % au FTSE) et des séries plus courtes ; sans objectif, il vaut mieux que rien (FTSE M1 sans filtre : +0,08 R contre −0,05 R, positif les 3 mois). Retournement : à l'or, 2 trades sur 3 qui touchent +1R reviennent au stop sans objectif ni suiveur (35 % des trades) ; au FTSE, 1 sur 2 (24 %). En réel, l'utilisateur choisira ses opportunités : ce test prend tous les signaux (4,7 par jour à l'or, 3,4 au FTSE).
+
 ## 4 terseptuagies. Simulateur : compte à 5 graphiques, meilleures stratégies à 12, 24 et 36 mois — 02/12/2026
 
 Demande de l'utilisateur : mettre dans l'onglet Simulateur la meilleure simulation possible sur 12, 24 et 36 mois.

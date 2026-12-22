@@ -179,7 +179,29 @@ Le FTSE se trade deux fois par jour, avec deux règles différentes : l'après-m
 
 Les deux graphiques FTSE ont chacun leur numéro magique (7710200 l'après-midi, 7710300 le matin) : ils ne se gênent pas. En 3 ans, le trade du matin n'était encore ouvert à l'entrée de l'après-midi que 2 fois.
 
-## 13. En cas de problème
+## 13. Le robot or en démo (DeskUS_RobotOr 1.00 et Desk Key 1.19)
+
+Deux programmes sur le même compte : le **robot or** (pullback de tendance, automatique) et **Desk Key** sur l'or (règle habituelle de l'ouverture de New York). Règles et chiffres : backtests.md, 4 octogies à 4 sexoctogies.
+
+**À faire d'abord sur un compte de démonstration.** La version 1.00 refuse les comptes réels, et AUTO est coupé au démarrage.
+
+1. **Compte démo** : dans MT5, Fichier → Ouvrir un compte (essai gratuit FTMO ou démo), si possible 100 000 $, type « hedging ».
+2. **Copier les fichiers** : MT5 → Fichier → Ouvrir le dossier des données → `MQL5/Experts`. Y mettre `DeskUS_RobotOr.mq5` et `DeskUS_Key_1.19_demo.mq5` (page Réglages de l'application). Ce second fichier porte un autre nom : il ne remplace pas la 1.18.
+3. **Compiler** : ouvrir chaque fichier dans MetaEditor (F4), puis F7. Il faut **0 erreur**. Sinon : capture d'écran à m'envoyer.
+4. **Robot or** : ouvrir un graphique **XAUUSD en M1** et y glisser le robot. Onglet Commun : cocher **Autoriser le trading algorithmique**. Paramètres pour un challenge en une étape : garder les valeurs par défaut (risque 1,5 %, une étape, frein 3 %, garde-fou 0 = 2,8 %, objectif 3R). En deux étapes : risque 2 % et type « deux étapes ».
+5. **Vérifier le panneau** : capital de départ correct, tendance H1, « Rejeu 5 jours ». Les trades du rejeu sont dessinés sur le graphique et écrits dans l'onglet Experts : ce sont ceux que la règle aurait pris.
+6. **Desk Key sur l'or** : ouvrir un **second graphique XAUUSD en M1** et y glisser `DeskUS_Key_1.19_demo`. Risque = **pourcentage, 1**. Dans « Règles du compte » : **Activer = oui**, même type de challenge que le robot. En deux étapes : risque 1,25 %.
+7. **Un jour en alertes seulement** : AUTO coupé, le robot prévient (téléphone et ordinateur) sans passer d'ordre. Vérifier que les alertes arrivent (bouton « Tester l'alerte »).
+8. **Activer AUTO** : bouton AUTO du robot (une fenêtre rappelle le compte, le capital et le risque), puis bouton AUTO de Desk Key. Le bouton **Algo Trading** de MT5 doit être vert.
+9. **Laisser MT5 ouvert** de 8:00 à 22:00 Paris, idéalement sur un VPS. Le stop et l'objectif sont chez le courtier, mais la fermeture de 22:00 et les nouveaux trades ont besoin de MT5. Après un redémarrage, AUTO est coupé : le rallumer (ou mettre « AUTO au démarrage » sur oui).
+
+**Ce que fait le robot tout seul** : aucun trade les jours de NFP ; fermeture à 22:00 Paris, à 21:40 les semaines où l'Europe et les États-Unis n'ont pas la même heure d'été, à 18:45 les jours fériés américains ; refus si le spread dépasse 1 $, si le prix est parti de plus de 0,2 R, ou s'il reste moins d'une heure avant la fermeture.
+
+**Dates de NFP** : la liste officielle est dans le robot jusqu'en novembre 2026. Ensuite, il bloque le premier vendredi du mois (le 8 janvier en 2027) et ce que donne le calendrier de MT5. Si une date est déplacée, l'ajouter dans « Dates de NFP à ajouter » (robot et Desk Key).
+
+**À surveiller pendant la démo** : environ 6 trades par mois pour le robot et 7 pour l'or de Desk Key, autour de 49 % et 51 % de gagnants. Comparer les prix d'entrée réels avec ceux du rejeu : c'est le glissement, que le backtest compte à 0,35 $ par trade, spread compris.
+
+## 14. En cas de problème
 
 | Problème | À vérifier |
 |---|---|
@@ -190,5 +212,9 @@ Les deux graphiques FTSE ont chacun leur numéro magique (7710200 l'après-midi,
 | FTSE matin : « trop tard » ou « prix parti » | L'entrée au marché n'est permise que 3 minutes après la clôture de la cassure, à 0,2 R au plus : armer avec K dès la prise de liquidité, ou activer AUTO sur ce graphique |
 | « M1 disponible : N séances » dans le panneau | Barres max = Illimité (étape 3), redémarrer MT5, faire défiler le graphique M1 vers la gauche |
 | Telegram : refusé | Jeton ou identifiant faux, ou `/start` pas envoyé au bot. Desk Key passe tout seul par le relais du serveur si MT5 n'arrive pas à joindre Telegram |
+| Robot or : « signal (AUTO coupé) » | Normal : le bouton AUTO du robot n'est pas activé |
+| Robot or : « garde-fou du jour : plus de place aujourd'hui » | La perte du jour et les stops ouverts atteignent la limite : nouveau départ demain à minuit |
+| Robot or : « une position du compte n'a pas de stop » | Une position manuelle sans stop bloque les nouveaux trades : lui mettre un stop, ou la fermer |
+| Robot or : « historique incomplet » | Saisir « Capital de départ » dans les paramètres du robot et de Desk Key |
 | Erreurs à la compilation | Capture d'écran de l'onglet Erreurs de MetaEditor, à m'envoyer |
 | Autre | Boîte à outils (Ctrl+T) → onglets **Experts** et **Journal** : capture d'écran |

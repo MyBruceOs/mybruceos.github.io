@@ -1,0 +1,18 @@
+#include "robot.cpp"
+#include <cstring>
+std::vector<Bar5> M;std::vector<Ag> HA,HB;std::vector<int> iA,iB;std::vector<datetime> TS;long cur=0;double SPR=0.35,BID,ASK,BAL=100000;int TEST=1,TMODE=0;bool g_log=false;std::vector<Pos> POS;std::vector<Ord> ORD;std::vector<Deal> DEALS;int SELP,SELO;std::vector<int> HSEL;
+int CopyRates(const string&,ENUM_TIMEFRAMES tf,int,int n,Arr<MqlRates>&r){ if(tf==PERIOD_M1){long a=std::max(0L,cur-n+1);r.v.resize(cur-a+1);for(long i=a;i<=cur;i++){auto&b=M[i];r.v[i-a]=MqlRates{TS[i],b.o,b.h,b.l,b.c,0,0,0};}auto&f=r.v.back();f.high=f.low=f.close=f.open;return r.v.size();}
+ auto&H=tf==PERIOD_H1?HA:HB;long k=(tf==PERIOD_H1?iA:iB)[cur],a=std::max(0L,k-n+1);r.v.resize(k-a+1);for(long i=a;i<=k;i++)r.v[i-a]=MqlRates{H[i].t,H[i].o,H[i].h,H[i].l,H[i].c,0,0,0};auto&f=r.v.back();f.high=f.low=f.close=f.open;/* bougie en formation : seul l'open est connu */return r.v.size();}
+FILE*out;
+void Ferme(size_t i,double px,const char*w){Pos p=POS[i];double g=(p.type?-1:1)*(px-p.open)*100*p.vol;BAL+=g;DEALS.push_back({DEALS.size()+1,TS[cur],g,p.type?0:1,p.magic,p.tk});fprintf(out,"%ld,%d,%.2f,%.2f,%.2f,%.2f,%ld,%s,%.2f,%.2f,%.2f\n",p.sig,p.type?-1:1,p.open,p.sl,p.tp,px,(long)M[cur].t,w,p.vol,g,BAL);POS.erase(POS.begin()+i);}
+int main(int c,char**v){ // mode debut fin [frein garde risque]
+ FILE*f=fopen("m1.bin","rb");Bar5 b;while(fread(&b,sizeof b,1,f)==1)M.push_back(b);fclose(f);
+ for(auto&x:M)TS.push_back((datetime)x.t+(UsSummer((long)x.t)?3:2)*3600);
+ for(size_t i=0;i<M.size();i++)for(int q=0;q<2;q++){auto&H=q?HB:HA;long s=q?14400:3600,t=TS[i]/s*s;if(H.empty()||H.back().t!=t)H.push_back({t,M[i].o,M[i].h,M[i].l,M[i].c});else{H.back().h=std::max(H.back().h,M[i].h);H.back().l=std::min(H.back().l,M[i].l);H.back().c=M[i].c;}(q?iB:iA).push_back(H.size()-1);}
+ long d0=atol(v[2]),d1=atol(v[3]);out=stdout;long a=0;while(a<(long)M.size()&&M[a].t<d0)a++;if(a<5000)a=5000;
+ if(!strcmp(v[1],"signaux")){cur=a;for(;cur<(long)M.size()&&M[cur].t<d1;cur++){BID=M[cur].o;ASK=BID+SPR;UpdateServerOffset();if(!ChargerTout(1500))continue;SignalOr s;ChercherSignal(g_nm-2,s);if(s.ok&&!NfpUtc(s.t))printf("%ld,%d,%.3f,%.3f,%.2f\n",s.t,s.d,s.e,s.sl,s.niveau);}return 0;}
+ bool direct=!strcmp(v[1],"direct");if(direct)TEST=0; InpAuto=true;InpFrein=c>4?atof(v[4]):3;InpGardeFou=c>5?atof(v[5]):0;InpRisque=c>6?atof(v[6]):1.5;if(c>7)InpType=(ENUM_RO_TYPE)atoi(v[7]);g_log=c>8;
+ cur=a;BID=M[cur].o;ASK=BID+SPR;DEALS.push_back({1,TS[cur]-86400,100000,2,0,0});if(OnInit()!=0){fprintf(stderr,"OnInit refusé\n");return 1;}
+ for(;cur<(long)M.size()&&M[cur].t<d1;cur++){BID=M[cur].o;ASK=BID+SPR;OnTick();if(direct)OnTimer();
+  for(size_t i=POS.size();i-->0;){Pos&p=POS[i];auto&q=M[cur];double sp=SPR;if(!p.type){if(q.l<=p.sl)Ferme(i,p.sl,"stop");else if(q.h>=p.tp)Ferme(i,p.tp,"objectif");}else{if(q.h+sp>=p.sl-1e-9)Ferme(i,p.sl,"stop");else if(q.l+sp<=p.tp+1e-9)Ferme(i,p.tp,"objectif");}}}
+ return 0;}
