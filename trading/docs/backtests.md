@@ -547,6 +547,42 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 unoctogies. Pullback or : motifs des pertes, délai d'entrée, mois, saisons, sessions, annonces — 22/12/2026
+
+Demande : chercher tout motif de perte à supprimer sans toucher à la performance ; regarder les mois, les saisons, les annonces, Londres contre New York. Page : https://claude.ai/artifact/3wvo76eJJr8UdTVY7PSb3p. Scripts `pullback/an0.py` à `an8.py`, calendrier `pullback/cal.py`. Base : les 351 trades de la règle à deux filtres (4 octogies).
+
+**Seul motif retenu : le délai** entre le contact avec la zone (creux ou sommet du repli) et la bougie d'entrée.
+
+| Délai (min) | Trades | Gagnants | R par trade |
+|---|---|---|---|
+| moins de 20 | 46 | 46 % | +0,49 |
+| 20 à 40 | 101 | 50 % | +0,46 |
+| 40 à 60 | 76 | 45 % | +0,27 |
+| 60 à 90 | 77 | 38 % | −0,11 |
+| plus de 90 | 51 | 37 % | −0,23 |
+
+**Règle d'une heure** (délai ≤ 60 min), re-simulée un trade à la fois :
+
+| Année | R avant → après | Trades | Pertes | Pire creux |
+|---|---|---|---|---|
+| 2024 | +21,2 → +30,0 | 139 → 93 | 77 → 48 | 10,6 → 7,1 R |
+| 2025 | +26,1 → +28,5 | 105 → 75 | 59 → 41 | 6,2 → 6,2 R |
+| 2026 (→ 26/11) | +21,7 → +29,0 | 107 → 67 | 61 → 35 | 5,4 → 4,4 R |
+
+Seuils de 50 à 80 min : chaque année entre +21,5 et +32,0 R. Seuil choisi sur 2024 seul (50 min) : +22,3 R en 2025, +30,2 R en 2026. Séries de pertes inchangées (7, 6, 4).
+
+**Contrôles.** 227 filtres simples essayés ; sur résultats mélangés, le meilleur filtre est aussi net dans 3 % des cas. Retirer autant de signaux au hasard ne fait jamais aussi bien sur la pire année (3 000 tirages). Contre-indication : sur les 2 849 signaux hors stratégie, le délai ne change rien (corrélation 0,01), et l'effet ne se retrouve pas sur les signaux propres aux tendances MM50 / MM200. Troisième filtre choisi sur les mêmes données : prévoir moins en réel. Après cette règle, 226 autres filtres testés, aucun ne bat le hasard (meilleur : 63 %).
+
+**Mois et saisons (après la règle, 2024 / 2025 / 2026)** : hiver +3,8 / +9,7 / +1,5 ; printemps +7,4 / +2,2 / +9,7 ; été +18,8 / +12,0 / +17,7 ; automne 0,0 / +4,6 / +0,2. Juillet et mai gagnent chaque année, aucun mois ne perd trois fois. Pas de filtre.
+
+**Sessions (après la règle)** : Londres 8:00 – 13:00 +21,2 / +29,8 / +11,5 (+0,61 R par trade, 3R touché 38 %) ; New York 14:30 – 20:00 +8,8 / −1,3 / +17,6 (+0,19 R, 3R touché 10 %, 58 % fermés à 22:00). Garder les deux. New York à 2R ou 1,5R : pas mieux.
+
+**Annonces US (après la règle)** : jours sans +0,49 R par trade (145), jours avec +0,19 (90), écart dû au hasard 16 fois sur 100. NFP −4,0 / −2,1 / −2,1 (13 trades), CPI +6,4 / −2,0 / −2,1 (11), Fed +4,7 / +3,0 / +4,9 (7). Dates 2024 reprises de calendriers publics (sites officiels non accessibles depuis la session), 2025 – 2026 de `desk_events`, ISM corrigé des jours fériés ; pics de prix nets pour CPI, NFP et Fed, moins nets pour les petites annonces.
+
+**Monte Carlo refait** (10 000 années) : médiane +29,9 R, pire creux moyen 7,2 R (10,0 avant), 1 sur 20 à 12,2 R (17,3), années négatives 1 % (5 %). Avantage divisé par deux : médiane +14,7 R, creux moyen 9,9 R, 12 % d'années négatives. Challenge en deux phases, avant → après (avantage / 2) : 0,5 % 98 → plus de 99 % (75 → 89) ; 0,75 % 93 → 99 % (71 → 87) ; 1 % 86 → 96 % (63 → 79) ; 1,25 % 78 → 92 % (56 → 72).
+
+Conseil donné : ajouter la règle d'une heure, 0,5 % en démo puis 0,75 % si les nouveaux trades confirment. En attente de la décision de l'utilisateur.
+
 ## 4 octogies. Pullback or avec les deux filtres : Monte Carlo, séries de pertes et drawdown — 22/12/2026
 
 L'utilisateur retient les deux filtres ensemble (niveau H4 obligatoire, pas d'entrée de 13:00 à 14:30) et demande un Monte Carlo. Page : https://claude.ai/artifact/YXDzWco5kSFLdFJqhTVW6R. Scripts `pullback/mc*.py`.
