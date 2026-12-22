@@ -547,6 +547,18 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexoctogies. Robot or 1.00 : code MT5 vérifié contre le backtest — 22/12/2026
+
+Le code du robot (`mt5/DeskUS_RobotOr.mq5`) est converti en C++ et exécuté dans un faux MT5 qui rejoue les bougies M1 de `desk_hist` (dossier `mt5/tests`). Janvier 2024 – novembre 2026 :
+
+- **Signaux : 252 sur 252 identiques** (heure, sens, prix d'entrée et stop au centième), aucun en trop.
+- **Trades : 222 sur 222**, un à la fois. Spread de 0,35 $ simulé : +33,9 / +30,1 / +31,3 R par année contre +33,9 / +30,6 / +31,2 au backtest. Les écarts viennent des fermetures plus tôt que 22:00.
+- **Jours où l'or ferme plus tôt** : sans correction, 4 trades auraient passé la nuit ou le week-end (jours fériés américains, fin de séance entre 19:00 et 20:45 Paris). Le robot ferme à 18:45 ces jours-là, et à 21:40 les semaines de décalage d'heure d'été (fin de séance à 21:50).
+- **Frein et garde-fou** : risque recalculé à part pour chaque trade, 0 écart, en une et en deux étapes. 30 cas particuliers contrôlés (versement, minuit à Paris, ordre en attente de Desk Key, position sans stop, NFP, jours fériés, compte réel refusé).
+- **Desk Key 1.19** : lots identiques à la 1.18 sur 3 000 cas quand les règles du compte sont coupées. Le bloc des règles est le même, caractère pour caractère, dans les deux programmes.
+
+Pas vérifié ici : la compilation dans MetaEditor, l'affichage du panneau et l'exécution chez le courtier (glissement, refus). C'est le rôle de la démo.
+
 ## 4 quinoctogies. Plan or : résultat en R et en argent sur un compte de 100 000 $, 2024 – 2026 — 22/12/2026
 
 Demande : résultat annuel en R puis en argent réel, puis mois par mois, en partant d'un challenge FTMO 100k. Page : https://claude.ai/artifact/7L5apDWj8Pkr4CdRexB1jD. Scripts `pullback/an_real.py` (rejeu jour par jour), `an_real2.py`, `res_page.py`.
