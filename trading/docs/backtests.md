@@ -547,6 +547,34 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 novoseptuagies. Pullback or MM100 : les 79 trades perdants de 2026 — 22/12/2026
+
+Demande de l'utilisateur : isoler les pertes de 2026 et montrer ce qui se passe. Règle : MM100 + pente H1, zone H1/H4, 3R (4 octoseptuagies). 130 trades du 01/01 au 26/11/2026 : 51 gagnants +83,9 R, 79 perdants −75,5 R. Scripts `pullback/lo*.py`.
+
+| Situation (2026) | Trades | R | Ce qui se passe |
+|---|---|---|---|
+| Le prix ne part pas | 42 | −42,8 | 32 fois moins de 0,5R en faveur ; 22 fois le prix continue de plus de 1R au-delà du stop |
+| Stop touché, puis ça repart | 17 | −17,4 | le prix refait au moins +1R au-delà de l'entrée le même jour, 9 fois les 3R ; 10 fois dépassement du stop ≤ 0,5R |
+| Gain rendu | 12 | −12,3 | au moins +1R avant le stop, 5 fois plus de 1,8R |
+| Fermé à 22:00 en perte | 8 | −2,9 | de −0,04 à −0,64 R |
+
+**Comparé au hasard** (même minute, même risque relatif, jour et sens au hasard) : stop 55 % contre 52 % ; retour à l'entrée après le stop 52 % contre 56 % ; +1R avant le stop 17 % contre 21 %. Les pertes ne montrent pas d'anomalie, le stop n'est pas chassé plus qu'au hasard. Perdants et gagnants ont la même heure, le même risque, la même place devant et le même état du H1 à l'entrée.
+
+| Correction, R par année | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| Règle actuelle | +16,0 | +30,0 | +8,4 |
+| Stop + 0,25 ATR H1 | +5,6 | +17,8 | +10,0 |
+| Stop à l'entrée dès +1R | +5,8 | +14,9 | +10,5 |
+| Reprise après un stop | +19,3 | +26,2 | +9,7 |
+| Arrêt après une perte dans la journée | +17,7 | +20,4 | +10,4 |
+| Tout fermer à 14:29 | +2,4 | +3,2 | +4,8 |
+| Couper à 120 min si perdant | +28,1 | +21,7 | +11,1 |
+| **Niveau H4 obligatoire** | +15,7 (156) | +24,4 (123) | +15,6 (112) |
+| **Pas d'entrée 13:00 – 14:30** | +23,2 (147) | +27,7 (118) | +12,6 (123) |
+| **Les deux ensemble** | +21,2 (139) | +26,1 (105) | +21,7 (107) |
+
+Les deux ensemble : pire creux 10,6 R au lieu de 17,6. Prudence : filtres trouvés en regardant les pertes de 2026, une quinzaine d'essais ; retirer autant de signaux au hasard fait aussi bien que le filtre H4 dans 29 % des cas sur le total des trois années, 4 % des cas sur 2026. Achats 2026 −11,6 R, ventes +20,0 R, mais l'inverse en 2024 et 2025 : ne pas supprimer un sens. À suivre sur de nouveaux trades.
+
 ## 4 octoseptuagies. Pullback or avec moyenne mobile H1 et supports / résistances H1-H4 — 3 ans — 22/12/2026
 
 Demande de l'utilisateur : tendance H1 par une moyenne mobile (tester 50, 100, 200), prix sur un support ou une résistance important (H1 et H4), puis en petite unité cassure de la moyenne et CHoCH avant le pullback. Page : https://claude.ai/artifact/UJUvMfUV9RbsFVEqZP6tTk
