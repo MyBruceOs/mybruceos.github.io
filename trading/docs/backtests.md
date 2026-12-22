@@ -547,6 +547,30 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septseptuagies. Pullback de tendance sur l'or, entrée à la clôture M1 au-dessus du dernier plus haut — 3 ans — 22/12/2026
+
+Demande de l'utilisateur : robot automatique sur l'or, stratégie de tendance, pullback sur une zone de l'unité supérieure, entrée en M1. Règle finale : « lorsque le prix clôture en bougie verte au-dessus du dernier plus haut… le stop loss reste le même et l'objectif de 2R ». Page (schéma, vrais trades, tableaux) : https://claude.ai/artifact/UJUvMfUV9RbsFVEqZP6tTk
+
+**Règle** (`pullback/pb_bt.py`, bougies M1 de desk_hist, 02/01/2024 – 26/11/2026) : tendance M15 par pivots de 2 bougies (sommet et creux plus hauts) ; zone = dernière bougie contraire avant la cassure de l'ancien sommet ; le prix revient toucher la zone ; CHoCH = clôture M1 au-delà du dernier sommet du repli (pivot 3 bougies) ; petit repli d'au moins 3 bougies et 25 % du rebond ; entrée à la clôture d'une bougie verte au-dessus du dernier plus haut ; stop à 0,50 $ sous le creux du pullback ; 2R ; 8:00 – 20:00 Paris, fermeture à 22:00 ; un trade à la fois ; annulé si clôture M15 sous la zone, nouveau sommet avant l'entrée ou 24 h ; frais 0,35 $. Ventes : l'inverse. Setups contrôlés à l'œil avant de regarder les résultats.
+
+| R par année, frais déduits (trades) | 2024 | 2025 | 2026 (→ 26/11) |
+|---|---|---|---|
+| **Règle de l'utilisateur, 2R** | +8,1 (133) | −2,8 (158) | +1,8 (136) |
+| Objectif 3R | +2,9 | +4,4 | +12,8 |
+| Londres seul (8 – 14 h), 2R | +3,6 (79) | +2,1 (86) | +5,9 (73) |
+| Londres seul, 3R | +1,5 | +7,2 | +15,9 |
+| New York seul (14 – 20 h) | −4,1 | +0,8 | −4,4 |
+| Tendance H1 d'accord | −3,2 | −3,6 | +6,0 |
+| Tendance H4 d'accord | +3,8 (41) | −3,9 (58) | +14,4 (50) |
+| Zone et tendance en H1 | −19,8 | +22,9 | −8,0 |
+| Zone FVG / ancien sommet / sous 50 % | −0,1 / −0,6 / −9,3 | −10,4 / −21,0 / −14,3 | −0,9 / −0,9 / −11,1 |
+| Entrée dès le CHoCH (même stop) | −26,8 | −10,7 | −14,3 |
+| Stop sous le petit repli | −1,5 | −24,2 | +4,8 |
+
+Environ 12 trades par mois, 39 % de trades gagnants (29 % à l'objectif, 56 % au stop, 15 % fermés à 22:00), pire creux 20,6 R. 6 derniers mois : −10,4 R. Hasard (même minute, même stop, sens tiré au sort) : −0,09 R par trade, 2,6 % des tirages font aussi bien : un petit avantage, mangé par les frais. Grille de 50 combinaisons en 2R (zone × M15 / H1 × horaires × filtre) : 2 positives les trois années (au plus +3,9 R par an), aucune à +10 R chaque année. Londres 3R : meilleur réglage, choisi après coup ; 16 mois positifs sur 35, pire creux 25,1 R, +0,10 R par trade ± 0,11.
+
+Lecture : attendre la clôture vaut mieux qu'entrer dès le CHoCH, mais la règle ne suffit pas pour un challenge. Rejetée en l'état, robot non codé.
+
 ## 4 sexseptuagies. Desk Sniper v3 : rectangle M1, sortie d'un côté puis de l'autre, retournement — 3 ans, or et FTSE — 22/12/2026
 
 Précision de l'utilisateur : « que le marché passe d'un côté et de l'autre du rectangle… c'est quand il casse l'autre côté que j'attends mon retournement », sur de petites unités de temps. Page (vrais exemples, année par année) : https://claude.ai/artifact/Go1WwgDiaQBxXhUEptxAhv
