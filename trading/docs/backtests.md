@@ -547,6 +547,22 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 septoctogies. Robot or avec les actifs réellement tradés — 22/12/2026
+
+Demande : le plan or avec les autres actifs tradés pour de vrai (US100, SP500, or, FTSE après-midi et matin, chacun avec sa règle Desk Key). Scripts `pullback/all1.js` à `all4.js`, `all2.py`, `all3.py`. Challenge en une étape, frein à −3 %, garde-fou 2,8 %, or sans NFP ; avantage du backtest → divisé par deux.
+
+| Risque robot / or DK / autres (FTSE matin × 0,8) | Réussite | Médiane (mois) | En 2 mois |
+|---|---|---|---|
+| 1,5 / 1 / 0 (plan or) | 97 → 79 % | 1,7 → 2,4 | 57 → 35 % |
+| 0 / 1 / 1 (5 graphiques seuls) | 97 → 81 % | 1,3 → 2,2 | 66 → 38 % |
+| **1,5 / 1 / 0,75** | **99 → 84 %** | **1,0 → 1,7** | 76 → 48 % |
+| 1,5 / 1 / 1 | 97 → 79 % | 1,0 → 1,5 | 79 → 49 % |
+
+R par année (2024 / 2025 / 2026 au 26/11) : robot +34,0 / +30,5 / +31,2 ; US100 +37,8 / +7,3 / +22,1 ; SP500 +18,4 / −2,2 / +19,0 ; or Desk Key +10,1 / +45,9 / +46,1 ; FTSE après-midi +16,7 / +5,7 / +8,3 ; FTSE matin +21,5 / +42,3 / +26,9.
+Rejeu 100 000 $ (1,5 / 1 / 0,75) : validé le 25/01/2024 ; versé 79 970 / 93 900 / 99 760 $ ; avantage divisé par deux (médiane de 150 tirages) 20 900 / 33 400 / 49 300 $, 2,6 challenges achetés. Retirer un actif n'améliore pas la vitesse, quel que soit l'actif. Sans garde-fou : réussite 83 → 65 %, 15 → 24 % d'échecs sur la perte du jour. Corrélation par jour robot / reste : 0,02.
+
+Règle du robot appliquée telle quelle à d'autres marchés : ne marche pas (US100 +6,6 / −0,8 / +8,2 ; SP500 −4,6 / +7,2 / −24,5 ; FTSE −16,5 / −12,1 / −32,1). Lecture `desk-bars` : FTSE, DAX, EUR/USD, GBP/USD et ASX sortent décalés d'une heure l'été (déjà exportés à la bonne heure) : ajouter 1 h.
+
 ## 4 sexoctogies. Robot or 1.00 : code MT5 vérifié contre le backtest — 22/12/2026
 
 Le code du robot (`mt5/DeskUS_RobotOr.mq5`) est converti en C++ et exécuté dans un faux MT5 qui rejoue les bougies M1 de `desk_hist` (dossier `mt5/tests`). Janvier 2024 – novembre 2026 :
