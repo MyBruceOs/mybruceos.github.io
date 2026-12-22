@@ -547,6 +547,29 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 treoctogies. Challenge en 2 mois à 2 % : robot or avec les 5 graphiques — 22/12/2026
+
+Demande de l'utilisateur : valider le challenge au plus tard en 2 mois, 2 % de risque par trade, risque divisé par deux à −3 %, réussite d'au moins 75 %. Page (même lien, mise à jour) : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/tm4.py` (données), `tm_engine.js` (moteur), `tm5.js`, `tm_page.py`.
+
+**Méthode.** Trades datés du robot or (3R, sans NFP) et des 5 graphiques (745 trades de l'onglet Simulateur, FTSE matin × 0,8), positions simultanées avec leurs vraies heures de sortie (`desk_setups.data.out` ; 35 manquantes remplacées par la durée médiane). Semaines tirées au hasard, 2 000 challenges ; la phase 2 démarre le lundi suivant. **Garde-fou du jour** : perte du jour + stops des positions ouvertes + nouveau trade ≤ 4,6 % (2,8 % en une étape), sinon le trade est réduit ou refusé. Moteur recoupé par un second calcul en Python : 151 départs réels, 0 écart.
+
+Deux étapes, robot or à 2 %, frein à −3 %, garde-fou ; avantage du backtest → avantage divisé par deux :
+
+| Compte | Validé en 2 mois | Validé au total | Durée médiane | Pire drawdown moyen |
+|---|---|---|---|---|
+| Or seul | 32 → 20 % | 94 → 71 % | 2,9 → 3,8 mois | 6,1 → 8,6 % |
+| **Or + 5 graphiques à 1 %** | **75 → 45 %** | **97 → 77 %** | 1,3 → 1,7 mois | 6,0 → 8,7 % |
+| Or + 5 graphiques à 1,25 % | 78 → 48 % | 95 → 71 % | 1,1 → 1,5 mois | 6,4 → 9,0 % |
+| 2 % partout | 80 → 51 % | 86 → 60 % | 0,8 → 1,0 mois | 7,2 → 9,5 % |
+| 2 % partout, sans frein ni garde-fou | 62 → 40 % | 63 → 41 % | 0,6 → 0,7 mois | 6,9 → 8,5 % |
+
+- Sans garde-fou, le réglage conseillé perd 10 % des challenges sur la perte du jour (total 87 → 68 %). Sans frein : 79 % en 2 mois, total 90 → 68 %.
+- Une étape, mêmes risques : 76 → 48 % en 2 mois, total 96 → 75 %.
+- Corrélation par jour entre le robot or et les 5 graphiques : 0,02 (avec l'or de Desk Key : 0,04).
+- Départs réels chaque lundi (réglage conseillé) : 2024 74 % validés en 2 mois et 3 perdus sur 53 ; 2025 79 %, 0 perdu sur 52 ; 2026 76 %, 0 perdu sur 38.
+
+Conseil donné : robot or 2 %, 5 graphiques 1 %, frein à −3 %, garde-fou commun (à coder dans le robot et dans Desk Key, qui n'a qu'un avertissement). « Au plus tard en 2 mois » reste un objectif, pas une garantie. En attente de la décision de l'utilisateur.
+
 ## 4 duooctogies. Pullback or sans NFP : 2R contre 3R et simulateur de challenge FTMO — 22/12/2026
 
 Demande : éviter le NFP ; comparer 2R et 3R (win rate, fréquence, drawdown) ; simulateur pour choisir le money management et l'objectif sur un challenge FTMO. Page : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/sm0.py` à `sm2.py`, moteur `sm_engine.js`, page `sm_page.py`.
