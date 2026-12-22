@@ -547,6 +547,24 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quattuorseptuagies. Desk Sniper (robot déclenché à la main) : backtest 3 mois, or et FTSE — 22/12/2026
+
+Demande de l'utilisateur : avant de coder le robot manuel (maquette https://claude.ai/artifact/UpCwL2gu1JTmSX1Py3JBxv), le tester sur les 3 derniers mois, or et FTSE, à chaque prise de liquidité après un range ou des equals, en suivant la tendance ou en l'ignorant.
+
+**Règle simulée** (`snbt/sniper_bt.py`, bougies M1 de desk_hist via la fonction de lecture `desk-bars`, du 27/08 au 26/11/2026, fin de l'export) : niveaux de liquidité sur M5, soit deux sommets (creux) à 0,02 % près non cassés entre eux (equals), soit le haut / bas d'une heure serrée (hauteur ≤ 2,5 bougies M5 médianes : range), valables 4 h. Prise du niveau pendant la fenêtre (FTSE 8:00 – 16:30 Paris, or 8:00 – 20:00) : le robot « s'arme » dans le sens opposé, suit l'extrême, attend dans l'heure une clôture au-delà du dernier pivot avant l'extrême (copie de Desk Key), pose une limite au 50 % suivie tant que la jambe s'allonge (30 min pour remplir), stop extrême ± marge (FTSE 3 pts, or 1 $), sortie forcée 17:30 (FTSE) / 22:00 Paris (or). Objectifs 1R, 1,5R, 2R, 3R, aucun ; stop suiveur : à chaque clôture au-delà du dernier pivot, stop sur le sommet (creux) du rebond + marge. Frais : spread FTSE 1 pt, or 0,35 $ (≈ 0,08 – 0,09 R par trade). Une attente à la fois ; chaque signal compté. Tendance H4 / H1 de Desk Key. Hasard : même heure, même distance de stop, sens tiré au sort.
+
+| (R par trade, frais déduits ; R par mois 27/08 – 26/09 · 27/09 – 26/10 · 27/10 – 26/11) | Trades | 1R | 2R | 3R |
+|---|---|---|---|---|
+| Or M1, sans filtre | 309 | −0,02 | +0,01 | +0,06 (+5 / +26 / −12) |
+| Or M1, H4 dans le sens | 136 | −0,10 | −0,07 | +0,02 |
+| Or M5, sans filtre | 87 | +0,08 | +0,22 (+8 / +2 / +9) | +0,23 |
+| FTSE M1, sans filtre | 210 | −0,10 | −0,03 | +0,04 |
+| FTSE M1, H4 pas contre | 120 | −0,03 | +0,18 (+9 / 0 / +13) | +0,28 (+8 / +6 / +21) |
+| FTSE M1, H1 + H4 dans le sens | 49 | +0,08 | +0,50 | +0,71 (+10 / −7 / +32) |
+| FTSE M5 | 49 | −0,10 | −0,17 | −0,08 |
+
+Lecture : à 1R, aucune version n'a d'avantage clair (le signal pris à chaque prise de liquidité ne suffit pas). Seul le FTSE en M1 avec le H4 pas contre gagne à 2R et 3R, chaque mois à 3R, et fait mieux que le sens au hasard (2,7 % des tirages font aussi bien à 2R) ; mais c'est le meilleur de 160 combinaisons testées sur 3 mois, et les ventes portent presque tout (+0,52 R contre +0,06 R aux achats) : à confirmer sur 6 mois puis 3 ans. Or : rien en M1 ; en M5, +0,22 R à 2R mais pas mieux que le hasard (19 % des tirages) ; les prises de **range** marchent nettement mieux que les **equals** (M1 2R : +0,21 contre −0,13 ; M5 : +0,77 contre −0,12, 33 trades). Stop suiveur : moins de R que les objectifs fixes 2R / 3R, mais plus de gagnants (37 → 42 % au FTSE) et des séries plus courtes ; sans objectif, il vaut mieux que rien (FTSE M1 sans filtre : +0,08 R contre −0,05 R, positif les 3 mois). Retournement : à l'or, 2 trades sur 3 qui touchent +1R reviennent au stop sans objectif ni suiveur (35 % des trades) ; au FTSE, 1 sur 2 (24 %). En réel, l'utilisateur choisira ses opportunités : ce test prend tous les signaux (4,7 par jour à l'or, 3,4 au FTSE).
+
 ## 4 terseptuagies. Simulateur : compte à 5 graphiques, meilleures stratégies à 12, 24 et 36 mois — 02/12/2026
 
 Demande de l'utilisateur : mettre dans l'onglet Simulateur la meilleure simulation possible sur 12, 24 et 36 mois.
