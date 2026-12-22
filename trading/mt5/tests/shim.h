@@ -41,12 +41,12 @@ struct MqlRates{datetime time;double open,high,low,close;long tick_volume;int sp
 // état du marché simulé
 struct Bar5{double t,o,h,l,c;}; extern std::vector<Bar5> M; struct Ag{datetime t;double o,h,l,c;}; extern std::vector<Ag> HA,HB; extern std::vector<int> iA,iB; extern std::vector<datetime> TS; extern long cur; extern double SPR;
 extern double BID,ASK; const string _Symbol="XAUUSD"; const int _Digits=2; const double _Point=0.01;
-inline datetime TimeTradeServer(){return TS[cur];} inline datetime TimeCurrent(){return TS[cur];} inline datetime TimeGMT(){return (datetime)M[cur].t;} inline datetime TimeLocal(){return TS[cur];}
+extern int SEC,CONN; inline datetime TimeTradeServer(){return TS[cur]+SEC;} inline datetime TimeCurrent(){return TS[cur];} inline datetime TimeGMT(){return (datetime)M[cur].t;} inline datetime TimeLocal(){return TS[cur]+SEC;}
 int CopyRates(const string&,ENUM_TIMEFRAMES,int,int,Arr<MqlRates>&); inline datetime iTime(const string&,ENUM_TIMEFRAMES,int){return TS[cur];}
 enum{SYMBOL_ASK,SYMBOL_BID,SYMBOL_TRADE_TICK_SIZE,SYMBOL_VOLUME_STEP,SYMBOL_VOLUME_MIN,SYMBOL_VOLUME_MAX};
 inline double SymbolInfoDouble(const string&,int p){return p==SYMBOL_ASK?ASK:p==SYMBOL_BID?BID:p==SYMBOL_TRADE_TICK_SIZE?0.01:p==SYMBOL_VOLUME_MAX?100:0.01;}
 enum ENUM_DAY_OF_WEEK{SUNDAY,MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY}; inline bool SymbolInfoSessionTrade(const string&,ENUM_DAY_OF_WEEK,uint i,datetime&a,datetime&b){if(i>0)return false;a=3600+300;b=23*3600+50*60;return true;}
-enum{MQL_TESTER,MQL_VISUAL_MODE}; extern int TEST; inline int MQLInfoInteger(int p){return p==MQL_TESTER?TEST:0;} enum{TERMINAL_SCREEN_DPI}; inline int TerminalInfoInteger(int){return 96;}
+enum{MQL_TESTER,MQL_VISUAL_MODE}; extern int TEST; inline int MQLInfoInteger(int p){return p==MQL_TESTER?TEST:0;} enum{TERMINAL_SCREEN_DPI,TERMINAL_CONNECTED}; inline int TerminalInfoInteger(int p){return p==TERMINAL_CONNECTED?CONN:96;}
 enum{ACCOUNT_LOGIN,ACCOUNT_TRADE_MODE,ACCOUNT_MARGIN_MODE}; enum ENUM_ACCOUNT_TRADE_MODE{ACCOUNT_TRADE_MODE_DEMO,ACCOUNT_TRADE_MODE_CONTEST,ACCOUNT_TRADE_MODE_REAL}; enum ENUM_ACCOUNT_MARGIN_MODE{ACCOUNT_MARGIN_MODE_RETAIL_NETTING,ACCOUNT_MARGIN_MODE_EXCHANGE,ACCOUNT_MARGIN_MODE_RETAIL_HEDGING};
 extern int TMODE; inline long AccountInfoInteger(int p){return p==ACCOUNT_LOGIN?123456:p==ACCOUNT_TRADE_MODE?TMODE:ACCOUNT_MARGIN_MODE_RETAIL_HEDGING;} enum{ACCOUNT_BALANCE,ACCOUNT_EQUITY}; extern double BAL; inline double AccountInfoDouble(int){return BAL;} enum{ACCOUNT_CURRENCY,ACCOUNT_SERVER}; inline string AccountInfoString(int p){return p==ACCOUNT_CURRENCY?"USD":"Demo";}
 enum ENUM_ORDER_TYPE{ORDER_TYPE_BUY,ORDER_TYPE_SELL,ORDER_TYPE_BUY_LIMIT,ORDER_TYPE_SELL_LIMIT,ORDER_TYPE_BUY_STOP,ORDER_TYPE_SELL_STOP,ORDER_TYPE_BUY_STOP_LIMIT,ORDER_TYPE_SELL_STOP_LIMIT};

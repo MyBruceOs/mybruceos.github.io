@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const ID = 'XAUPB', BT = window.DKOrTest || [];
-  let LIVE = [], OPEN = null, ready = false, HAS_KEY = false, RISK = 1000;
+  let LIVE = [], OPEN = null, ready = false, HAS_KEY = false, RISK = 1000, LOADED = false, ERR = '';
   const F = { per: '90', src: 'all' };
   const $ = s => document.querySelector(s);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,6 +17,7 @@
   const FD = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: '2-digit' });
   const FH = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
   const FM = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit' });
+  const FI = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });   // le robot date ses jours à l'heure de Paris
   const day = t => FD.format(new Date(t * 1000)), hm = t => FH.format(new Date(t * 1000)), month = t => FM.format(new Date(t * 1000)).slice(0, 7);
   const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
   const side = d => `<span class="tag ${d > 0 ? 'bull' : 'bear'}">${d > 0 ? 'Achat' : 'Vente'}</span>`;
@@ -48,8 +49,9 @@
   function robotCard() {
     if (!HAS_KEY) return '<p class="muted" style="margin:0">Connectez MT5 (onglet Réglages) pour recevoir les trades du robot. En attendant, le journal montre le backtest.</p>';
     const row = LIVE.slice().sort((a, b) => (b.date > a.date) - (b.date < a.date))[0];
+    if (!row && !LOADED) return `<p class="muted" style="margin:0">${esc(ERR || 'Chargement des trades du robot…')}</p>`;
     if (!row) return '<p class="muted" style="margin:0">Rien reçu du robot pour l\'instant. Installez le <a href="mt5/DeskUS_RobotOr.mq5" download>robot or 1.01</a> sur XAUUSD M1 en démo : il envoie ses 30 derniers jours au démarrage, puis chaque trade en direct.</p>';
-    const d = row.data, today = row.date === new Date().toISOString().slice(0, 10);
+    const d = row.data, today = row.date === FI.format(new Date());
     const head = `<p class="muted" style="margin:0 0 4px">Robot ${esc(d.v)} · ${d.auto ? 'AUTO activé' : 'AUTO coupé (il montre sans trader)'} · ${d.tendance > 0 ? 'tendance H1 haussière : achats seulement' : d.tendance < 0 ? 'tendance H1 baissière : ventes seulement' : 'pas de tendance H1 nette'}${d.nfp ? ' · <b>jour de NFP, pas de trade</b>' : ''} · dernier changement reçu ${day(row.at)} à ${hm(row.at)}</p>`;
     if (!today) return head + '<p class="muted" style="margin:0">Le robot n\'a rien envoyé aujourd\'hui.</p>';
     const p = d.prep, late = p && Date.now() / 1000 > num(p.creux) + 3660;
@@ -113,7 +115,7 @@
         <button class="btn small" id="otCsv">Export CSV</button></h2>
         <div id="otKpis" class="res" style="margin-top:0"></div><p class="hint" id="otTest"></p>
         <div class="tbl-wrap" style="margin-top:12px"><table id="otTable"></table></div>
-        <p class="hint">Touchez un trade pour voir chaque règle. Ces trades ne comptent ni dans le Journal, ni dans le Suivi, ni dans les totaux des autres actifs.</p></div>
+        <p class="hint">Touchez un trade pour voir chaque règle. Ces trades ne comptent ni dans le Journal, ni dans le Suivi, ni dans les totaux des autres actifs. L'argent gagné ou perdu par le robot bouge quand même le solde de votre compte MT5 : « Mon compte » le montre sur une ligne à part.</p></div>
       <div class="card c12"><h2>Mois par mois, en R</h2><div id="otGrid"></div><p class="hint">Règle jouée à 3R, spread et commission déduits, sans les jours de NFP. Backtest jusqu'à novembre 2026, puis le robot. La règle a été réglée sur ces mêmes années : le vrai résultat sera sans doute plus bas.</p></div>
       <div class="card c12"><h2>La règle</h2><div class="steps">
         ${step(null, 'Tendance H1', 'prix du bon côté de la moyenne mobile 100, et moyenne qui penche dans le même sens. Achats en hausse, ventes en baisse.')}
@@ -137,6 +139,6 @@
     });
     ready = true;
   }
-  function show(rows, opt) { LIVE = (rows || []).filter(r => r && r.data); HAS_KEY = !!(opt && opt.key); RISK = (opt && Number(opt.risk)) || 1000; if (!ready) build(); render(); }
+  function show(rows, opt) { LIVE = (rows || []).filter(r => r && r.data); HAS_KEY = !!(opt && opt.key); RISK = (opt && Number(opt.risk)) || 1000; LOADED = !!(opt && opt.loaded); ERR = (opt && opt.err) || ''; if (!ready) build(); render(); }
   window.DeskOrTest = { ID, show };
 })();

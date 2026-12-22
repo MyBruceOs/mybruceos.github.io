@@ -130,9 +130,13 @@ bool   g_aPrep = false, g_histVu = true, g_reduit = false, g_mmAjoutee = false;
 long   g_prepK = 0, g_prepT = 0;                                 // creux déjà annoncé
 int    g_hi = -1, g_mm = INVALID_HANDLE;
 string PFX = "RO_";
+void Apercu();
+bool HorsBougie();
+string ReelJson(TradeOr &t);
 TradeOr g_tr[];
 string g_cleApp = "", g_envoye = "", g_envoiErr = "";
 long   g_envoiT = 0; bool g_envoiPasse = false;
+bool   g_rejeuOk = false; long g_rejeuT = 0; int g_rejeuN = 0;   // rejeu des trades passés : réussi, dernier essai, essais avec un historique court
 const string URL_SETUP = "https://xakrdapoxthvvqpyjuji.supabase.co/rest/v1/rpc/desk_setup_push";
 const string API_KEY   = "sb_publishable_Hzn2bTrae-TflG_HCzLVWg_QYF4l0ec";
 
@@ -274,7 +278,7 @@ bool ChargerTout(int nbM1)
    g_nm = Charger(PERIOD_M1, nbM1, g_m);
    g_n1 = Charger(PERIOD_H1, 160 + jours * 24, g_h1);
    g_n4 = Charger(PERIOD_H4, 400 + jours * 6, g_h4);
-   if(g_nm < 500 || g_n1 < 130 || g_n4 < 100) return false;
+   if(g_nm < 500 || g_n1 < 130 || g_n4 < 100) { g_nm = 0; g_aPrep = false; return false; }   // rien d'exploitable : aucun calcul ni dessin
    ArrayResize(g_s, g_nm + 1);
    g_s[0] = 0;
    for(int i = 0; i < g_nm; i++) g_s[i + 1] = g_s[i] + g_m[i].c;
@@ -765,45 +769,56 @@ void Rejeu()
    int jours = (int)MathMax(0, MathMin(120, InpRejeuJours)), calc = (int)MathMax(3, jours);
    ObjectsDeleteAll(0, PFX + "S");
    g_hi = -1;
-   if(!ChargerTout(calc * 1440 + 2000)) { g_rejeuTxt = "Trades passés : historique en chargement"; return; }
+   g_rejeuOk = false; g_rejeuT = TimeLocal();
+   if((!MQLInfoInteger(MQL_TESTER) && !TerminalInfoInteger(TERMINAL_CONNECTED)) || !ChargerTout(calc * 1440 + 2000)) { g_rejeuTxt = "Trades passés : historique en chargement"; return; }
    ArrayResize(g_tr, 0);
    bool dessin = jours > 0 && g_histVu;
    int n = 0, g = 0, occupe = -1; double tot = 0;
    long debut = NowUtc() - (long)calc * 86400;
+   if(g_m[0].t <= debut || ++g_rejeuN >= 5) g_rejeuOk = true;      // historique encore court : on réessaie quelques fois
    for(int i = 1200; i < g_nm - 1; i++)
      {
-      if(g_m[i].t < debut || i <= occupe) continue;
+      if(g_m[i].t < debut) continue;
       SignalOr s;
       ChercherSignal(i, s);
       if(!s.motif) continue;
       bool nfp = NfpUtc(s.t);
       if(!s.ok || nfp)
         {
-         if(InpRefus && dessin) Texte(PFX + "S" + I(s.t) + "n", s.t, s.e, (s.d > 0 ? "achat refusé : " : "vente refusée : ") + (nfp && s.ok ? "jour de NFP" : s.refus), clrGray, s.d < 0, 7);
+         if(InpRefus && dessin && i > occupe) Texte(PFX + "S" + I(s.t) + "n", s.t, s.e, (s.d > 0 ? "achat refusé : " : "vente refusée : ") + (nfp && s.ok ? "jour de NFP" : s.refus), clrGray, s.d < 0, 7);
          continue;
         }
-      n++; ArrayResize(g_tr, n);
-      CalculerTrade(i, s, n - 1);
-      while(occupe < g_nm - 1 && (occupe < i || g_m[occupe].t < g_tr[n - 1].fin)) occupe++;
-      tot += g_tr[n - 1].r; if(g_tr[n - 1].r > 0) g++;
-      Print("Robot or · rejeu : ", JourTxt(s.t), " ", Hm(s.t + 60), " ", s.d > 0 ? "achat" : "vente", " à ", Px(s.e), " · stop ", Px(s.sl), " · niveau H4 ", Px(s.niveau), " · ", ResTxt(g_tr[n - 1]));
-      if(dessin) DessinerSignal(i, s, g_tr[n - 1].fin, ResTxt(g_tr[n - 1]), g_tr[n - 1].r > 0, true);
+      // pendant un trade de la règle, on ne garde un second signal que si le robot l'a vraiment pris
+      bool plus = i <= occupe;
+      if(plus) { TradeOr x; x.s = s; if(ReelJson(x) == "") continue; }
+      int k = ArraySize(g_tr); ArrayResize(g_tr, k + 1);
+      CalculerTrade(i, s, k);
+      while(occupe < g_nm - 1 && (occupe < i || g_m[occupe].t < g_tr[k].fin)) occupe++;
+      if(!plus) { n++; tot += g_tr[k].r; if(g_tr[k].r > 0) g++; }
+      Print("Robot or · rejeu : ", JourTxt(s.t), " ", Hm(s.t + 60), " ", s.d > 0 ? "achat" : "vente", " à ", Px(s.e), " · stop ", Px(s.sl), " · niveau H4 ", Px(s.niveau), " · ", ResTxt(g_tr[k]));
+      if(dessin) DessinerSignal(i, s, g_tr[k].fin, ResTxt(g_tr[k]), g_tr[k].r > 0, true);
      }
    g_rejeuTxt = I(calc) + " jours : " + I(n) + " trade" + (n > 1 ? "s" : "") + ", " + I(g) + " gagnant" + (g > 1 ? "s" : "") + ", " + (tot >= 0 ? "+" : "") + Fr(tot, 1) + "R hors frais";
    Print("Robot or · ", g_rejeuTxt);
   }
-// le dernier trade est prolongé, bougie après bougie, jusqu'à sa sortie
-void SuivreDernier()
+// les trades encore ouverts sont prolongés, bougie après bougie, jusqu'à leur sortie
+void SuivreOuverts()
   {
-   int n = ArraySize(g_tr);
-   if(n == 0 || !g_tr[n - 1].ouvert) return;
-   int i = -1;
-   for(int j = g_nm - 2; j >= 200; j--) { if(g_m[j].t == g_tr[n - 1].s.t) { i = j; break; } if(g_m[j].t < g_tr[n - 1].s.t) break; }
-   if(i < 0) return;
-   SignalOr s; s = g_tr[n - 1].s;
-   CalculerTrade(i, s, n - 1);
-   if(g_histVu) DessinerSignal(i, s, g_tr[n - 1].fin, ResTxt(g_tr[n - 1]), g_tr[n - 1].r > 0, true);
+   for(int k = ArraySize(g_tr) - 1; k >= 0; k--)
+     {
+      if(!g_tr[k].ouvert) continue;
+      int i = -1;
+      for(int j = g_nm - 2; j >= 200; j--) { if(g_m[j].t == g_tr[k].s.t) { i = j; break; } if(g_m[j].t < g_tr[k].s.t) break; }
+      if(i < 0) continue;
+      SignalOr s; s = g_tr[k].s;
+      CalculerTrade(i, s, k);
+      if(g_histVu) DessinerSignal(i, s, g_tr[k].fin, ResTxt(g_tr[k]), g_tr[k].r > 0, true);
+     }
   }
+// les bougies courtes doivent être rechargées après un rejeu, puis tout est redessiné
+void Redessiner() { Rejeu(); if(ChargerTout(1500)) { SuivreOuverts(); Apercu(); } }
+// loin d'un changement de minute : ni le rejeu ni l'envoi au site ne peuvent retarder un ordre ou une fermeture
+bool HorsBougie() { int s = (int)((long)TimeTradeServer() % 60); return s >= 5 && s <= 45; }
 void AllerAu(int pas)
   {
    int n = ArraySize(g_tr);
@@ -977,14 +992,15 @@ bool Pousser(string rows)
    int len = StringToCharArray(body, data, 0, WHOLE_ARRAY, CP_UTF8);
    if(len > 0) ArrayResize(data, len - 1);
    ResetLastError();
-   int code = WebRequest("POST", URL_SETUP, "Content-Type: application/json\r\napikey: " + API_KEY + "\r\n", 5000, data, res, rh);
+   int code = WebRequest("POST", URL_SETUP, "Content-Type: application/json\r\napikey: " + API_KEY + "\r\n", 3000, data, res, rh);
    if(code >= 200 && code < 300) { g_envoiErr = ""; return true; }
+   if(code >= 400 && code < 500) g_cleApp = "";      // clé refusée : relue au prochain essai
    g_envoiErr = code == -1 ? "Site : adresse à autoriser dans Outils > Options > Experts" : "Site : erreur " + I(code);
    return false;
   }
 void EnvoyerSite()
   {
-   if(!InpEnvoyer || MQLInfoInteger(MQL_TESTER) || g_nm < 500 || g_jour == "" || TimeLocal() - g_envoiT < (g_envoiErr != "" ? 60 : 5)) return;
+   if(!InpEnvoyer || MQLInfoInteger(MQL_TESTER) || !g_rejeuOk || !HorsBougie() || g_nm < 500 || g_jour == "" || TimeLocal() - g_envoiT < (g_envoiErr != "" ? 60 : 5)) return;
    string auj = DateIso(NowUtc());
    if(!g_envoiPasse)      // au démarrage et à chaque nouveau jour : les jours passés dessinés
      {
@@ -999,6 +1015,7 @@ void EnvoyerSite()
       g_envoiT = TimeLocal();
       if(rows != "" && !Pousser("[" + rows + "]")) { Print("Robot or : ", g_envoiErr); return; }
       g_envoiPasse = true;
+      if(rows != "") return;      // un seul envoi à la fois
      }
    string j = JourJson(auj, true);
    if(j == g_envoye) return;
@@ -1104,7 +1121,7 @@ void NouveauJour()
    g_nfpNom = "";
    g_nfp = InpSansNfp && JourNfp(t.year, t.mon, t.day, InpNfpPlus, g_nfpNom);
    if(g_nfp) Msg("jour de NFP (" + g_nfpNom + ") : aucun trade aujourd'hui");
-   if(!MQLInfoInteger(MQL_TESTER) || MQLInfoInteger(MQL_VISUAL_MODE)) { Rejeu(); g_envoiPasse = false; }
+   if(!MQLInfoInteger(MQL_TESTER) || MQLInfoInteger(MQL_VISUAL_MODE)) { g_rejeuN = 0; Rejeu(); g_envoiPasse = false; }
   }
 void NouvelleBougie()
   {
@@ -1136,7 +1153,7 @@ void Boucle()
       g_lastBar = cur;
       if(premiere) ChargerTout(1500);        // démarrage au milieu d'une bougie : on attend la prochaine clôture
       else NouvelleBougie();
-      if((!MQLInfoInteger(MQL_TESTER) || MQLInfoInteger(MQL_VISUAL_MODE)) && g_nm > 500) { SuivreDernier(); Apercu(); }
+      if((!MQLInfoInteger(MQL_TESTER) || MQLInfoInteger(MQL_VISUAL_MODE)) && g_nm > 500) { SuivreOuverts(); Apercu(); }
       if(!MQLInfoInteger(MQL_TESTER) || MQLInfoInteger(MQL_VISUAL_MODE)) LireCompte(g_c, InpCapital, RO_MAGIC, RO_MAGIC);
      }
   }
@@ -1155,6 +1172,7 @@ int OnInit()
    g_deinit = -1;
    if(!garder) g_auto = InpAuto && CompteRefuse() == "";
    g_lastBar = 0; g_jour = "";
+   g_cleApp = ""; g_envoye = ""; g_envoiErr = "";   // une clé corrigée dans les réglages est relue
    UpdateServerOffset();
    g_suivie = MaPosition();
    if(InpMM100 && _Period == PERIOD_M1 && !MQLInfoInteger(MQL_TESTER))
@@ -1184,6 +1202,7 @@ void OnTimer()
    Boucle();
    static datetime vu = 0;
    if(TimeLocal() - vu >= 5) { vu = TimeLocal(); LireCompte(g_c, InpCapital, RO_MAGIC, RO_MAGIC); }
+   if(!g_rejeuOk && !MQLInfoInteger(MQL_TESTER) && HorsBougie() && TimeLocal() - g_rejeuT >= 60) Redessiner();
    Panneau();
    EnvoyerSite();
   }
@@ -1217,7 +1236,7 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
    if(b == "PREC") AllerAu(-1);
    if(b == "SUIV") AllerAu(1);
    if(b == "DIR") { g_hi = -1; ChartSetInteger(0, CHART_AUTOSCROLL, true); ChartNavigate(0, CHART_END, 0); }
-   if(b == "HIST") { g_histVu = !g_histVu; Rejeu(); ChargerTout(1500); SuivreDernier(); Apercu(); }
+   if(b == "HIST") { g_histVu = !g_histVu; Redessiner(); }
    if(b == "TEST") { Notifier("TEST · les alertes fonctionnent", true); Msg("alerte de test envoyée"); }
    Panneau();
   }
