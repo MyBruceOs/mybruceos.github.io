@@ -547,6 +547,25 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 sexseptuagies. Desk Sniper v3 : rectangle M1, sortie d'un côté puis de l'autre, retournement — 3 ans, or et FTSE — 22/12/2026
+
+Précision de l'utilisateur : « que le marché passe d'un côté et de l'autre du rectangle… c'est quand il casse l'autre côté que j'attends mon retournement », sur de petites unités de temps. Page (vrais exemples, année par année) : https://claude.ai/artifact/Go1WwgDiaQBxXhUEptxAhv
+
+**Règle** (`snbt/accum2_bt.py`, M1, 02/01/2024 – 26/11/2026, bougies de desk_hist via `desk-bars`) : rectangle M1 de 20 min à 2 h (hauteur ≥ 4 bougies M1 médianes de la veille et ≤ 25 % de l'amplitude journalière médiane ; 3 touches en haut et 3 en bas ; 4 traversées du milieu ; chaque tiers au milieu). 1re sortie d'un côté au plus à 0,75 hauteur (sinon vraie cassure), retour dans le rectangle, puis sortie de l'autre côté dans l'heure (et pas plus tard que la durée du rectangle), pendant la séance (FTSE 8:00 – 16:30, or 8:00 – 20:00 Paris) ; au plus 0,75 hauteur au-delà avant la cassure M1 du dernier pivot dans l'heure, ordre au 50 % suivi 30 min, stop extrême ± marge ; objectif : côté de la 1re sortie (au moins 1R, sinon pas de trade), 2R ou 3R ; frais FTSE 1 pt, or 0,35 $. Premier réglage (sortie à 1 hauteur, 90 min, sans retour dans le rectangle ni cible ≥ 1R) rejeté au contrôle visuel : 2e sortie trop loin du rectangle.
+
+Entonnoir sur 3 ans : or 4 590 rectangles dont le prix sort → 219 trades (1 826 vraies cassures du 1er côté, 1 792 sans sortie de l'autre côté, 413 vraies cassures de l'autre côté, 70 sans cassure M1, 108 non remplis, 162 cibles < 1R) ; FTSE 3 475 → 110 trades.
+
+| R par année, frais déduits (trades) | 2024 | 2025 | 2026 (→ 26/11) |
+|---|---|---|---|
+| Or, côté de la 1re sortie | −1,6 (65) | +2,9 (86) | +19,2 (68) |
+| Or, 2R | +3,1 | +5,5 | +8,5 |
+| Or, 3R | +6,7 | +2,5 | +11,5 |
+| Or H4 pas contre, côté de la 1re sortie | −4,9 (46) | +2,8 (45) | +11,0 (29) |
+| FTSE, côté de la 1re sortie | −4,1 (25) | +8,7 (41) | −14,4 (44) |
+| FTSE H4 pas contre, côté de la 1re sortie | −6,8 (15) | +7,3 (28) | −8,2 (28) |
+
+Hasard (même minute, même stop, même objectif, sens tiré au sort) : or +0,09 R par trade contre −0,06 au hasard, 3,6 % des tirages font aussi bien ; FTSE comme le hasard. Les 6 derniers mois seuls (or : 43 trades, +0,52 R par trade, aucun mois négatif) venaient surtout de 2026. Lecture : le dessin correspond à la description de l'utilisateur ; l'or a un petit avantage réel mais sous +10 R par an deux années sur trois ; le FTSE, aucun. Pistes : 2e sortie qui prend une liquidité qui compte (plus haut / bas de la veille, range asiatique) ou à une ouverture ; mêmes rectangles en M5 avec la double sortie.
+
 ## 4 quinseptuagies. Desk Sniper v2 : accumulations AMD (rectangles), or et FTSE, 3 et 6 mois — 22/12/2026
 
 Correction de l'utilisateur après 4 quattuorseptuagies : le robot ne doit pas s'armer à chaque liquidité prise, mais repérer des **accumulations**, « des gros rectangles de bougies pendant un certain temps », qui ressemblent visuellement à l'AMD. Page avec de vrais exemples : https://claude.ai/artifact/Go1WwgDiaQBxXhUEptxAhv
