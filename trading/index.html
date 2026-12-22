@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#08090b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2308090b'/%3E%3Cpath d='M5 22 L12 14 L17 18 L27 8' stroke='%23e4a24a' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=20261202a">
+<link rel="stylesheet" href="assets/styles.css?v=20261222a">
 </head>
 <body>
 
@@ -29,6 +29,7 @@
     <button role="tab" data-tab="jour" aria-selected="true">Aujourd'hui</button>
     <button role="tab" data-tab="compte" aria-selected="false">Mon compte</button>
     <button role="tab" data-tab="journal" aria-selected="false">Journal</button>
+    <button role="tab" data-tab="ortest" aria-selected="false">Or test</button>
     <button role="tab" data-tab="suivi" aria-selected="false">Suivi du test</button>
     <button role="tab" data-tab="simu" aria-selected="false">Simulateur</button>
     <button role="tab" data-tab="risque" aria-selected="false">Risque</button>
@@ -68,7 +69,13 @@
       <div class="tbl-wrap" style="margin-top:12px"><table id="jTable"></table></div>
       <p class="hint">Chaque jour, Desk Key envoie le setup de chaque actif : niveaux du pré-marché, Judas, cassure, entrée, SL, TP 2R / 2,5R / 3R, puis le résultat simulé exactement comme le backtest (pour l'or : trade 1 avec son stop remonté, plus le second trade). Colonne « Délai » : minutes entre la cassure et la touche du 50 % (en couleur au-delà de 20 min ; sur 3 ans, ces touches lentes ont été meilleures sur les indices, pas sur l'or : piste suivie, pas une règle). Colonne « Durée » : de l'entrée à la sortie de la règle, à l'objectif retenu, avec la façon dont le trade s'est fini (TP ou liquidité, stop, ou « fin » : sortie à l'heure de fin de la règle) ; or avec second trade : jusqu'à la sortie du dernier des deux. Envoyée par Desk Key 1.18, recalculée sur l'historique pour les jours d'avant. Colonne « Feu » : état du feu rouge de l'indice ce jour-là (somme des 10 setups précédents à 3R) ; sous feu rouge, la règle est suivie à blanc et ne compte pas dans le résultat « tel que tradé ». Les trades pris avec Desk Key sont reliés automatiquement à leur setup (résultat réel à côté). Avant l'installation de Desk Key, le journal est complété par le moteur de backtest (mêmes règles, mention « backtest ») depuis décembre 2023 : périodes 1 an, 2 ans, 3 ans. Cliquez sur une ligne pour voir le détail.</p>
     </div>
+    <p class="hint" style="margin:12px 0 0">La nouvelle règle sur l'or est en test, dans son propre journal. <button class="btn small" data-goto="ortest">Voir l'or test</button></p>
     <div class="card" style="margin-top:16px" id="otherTradesCard"></div>
+  </section>
+
+  <!-- ================= OR TEST (robot or, à part) ================= -->
+  <section class="tab" id="tab-ortest">
+    <div class="grid" id="ortestBody"></div>
   </section>
 
   <!-- ================= SUIVI ================= -->
@@ -117,7 +124,7 @@
         <p class="hint">Desk Key envoie ses setups ici tout seul (même adresse autorisée que le robot DeskUS_Bridge). Le mode automatique est désactivé par défaut.</p>
         <h3>En test : robot or (démo seulement)</h3>
         <ul style="padding-left:18px;margin:0;font-size:14px" class="stack">
-          <li><a href="mt5/DeskUS_RobotOr.mq5" download>Télécharger le robot or 1.00</a> : pullback de tendance sur XAUUSD M1, automatique. Il refuse les comptes réels et AUTO est coupé au départ.</li>
+          <li><a href="mt5/DeskUS_RobotOr.mq5" download>Télécharger le robot or 1.01</a> : pullback de tendance sur XAUUSD M1, automatique. Il dessine à l'avance le trade qui se prépare, explique les trades passés sur le graphique et remplit l'onglet « Or test ». Il refuse les comptes réels et AUTO est coupé au départ.</li>
           <li><a href="mt5/DeskUS_Key_1.19_demo.mq5" download>Télécharger Desk Key 1.19</a> : la 1.18 avec les règles du compte en option (risque divisé par deux à −3 %, garde-fou du jour, pas d'or les jours de NFP).</li>
           <li>Pas à pas : <a href="docs/installation.md">installation, section 13</a>. Garder la 1.18 sur un compte financé tant que la démo n'est pas concluante.</li>
         </ul>
@@ -152,6 +159,8 @@
 <footer>Desk US · outil d'aide à la décision, pas un conseil en investissement. Les résultats passés et simulés ne garantissent pas les résultats futurs.</footer>
 <script src="assets/sim.js?v=20261202a"></script>
 <script src="assets/risque.js?v=20261202a"></script>
-<script src="assets/app.js?v=20261202d"></script>
+<script src="assets/ortest-data.js?v=20261222a"></script>
+<script src="assets/ortest.js?v=20261222a"></script>
+<script src="assets/app.js?v=20261222a"></script>
 </body>
 </html>

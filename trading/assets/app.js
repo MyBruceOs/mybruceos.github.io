@@ -93,6 +93,9 @@
   let COMBINED = store.get('dk.combined', null); // attentes pour l'ensemble
   let SETUPS = [];                                // [{profile, date, data, at}]
   let SETUPS_AT = 0;
+  const TESTS = new Map();                        // robot or en test (profil XAUPB) : jamais mélangé aux actifs tradés
+  const isTest = x => x.profile === 'XAUPB';
+  const splitTests = rows => rows.filter(x => { if (isTest(x)) TESTS.set(x.date, x); return !isTest(x); });
   // lectures incrémentales : on ne télécharge que ce qui a changé (quota de transfert Supabase)
   const SINCE = { key: '', setups: 0, trades: 0, full: 0 };
   function sinceFor(key) { if (SINCE.key !== key || Date.now() - SINCE.full > 30 * 60 * 1000) { SINCE.key = key; SINCE.setups = 0; SINCE.trades = 0; SINCE.full = Date.now(); } }
@@ -453,7 +456,7 @@
   async function loadHist() {
     if (HIST || HIST_BUSY || !LIVE.key) return;
     HIST_BUSY = true;
-    try { const r = await rpc('desk_setups_since', { p_key: LIVE.key, p_since: 0, p_days: 1200 }); HIST = (r && r.rows) || []; HIST_MERGED = null; }
+    try { const r = await rpc('desk_setups_since', { p_key: LIVE.key, p_since: 0, p_days: 1200 }); HIST = ((r && r.rows) || []).filter(x => !isTest(x)); HIST_MERGED = null; }
     catch (e) { HIST = null; }
     finally { HIST_BUSY = false; if (active('journal')) renderJournal(); }
   }
@@ -718,7 +721,7 @@
       setTimeout(() => { ev.target.textContent = 'Copier la clé'; }, 2500);
     }
     if (id === 'mt5Forget' && confirm('Oublier la clé sur cet appareil ? Notez-la avant si vous ne l\'avez pas ailleurs.')) {
-      store.del('td.mt5key'); LIVE.key = ''; LIVE.data = null; LIVE.trades = []; LIVE.err = ''; SETUPS = []; HIST = null; HIST_MERGED = null; renderAll();
+      store.del('td.mt5key'); LIVE.key = ''; LIVE.data = null; LIVE.trades = []; LIVE.err = ''; SETUPS = []; TESTS.clear(); HIST = null; HIST_MERGED = null; renderAll();
     }
   });
   function initPrefs() {
@@ -777,7 +780,8 @@
       sinceFor(LIVE.key);
       const first = !SINCE.setups;
       const r = await rpc('desk_setups_since', { p_key: LIVE.key, p_since: SINCE.setups, p_days: 400 });
-      const rows = (r && r.rows) || [];
+      if (first) TESTS.clear();
+      const got = (r && r.rows) || [], rows = splitTests(got);
       if (first) SETUPS = rows;
       else if (rows.length) {
         const m = new Map(SETUPS.map(x => [x.profile + '|' + x.date, x]));
@@ -786,7 +790,7 @@
       }
       if (r && r.now) SINCE.setups = r.now;
       SETUPS_AT = Date.now();
-      if (first || rows.length) renderAll(); else renderLight();
+      if (first || got.length) renderAll(); else renderLight();
     } catch (e) { /* nouvel essai */ }
   }
   async function loadEvents() {
@@ -833,6 +837,7 @@
     if (active('reglages')) renderMt5Settings();
     if (active('simu') && window.DeskSim) window.DeskSim.show();
     if (active('risque') && window.DeskRisque) window.DeskRisque.show();
+    if (active('ortest') && window.DeskOrTest) window.DeskOrTest.show([...TESTS.values()], { key: LIVE.key, risk: PREF.risk });
   }
 
   let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (active('compte')) renderCompte(); }, 250); });
