@@ -547,6 +547,23 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quinseptuagies. Desk Sniper v2 : accumulations AMD (rectangles), or et FTSE, 3 et 6 mois — 22/12/2026
+
+Correction de l'utilisateur après 4 quattuorseptuagies : le robot ne doit pas s'armer à chaque liquidité prise, mais repérer des **accumulations**, « des gros rectangles de bougies pendant un certain temps », qui ressemblent visuellement à l'AMD. Page avec de vrais exemples : https://claude.ai/artifact/Go1WwgDiaQBxXhUEptxAhv
+
+**Accumulation** (`snbt/accum_bt.py`, bougies M5, connue à la clôture de chaque bougie) : 1 h 30 à 6 h ; hauteur d'au moins 3 bougies M5 médianes et d'au plus 35 % de l'amplitude journalière médiane (20 jours) ; au moins 3 passages dans les 20 % du haut et 3 dans les 20 % du bas ; au moins 4 traversées du milieu ; chaque tiers du rectangle a sa clôture moyenne dans les 60 % du milieu (pas de V ni de pente). Premier réglage (1 h, 2 touches, sans le critère des tiers) rejeté au contrôle visuel : trop de V et de pentes. **Manipulation** : sortie du rectangle pendant la séance (FTSE 8:00 – 16:30, or 8:00 – 20:00 Paris) ; au-delà d'une hauteur de rectangle sans cassure M1 = vraie cassure, pas de trade ; une seule tentative par accumulation. Ensuite la mécanique du robot (cassure M1 du dernier pivot dans l'heure, 50 % suivi 30 min, stop extrême ± marge) ; objectifs 1R, 2R, 3R, côté opposé du rectangle ; frais comme 4 quattuorseptuagies.
+
+Sorties de rectangle en 6 mois (27/05 – 26/11/2026) : FTSE 108 → 64 trades, 19 jamais remplis, 8 sans cassure M1, 17 vraies cassures ; or 162 → 82 trades, 39, 21, 20. Stop de départ touché : 2 trades sur 3 (or), plus d'1 sur 2 (FTSE).
+
+| R par trade, frais déduits, 6 mois | Trades | 1R | 2R | 3R | Côté opposé | 3R par mois (juin → nov.) |
+|---|---|---|---|---|---|---|
+| FTSE sans filtre | 64 | −0,08 | +0,05 | +0,13 | +0,08 | −4,1 / −2,5 / +11,7 / −4,7 / +9,2 / −0,9 |
+| FTSE H4 pas contre | 32 | −0,03 | +0,25 | +0,46 | +0,24 | −1,5 / −1,4 / +1,7 / −2,5 / +11,7 / +6,6 |
+| Or sans filtre | 82 | +0,06 | −0,05 | −0,09 | +0,14 | +5,0 / −3,3 / +3,0 / −5,7 / −0,5 / −6,2 |
+| Or H4 pas contre | 37 | +0,01 | −0,18 | −0,17 | −0,29 | +7,5 / −4,2 / −6,5 / −0,2 / +0,8 / −3,6 |
+
+Sur les 3 derniers mois seuls, le FTSE H4 pas contre semblait fort (16 trades, 3R +0,99 R) : c'étaient octobre et novembre. Lecture : la détection ressemble aux rectangles tracés à la main, mais la sortie du rectangle est trop souvent la vraie cassure ; pas d'avantage régulier, ni sur l'or ni sur le FTSE. Piste : exiger que la manipulation prenne une liquidité qui compte (plus haut / bas de la veille, range asiatique) à une ouverture (Londres, New York), comme le FTSE matin qui tient sur 3 ans.
+
 ## 4 quattuorseptuagies. Desk Sniper (robot déclenché à la main) : backtest 3 mois, or et FTSE — 22/12/2026
 
 Demande de l'utilisateur : avant de coder le robot manuel (maquette https://claude.ai/artifact/UpCwL2gu1JTmSX1Py3JBxv), le tester sur les 3 derniers mois, or et FTSE, à chaque prise de liquidité après un range ou des equals, en suivant la tendance ou en l'ignorant.
