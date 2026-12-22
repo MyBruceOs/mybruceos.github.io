@@ -553,21 +553,25 @@ Demande de l'utilisateur : robot automatique sur l'or, stratégie de tendance, p
 
 **Règle** (`pullback/pb_bt.py`, bougies M1 de desk_hist, 02/01/2024 – 26/11/2026) : tendance M15 par pivots de 2 bougies (sommet et creux plus hauts) ; zone = dernière bougie contraire avant la cassure de l'ancien sommet ; le prix revient toucher la zone ; CHoCH = clôture M1 au-delà du dernier sommet du repli (pivot 3 bougies) ; petit repli d'au moins 3 bougies et 25 % du rebond ; entrée à la clôture d'une bougie verte au-dessus du dernier plus haut ; stop à 0,50 $ sous le creux du pullback ; 2R ; 8:00 – 20:00 Paris, fermeture à 22:00 ; un trade à la fois ; annulé si clôture M15 sous la zone, nouveau sommet avant l'entrée ou 24 h ; frais 0,35 $. Ventes : l'inverse. Setups contrôlés à l'œil avant de regarder les résultats.
 
+**12 derniers mois (27/11/2025 – 26/11/2026, demande de l'utilisateur)** : 157 trades, **−4,6 R**, 34 % gagnants (43 objectifs, 93 stops, 21 fermetures à 22:00), gain moyen +1,74 R, perte moyenne −0,96 R, frais 4,4 R, pire creux 15,8 R (24/06 → 20/11), 11 pertes d'affilée au pire, durée médiane 1 h 43. Hasard : 35 % des tirages font aussi bien. Par mois : nov. (3 trades) +3,6 ; déc. −10,2 ; janv. +0,6 ; févr. +7,1 ; mars +3,7 ; avr. −0,1 ; mai +1,0 ; juin +3,3 ; juil. −2,0 ; août −7,8 ; sept. +7,0 ; oct. −2,2 ; nov. −8,5. Achats −14,3 R, ventes +9,8 R. 12 – 16 h perd 18,5 R mais gagnait 17,5 R l'année d'avant : filtre rejeté. 8 – 10 h est positif trois années de suite (+9,7 / +2,3 / +9,1 R, environ 30 trades par an), piste choisie après coup parmi 6 tranches.
+
 | R par année, frais déduits (trades) | 2024 | 2025 | 2026 (→ 26/11) |
 |---|---|---|---|
-| **Règle de l'utilisateur, 2R** | +8,1 (133) | −2,8 (158) | +1,8 (136) |
-| Objectif 3R | +2,9 | +4,4 | +12,8 |
-| Londres seul (8 – 14 h), 2R | +3,6 (79) | +2,1 (86) | +5,9 (73) |
-| Londres seul, 3R | +1,5 | +7,2 | +15,9 |
-| New York seul (14 – 20 h) | −4,1 | +0,8 | −4,4 |
+| **Règle de l'utilisateur, 2R** | +10,5 (133) | −5,0 (158) | +2,0 (136) |
+| Objectif 3R | +7,6 | +1,2 | +13,0 |
+| Londres seul (8 – 14 h), 2R | +4,0 (79) | +2,1 (86) | +5,9 (73) |
+| Londres seul, 3R | +1,2 | +7,2 | +15,9 |
+| New York seul (14 – 20 h) | −2,2 | −1,5 | −4,2 |
 | Tendance H1 d'accord | −3,2 | −3,6 | +6,0 |
-| Tendance H4 d'accord | +3,8 (41) | −3,9 (58) | +14,4 (50) |
-| Zone et tendance en H1 | −19,8 | +22,9 | −8,0 |
-| Zone FVG / ancien sommet / sous 50 % | −0,1 / −0,6 / −9,3 | −10,4 / −21,0 / −14,3 | −0,9 / −0,9 / −11,1 |
-| Entrée dès le CHoCH (même stop) | −26,8 | −10,7 | −14,3 |
-| Stop sous le petit repli | −1,5 | −24,2 | +4,8 |
+| Tendance H4 d'accord | +2,1 (41) | −6,1 (58) | +14,4 (50) |
+| Zone et tendance en H1 | −19,8 | +22,0 | −7,2 |
+| Zone FVG / ancien sommet / sous 50 % | +2,3 / +1,6 / −7,1 | −12,2 / −25,0 / −18,3 | −0,9 / −3,0 / −13,2 |
+| Entrée dès le CHoCH (même stop) | −24,0 | −12,7 | −14,1 |
+| Stop sous le petit repli | −1,8 | −26,7 | +4,8 |
 
-Environ 12 trades par mois, 39 % de trades gagnants (29 % à l'objectif, 56 % au stop, 15 % fermés à 22:00), pire creux 20,6 R. 6 derniers mois : −10,4 R. Hasard (même minute, même stop, sens tiré au sort) : −0,09 R par trade, 2,6 % des tirages font aussi bien : un petit avantage, mangé par les frais. Grille de 50 combinaisons en 2R (zone × M15 / H1 × horaires × filtre) : 2 positives les trois années (au plus +3,9 R par an), aucune à +10 R chaque année. Londres 3R : meilleur réglage, choisi après coup ; 16 mois positifs sur 35, pire creux 25,1 R, +0,10 R par trade ± 0,11.
+Environ 12 trades par mois, 39 % de trades gagnants (28 % à l'objectif, 56 % au stop, 16 % fermés à 22:00), pire creux 18,2 R. Hasard (même minute, même stop, sens tiré au sort) : −0,09 R par trade, 2,8 % des tirages font aussi bien : un petit avantage, mangé par les frais. Grille de 50 combinaisons en 2R (zone × M15 / H1 × horaires × filtre) : 1 positive les trois années (au plus +2,0 R par an), aucune à +10 R chaque année. Londres 3R : meilleur réglage, choisi après coup ; pire creux 25,1 R.
+
+Correction : la première version laissait un trade ouvert après 22:00 les jours où les bougies s'arrêtent plus tôt (jours fériés US) ; les chiffres ci-dessus sont corrigés (écart de 3 R par an au plus sur la règle de base). Les moteurs Desk Sniper n'ont pas ce défaut.
 
 Lecture : attendre la clôture vaut mieux qu'entrer dès le CHoCH, mais la règle ne suffit pas pour un challenge. Rejetée en l'état, robot non codé.
 
