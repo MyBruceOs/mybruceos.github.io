@@ -547,6 +547,41 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quatuoroctogies. Challenge en 2 mois en médiane, seulement sur l'or — 22/12/2026
+
+Précision de l'utilisateur : des règles **sur l'or uniquement**, 2 mois en **médiane**, réussite d'au moins 75 %. Page (même lien, mise à jour) : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/om2.py` à `om9.js`, `om_page_build.py`.
+
+**Pistes pour ajouter de bons trades** (R par année 2024 / 2025 / 2026, 3R, frais déduits, par rapport au robot : +33,9 / +30,6 / +31,2) :
+
+| Piste | 2024 | 2025 | 2026 | Verdict |
+|---|---|---|---|---|
+| Or de Desk Key (sans NFP, 230 trades) | +10,1 | +45,9 | +46,1 | retenu |
+| Ajout d'une position à +1R (stop à l'entrée, même objectif, 105 ajouts) | +9,5 | +14,9 | +22,5 | en option |
+| Ré-entrée après un stop | −0,7 | +6,7 | +7,8 | irrégulier |
+| Zones H1 sans H4 | +3,0 | +7,0 | −9,1 | non |
+| Entrées 13:00 – 14:30 | −2,8 | +6,3 | −3,7 | non |
+| Délai 60 – 75 min | −7,1 | +5,5 | −0,2 | non |
+| Tendance MM50 seule | −3,4 | +13,3 | −5,0 | non |
+| Contre-tendance sur H4 | −31,7 | −15,4 | −4,4 | non |
+| Garder jusqu'au lendemain (écart) | −8,2 | −2,5 | −11,2 | non |
+| Stop suiveur dès +2R à 1R (écart) | +4,1 | −7,6 | −7,3 | non |
+
+Ajout à +1R : tient de +0,75R à +1,5R chaque année, mais moyenne nulle sur les 559 mêmes ajouts des signaux refusés (−0,01 R) : il amplifie l'avantage de la stratégie, il n'en crée pas. Corrélation par jour robot / or de Desk Key : 0,02.
+
+**Réglages** (frein à −3 %, garde-fou du jour 4,6 % en deux étapes, 2,8 % en une ; backtest → avantage divisé par deux) :
+
+| Réglage | Médiane | Réussite | En 2 mois |
+|---|---|---|---|
+| Robot seul 2 %, deux étapes | 2,9 → 3,8 mois | 94 → 71 % | 32 → 19 % |
+| Robot seul 3 %, deux étapes | 2,0 → 2,2 | 84 → 58 % | 42 → 27 % |
+| Robot seul 2 %, une étape | 2,1 → 2,6 | 93 → 70 % | 45 → 28 % |
+| Robot 2 % + or Desk Key 1,25 %, deux étapes | 1,9 → 2,5 | 94 → 71 % | 50 → 29 % |
+| **Robot 1,5 % + or Desk Key 1 %, une étape** | **1,7 → 2,4** | **97 → 81 %** | 57 → 36 % |
+
+Départs réels chaque lundi (réglage conseillé) : médiane 2,8 / 1,5 / 1,7 mois en 2024 / 2025 / 2026, aucun perdu. 1 134 réglages parcourus : une dizaine tiennent les deux critères même avec l'avantage divisé par deux (une étape, frein à −5 %), de justesse et dans la marge d'erreur du tirage.
+
+Conseil donné : une étape, robot 1,5 %, or de Desk Key 1 %, aucun trade les jours de NFP. Règles en une étape à vérifier sur ftmo.com (sites tiers ; frais non remboursés selon eux). En attente de la décision de l'utilisateur.
+
 ## 4 treoctogies. Challenge en 2 mois à 2 % : robot or avec les 5 graphiques — 22/12/2026
 
 Demande de l'utilisateur : valider le challenge au plus tard en 2 mois, 2 % de risque par trade, risque divisé par deux à −3 %, réussite d'au moins 75 %. Page (même lien, mise à jour) : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/tm4.py` (données), `tm_engine.js` (moteur), `tm5.js`, `tm_page.py`.
