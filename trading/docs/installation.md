@@ -186,11 +186,11 @@ Deux programmes sur le même compte : le **robot or** (pullback de tendance, aut
 **À faire d'abord sur un compte de démonstration.** La version 1.00 refuse les comptes réels, et AUTO est coupé au démarrage.
 
 1. **Compte démo** : dans MT5, Fichier → Ouvrir un compte (essai gratuit FTMO ou démo), si possible 100 000 $, type « hedging ».
-2. **Copier les fichiers** : MT5 → Fichier → Ouvrir le dossier des données → `MQL5/Experts`. Y mettre `DeskUS_RobotOr.mq5`, et `DeskUS_Key.mq5` (1.19) à la place de l'ancien.
+2. **Copier les fichiers** : MT5 → Fichier → Ouvrir le dossier des données → `MQL5/Experts`. Y mettre `DeskUS_RobotOr.mq5` et `DeskUS_Key_1.19_demo.mq5` (page Réglages de l'application). Ce second fichier porte un autre nom : il ne remplace pas la 1.18.
 3. **Compiler** : ouvrir chaque fichier dans MetaEditor (F4), puis F7. Il faut **0 erreur**. Sinon : capture d'écran à m'envoyer.
 4. **Robot or** : ouvrir un graphique **XAUUSD en M1** et y glisser le robot. Onglet Commun : cocher **Autoriser le trading algorithmique**. Paramètres pour un challenge en une étape : garder les valeurs par défaut (risque 1,5 %, une étape, frein 3 %, garde-fou 0 = 2,8 %, objectif 3R). En deux étapes : risque 2 % et type « deux étapes ».
 5. **Vérifier le panneau** : capital de départ correct, tendance H1, « Rejeu 5 jours ». Les trades du rejeu sont dessinés sur le graphique et écrits dans l'onglet Experts : ce sont ceux que la règle aurait pris.
-6. **Desk Key sur l'or** : ouvrir un **second graphique XAUUSD en M1** et y glisser Desk Key 1.19. Risque = **pourcentage, 1**. Dans « Règles du compte » : **Activer = oui**, même type de challenge que le robot. En deux étapes : risque 1,25 %.
+6. **Desk Key sur l'or** : ouvrir un **second graphique XAUUSD en M1** et y glisser `DeskUS_Key_1.19_demo`. Risque = **pourcentage, 1**. Dans « Règles du compte » : **Activer = oui**, même type de challenge que le robot. En deux étapes : risque 1,25 %.
 7. **Un jour en alertes seulement** : AUTO coupé, le robot prévient (téléphone et ordinateur) sans passer d'ordre. Vérifier que les alertes arrivent (bouton « Tester l'alerte »).
 8. **Activer AUTO** : bouton AUTO du robot (une fenêtre rappelle le compte, le capital et le risque), puis bouton AUTO de Desk Key. Le bouton **Algo Trading** de MT5 doit être vert.
 9. **Laisser MT5 ouvert** de 8:00 à 22:00 Paris, idéalement sur un VPS. Le stop et l'objectif sont chez le courtier, mais la fermeture de 22:00 et les nouveaux trades ont besoin de MT5. Après un redémarrage, AUTO est coupé : le rallumer (ou mettre « AUTO au démarrage » sur oui).

@@ -34,10 +34,6 @@
 //|  - 1.18 : envoie à l'application l'heure de sortie de chaque     |
 //|    trade (objectifs 2R, 2,5R, 3R, liquidité, or : second trade   |
 //|    et trade 1 au stop remonté) : durée du trade dans le journal. |
-//|  - 1.19 : règles du compte en option (coupées par défaut), les    |
-//|    mêmes que le robot or : risque divisé par deux à -3 %,        |
-//|    garde-fou du jour sur tout le compte, or sans trade les jours |
-//|    de NFP. Réglage « Règles du compte ».                         |
 //|  - Détecte le setup en direct, exactement comme le backtest :    |
 //|    tendance -> Judas sur le pré-marché -> cassure M1 -> limite   |
 //|    au 50 % (Fibo retracé) -> SL derrière le Judas -> TP en R.    |
@@ -47,12 +43,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.19"
+#property version   "1.18"
 #property description "Règle A Desk US (US100 / SP500 / or / FTSE) et London reversal du FTSE matin : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.19"
+#define DK_VERSION "1.18"
 
 enum ENUM_DK_PROFIL
   {
@@ -69,12 +65,6 @@ enum ENUM_DK_RISQUE
    RISQUE_MONTANT  = 0, // Montant fixe (devise du compte)
    RISQUE_POURCENT = 1, // Pourcentage du solde
    RISQUE_LOT_FIXE = 2  // Lot fixe
-  };
-
-enum ENUM_DK_TYPE
-  {
-   UNE_ETAPE   = 1, // Une étape (perte max sous le plus haut solde)
-   DEUX_ETAPES = 2  // Deux étapes (perte max depuis le départ)
   };
 
 enum ENUM_DK_VENTE
@@ -122,13 +112,6 @@ input int            InpLrMinutes   = 3;               // FTSE matin : minutes p
 input double         InpLrEcartR    = 0.20;            // FTSE matin : écart maximal accepté avec la clôture de la cassure, en R
 input int            InpCoin        = 0;               // Coin du panneau (0 = haut gauche, 1 = haut droit)
 input double         InpEchelle     = 0;               // Taille du panneau (0 = selon la mise à l'échelle de l'écran ; sinon 1, 1.25, 1.5…)
-input group          "Règles du compte (1.19, communes avec le robot or)"
-input bool           InpRegles      = false;           // Activer : risque divisé par deux en baisse, garde-fou du jour, or sans NFP
-input ENUM_DK_TYPE   InpType        = UNE_ETAPE;       // Type de challenge FTMO
-input double         InpFrein       = 3.0;             // Risque divisé par deux à partir de cette baisse (%, 0 = jamais)
-input double         InpGardeFou    = 0;               // Garde-fou du jour (%, 0 = 2,8 en une étape, 4,6 en deux ; -1 = coupé)
-input bool           InpSansNfp     = true;            // Or : aucun trade les jours de NFP
-input string         InpNfpPlus     = "";              // Dates de NFP à ajouter (ex. 2027.05.07,2027.06.04)
 input group          "Notifications"
 input bool           InpNotifPush   = true;            // Notification sur le téléphone (application MT5, MetaQuotes ID)
 input bool           InpNotifTout   = false;           // Aussi le sens du jour et le Judas (sinon : setup prêt, ordre, entrée, sortie)
@@ -1052,15 +1035,8 @@ double Lot(double entry, double sl)
   {
    double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP), vmin = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN), vmax = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
    if(step <= 0) step = 0.01;
-   if(g_rMode == RISQUE_LOT_FIXE)
-     {
-      double lf = MathMax(vmin, MathMin(vmax, MathFloor(g_rVal / step + 1e-9) * step)), arg = RisqueArgent(entry, sl, lf), aut = RisqueRegle(arg);
-      if(aut >= arg) return lf;
-      lf = MathFloor(lf * aut / arg / step + 1e-9) * step;        // 1.19 : réduit par les règles du compte
-      return lf < vmin ? 0 : NormalizeDouble(lf, 2);
-     }
-   double risk = RisqueRegle(RisqueVoulu());                      // 1.19 : règles du compte (sans effet si coupées)
-   if(risk <= 0) return 0;
+   if(g_rMode == RISQUE_LOT_FIXE) return MathMax(vmin, MathMin(vmax, MathFloor(g_rVal / step + 1e-9) * step));
+   double risk = RisqueVoulu();
    double p = 0;
    if(!OrderCalcProfit(entry > sl ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, _Symbol, 1.0, entry, sl, p) || p >= 0) return 0;
    double lots = MathFloor(risk / (-p) / step) * step;
@@ -1086,143 +1062,6 @@ double RattrapMax(double entry, double sl) { return InpRattrapMaxR * MathAbs(ent
 bool ExpirationPossible() { return (SymbolInfoInteger(_Symbol, SYMBOL_EXPIRATION_MODE) & SYMBOL_EXPIRATION_SPECIFIED) != 0; }
 
 void Msg(string s) { g_msg = s; g_msgT = TimeLocal(); Print("Desk Key ", P.nom, " : ", s); }
-
-struct EtatCompte
-  {
-   double capital, solde, minuit, haut, risque;   // argent
-   bool   sansStop;                               // une position du compte n'a pas de stop
-   bool   complet;                                // historique du compte cohérent
-  };
-long ParisJour(long utc) { return ParisLocal(utc) / 86400; }   // numéro du jour à Paris
-//=== REGLES DU COMPTE (bloc identique dans DeskUS_RobotOr et DeskUS_Key) ===
-// Capital de départ, solde à minuit (Paris), plus haut solde de fin de journée et risque déjà ouvert sur tout le compte.
-void LireCompte(EtatCompte &k, double saisi, long magA, long magB)
-  {
-   k.solde = AccountInfoDouble(ACCOUNT_BALANCE);
-   k.capital = saisi; k.complet = true; k.sansStop = false; k.risque = 0;
-   double run = 0, haut = 0, minuit = 0;
-   long jour = -1, auj = ParisJour(NowUtc());
-   if(HistorySelect(0, TimeTradeServer() + 86400))
-      for(int i = 0; i < HistoryDealsTotal(); i++)
-        {
-         ulong tk = HistoryDealGetTicket(i);
-         if(tk == 0) continue;
-         double v = HistoryDealGetDouble(tk, DEAL_PROFIT) + HistoryDealGetDouble(tk, DEAL_COMMISSION) + HistoryDealGetDouble(tk, DEAL_SWAP) + HistoryDealGetDouble(tk, DEAL_FEE);
-         bool depot = (ENUM_DEAL_TYPE)HistoryDealGetInteger(tk, DEAL_TYPE) == DEAL_TYPE_BALANCE;
-         long j = ParisJour(FromSrv(HistoryDealGetInteger(tk, DEAL_TIME)));
-         if(jour < 0)
-           {
-            if(!depot || v <= 0) continue;
-            if(k.capital <= 0) k.capital = v;
-            run = v; haut = v; minuit = v; jour = j;
-            continue;
-           }
-         if(j != jour) { if(run > haut) haut = run; minuit = run; jour = j; }
-         run += v;
-         if(depot) { minuit += v; if(v < 0) haut = k.capital; }   // versement : le plus haut repart du capital de départ
-        }
-   if(jour >= 0 && jour != auj) { if(run > haut) haut = run; minuit = run; }
-   double ecart = k.solde - run;
-   if(jour < 0 || MathAbs(ecart) > MathMax(1.0, 0.0005 * k.solde)) k.complet = false;
-   if(jour < 0) { haut = k.solde; minuit = k.solde; } else { haut += ecart; minuit += ecart; }
-   if(k.capital <= 0) k.capital = k.solde;
-   k.haut = MathMax(haut, k.capital); k.minuit = minuit;
-   for(int i = PositionsTotal() - 1; i >= 0; i--)
-     {
-      ulong tk = PositionGetTicket(i);
-      if(tk == 0) continue;
-      double sl = PositionGetDouble(POSITION_SL), p = 0;
-      if(sl <= 0) { k.sansStop = true; continue; }
-      bool achat = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY;
-      if(OrderCalcProfit(achat ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, PositionGetString(POSITION_SYMBOL), PositionGetDouble(POSITION_VOLUME), PositionGetDouble(POSITION_PRICE_OPEN), sl, p) && p < 0) k.risque -= p;
-     }
-   for(int i = OrdersTotal() - 1; i >= 0; i--)
-     {
-      ulong tk = OrderGetTicket(i);
-      if(tk == 0) continue;
-      long mg = OrderGetInteger(ORDER_MAGIC);
-      if(mg == magA || mg == magB) continue;                      // ses propres ordres en attente : remplacés par le nouveau
-      double sl = OrderGetDouble(ORDER_SL), p = 0;
-      if(sl <= 0) { k.sansStop = true; continue; }
-      ENUM_ORDER_TYPE ty = (ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);
-      bool achat = ty == ORDER_TYPE_BUY || ty == ORDER_TYPE_BUY_LIMIT || ty == ORDER_TYPE_BUY_STOP || ty == ORDER_TYPE_BUY_STOP_LIMIT;
-      if(OrderCalcProfit(achat ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, OrderGetString(ORDER_SYMBOL), OrderGetDouble(ORDER_VOLUME_CURRENT), OrderGetDouble(ORDER_PRICE_OPEN), sl, p) && p < 0) k.risque -= p;
-     }
-  }
-// une étape : la baisse se mesure sous le plus haut solde de fin de journée ; deux étapes : depuis le capital de départ
-bool FreinActif(EtatCompte &k, bool uneEtape, double frein)
-  {
-   return frein > 0 && k.solde <= (uneEtape ? k.haut : k.capital) - k.capital * frein / 100.0 + 0.005;
-  }
-double GardePct(bool uneEtape, double saisi) { return saisi < 0 ? 0 : (saisi > 0 ? saisi : (uneEtape ? 2.8 : 4.6)); }
-// place restante aujourd'hui pour un nouveau trade, en argent (10 % de marge pour les frais et le glissement)
-double PlaceJour(EtatCompte &k, double garde)
-  {
-   if(garde <= 0) return DBL_MAX;
-   return (k.capital * garde / 100.0 + k.solde - k.minuit - 1.1 * k.risque) / 1.1;
-  }
-// risque autorisé en argent : voulu, divisé par deux si le frein est actif, limité par le garde-fou. 0 = trade refusé.
-double RisqueAutorise(EtatCompte &k, double voulu, bool uneEtape, double frein, double garde, string &note)
-  {
-   note = "";
-   double r = voulu;
-   if(FreinActif(k, uneEtape, frein)) { r *= 0.5; note = "risque divisé par deux (compte à -" + DoubleToString(frein, 1) + " %)"; }
-   if(garde <= 0) return r;
-   if(k.sansStop) { note = "garde-fou : une position du compte n'a pas de stop"; return 0; }
-   double place = PlaceJour(k, garde);
-   if(place < r)
-     {
-      if(place < 0.0025 * k.capital) { note = "garde-fou du jour : plus de place aujourd'hui"; return 0; }
-      r = place; note = "garde-fou du jour : risque réduit";
-     }
-   return r;
-  }
-// Jours de NFP (date de New York). Liste officielle jusqu'en novembre 2026 ; ensuite, calendrier de MT5 et premier vendredi du mois.
-string NfpListe()
-  {
-   return "2024.01.05,2024.02.02,2024.03.08,2024.04.05,2024.05.03,2024.06.07,2024.07.05,2024.08.02,2024.09.06,2024.10.04,2024.11.01,2024.12.06,"
-          + "2025.01.10,2025.02.07,2025.03.07,2025.04.04,2025.05.02,2025.06.06,2025.07.03,2025.08.01,2025.09.05,2025.11.20,2025.12.16,"
-          + "2026.01.09,2026.02.11,2026.03.06,2026.04.03,2026.05.08,2026.06.05,2026.07.02,2026.08.07,2026.09.04,2026.10.02,2026.11.06";
-  }
-bool JourNfp(int y, int mo, int d, string plus, string &origine)
-  {
-   string j = StringFormat("%04d.%02d.%02d", y, mo, d);
-   origine = "";
-   if(StringFind(plus, j) >= 0) { origine = "date ajoutée"; return true; }
-   if(StringFind(NfpListe(), j) >= 0) { origine = "liste"; return true; }
-   if(y < 2026 || (y == 2026 && mo <= 11)) return false;       // mois couverts par la liste
-   MqlDateTime t; TimeToStruct(MkTime(y, mo, d, 0, 0), t);
-   if(y == 2027 && mo == 1) { if(d == 8) { origine = "liste"; return true; } }   // le 1er janvier est férié
-   else if(t.day_of_week == 5 && d <= 7) { origine = "premier vendredi du mois"; return true; }
-   if(!MQLInfoInteger(MQL_TESTER))
-     {
-      MqlCalendarValue v[];
-      datetime a = ToSrv((long)MkTime(y, mo, d, 0, 0));
-      if(CalendarValueHistory(v, a, a + 86400, "US")) for(int i = 0; i < ArraySize(v); i++)
-        {
-         MqlCalendarEvent ev;
-         if(CalendarEventById(v[i].event_id, ev) && StringFind(ev.event_code, "nonfarm-payrolls") == 0) { origine = "calendrier MT5"; return true; }
-        }
-     }
-   return false;
-  }
-//=== FIN REGLES DU COMPTE ============================================
-EtatCompte g_cpt;
-string g_regle = "";       // ce que les règles du compte ont changé au dernier calcul ("" = rien)
-// 1.19 : risque autorisé par les règles du compte (inchangé si elles sont coupées)
-double RisqueRegle(double r)
-  {
-   g_regle = "";
-   if(!InpRegles || r <= 0) return r;
-   LireCompte(g_cpt, InpCapital, P.magic, P.magic + 1);
-   bool une = InpType == UNE_ETAPE;
-   return RisqueAutorise(g_cpt, r, une, InpFrein, GardePct(une, InpGardeFou), g_regle);
-  }
-bool RegleNfp()
-  {
-   string o;
-   return InpRegles && InpSansNfp && P.magic == 7710900 && JourNfp(G.y, G.mo, G.d, InpNfpPlus, o);
-  }
 
 //+------------------------------------------------------------------+
 //| Money management (panneau, commun aux graphiques du compte)      |
@@ -1312,12 +1151,6 @@ string RisqueAnalyse(color &c)
    if(g_rMode == RISQUE_LOT_FIXE && S.ok) r = RisqueArgent(NormPx(S.entry), NormPx(S.sl), Lot(NormPx(S.entry), NormPx(S.sl)));
    c = clrSilver;
    if(r <= 0 || cap <= 0) return "Risque : " + RisqueTexte();
-   if(InpRegles)   // 1.19
-     {
-      double aut = RisqueRegle(r), garde = GardePct(InpType == UNE_ETAPE, InpGardeFou);
-      c = g_regle == "" ? clrMediumSeaGreen : (aut > 0 ? clrOrange : clrTomato);
-      return "Risque " + Fr(100.0 * aut / cap, 2) + " %" + (g_regle != "" ? " · " + g_regle : "") + (garde > 0 ? " · place du jour " + Fr(MathMax(0.0, PlaceJour(g_cpt, garde)), 0) : "") + (RegleNfp() ? " · jour de NFP" : "");
-     }
    double jour = cap * InpFtmoJour / 100.0, plancher = cap * (1 - InpFtmoMax / 100.0);
    int avant = (int)MathFloor((eq - plancher) / r);
    double pire = 3 * r / cap * 100.0;
@@ -1750,7 +1583,7 @@ bool PlacerLR()
    if(decal) { sl = NormPx(sl + sp); tp = NormPx(tp + sp); }   // 1.10 : déclenchés quand le graphique (Bid) touche le stop / l'objectif
    if((tp - px) * G.dir <= 0 || (px - sl) * G.dir <= 0) { Msg("prix déjà au-delà du stop ou de l'objectif, pas d'ordre"); g_arme = false; return false; }
    double lots = Lot(px, sl);
-   if(lots <= 0) { Msg(g_regle != "" ? "pas d'ordre · " + g_regle : "lot impossible : risque trop faible pour le lot minimum"); return false; }
+   if(lots <= 0) { Msg("lot impossible : risque trop faible pour le lot minimum"); return false; }
    string cmt = "DeskKey " + P.nom + " " + (g_tp <= 0 ? "liq" : Fr(g_tp, 1) + "R");
    bool ok = G.dir > 0 ? trade.Buy(lots, _Symbol, 0, sl, tp, cmt) : trade.Sell(lots, _Symbol, 0, sl, tp, cmt);
    if(ok && trade.ResultRetcode() == TRADE_RETCODE_DONE)
@@ -1769,7 +1602,6 @@ bool Placer()
   {
    long now = NowUtc();
    if(P.lr) return PlacerLR();
-   if(RegleNfp()) { g_arme = false; Msg("jour de NFP : pas d'ordre sur l'or (règles du compte)"); return false; }
    if(S.etape != E_PRET) { Msg("pas de setup prêt"); return false; }
    if(FeuBloque()) { g_arme = false; Msg("FEU ROUGE : pas d'ordre aujourd'hui sur " + P.nom + " (bouton FEU pour le désactiver)"); return false; }
    if(now < G.t10) { g_arme = true; Msg("armé : l'ordre partira à " + HnY(G.t10) + " s'il est encore valide"); return false; }
@@ -1789,10 +1621,9 @@ bool Placer()
    double lots = Lot(entry, sl);
    if(lots <= 0)
      {
-      string pq = g_regle != "" ? g_regle : "risque trop faible pour le lot minimum";
-      Msg("pas d'ordre · " + pq);
+      Msg("lot impossible : risque trop faible pour le lot minimum");
       static datetime dernierLot = 0;
-      if(TimeLocal() - dernierLot > 600) { dernierLot = TimeLocal(); Notifier("ordre NON placé : " + pq, true); }
+      if(TimeLocal() - dernierLot > 600) { dernierLot = TimeLocal(); Notifier("ordre NON placé : risque trop faible pour le lot minimum", true); }
       return false;
      }
    string cmt = "DeskKey " + P.nom + " " + Fr(g_tp, 1) + "R";
@@ -1834,7 +1665,6 @@ bool PlacerT2()
   {
    long now = NowUtc();
    if(!P.second || !g_second) return false;
-   if(RegleNfp()) { g_arme2 = false; Msg("jour de NFP : pas de second trade (règles du compte)"); return false; }
    if(S.s2etat == 5 || S.s2etat == 6) { Msg("second trade : " + (S.s2info != "" ? S.s2info : "pas de setup possible aujourd'hui")); return false; }
    if(S.s2etat != 4) { g_arme2 = true; Msg("second trade armé : l'ordre partira dès que le setup sera prêt (avant " + HnY(G.t12) + ")"); return false; }
    if(now >= G.t12) { Msg("second trade : fenêtre terminée (" + HnY(G.t12) + ")"); return false; }
@@ -1847,7 +1677,7 @@ bool PlacerT2()
    double sp = SpreadPx();
    if(G.dir < 0 && VenteDecalee() && sp > 0) { sl = NormPx(sl + sp); tp = NormPx(tp + sp); }   // 1.10 : comme le trade 1
    double lots = Lot(entry, sl);
-   if(lots <= 0) { Msg("second trade : " + (g_regle != "" ? g_regle : "risque trop faible pour le lot minimum")); return false; }
+   if(lots <= 0) { Msg("second trade : risque trop faible pour le lot minimum"); return false; }
    string cmt = "DeskKey " + P.nom + " 2e";
    double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK), bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
    bool rattrape = G.dir > 0 && InpRattrapage && ask > entry && bid <= entry && ask - entry <= RattrapMax(entry, sl);
@@ -1935,7 +1765,7 @@ void GererT2()
      }
    if(!g_second || pos2 != 0 || g_t2Fait || pos1 == 0) return;
    int ev;
-   if(S.s2etat == 4 && now < G.t12 && (g_arme2 || g_auto) && !Bloque(now, ev) && !RegleNfp() && TimeLocal() - essai2 >= 30) { essai2 = TimeLocal(); PlacerT2(); }
+   if(S.s2etat == 4 && now < G.t12 && (g_arme2 || g_auto) && !Bloque(now, ev) && TimeLocal() - essai2 >= 30) { essai2 = TimeLocal(); PlacerT2(); }
   }
 
 //+------------------------------------------------------------------+
@@ -2006,9 +1836,8 @@ void Gerer()
            { if(trade.OrderDelete(ord)) { Msg("la jambe s'allonge : ordre déplacé au nouveau 50 %"); Placer(); } }
          else
            {
-            double slo = OrderGetDouble(ORDER_SL), vo = OrderGetDouble(ORDER_VOLUME_CURRENT), lv = Lot(NormPx(S.entry), slo > 0 ? slo : NormPx(S.sl));   // stop réel (décalé du spread sur les ventes)
-            if(InpRegles && lv <= 0 && g_regle != "") { Annuler(g_regle); return; }   // 1.19 : le garde-fou n'autorise plus cet ordre
-            if(lv > 0 && MathAbs(vo - lv) > 1e-6 && trade.OrderDelete(ord)) { Msg("risque modifié : ordre remis avec " + Fr(lv, 2) + " lot"); Placer(); }
+            double slo = OrderGetDouble(ORDER_SL), lv = Lot(NormPx(S.entry), slo > 0 ? slo : NormPx(S.sl));   // stop réel (décalé du spread sur les ventes)
+            if(lv > 0 && MathAbs(OrderGetDouble(ORDER_VOLUME_CURRENT) - lv) > 1e-6 && trade.OrderDelete(ord)) { Msg("risque modifié : ordre remis avec " + Fr(lv, 2) + " lot"); Placer(); }
            }
         }
       return;
@@ -2016,7 +1845,7 @@ void Gerer()
    if(pos != 0 || g_tradeFait) return;
    static datetime essai = 0;
    int evb;
-   if(S.etape == E_PRET && now >= G.t10 && now < G.tF && (g_arme || g_auto) && !FeuBloque() && !Bloque(now, evb) && !RegleNfp() && TimeLocal() - essai >= (P.lr ? 5 : 30))
+   if(S.etape == E_PRET && now >= G.t10 && now < G.tF && (g_arme || g_auto) && !FeuBloque() && !Bloque(now, evb) && TimeLocal() - essai >= (P.lr ? 5 : 30))
      {
       essai = TimeLocal();
       Placer();

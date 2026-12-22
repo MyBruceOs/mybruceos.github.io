@@ -106,7 +106,7 @@
       <div class="card c6">
         <h2>Desk Key (exécution en une touche)</h2>
         <ol style="padding-left:18px;margin:0;font-size:14px" class="stack">
-          <li><a href="mt5/DeskUS_Key.mq5" download>Télécharger Desk Key 1.19</a>, le <a href="mt5/DeskUS_RobotOr.mq5" download>robot or 1.00</a> (démo) et la dernière version du <a href="mt5/DeskUS_Bridge.mq5" download>robot DeskUS_Bridge</a> (il transmet votre clé à Desk Key et exporte l'historique pour les backtests).</li>
+          <li><a href="mt5/DeskUS_Key.mq5" download>Télécharger Desk Key 1.18</a> et la dernière version du <a href="mt5/DeskUS_Bridge.mq5" download>robot DeskUS_Bridge</a> (il transmet votre clé à Desk Key et exporte l'historique pour les backtests).</li>
           <li>Copier les deux fichiers dans <b>MQL5 → Experts</b> (Fichier → Ouvrir le dossier des données), puis les compiler dans MetaEditor.</li>
           <li>Ouvrir <b>un graphique M1 par actif</b> (US100.cash, US500.cash, XAUUSD, UK100.cash) et glisser Desk Key sur chacun : le profil se choisit tout seul et refuse un symbole qui ne correspond pas. Objectif : 3R par défaut, 2R pour le FTSE.</li>
           <li><b>FTSE matin</b> (1.17) : ouvrir un <b>second graphique M1 UK100.cash</b>, y glisser Desk Key et choisir le profil <b>« FTSE matin »</b>. Il trade le matin (range asiatique, entrée au marché entre 8:00 et 12:00 Paris), avec un risque × 0,8 par défaut. Pas à pas : <a href="docs/installation.md">installation, section 12</a>.</li>
@@ -115,6 +115,12 @@
           <li><b>RISQUE</b> : montant, % du solde ou lot fixe, réglable dans le panneau (– / + ou saisie). <b>TESTER LES NOTIFS</b> : notification sur le téléphone (application MT5), Telegram ou WhatsApp. Mode d'emploi : <a href="docs/regles.md">règles, section Notifications</a>.</li>
         </ol>
         <p class="hint">Desk Key envoie ses setups ici tout seul (même adresse autorisée que le robot DeskUS_Bridge). Le mode automatique est désactivé par défaut.</p>
+        <h3>En test : robot or (démo seulement)</h3>
+        <ul style="padding-left:18px;margin:0;font-size:14px" class="stack">
+          <li><a href="mt5/DeskUS_RobotOr.mq5" download>Télécharger le robot or 1.00</a> : pullback de tendance sur XAUUSD M1, automatique. Il refuse les comptes réels et AUTO est coupé au départ.</li>
+          <li><a href="mt5/DeskUS_Key_1.19_demo.mq5" download>Télécharger Desk Key 1.19</a> : la 1.18 avec les règles du compte en option (risque divisé par deux à −3 %, garde-fou du jour, pas d'or les jours de NFP).</li>
+          <li>Pas à pas : <a href="docs/installation.md">installation, section 13</a>. Garder la 1.18 sur un compte financé tant que la démo n'est pas concluante.</li>
+        </ul>
         <h3>Préférences d'affichage</h3>
         <div class="fgrid">
           <label class="f">Objectif de référence (stats)
