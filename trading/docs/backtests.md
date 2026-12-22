@@ -547,6 +547,30 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 octoseptuagies. Pullback or avec moyenne mobile H1 et supports / résistances H1-H4 — 3 ans — 22/12/2026
+
+Demande de l'utilisateur : tendance H1 par une moyenne mobile (tester 50, 100, 200), prix sur un support ou une résistance important (H1 et H4), puis en petite unité cassure de la moyenne et CHoCH avant le pullback. Page : https://claude.ai/artifact/UJUvMfUV9RbsFVEqZP6tTk
+
+**Règle** (`pullback/ma_bt.py`, M1, 02/01/2024 – 26/11/2026) : creux = plus bas des 60 dernières minutes, clôturé sous la moyenne M1 ; support = pivot H4 (3 bougies de chaque côté, 60 jours, bougies alignées sur le serveur) ou au moins 2 pivots H1 (5 bougies, 15 jours) à moins de 0,25 amplitude H1 moyenne (14) ; clôture M1 au-dessus de la moyenne et du dernier sommet (CHoCH) ; petit repli ≥ 3 bougies et 25 % ; entrée à la clôture verte au-dessus du dernier plus haut ; stop 0,50 $ sous le creux ; 8:00 – 20:00, fermeture à 22:00 ; un trade à la fois ; frais 0,35 $. Ventes : l'inverse. Même moyenne en H1 et en M1. Setups contrôlés à l'œil avant les résultats.
+
+| R par année, frais déduits (trades), sur zone | 2024 | 2025 | 2026 (→ 26/11) |
+|---|---|---|---|
+| MM50, sens H1, 3R | +9,2 (232) | +49,8 (207) | −6,8 (178) |
+| MM100, sens H1, 3R | +24,5 (211) | +49,2 (183) | −12,1 (171) |
+| MM200, sens H1, 3R | +5,6 (156) | +20,7 (143) | −12,5 (126) |
+| MM50 + pente H1 (10 h), 3R | +3,6 | +33,6 | −10,2 |
+| **MM100 + pente H1, 3R** | **+16,0 (164)** | **+30,0 (136)** | **+8,4 (130)** |
+| MM200 + pente H1, 3R | +8,3 | +16,2 | −16,5 |
+| MM100 + pente, 2R | +7,5 | +19,7 | −0,4 |
+| MM100 + pente, **hors zone**, 3R | −34,3 | +18,6 | −10,3 |
+| MM100, contre le H1 (retournement), 2R | −18,6 | −27,7 | +12,1 |
+| M5, MM100, sens H1, 2R | −0,5 (56) | −2,5 (60) | −5,8 (51) |
+| Exponentielle 200 + pente, 3R | +16,6 | +18,9 | +2,8 |
+
+MM100 + pente, 3R : ~12 trades par mois, 41 % gagnants (16 % à l'objectif, 49 % au stop, 35 % fermés à 22:00), pire creux 17,6 R, 8 pertes d'affilée au pire, 12 derniers mois +10,2 R (138 trades), +0,13 R par trade ± 0,07 ; hasard −0,01, 1,4 % des tirages font aussi bien. Solidité : moyenne H1 de 80 / 90 / 110 / 120 (M1 = 100, pente) : 2024 et 2025 toujours positifs, 2026 −6,6 / +2,4 / +5,9 / −9,9 ; pente sur 5 / 20 / 40 h : 2026 +6,8 / +6,8 / −1,7.
+
+Lecture : les zones H1/H4 et le sens du H1 apportent un vrai plus en M1 ; les retournements contre la moyenne perdent en 2024 et 2025 ; le M5 n'apporte rien. Environ 200 réglages comparés : le meilleur contient de la chance, et 2026 n'est pas confirmé (choisi sur 2024-2025, on aurait pris MM100 sans pente : −12,1 R en 2026). Creux trop grand pour 1 % de risque. Robot non codé.
+
 ## 4 septseptuagies. Pullback de tendance sur l'or, entrée à la clôture M1 au-dessus du dernier plus haut — 3 ans — 22/12/2026
 
 Demande de l'utilisateur : robot automatique sur l'or, stratégie de tendance, pullback sur une zone de l'unité supérieure, entrée en M1. Règle finale : « lorsque le prix clôture en bougie verte au-dessus du dernier plus haut… le stop loss reste le même et l'objectif de 2R ». Page (schéma, vrais trades, tableaux) : https://claude.ai/artifact/UJUvMfUV9RbsFVEqZP6tTk
