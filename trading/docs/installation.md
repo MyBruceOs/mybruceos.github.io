@@ -179,21 +179,30 @@ Le FTSE se trade deux fois par jour, avec deux règles différentes : l'après-m
 
 Les deux graphiques FTSE ont chacun leur numéro magique (7710200 l'après-midi, 7710300 le matin) : ils ne se gênent pas. En 3 ans, le trade du matin n'était encore ouvert à l'entrée de l'après-midi que 2 fois.
 
-## 13. Le robot or en démo (DeskUS_RobotOr 1.00 et Desk Key 1.19)
+## 13. Le robot or en démo (DeskUS_RobotOr 1.01 et Desk Key 1.19)
 
 Deux programmes sur le même compte : le **robot or** (pullback de tendance, automatique) et **Desk Key** sur l'or (règle habituelle de l'ouverture de New York). Règles et chiffres : backtests.md, 4 octogies à 4 sexoctogies.
 
-**À faire d'abord sur un compte de démonstration.** La version 1.00 refuse les comptes réels, et AUTO est coupé au démarrage.
+**À faire d'abord sur un compte de démonstration.** La version 1.01 refuse les comptes réels, et AUTO est coupé au démarrage.
 
 1. **Compte démo** : dans MT5, Fichier → Ouvrir un compte (essai gratuit FTMO ou démo), si possible 100 000 $, type « hedging ».
 2. **Copier les fichiers** : MT5 → Fichier → Ouvrir le dossier des données → `MQL5/Experts`. Y mettre `DeskUS_RobotOr.mq5` et `DeskUS_Key_1.19_demo.mq5` (page Réglages de l'application). Ce second fichier porte un autre nom : il ne remplace pas la 1.18.
 3. **Compiler** : ouvrir chaque fichier dans MetaEditor (F4), puis F7. Il faut **0 erreur**. Sinon : capture d'écran à m'envoyer.
 4. **Robot or** : ouvrir un graphique **XAUUSD en M1** et y glisser le robot. Onglet Commun : cocher **Autoriser le trading algorithmique**. Paramètres pour un challenge en une étape : garder les valeurs par défaut (risque 1,5 %, une étape, frein 3 %, garde-fou 0 = 2,8 %, objectif 3R). En deux étapes : risque 2 % et type « deux étapes ».
-5. **Vérifier le panneau** : capital de départ correct, tendance H1, « Rejeu 5 jours ». Les trades du rejeu sont dessinés sur le graphique et écrits dans l'onglet Experts : ce sont ceux que la règle aurait pris.
+5. **Vérifier le panneau** : capital de départ correct, tendance H1, « 30 jours : … trades ». Ces trades sont dessinés sur le graphique et écrits dans l'onglet Experts : ce sont ceux que la règle aurait pris.
 6. **Desk Key sur l'or** : ouvrir un **second graphique XAUUSD en M1** et y glisser `DeskUS_Key_1.19_demo`. Risque = **pourcentage, 1**. Dans « Règles du compte » : **Activer = oui**, même type de challenge que le robot. En deux étapes : risque 1,25 %.
 7. **Un jour en alertes seulement** : AUTO coupé, le robot prévient (téléphone et ordinateur) sans passer d'ordre. Vérifier que les alertes arrivent (bouton « Tester l'alerte »).
 8. **Activer AUTO** : bouton AUTO du robot (une fenêtre rappelle le compte, le capital et le risque), puis bouton AUTO de Desk Key. Le bouton **Algo Trading** de MT5 doit être vert.
 9. **Laisser MT5 ouvert** de 8:00 à 22:00 Paris, idéalement sur un VPS. Le stop et l'objectif sont chez le courtier, mais la fermeture de 22:00 et les nouveaux trades ont besoin de MT5. Après un redémarrage, AUTO est coupé : le rallumer (ou mettre « AUTO au démarrage » sur oui).
+
+**Lire le graphique (1.01)**
+
+- **Avant le trade** : bandes ocre = zones H4 où un repli est attendu. Quand le prix en touche une, le panneau coche les règles une à une (tendance, zone, MM100, CHoCH, petit repli). À « PRÊT », le graphique montre le prix à dépasser, le stop et l'objectif prévus ; la ligne verticale est l'heure limite. Le téléphone est prévenu une fois par creux (réglage « Prévenir sur le téléphone »).
+- **Prêt ne veut pas dire trade** : sur 2024 – 2026, un trade prêt sur trois se déclenche, en moyenne 11 minutes après l'annonce. Le robot n'entre qu'à la clôture de la bougie, jamais avant.
+- **Trades passés** : 1 = creux sur la zone H4, 2 = CHoCH, 3 = dernier plus haut puis repli, ensuite l'entrée. Boîte rouge = risque, boîte verte = objectif, avec le résultat en R. Boutons **< Trade** et **Trade >** pour passer de l'un à l'autre, **Maintenant** pour revenir au direct, **Masquer passés** pour alléger.
+- « Dessiner aussi les signaux refusés » montre pourquoi la règle a dit non.
+
+**Journal du site** : l'onglet **Or test** reçoit les 30 derniers jours au démarrage, puis chaque trade et le trade en préparation. Il reste à part des autres actifs. Il faut l'adresse autorisée à l'étape 3 (WebRequest) dans ce MT5 aussi, et la clé Desk US : reprise du robot DeskUS_Bridge si le MT5 est sur le même ordinateur, sinon à coller dans « Clé Desk US ». En cas de souci, le panneau l'écrit en orange.
 
 **Ce que fait le robot tout seul** : aucun trade les jours de NFP ; fermeture à 22:00 Paris, à 21:40 les semaines où l'Europe et les États-Unis n'ont pas la même heure d'été, à 18:45 les jours fériés américains ; refus si le spread dépasse 1 $, si le prix est parti de plus de 0,2 R, ou s'il reste moins d'une heure avant la fermeture.
 

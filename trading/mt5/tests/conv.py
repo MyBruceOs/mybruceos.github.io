@@ -1,6 +1,6 @@
 import re,sys
 s=open(sys.argv[1],encoding='utf-8').read()
-s=re.sub(r"C'[\d,]+'",'0',s); L=[]
+s=re.sub(r"C'(\d+),(\d+),(\d+)'",lambda q:str(10**6+int(q.group(1))+256*int(q.group(2))+65536*int(q.group(3))),s); L=[]
 for l in s.split('\n'):
     if re.match(r'\s*(#property|#include|input group)',l): l=''
     l=re.sub(r'^\s*input\s+','',l)

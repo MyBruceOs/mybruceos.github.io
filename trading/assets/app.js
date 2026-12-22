@@ -93,6 +93,11 @@
   let COMBINED = store.get('dk.combined', null); // attentes pour l'ensemble
   let SETUPS = [];                                // [{profile, date, data, at}]
   let SETUPS_AT = 0;
+  const TESTS = new Map();                        // robot or en test (profil XAUPB) : jamais mélangé aux actifs tradés
+  const isTest = x => x.profile === 'XAUPB';
+  const robotIds = () => { const s = new Set(); TESTS.forEach(x => (Array.isArray(x.data.trades) ? x.data.trades : []).forEach(t => { if (t.reel) s.add(String(t.reel.id)); })); return s; };
+  const showOrTest = () => { if (active('ortest') && window.DeskOrTest) window.DeskOrTest.show([...TESTS.values()], { key: LIVE.key, risk: PREF.risk, loaded: SINCE.setups > 0, err: LIVE.err }); };
+  const splitTests = rows => rows.filter(x => { if (isTest(x)) TESTS.set(x.date, x); return !isTest(x); });
   // lectures incrémentales : on ne télécharge que ce qui a changé (quota de transfert Supabase)
   const SINCE = { key: '', setups: 0, trades: 0, full: 0 };
   function sinceFor(key) { if (SINCE.key !== key || Date.now() - SINCE.full > 30 * 60 * 1000) { SINCE.key = key; SINCE.setups = 0; SINCE.trades = 0; SINCE.full = Date.now(); } }
@@ -399,10 +404,10 @@
     if (!F) { box.innerHTML = `<div class="card c12"><p class="muted" style="margin:0">En attente des données du robot DeskUS_Bridge… ${esc(LIVE.err)}</p></div>`; return; }
     const a = F.a, init = F.init, total = a.eq - init, now = Date.now() / 1000;
     const trades = accTrades().filter(t => isFinite(t.tc)).sort((x, y) => x.tc - y.tc);
-    const linked = takenIds();
-    const dkT = trades.filter(t => linked.has(String(t.id))), hoT = trades.filter(t => !linked.has(String(t.id)));
+    const linked = takenIds(), rob = robotIds();
+    const dkT = trades.filter(t => linked.has(String(t.id))), roT = trades.filter(t => rob.has(String(t.id))), hoT = trades.filter(t => !linked.has(String(t.id)) && !rob.has(String(t.id)));
     const sum = (arr, f) => arr.reduce((x, y) => x + (f(y) || 0), 0);
-    const dkNet = sum(dkT, t => t.net), hoNet = sum(hoT, t => t.net), other = total - dkNet - hoNet - (a.pl || 0);
+    const dkNet = sum(dkT, t => t.net), hoNet = sum(hoT, t => t.net), roNet = sum(roT, t => t.net), other = total - dkNet - hoNet - roNet - (a.pl || 0);
     const R = riskNow();
     // --- KPIs
     const kpi = (l, v, c = '') => `<div class="kpi"><small>${l}</small><b class="${c}">${v}</b></div>`;
@@ -410,7 +415,7 @@
     let html = `<div class="card c12"><h2>Mon compte<span class="spacer"></span><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">${liveOn() ? 'en direct' : 'dernière donnée il y a ' + dur(liveAge() * 1000)}</span></h2>
       <div class="res" style="margin-top:0">${kpi('Capital de départ', fmtE(init))}${kpi('Équité', fmtE(a.eq))}${kpi('Total réel', fmtM(total) + ' <small>' + pctOf(total) + '</small>', cls(total))}${kpi('Résultat du jour', fmtM(a.eq - F.dayStart), cls(a.eq - F.dayStart))}</div>
       <h3>D'où vient le total</h3>
-      <div class="res" style="margin-top:6px">${kpi('Trades Desk Key (' + dkT.length + ')', fmtM(dkNet), cls(dkNet))}${kpi('Trades hors Desk Key (' + hoT.length + ')', fmtM(hoNet), cls(hoNet))}${kpi('Flottant', fmtM(a.pl || 0), cls(a.pl))}${Math.abs(other) >= 1 ? kpi('Avant le suivi / ajustements', fmtM(other), cls(other)) : ''}</div>
+      <div class="res" style="margin-top:6px">${kpi('Trades Desk Key (' + dkT.length + ')', fmtM(dkNet), cls(dkNet))}${kpi('Trades hors Desk Key (' + hoT.length + ')', fmtM(hoNet), cls(hoNet))}${roT.length ? kpi('Robot or en test (' + roT.length + ')', fmtM(roNet), cls(roNet)) : ''}${kpi('Flottant', fmtM(a.pl || 0), cls(a.pl))}${Math.abs(other) >= 1 ? kpi('Avant le suivi / ajustements', fmtM(other), cls(other)) : ''}</div>
       <p class="hint">Total réel = équité − capital de départ : il compte tout (trades Desk Key, trades à la main, frais, swaps). « Avant le suivi » = trades plus anciens que l'historique envoyé par DeskUS_Bridge.${a.login ? ` Seuls les trades du compte n° ${esc(String(a.login))} sont comptés.` : ''}</p></div>`;
     // --- objectif et marges, au risque actuel
     const r = R.usd, need = F.target > 0 ? Math.max(0, init + F.target - a.bal) : NaN;
@@ -435,14 +440,14 @@
     // la règle au risque réellement pris sur chaque trade (pour séparer exécution et taille de position)
     const takenRuleReal = sum(live.filter(s => s.data.pris), s => { const x = realAll(s.data); const ru = x && !x.open && isFinite(x.r) && Math.abs(x.r) > 0.05 ? Math.abs(x.net / x.r) : r; return resOf(s.data) * ru; });
     const redSkipR = sum(redSkip, s => resOf(s.data) * r);
-    const hoP = sum(inP.filter(t => !linked.has(String(t.id))), t => t.net);
+    const hoP = sum(inP.filter(t => !linked.has(String(t.id)) && !rob.has(String(t.id))), t => t.net), roP = sum(inP.filter(t => rob.has(String(t.id))), t => t.net);
     const gapReal = a.eq - bal0, gapRule = rv - bal0;
     html += `<div class="card c12"><h2>Mon equity contre la règle</h2>
       ${timeSvg([{ pts: rule, color: 'var(--accent)', w: 2, dash: '6 4', step: true }, { pts: real, color: 'var(--bull)', w: 2.4, step: true }], v => Math.round(v).toLocaleString('fr-FR'), bal0, box.clientWidth - 36)}
       <p class="hint" style="margin-top:0"><span class="dotc" style="background:var(--bull)"></span>Mon equity réelle &nbsp; <span class="dotc" style="background:var(--accent)"></span>La règle (entrées vues en direct par Desk Key × ${fmtE(r)}, objectif ${tpLabel()}, sans les jours sous feu rouge) · depuis le ${dateFr(new Date(T0 * 1000).toISOString().slice(0, 10))}${redSkip.length ? ` · ${redSkip.length} entrée${redSkip.length > 1 ? 's' : ''} sous feu rouge non comptée${redSkip.length > 1 ? 's' : ''} (${fmtM(redSkipR)} évités)` : ''}</p>
       <div class="res">${kpi('Mon résultat', fmtM(gapReal), cls(gapReal))}${kpi('La règle', fmtM(gapRule), cls(gapRule))}${kpi('Écart', fmtM(gapReal - gapRule), cls(gapReal - gapRule))}</div>
       <h3>Explication de l'écart</h3>
-      <div class="res" style="margin-top:6px">${kpi('Entrées de la règle non prises (' + live.filter(s => !s.data.pris).length + ')', fmtM(-notTaken), cls(-notTaken))}${kpi('Trades pris : exécution', fmtM(takenReal - takenRuleReal), cls(takenReal - takenRuleReal))}${Math.abs(takenRuleReal - takenRule) >= 1 ? kpi('Trades pris : risque ≠ ' + fmtE(r), fmtM(takenRuleReal - takenRule), cls(takenRuleReal - takenRule)) : ''}${kpi('Trades hors Desk Key', fmtM(hoP), cls(hoP))}${kpi('Flottant', fmtM(a.pl || 0), cls(a.pl))}</div>
+      <div class="res" style="margin-top:6px">${kpi('Entrées de la règle non prises (' + live.filter(s => !s.data.pris).length + ')', fmtM(-notTaken), cls(-notTaken))}${kpi('Trades pris : exécution', fmtM(takenReal - takenRuleReal), cls(takenReal - takenRuleReal))}${Math.abs(takenRuleReal - takenRule) >= 1 ? kpi('Trades pris : risque ≠ ' + fmtE(r), fmtM(takenRuleReal - takenRule), cls(takenRuleReal - takenRule)) : ''}${kpi('Trades hors Desk Key', fmtM(hoP), cls(hoP))}${roP ? kpi('Robot or en test', fmtM(roP), cls(roP)) : ''}${kpi('Flottant', fmtM(a.pl || 0), cls(a.pl))}</div>
       <p class="hint">« Exécution » : sur les trades pris, résultat réel moins résultat de la règle au même risque (glissement, spread, lot arrondi, sortie différente). « Risque ≠ » : ces trades ont été pris avec un autre risque que ${fmtE(r)}. La règle ne compte que les jours suivis en direct (pas l'historique recalculé). Or : trade 1 avec son stop remonté, plus le second trade quand il a été rempli. Sous feu rouge (feu actif dans Desk Key), l'entrée de la règle n'est ni comptée ni considérée comme ratée.</p></div>`;
     box.innerHTML = html;
   }
@@ -453,7 +458,7 @@
   async function loadHist() {
     if (HIST || HIST_BUSY || !LIVE.key) return;
     HIST_BUSY = true;
-    try { const r = await rpc('desk_setups_since', { p_key: LIVE.key, p_since: 0, p_days: 1200 }); HIST = (r && r.rows) || []; HIST_MERGED = null; }
+    try { const r = await rpc('desk_setups_since', { p_key: LIVE.key, p_since: 0, p_days: 1200 }); HIST = ((r && r.rows) || []).filter(x => !isTest(x)); HIST_MERGED = null; }
     catch (e) { HIST = null; }
     finally { HIST_BUSY = false; if (active('journal')) renderJournal(); }
   }
@@ -547,8 +552,8 @@
     $('#jTable').innerHTML = rows.length ? `<thead><tr><th>Date</th><th>Actif</th><th>Sens</th><th title="feu rouge de l'indice ce jour-là">Feu</th><th>Étape</th><th>Entrée</th><th>SL</th><th>TP ${tpLabel()}</th><th title="délai entre la cassure et la touche du 50 %">Délai</th><th title="durée du trade, de l'entrée à la sortie (objectif, stop ou heure de fin de la règle)">Durée</th><th>Règle</th><th>Trade réel</th></tr></thead><tbody>${body}</tbody>`
       : '<tbody><tr><td class="muted">Aucun setup sur cette période. Desk Key envoie les 7 derniers jours dès son installation, puis chaque séance.</td></tr></tbody>';
     // trades MT5 hors Desk Key
-    const linked = takenIds();
-    const others = accTrades().filter(t => !linked.has(String(t.id))).slice(0, 50);
+    const linked = takenIds(), rob = robotIds();
+    const others = accTrades().filter(t => !linked.has(String(t.id)) && !rob.has(String(t.id))).slice(0, 50);
     $('#otherTradesCard').innerHTML = `<h2>Trades MT5 hors Desk Key</h2>` + (others.length ? `<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Symbole</th><th>Sens</th><th>Lots</th><th>Entrée</th><th>Sortie</th><th>SL</th><th>Net</th></tr></thead><tbody>${others.map(t => {
       const p = partsIn(TZP, new Date(t.to * 1000));
       return `<tr><td class="mono">${pad(p.d)}/${pad(p.m)} ${pad(p.h)}:${pad(p.mi)}</td><td>${esc(t.sym)}</td><td>${dirTag(t.dir)}</td><td class="mono">${t.vol}</td><td class="mono">${fmtP(t.pi)}</td><td class="mono">${fmtP(t.px)}</td><td class="mono">${t.sl ? fmtP(t.sl) : '—'}</td><td class="${t.net >= 0 ? 'r-pos' : 'r-neg'}">${fmtM(t.net)}</td></tr>`;
@@ -718,7 +723,7 @@
       setTimeout(() => { ev.target.textContent = 'Copier la clé'; }, 2500);
     }
     if (id === 'mt5Forget' && confirm('Oublier la clé sur cet appareil ? Notez-la avant si vous ne l\'avez pas ailleurs.')) {
-      store.del('td.mt5key'); LIVE.key = ''; LIVE.data = null; LIVE.trades = []; LIVE.err = ''; SETUPS = []; HIST = null; HIST_MERGED = null; renderAll();
+      store.del('td.mt5key'); LIVE.key = ''; LIVE.data = null; LIVE.trades = []; LIVE.err = ''; SETUPS = []; TESTS.clear(); HIST = null; HIST_MERGED = null; renderAll();
     }
   });
   function initPrefs() {
@@ -777,7 +782,8 @@
       sinceFor(LIVE.key);
       const first = !SINCE.setups;
       const r = await rpc('desk_setups_since', { p_key: LIVE.key, p_since: SINCE.setups, p_days: 400 });
-      const rows = (r && r.rows) || [];
+      if (first) TESTS.clear();
+      const got = (r && r.rows) || [], rows = splitTests(got);
       if (first) SETUPS = rows;
       else if (rows.length) {
         const m = new Map(SETUPS.map(x => [x.profile + '|' + x.date, x]));
@@ -786,7 +792,7 @@
       }
       if (r && r.now) SINCE.setups = r.now;
       SETUPS_AT = Date.now();
-      if (first || rows.length) renderAll(); else renderLight();
+      if (first || got.length) renderAll(); else renderLight();
     } catch (e) { /* nouvel essai */ }
   }
   async function loadEvents() {
@@ -817,7 +823,7 @@
       if (Date.now() - SETUPS_AT > 10000) await loadSetups(); else renderLight();
     } catch (e) {
       LIVE.err = /unknown key/.test(e.message) ? 'Clé inconnue : reconnectez MT5 dans Réglages.' : 'Service injoignable (' + e.message + ').';
-      renderTop();
+      renderTop(); showOrTest();
     } finally { LIVE.n++; LIVE.busy = false; }
   }
 
@@ -833,6 +839,7 @@
     if (active('reglages')) renderMt5Settings();
     if (active('simu') && window.DeskSim) window.DeskSim.show();
     if (active('risque') && window.DeskRisque) window.DeskRisque.show();
+    showOrTest();
   }
 
   let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (active('compte')) renderCompte(); }, 250); });
