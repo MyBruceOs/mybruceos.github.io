@@ -547,6 +547,20 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 quinoctogies. Plan or : résultat en R et en argent sur un compte de 100 000 $, 2024 – 2026 — 22/12/2026
+
+Demande : résultat annuel en R puis en argent réel, puis mois par mois, en partant d'un challenge FTMO 100k. Page : https://claude.ai/artifact/7L5apDWj8Pkr4CdRexB1jD. Scripts `pullback/an_real.py` (rejeu jour par jour), `an_real2.py`, `res_page.py`.
+
+Règles : 4 quatuoroctogies (une étape, robot or 1,5 %, or de Desk Key 1 %, sans NFP, frein à −3 %, garde-fou 2,8 %). Challenge acheté le 01/01/2024, **validé le 22/07/2024** (6,7 mois : +10 % atteint fin janvier, mais la journée du 25/01 à +10,4 % bloque la règle du meilleur jour). Versement de 90 % en fin de mois, au moins 14 jours après le premier trade financé, reporté si le meilleur jour dépasse la moitié du gain ; le compte repart de 100 000 $ après chaque versement.
+
+| Année | Robot | Or Desk Key | Total | Résultat du compte | Versé (90 %) | Versé si avantage divisé par deux (médiane de 400 tirages) |
+|---|---|---|---|---|---|---|
+| 2024 | +34,0 R | +10,1 R | +44,1 R | +43 490 $ (dont 22 640 $ pendant le challenge) | 20 480 $ (1 versement) | 0 $ |
+| 2025 | +30,5 R | +45,9 R | +76,5 R | +70 830 $ | 63 940 $ (5) | 23 300 $ |
+| 2026 (→ 26/11) | +31,2 R | +46,1 R | +77,3 R | +71 700 $ | 64 710 $ (4) | 37 100 $ |
+
+Compte déjà financé en janvier 2024 : 40 450 $ versés en 2024. Mois perdants : 5 / 3 / 2. Un seul challenge acheté (2,7 en moyenne avec l'avantage divisé par deux). Un plafond de gain du jour (3 à 5 %) ne change rien. Part de 90 %, règle du meilleur jour et remise à zéro après versement : sites tiers, à vérifier.
+
 ## 4 quatuoroctogies. Challenge en 2 mois en médiane, seulement sur l'or — 22/12/2026
 
 Précision de l'utilisateur : des règles **sur l'or uniquement**, 2 mois en **médiane**, réussite d'au moins 75 %. Page (même lien, mise à jour) : https://claude.ai/artifact/T9dyfFqMK4FpEUSM32qtYa. Scripts `pullback/om2.py` à `om9.js`, `om_page_build.py`.
