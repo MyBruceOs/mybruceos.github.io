@@ -547,6 +547,40 @@ Robustesse (fenêtre de 6 à 20 setups, seuil −2, 0 ou +2 R) : toutes les vari
 
 Variantes moins bonnes : mi-risque au lieu de pause (2025 −14 à −16 R) ; un seul feu pour les deux indices (2025 −17 R).
 
+## 4 octogies. Pullback or avec les deux filtres : Monte Carlo, séries de pertes et drawdown — 22/12/2026
+
+L'utilisateur retient les deux filtres ensemble (niveau H4 obligatoire, pas d'entrée de 13:00 à 14:30) et demande un Monte Carlo. Page : https://claude.ai/artifact/YXDzWco5kSFLdFJqhTVW6R. Scripts `pullback/mc*.py`.
+
+**Réel** (351 trades, 44 % gagnants, +0,20 R par trade) :
+
+| Année | R | Plus longue série de pertes | Pire creux |
+|---|---|---|---|
+| 2024 | +21,2 (139) | 7 (02/02 – 22/02, −7,1 R ; 25/11 – 05/12, −6,6 R) | 10,6 R (16/08 – 06/12) |
+| 2025 | +26,1 (105) | 6 (08/08 – 13/08, −6,2 R) | 6,2 R |
+| 2026 (→ 26/11) | +21,7 (107) | 4 (trois fois) | 5,4 R |
+
+**Monte Carlo** : 10 000 années de 52 semaines tirées avec remise parmi les 151 vraies semaines (~121 trades par an). Chaque colonne est classée à part.
+
+| Année simulée | Pertes de suite | Pire creux | Semaines sans record | Résultat |
+|---|---|---|---|---|
+| Normale (médiane) | 6 | 9,2 R | 16 | +23,5 R |
+| 1 sur 10 | 9 | 15,0 R | 33 | +4,9 R |
+| 1 sur 20 | 10 | 17,3 R | 41 | −0,2 R |
+| 1 sur 100 | 13 | 22,4 R | 50 | −10,1 R |
+| Pire des 10 000 | 19 | 39,1 R | 52 | −26,0 R |
+
+Moyennes : pire creux annuel 10,0 R, série 6,7 pertes, creux permanent 3,2 R sous le plus haut. 59 % des années font au moins +20 R, 5 % sont négatives. Avec un avantage divisé par deux (+0,10 R par trade) : creux moyen 12,8 R, 1 sur 20 à 22,9 R, série moyenne 7,7, médiane +11,7 R, 21 % d'années négatives.
+
+| Risque par trade | Creux moyen | Creux 1 sur 20 | Challenge (2 phases) | Si avantage / 2 | Durée médiane |
+|---|---|---|---|---|---|
+| 0,5 % | 5,0 % | 8,6 % | 98 % | 76 % | 14 mois |
+| 0,75 % | 7,5 % | 12,9 % | 93 % | 71 % | 9 mois |
+| 1 % | 10,0 % | 17,3 % | 86 % | 63 % | 6 mois |
+| 1,25 % | 12,5 % | 21,6 % | 79 % | 57 % | 4 mois |
+| 1,5 % | 14,9 % | 25,9 % | 72 % | 53 % | 3 mois |
+
+Or seul sur le compte, trades fermés uniquement (perte flottante non comptée), filtres choisis sur ces mêmes trades. Conseil : 0,5 % au départ, 0,75 % au plus sans confirmation ; pause au-delà de 13 pertes de suite ou de 22 R de creux. Non testé : l'effet combiné avec les autres actifs du compte.
+
 ## 4 novoseptuagies. Pullback or MM100 : les 79 trades perdants de 2026 — 22/12/2026
 
 Demande de l'utilisateur : isoler les pertes de 2026 et montrer ce qui se passe. Règle : MM100 + pente H1, zone H1/H4, 3R (4 octoseptuagies). 130 trades du 01/01 au 26/11/2026 : 51 gagnants +83,9 R, 79 perdants −75,5 R. Scripts `pullback/lo*.py`.
