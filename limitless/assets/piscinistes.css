@@ -2,7 +2,7 @@
 .haut { padding-block: clamp(20px, 4vw, 60px) clamp(30px, 4vw, 60px); }
 .haut h1 { max-width: 15ch; font-size: clamp(2.5rem, 6.6vw, 7.4rem); line-height: .96; }
 .haut .chapo { margin: 26px 0 0 auto; max-width: 40ch; }
-.large { width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+.large { width: 100%; height: auto; }
 .rangees { background: #fff; }
 .rangees .cadre { padding-block: clamp(60px, 8vw, 130px); display: grid; gap: clamp(60px, 8vw, 130px); }
 .rangees section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(40px, 6vw, 110px); }

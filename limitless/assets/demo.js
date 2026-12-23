@@ -88,8 +88,8 @@ function pageProjet() {
     ? ['Une déclaration préalable suffit.', `Entre 10 et 100 m², une piscine sans abri haut n'a pas besoin de permis de construire. La vôtre fait ${surface(e.bassin)} m².`]
     : ['Pas de démarche, en principe.', `Jusqu'à 10 m², une piscine n'a rien à déclarer hors secteur protégé. La vôtre fait ${surface(e.bassin)} m².`];
   const chantiers = [
-    ['mur-pierre', '9 × 4 m, plage en bois', 'À 6 km de chez vous, livrée en mai'],
-    ['villa-angle', '8 × 3,5 m, en débord', 'À 11 km, livrée en juin'],
+    ['terrasse', '9 × 4 m, plage dallée', 'À 6 km de chez vous, livrée en mai'],
+    ['villa-cascade', '8 × 3,5 m, avec cascade', 'À 11 km, livrée en juin'],
     ['maison-bois', '10 × 4 m, plage en pierre', 'À 14 km, livrée en septembre'],
   ];
   return `
@@ -141,7 +141,7 @@ function signature() {
     </form>`;
 }
 
-/* Côté entreprise */
+/* Le cockpit */
 const AUTRES = [
   ['Rénovation, 9 × 4 m', 'À rappeler cette semaine', 'Le liner a quinze ans. Photos reçues.'],
   ['Spa encastré', 'Une réponse est partie', 'Hors de vos chantiers. Orienté vers un confrère.'],
@@ -197,7 +197,7 @@ const entreprise = [
 function rendre(focus) {
   const c = $('#client'), en = $('#entreprise');
   c.innerHTML = `<p class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M0 0h30v30H0z" fill="#d3211a"/><path d="M7 9h16v12H7z" fill="none" stroke="#fff" stroke-width="4"/></svg>Piscines Témoin</p>${client[e.etape]()}`;
-  en.innerHTML = `<div class="bureau">${entreprise[e.etape]()}</div>`;
+  en.innerHTML = `<div class="bureau"><div class="barre"><b>Votre cockpit</b><ul>${['Demandes', 'Devis', 'Relances', 'Signés'].map((x, i) => `<li${i === Math.max(0, e.etape - 1) ? ' class="ici"' : ''}>${x}</li>`).join('')}</ul></div>${entreprise[e.etape]()}</div>`;
   $('#etapes').innerHTML = ETAPES.map((x, i) => `<li><button type="button" data-aller="${i}" ${i === e.etape ? 'aria-current="step"' : ''}>${x.nom}</button></li>`).join('');
   typo(c); typo(en);
   $('#plateau').dataset.actif = e.cote;

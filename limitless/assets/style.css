@@ -41,6 +41,7 @@ button { cursor: pointer; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 ::selection { background: var(--encre); color: var(--gris); }
+html { scrollbar-color: var(--encre) var(--gris); caret-color: var(--encre); accent-color: var(--encre); }
 
 h1, h2, h3 { font-weight: 560; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
 h1 { font-size: clamp(2.6rem, 5.5vw, 6rem); }
@@ -137,3 +138,10 @@ p { max-width: 60ch; text-wrap: pretty; }
 .piquet { position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 0; border: 0; background: none; touch-action: none; z-index: 2; }
 .piquet::before { content: ''; position: absolute; inset: 13px; background: #fff; box-shadow: 0 0 0 4px var(--encre); transition: inset .15s; }
 .piquet:hover::before, .piquet.tire::before { inset: 9px; }
+
+/* Sur grand écran, le rendez-vous reste à portée dans la barre du haut */
+@media (min-width: 1024px) {
+  .entete nav { align-items: center; }
+  .entete nav a[href$="#contact"] { padding: 10px 18px 11px; background: var(--encre); color: #fff; font-weight: 560; }
+  .entete nav a[href$="#contact"]:hover { text-decoration: none; background: #3a3936; }
+}

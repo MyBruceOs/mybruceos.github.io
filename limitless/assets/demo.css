@@ -77,6 +77,9 @@
 .entreprise { background: var(--gris-clair); }
 .bureau { position: sticky; top: 24px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .bureau > * { max-width: 100%; }
+.barre { align-self: stretch; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; padding: 12px 16px 13px; background: var(--encre); color: #fff; }
+.barre b { font-weight: 600; font-size: 1.2rem; letter-spacing: -.02em; margin-right: auto; }
+.barre ul { display: flex; flex-wrap: wrap; gap: 0 18px; } .barre li { color: #c6c6c2; } .barre .ici { color: #fff; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
 .demandes { width: 100%; display: grid; gap: 6px; }
 .demandes > li { padding: 15px 20px 17px; background: #fff; display: grid; gap: 3px; }
 .demandes h3 { font-size: 1.15rem; }

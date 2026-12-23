@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Limitless : des sites et un suivi des devis pour les pisciniers</title>
-<meta name="description" content="Limitless crée des sites pour les pisciniers, et le suivi des devis qui va avec. Voyez cinq sites pour le même bassin, essayez la démo, lisez les prix.">
+<title>Limitless : votre site de piscinier et son cockpit de gestion</title>
+<meta name="description" content="Limitless crée des sites pour les pisciniers, avec un cockpit de gestion : demandes triées, devis préparés, relances, chantiers signés. Démo et prix en ligne.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#c9cac6">
 <meta property="og:title" content="Vos clients demandent cinq devis. Lequel les rassure ?">
-<meta property="og:description" content="Cinq sites pour le même bassin. Choisissez celui qui vous rassure.">
+<meta property="og:description" content="Votre site de piscinier et son cockpit de gestion : demandes, devis, relances, chantiers signés.">
 <meta property="og:image" content="assets/img/partage.webp">
 <link rel="icon" href="assets/img/icone.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,22 +20,23 @@
 <a class="evite" href="#contenu">Aller au contenu</a>
 <main id="contenu">
 
+  <div class="recit" id="recit">
   <section class="studio" id="studio" aria-label="Cinq sites pour le même bassin">
     <div class="fonds" aria-hidden="true"><div id="papiers"></div><div class="lumiere"></div></div>
     <header class="entete cadre">
       <a class="marque" href="./" aria-current="page">Limitless</a>
       <nav aria-label="Principale">
+        <a href="#cockpit">Le cockpit</a>
         <a href="demo/">Démo</a>
         <a href="#tarifs">Tarifs</a>
-        <a href="diagnostic/">Diagnostic</a>
         <a href="#contact">Rendez-vous</a>
       </nav>
     </header>
     <div class="annonce cadre">
       <h1><span>Vos clients demandent cinq devis.</span> <span>Lequel les rassure ?</span></h1>
       <div class="suite">
-        <p>Limitless crée des sites pour les pisciniers, et le suivi des devis qui va avec. En voici cinq.</p>
-        <div class="actions"><a class="bouton" href="#contact">Réserver 20 minutes</a></div>
+        <p class="chapo">Limitless crée votre site de piscinier, avec son application de gestion : le cockpit</p>
+        <div class="actions"><a class="bouton" href="#contact">Demander un rendez-vous</a></div>
       </div>
     </div>
     <ul class="rang entree" id="rang">
@@ -80,7 +81,7 @@
         </div>
       </li>
       <li>
-        <a class="panneau" href="sites/temoin/" aria-label="Piscines Témoin"><span class="vitre"><picture><source media="(max-width: 959px)" srcset="assets/img/site-temoin-tel.webp"><img loading="lazy" src="assets/img/site-temoin-large.webp" width="820" height="1631" alt="Page d’accueil de Piscines Témoin : un grand titre blanc sur rouge et un plan de bassin à régler."></picture></span></a>
+        <a class="panneau" href="sites/temoin/" aria-label="Piscines Témoin"><span class="vitre"><picture><source media="(max-width: 959px)" srcset="assets/img/site-temoin-tel.webp"><img loading="lazy" src="assets/img/site-temoin-large.webp" width="820" height="1547" alt="Page d’accueil de Piscines Témoin : un grand titre blanc sur rouge et un plan de bassin à régler."></picture></span></a>
         <div class="fiche">
           <h2 tabindex="-1">Il rassure en répondant vite</h2>
           <p class="raison">Piscines Témoin, entreprise inventée. Le site est de nous.</p>
@@ -90,15 +91,92 @@
         </div>
       </li>
     </ul>
-    <div class="legende cadre"><p>Le même bassin, à 5 000 € près. Les cinq entreprises sont inventées, les cinq sites sont faits par nous. Choisissez-en un.</p></div>
+    <div class="legende cadre"><p>Cinq devis pour une piscine de 8 × 4 m, à 5 000 € près. Entreprises inventées, sites faits par nous. Choisissez-en un.</p><a href="#cockpit">Voir le cockpit, derrière les sites</a></div>
     <p class="lecteur" role="status" id="annonce-choix"></p>
   </section>
 
-  <section class="constat">
+  <section class="histoire" id="histoire" aria-label="Le site et son cockpit de gestion">
+    <span class="repere" id="cockpit"></span>
     <div class="cadre">
-      <h2 id="constat">Vous avez déjà un préféré, et vous n’avez lu aucun devis</h2>
-      <p class="chapo">Votre client fait pareil, le soir, sur son téléphone. Une photo, un prénom, un prix affiché, et il a déjà un avis avant de comparer les lignes. Votre site doit montrer ce qui rassure chez vous.</p>
+      <div class="dire" data-acte="1"><h2 id="constat">Vous avez déjà un préféré, et vous n’avez lu aucun devis</h2><p>Votre client fait la même chose, le soir, sur son téléphone. Il regarde les sites avant de lire les devis.</p></div>
+      <div class="dire" data-acte="2"><h2>Derrière le site, votre cockpit de gestion</h2><p>C’est l’application que vous ouvrez le matin : demandes, devis, relances et chantiers signés au même endroit. Suivons une demande.</p></div>
+      <div class="temps">
+        <article>
+          <div class="dire" data-acte="3"><h3>La demande arrive déjà triée</h3><p>Votre client trace son bassin sur le site. Le cockpit regarde l’accès, le délai et le budget, puis vous dit qui rappeler en premier.</p></div>
+          <div class="volet" data-volet="demandes" aria-hidden="true"><div class="dedans">
+            <p class="tete"><b>Demandes</b><span data-avec="4" data-sans="3">4</span></p>
+            <div class="place"><div class="carte"><b>Famille Modèle</b><span>Piscine 8 × 4 m, volet</span><em>À rappeler aujourd’hui</em></div></div>
+            <ul><li><b>Rénovation 9 × 4 m</b><span>Cette semaine</span></li><li><b>Piscine 6 × 3 m</b><span>Photo demandée hier</span></li><li><b>Spa encastré</b><span>Confié à un confrère</span></li></ul>
+            <p class="total"><span>À rappeler aujourd’hui</span><b data-avec="1" data-sans="0">1</b></p>
+          </div></div>
+        </article>
+        <article>
+          <div class="dire" data-acte="4"><h3>Le devis se prépare avec vos prix</h3><p>Les quantités viennent du tracé de votre client, les tarifs sont les vôtres. Rien ne part sans votre relecture.</p></div>
+          <div class="volet" data-volet="devis" aria-hidden="true"><div class="dedans">
+            <p class="tete"><b>Devis</b><span data-avec="3" data-sans="2">3</span></p>
+            <div class="place"><div class="carte"><b>Famille Modèle</b><span>Piscine 8 × 4 m, volet</span><em>57 216 €, à relire</em></div></div>
+            <ul><li><b>Piscine 9 × 4 m</b><span>61 300 €, à relire</span></li><li><b>Abri 10 × 5 m</b><span>24 800 €, prêt</span></li></ul>
+            <p class="total"><span>À envoyer</span><b data-avec="143 316 €" data-sans="86 100 €">143 316 €</b></p>
+          </div></div>
+        </article>
+        <article>
+          <div class="dire" data-acte="5"><h3>Les relances partent sans vous</h3><p>Un message explique les démarches en mairie, le suivant propose de visiter un chantier. Quand un appel vaut mieux, le cockpit vous prévient.</p></div>
+          <div class="volet" data-volet="relances" aria-hidden="true"><div class="dedans">
+            <p class="tete"><b>Relances</b><span data-avec="4" data-sans="3">4</span></p>
+            <div class="place"><div class="carte"><b>Famille Modèle</b><span>Piscine 8 × 4 m, volet</span><em>Devis rouvert hier. Appelez-les.</em></div></div>
+            <ul><li><b>Piscine 10 × 4 m</b><span>68 900 €, message jeudi</span></li><li><b>Rénovation 8 × 4 m</b><span>23 400 €, message lundi</span></li><li><b>Piscine 7 × 3,5 m</b><span>49 500 €, oui ou non ?</span></li></ul>
+            <p class="total"><span>En attente</span><b data-avec="199 016 €" data-sans="141 800 €">199 016 €</b></p>
+          </div></div>
+        </article>
+        <article>
+          <div class="dire" data-acte="6"><h3>Vous voyez ce qui est signé, et pour combien</h3><p>Le montant est en bas de chaque colonne. Planning, stock et factures s’ajoutent avec Le Sur-mesure.</p></div>
+          <div class="volet" data-volet="signes" aria-hidden="true"><div class="dedans">
+            <p class="tete"><b>Signés</b><span data-avec="4" data-sans="3">4</span></p>
+            <div class="place"><div class="carte"><b>Famille Modèle</b><span>Piscine 8 × 4 m, volet</span><em>Signé. Début en avril.</em></div></div>
+            <ul><li><b>Piscine 9 × 4 m</b><span>63 400 €, mars</span></li><li><b>Rénovation 7 × 3 m</b><span>21 900 €, mars</span></li><li><b>Piscine 8 × 3,5 m</b><span>54 700 €, mai</span></li></ul>
+            <p class="total"><span>Signé</span><b data-avec="197 216 €" data-sans="140 000 €">197 216 €</b></p>
+          </div></div>
+        </article>
+      </div>
+      <div class="dire fin" data-acte="7"><h2>Votre site et son cockpit, 2 900 €</h2><p>Puis 99 €/mois, hors taxes. Dans la démo, vous faites la demande à la place de votre client, puis vous la retrouvez dans le cockpit.</p><div class="actions"><a class="bouton" href="demo/">Essayer la démo</a><a href="#tarifs">Voir les trois offres</a></div></div>
     </div>
+  </section>
+  </div>
+
+  <section class="page-client" id="page-projet">
+    <div class="cadre">
+      <div class="dire-page"><h2>Avec le devis, votre client reçoit une page à son nom</h2><p class="chapo">Il la relit avec la personne qui n’était pas à la visite. Elle répond à ce que le devis ne dit pas.</p></div>
+      <figure class="telephone"><div class="ecran" id="ecran" tabindex="0" role="group" aria-label="Exemple de page projet, à faire défiler"><img src="assets/img/ecran-projet.webp" width="760" height="5414" alt="Page projet de Piscines Témoin sur un téléphone : le bassin dessiné à ses cotes, trois chantiers, les démarches en mairie, les garanties." loading="lazy"></div></figure>
+      <ol class="questions" id="questions">
+        <li><h3>« À quoi ça ressemblera ? »</h3><p>Son bassin, dessiné à ses cotes. Il change la couleur du fond, il tire le volet.</p></li>
+        <li><h3>« Vous en avez fait près d’ici ? »</h3><p>Vos chantiers voisins, avec l’accord des propriétaires.</p></li>
+        <li><h3>« Et la mairie ? »</h3><p>Les démarches, étape par étape, et qui s’en occupe.</p></li>
+        <li><h3>« Et s’il y a un souci dans cinq ans ? »</h3><p>Vos garanties, et le numéro à appeler.</p><a class="bouton" href="demo/#rassurer">Ouvrir une page projet</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tarifs" id="tarifs">
+    <div class="cadre tete">
+      <h2>Trois offres, selon ce que vous voulez confier</h2>
+      <p>Limitless démarre et n’a pas encore de piscinier à vous montrer. Les cinq premiers ont ce tarif fondateur, en échange d’un témoignage et de leurs chiffres avant et après.</p>
+    </div>
+    <article class="offre"><div class="cadre">
+      <div><h3>La Vitrine</h3><p>Le site seul, dessiné autour de vos chantiers. Référencement local et fiche Google compris.</p></div>
+      <ul class="lot"><li><img src="assets/img/site-specimen-tel.webp" width="560" height="900" alt="" loading="lazy"><span>Votre site</span></li></ul>
+      <div class="cout"><p class="prix">1 500 €</p><p>puis 49 €/mois, ou 189 €/mois sur 12 mois</p><a class="bouton second" href="#contact">Parler de La Vitrine</a></div>
+    </div></article>
+    <article class="offre centrale"><div class="cadre">
+      <div><h3>Le Système</h3><p>Le site et son cockpit de gestion. Votre client trace son bassin, le devis se prépare avec vos prix, la page projet et les relances partent.</p></div>
+      <ul class="lot"><li><img src="assets/img/site-temoin-tel.webp" width="560" height="900" alt="" loading="lazy"><span>Votre site</span></li><li class="planche" style="--n:4"><span class="tableau"><span class="croquis demandes"><i></i><i></i><i></i><i></i></span><span class="croquis devis"><i></i><i></i><i></i></span><span class="croquis relances"><i></i><i></i><i></i><i></i></span><span class="croquis signes"><i></i><i></i><i></i><i></i></span></span><span>Votre cockpit : demandes, devis, relances, signés</span></li><li class="tel"><span class="croquis page"><i></i><i></i></span><span>Page projet</span></li></ul>
+      <div class="cout"><p class="prix">2 900 €</p><p>puis 99 €/mois, ou 349 €/mois sur 12 mois</p><a class="bouton" href="#contact">Parler du Système</a></div>
+    </div></article>
+    <article class="offre"><div class="cadre">
+      <div><h3>Le Sur-mesure</h3><p>Un cockpit fait pour votre entreprise, relié au logiciel que vous avez déjà quand il le permet.</p></div>
+      <ul class="lot"><li class="planche" style="--n:7"><span class="tableau"><span class="croquis demandes"><i></i><i></i><i></i><i></i></span><span class="croquis devis"><i></i><i></i><i></i></span><span class="croquis relances"><i></i><i></i><i></i><i></i></span><span class="croquis signes"><i></i><i></i><i></i><i></i></span><span class="croquis planning"><i></i><i></i><i></i><i></i><i></i></span><span class="croquis stock"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="croquis factures"><i></i><i></i><i></i></span></span><span>Votre cockpit, avec planning, stock et factures</span></li></ul>
+      <div class="cout"><p class="prix">4 900 €</p><p>au minimum, sur devis</p><a class="bouton second" href="#contact">Parler du Sur-mesure</a></div>
+    </div></article>
+    <p class="cadre conditions">Prix hors taxes. L’hébergement et la maintenance sont compris dans le mensuel. Au démarrage : 40 % d’acompte, ou le premier mois.</p>
   </section>
 
   <section class="fabrique" id="fabrique">
@@ -106,85 +184,18 @@
       <h2>Comment on fait le vôtre</h2>
       <div class="montage" id="montage" aria-hidden="true"><div class="piece"><img class="couche fond" src="assets/img/couche-fond.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche photo" src="assets/img/couche-photo.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche phrase" src="assets/img/couche-phrase.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche enseigne" src="assets/img/couche-enseigne.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche tel" src="assets/img/couche-tel.webp" width="960" height="1212" alt="" loading="lazy"></div></div>
       <ol id="pas">
-        <li><h3>Une heure ensemble</h3><p>Vous racontez vos derniers devis, ceux qui ont signé et les autres. On cherche ce qui a fait pencher la balance, et on l’écrit avec vos mots.</p></li>
+        <li><h3>Une heure ensemble</h3><p>Vous racontez vos derniers devis, les signés et les perdus. On cherche ce qui a fait pencher la balance, et on l’écrit avec vos mots.</p></li>
         <li><h3>Vos photos et votre tarif</h3><p>Envoyez-les dans l’état où ils sont, même depuis le chantier. Le tri, c’est notre travail.</p></li>
-        <li><h3>Le dessin</h3><p>Une enseigne, une couleur, une écriture. Votre site ne doit pas pouvoir être celui du voisin.</p></li>
-        <li><h3>L’essai et la mise en ligne</h3><p>Vous jouez le client, on corrige ce qui ne vous ressemble pas. Puis on ouvre avant la saison, ou à une date fixée en octobre.</p></li>
+        <li><h3>Le dessin</h3><p>On part de votre enseigne et de vos photos. Votre site ne doit pas pouvoir être celui du voisin.</p></li>
+        <li><h3>L’essai et la mise en ligne</h3><p>Vous jouez le client, on corrige ce qui ne vous ressemble pas. Le site ouvre à la date fixée ensemble, avant la saison.</p></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="page-client" id="page-projet">
-    <div class="cadre">
-      <figure class="telephone"><div class="ecran" tabindex="0" role="group" aria-label="Exemple de page projet, à faire défiler"><img src="assets/img/ecran-projet.webp" width="760" height="5412" alt="Page projet de Piscines Témoin sur un téléphone : le bassin dessiné à ses cotes, trois chantiers, les démarches en mairie." loading="lazy"></div></figure>
-      <div class="dire">
-        <h2>Avec le devis, votre client reçoit une page à son nom</h2>
-        <p class="chapo">Elle répond aux questions qu’un devis laisse ouvertes, y compris pour la personne qui n’était pas à la visite.</p>
-        <dl class="questions">
-          <div><dt>À quoi ça ressemblera ?</dt><dd>Son bassin, dessiné à ses cotes.</dd></div>
-          <div><dt>Vous en avez fait près d’ici ?</dt><dd>Vos chantiers voisins, avec l’accord des propriétaires.</dd></div>
-          <div><dt>Et la mairie ?</dt><dd>Les démarches, étape par étape.</dd></div>
-          <div><dt>Et s’il y a un souci dans cinq ans ?</dt><dd>Vos garanties, votre réseau, votre numéro.</dd></div>
-        </dl>
-        <a class="bouton" href="demo/#rassurer">Ouvrir une page projet</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="outil" id="suivi">
-    <div class="cadre">
-      <h2>Les demandes avancent pendant que vous êtes sur un chantier</h2>
-      <p class="chapo">Site, fiche Google, salon : elles arrivent toutes au même endroit, et chacune reçoit une réponse, même en juillet.</p>
-      <div class="ecrans">
-        <figure>
-          <div class="fenetre"><img src="assets/img/ecran-tri.webp" width="900" height="1040" alt="Une demande de piscine marquée « À rappeler aujourd’hui », avec trois raisons, puis trois autres demandes." loading="lazy"></div>
-          <figcaption><h3>Vous savez qui rappeler en premier</h3><p>L’accès, le délai, le budget : la demande est classée, et vous voyez pourquoi.</p></figcaption>
-        </figure>
-        <figure>
-          <div class="fenetre"><img src="assets/img/ecran-devis.webp" width="900" height="934" alt="Le devis préparé ligne par ligne, avec des prix modifiables et le total." loading="lazy"></div>
-          <figcaption><h3>Le devis est prêt à relire</h3><p>Avec vos lignes et vos prix. Il part quand vous le décidez, puis les relances suivent toutes seules.</p></figcaption>
-        </figure>
-      </div>
-      <a class="bouton" href="demo/">Essayer la démo</a>
-    </div>
-  </section>
-
-  <section class="tarifs" id="tarifs">
-    <div class="cadre">
-      <div class="tete">
-        <h2>Les prix</h2>
-        <p>Limitless démarre et n’a pas encore de piscinier à vous montrer. Les cinq premiers ont ce tarif fondateur, en échange d’un témoignage et de leurs chiffres avant et après.</p>
-      </div>
-      <div class="offres">
-        <article class="offre">
-          <h3>La Vitrine</h3>
-          <p class="prix">1 500 € <small>puis 49 €/mois, ou 189 €/mois sur 12 mois</small></p>
-          <div><ul><li>Un site dessiné pour vous, autour de vos chantiers</li><li>Référencement local et fiche Google</li></ul><a class="bouton second" href="#contact">Parler de La Vitrine</a></div>
-        </article>
-        <article class="offre centrale">
-          <h3>Le Système</h3>
-          <p class="prix">2 900 € <small>puis 99 €/mois, ou 349 €/mois sur 12 mois</small></p>
-          <div><ul><li>Tout ce que contient La Vitrine</li><li>Le tracé du bassin par vos clients</li><li>Les demandes triées selon vos critères</li><li>Le devis préparé avec vos prix</li><li>La page projet et les relances</li></ul><a class="bouton" href="#contact">Prendre une des cinq places</a></div>
-        </article>
-        <article class="offre">
-          <h3>Le Sur-mesure</h3>
-          <p class="prix">4 900 € <small>au minimum, sur devis</small></p>
-          <div><ul><li>Une application faite pour votre entreprise : planning, stock, factures</li><li>Reliée au logiciel que vous avez déjà, quand il le permet</li></ul><a class="bouton second" href="#contact">Décrire votre besoin</a></div>
-        </article>
-      </div>
-      <p class="conditions">Prix hors taxes. L’hébergement et la maintenance sont compris dans le mensuel. Au démarrage : 40 % d’acompte, ou le premier mois.</p>
     </div>
   </section>
 
   <section class="partir">
     <div class="cadre">
-      <h2>Si vous partez, vous emportez tout</h2>
-      <ul>
-        <li>Le nom de domaine est à vous dès le premier jour.</li>
-        <li>Vos données aussi. Vous les récupérez quand vous voulez.</li>
-        <li>Le site vous appartient une fois payé, ou après la douzième mensualité.</li>
-        <li>Aucune reconduction tacite.</li>
-      </ul>
+      <h2>Si vous partez, vous gardez votre site et vos données</h2>
+      <p class="chapo">Le nom de domaine et les données sont à vous dès le premier jour. Le site aussi, une fois payé ou après la douzième mensualité. Rien ne se reconduit sans votre accord.</p>
     </div>
   </section>
 
@@ -206,9 +217,9 @@
 </main>
 <footer class="pied cadre">
   <ul>
-    <li>Limitless, sites et suivi des devis</li>
+    <li>Limitless, sites et cockpits de gestion</li>
     <li><a href="demo/">Démo</a></li>
-    <li><a href="diagnostic/">Diagnostic</a></li>
+    <li><a href="diagnostic/">Faire le calcul</a></li>
     <li><a href="piscinistes/">Pour les pisciniers</a></li>
     <li><a href="mentions-legales/">Mentions légales</a></li>
     <li><a href="confidentialite/">Confidentialité</a></li>
