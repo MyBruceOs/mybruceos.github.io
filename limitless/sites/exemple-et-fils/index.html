@@ -15,13 +15,13 @@
 @font-face { font-family: Besley; src: url(../../assets/fonts/besley.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
 :root { --ocre: #e2a024; --brique: #6d1a12; --cypres: #1c3a2a; --chaux: #fdf5e3; --m: clamp(18px, 3.4vw, 60px); --doux: cubic-bezier(.22, .8, .2, 1); }
 body { background: var(--ocre); color: var(--brique); font: 500 1.125rem/1.55 Besley, Georgia, serif; }
-h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
+h1, h2, h3 { font-weight: 900; line-height: 1.03; letter-spacing: -.03em; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
 /* l'enseigne et le mur : un seul tableau, qui tient dans l'écran */
 .enseigne { position: relative; min-height: calc(100svh - var(--bandeau)); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; overflow: clip; }
 .enseigne .fronton { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px var(--m) 0; font-weight: 700; }
-.fronton a { text-decoration-thickness: 2px; text-underline-offset: .22em; padding-block: 6px; white-space: nowrap; }
+.fronton a { text-decoration-thickness: 2px; text-underline-offset: .22em; padding-block: 9px; white-space: nowrap; }
 .enseigne h1 { align-self: end; font-size: 11.72vw; line-height: .8; letter-spacing: -.062em; margin: clamp(14px, 1.6vw, 28px) 0 0 calc(var(--m) - .05em); white-space: nowrap; }
 .mur { position: relative; min-height: 0; margin: clamp(-60px, -3vw, -10px) var(--m) 0; aspect-ratio: 2200 / 561; }
 .mur img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -31,7 +31,7 @@ h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
 .sol { background: var(--brique); color: var(--chaux); padding: 22px var(--m) 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 40px; align-items: end; }
 .sol .dire { font-weight: 700; font-size: clamp(1.15rem, 1.65vw, 1.6rem); line-height: 1.25; min-height: 1.25em; }
 .sol .annee { font-weight: 900; font-size: clamp(2.6rem, 5.2vw, 5.4rem); line-height: .8; letter-spacing: -.04em; color: var(--ocre); grid-row: 1 / 3; grid-column: 2; }
-.communes { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 1.9vw, 34px); margin-left: -2px; }
+.communes { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 1.3vw, 30px); margin-left: -2px; }
 .communes button { background: none; border: 0; padding: 12px 2px; font-weight: 700; color: var(--chaux); background: linear-gradient(var(--ocre), var(--ocre)) 0 calc(100% - 8px) / 0 3px no-repeat; transition: background-size .45s var(--doux); }
 .communes button:hover, .communes button[aria-pressed=true] { background-size: 100% 3px; } .communes i { font-style: normal; color: var(--ocre); margin-left: .35em; }
 
@@ -48,20 +48,30 @@ h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
 .prix { position: relative; background: var(--chaux); padding: clamp(90px, 12vw, 200px) var(--m); display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(40px, 5vw, 80px) 24px; }
 .prix h2 { grid-column: 1 / -1; font-size: clamp(2.4rem, 7.1vw, 8rem); max-width: 15ch; }
 .prix ul { grid-column: 1 / 8; font-weight: 700; font-size: clamp(1.25rem, 2vw, 2rem); line-height: 1.2; } .prix li { padding: 18px 0; border-top: 3px solid var(--brique); } .prix li:last-child { border-bottom: 3px solid var(--brique); }
-.rocher { grid-column: 9 / 13; align-self: end; } .rocher strong { display: block; font-weight: 900; font-size: clamp(1.5rem, 2.2vw, 2.2rem); line-height: 1.08; letter-spacing: -.02em; margin-bottom: 14px; }
+.rocher { grid-column: 9 / 13; align-self: end; } .rocher strong { display: block; font-weight: 900; font-size: clamp(1.5rem, 2.2vw, 2.2rem); line-height: 1.08; letter-spacing: -.02em; margin-bottom: 14px; text-wrap: balance; }
 
 /* le soir : la page sait quelle heure il est */
 .soir { --ciel: var(--ocre); background: var(--ciel); padding: clamp(90px, 13vw, 220px) var(--m) clamp(40px, 4vw, 70px); }
-.soir h2 { font-size: clamp(3rem, 11.6vw, 13rem); line-height: .84; letter-spacing: -.055em; }
+.soir h2 { font-size: clamp(3rem, 11.6vw, 13rem); line-height: .96; letter-spacing: -.055em; }
 .soir div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 34px 60px; margin-top: clamp(50px, 7vw, 110px); }
-.soir p { font-size: clamp(1.15rem, 1.65vw, 1.6rem); line-height: 1.35; max-width: 30ch; }
-.appel { font-weight: 900; font-size: clamp(2rem, 5.6vw, 6rem); line-height: 1; letter-spacing: -.045em; text-decoration: none; white-space: nowrap; background: linear-gradient(currentColor, currentColor) 0 100% / 100% clamp(4px, .5vw, 8px) no-repeat; padding-bottom: .12em; transition: background-size .5s var(--doux); } .appel:hover { background-size: 0 clamp(4px, .5vw, 8px); background-position-x: 100%; }
+.soir p { font-size: clamp(1.15rem, 1.65vw, 1.6rem); line-height: 1.35; max-width: 31ch; }
+.appel { font-weight: 900; font-size: clamp(2rem, 5.6vw, 6rem); line-height: 1; letter-spacing: -.045em; text-decoration: none; white-space: nowrap; background: linear-gradient(currentColor, currentColor) 0 100% / 100% clamp(4px, .5vw, 8px) no-repeat; padding: 9px 0 .12em; margin-top: -9px; transition: background-size .5s var(--doux); } .appel:hover { background-size: 0 clamp(4px, .5vw, 8px); background-position-x: 100%; }
 .soir.nuit { --ciel: var(--cypres); color: var(--ocre); }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .enseigne { min-height: 0; } .enseigne .fronton { flex-direction: column; gap: 0; } .enseigne h1 { font-size: 19.7vw; line-height: .86; margin-top: 18px; } .enseigne h1 span { display: block; }
   .mur { aspect-ratio: 1000 / 924; margin-top: 26px; } .sol { grid-template-columns: 1fr; } .sol .annee { grid-row: auto; grid-column: 1; order: -1; } .communes { flex-direction: column; } .communes button { text-align: left; font-size: 1.2rem; border-bottom: 1px solid #fdf5e340; min-height: 48px; } .sol .dire { min-height: 2.5em; }
-  .qui { display: block; min-height: 0; padding-block: 30px 44px; } .qui img { position: relative; width: 112%; max-width: none; right: auto; left: 4%; margin-top: 10px; top: 0; } .qui p { margin-top: 26px; }
+  .qui { display: block; min-height: 0; padding-block: 30px 44px; } .qui img { position: relative; width: 112%; max-width: none; right: auto; left: 4%; margin-top: 10px; top: 0; } .qui p { margin-top: calc(12px + 7.5vw); }
   .prix ul, .rocher { grid-column: 1 / -1; }
+}
+@media (min-width: 1500px) { .communes { max-width: 60rem; } }
+/* écran large et bas : on resserre pour garder la phrase, les communes et l'année à l'écran */
+@media (min-width: 1000px) and (max-height: 760px) { .enseigne .fronton { padding-top: 12px; } .enseigne h1 { margin-top: 4px; } .sol { padding-block: 13px 11px; row-gap: 5px; } }
+/* tablette en hauteur : un mur à ses proportions, et tout le tableau tient dans l'écran */
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .enseigne { min-height: min(calc(100svh - var(--bandeau)), 1500px); } .enseigne .fronton { flex-direction: row; } .enseigne h1 { margin-top: 10px; }
+  .mur { aspect-ratio: 1500 / 1021; margin-top: -5.4vw; }
+  .sol { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; } .sol .annee { grid-row: 1; grid-column: 2; order: 0; font-size: 7.4vw; } .sol .dire { min-height: 1.25em; font-size: 1.05rem; }
+  .communes { grid-column: 1 / -1; flex-direction: row; gap: 0 14px; } .communes button { font-size: min(1rem, 1.92vw); border: 0; min-height: 0; }
 }
 </style>
 <script>document.documentElement.classList.add('js');</script>
@@ -75,7 +85,7 @@ h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
 <header class="enseigne">
   <p class="fronton"><span>Piscines maçonnées en pays d’Exemple depuis 1987</span> <a href="tel:+33465711987">04 65 71 19 87</a></p>
   <h1><span>Exemple</span> <span>&amp; Fils</span></h1>
-  <div class="mur" id="mur"><picture><source media="(max-width: 760px), (max-aspect-ratio: 1/1)" srcset="m/mur-m.webp" width="1000" height="924"><img src="m/mur.webp" width="2200" height="561" alt="Un mur en pierre sèche monté de 142 pierres, une par bassin construit."></picture><canvas aria-hidden="true"></canvas><p class="bulle" aria-hidden="true"></p></div>
+  <div class="mur" id="mur"><picture><source media="(max-width: 760px)" srcset="m/mur-m.webp" width="1000" height="924"><source media="(max-aspect-ratio: 1/1)" srcset="m/mur-t.webp" width="1500" height="1021"><img src="m/mur.webp" width="2200" height="561" alt="Un mur en pierre sèche monté de 142 pierres, une par bassin construit."></picture><canvas aria-hidden="true"></canvas><p class="bulle" aria-hidden="true"></p></div>
   <div class="sol"><p class="dire" aria-live="polite">142 pierres, une par bassin. Les plus anciennes sont en bas.</p><p class="annee" aria-hidden="true">2026</p>
     <div class="communes" role="group" aria-label="Montrer les bassins d’une commune"><button type="button" aria-pressed="false">Saint-Exemple <i>31</i></button><button type="button" aria-pressed="false">Villeneuve-l’Essai <i>24</i></button><button type="button" aria-pressed="false">Châteaumodèle <i>22</i></button><button type="button" aria-pressed="false">Montbrouillon <i>19</i></button><button type="button" aria-pressed="false">L’Isle-sur-Maquette <i>17</i></button><button type="button" aria-pressed="false">Témoin-les-Bains <i>16</i></button><button type="button" aria-pressed="false">Croquis-du-Rhône <i>13</i></button></div></div>
 </header>
@@ -100,13 +110,12 @@ h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
   <a class="oui" href="../../#contact">Demander un rendez-vous</a>
 </aside>
 <script type="module">
-import { mur } from './mur.js';
 const doc = document.documentElement, scene = document.getElementById('mur'), q = (s) => document.querySelector(s);
-mur({ scene, toile: scene.querySelector('canvas'), bulle: scene.querySelector('.bulle'), dire: q('.dire'), annee: q('.annee'), boutons: [...document.querySelectorAll('.communes button')] })
+import('./mur.js').then(({ mur }) => mur({ scene, toile: scene.querySelector('canvas'), bulle: scene.querySelector('.bulle'), dire: q('.dire'), annee: q('.annee'), boutons: [...document.querySelectorAll('.communes button')] }))
   .then((ok) => ok ? scene.classList.add('vive') : doc.classList.remove('js')).catch(() => doc.classList.remove('js'));
 // la réponse dépend de l'heure du visiteur
-const d = new Date(), h = d.getHours() + d.getMinutes() / 60, il = `Il est ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`, dim = d.getDay() === 0;
-q('#heure').textContent = dim ? 'C’est dimanche, on est à table. Rappelez demain entre 18 h et 20 h.' : h >= 18 && h < 20 ? `${il}, Didier est rentré. C’est le bon moment.` : h >= 7 && h < 18 ? `${il}, Didier est sur un chantier. Il décroche à partir de 18 h.` : `${il}, tout le monde dort. Appelez demain entre 18 h et 20 h.`;
+const d = new Date(), h = d.getHours() + d.getMinutes() / 60, il = `Il est ${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, '0')}`, dim = d.getDay() === 0;
+q('#heure').textContent = dim ? 'C’est dimanche, on est à table. Rappelez demain entre 18\u00a0h et 20\u00a0h.' : h >= 18 && h < 20 ? `${il}, Didier est rentré. C’est le bon moment.` : h >= 7 && h < 18 ? `${il}, Didier est sur un chantier. Il décroche à partir de 18\u00a0h.` : `${il}, tout le monde dort. Appelez demain entre 18\u00a0h et 20\u00a0h.`;
 if (h >= 18 || h < 7) q('#soir').classList.add('nuit');
 </script>
 

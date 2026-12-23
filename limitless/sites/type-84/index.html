@@ -19,43 +19,65 @@ body { background: var(--bleu); color: #fff; font: 500 1.125rem/1.45 Albert, Ari
 h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 900; line-height: .86; letter-spacing: -.012em; }
 :focus-visible { outline: 4px solid var(--orange); outline-offset: 2px; }
 
-/* un seul objet, du premier jour au dernier : on défile, il se construit (chantier.js) */
+/* Un seul objet, du premier jour au dernier : on défile, il se construit (chantier.js).
+   La scène se règle sur sa hauteur : --V hauteur visible au repos, --t titre, --o largeur de la maquette, --g corps des chiffres,
+   --bas pied de la maquette, --dx écart des chiffres au milieu. Aucun texte ne passe sur la maquette ni sur un chiffre. */
+.film { --V: max(100svh - var(--bandeau), 560px); --T: 66px; --t: clamp(2.2rem, min(5.9vw, 11svh), 7.6rem); --bas: calc(var(--V) - max(.94 * var(--t), 80px) - 46px); --o: min(75vw, 2.03 * (var(--bas) - 24px)); --dy: 0; --g: min(52vw, (var(--V) * .9 - 160px) * 1.2); --dx: min(.454 * var(--o) + .12 * var(--g), 50vw - var(--m) - .22 * var(--g)); }
 .plateau { position: relative; height: calc(100svh - var(--bandeau)); min-height: 560px; overflow: clip; }
-.plateau nav { position: relative; z-index: 4; display: flex; justify-content: space-between; padding: 16px var(--m); font-weight: 700; } .plateau nav a { padding-block: 8px; text-underline-offset: .22em; text-decoration-thickness: 2px; }
-.geant { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 900; font-size: min(58vw, 96svh); line-height: .74; } .geant b { align-self: start; text-align: center; margin-top: calc(7svh + .02em); font-weight: 900; will-change: transform; }
-.objet { position: absolute; z-index: 2; left: 50%; top: 47%; width: min(104vw, 138svh); aspect-ratio: 3 / 2; translate: -50% -50%; -webkit-mask: linear-gradient(90deg, #0000, #000 5%, #000 93.5%, #0000 99%); mask: linear-gradient(90deg, #0000, #000 5%, #000 93.5%, #0000 99%); } .objet canvas, .objet img { position: absolute; inset: 0; width: 100%; height: 100%; } .objet canvas { opacity: 0; } .vive .objet canvas { opacity: 1; } .vive .objet img { visibility: hidden; }
-.compteur { position: absolute; inset: 0; overflow: clip; font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 900; font-size: min(86vw, 124svh); line-height: 100svh; text-align: center; opacity: 0; } .compteur span { position: absolute; inset: 0; will-change: transform; }
-.annonce { position: absolute; z-index: 3; transform: translateY(calc(var(--b, 0) * -1px)); inset: auto var(--m) 26px; display: flex; justify-content: space-between; align-items: end; gap: 14px 40px; } .annonce h1 { font-size: clamp(3rem, min(7.6vw, 14svh), 9rem); } .annonce p { max-width: 32ch; }
+.plateau nav { position: relative; z-index: 4; display: flex; justify-content: space-between; padding: 10px var(--m); font-weight: 700; } .plateau nav a { padding-block: 10px; text-underline-offset: .22em; text-decoration-thickness: 2px; }
+.geant, .compteur { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 900; font-size: var(--g); line-height: 1; }
+.geant b { position: absolute; top: calc(var(--T) - .0725em); left: calc(50% - var(--dx)); translate: -50%; font-weight: 900; will-change: transform; } .geant b + b { left: calc(50% + var(--dx) - .035em); }
+.compteur { position: absolute; top: calc(var(--T) - .04em); left: calc(50% - var(--dx)); width: .6em; height: .91em; translate: -50%; overflow: clip; opacity: 0; } .compteur span { position: absolute; inset: -.0325em auto auto .05em; height: .91em; will-change: transform; }
+.objet { position: absolute; z-index: 2; left: calc(50% - .024 * var(--o)); top: calc(var(--bas) - .593 * var(--o) + var(--s, 0) * var(--bandeau) * var(--dy)); width: var(--o); aspect-ratio: 3 / 2; translate: -50%; } .objet, .vue img { -webkit-mask: linear-gradient(90deg, #0000, #000 3%, #000 94%, #000b 96%, #0005 98%, #0000); mask: linear-gradient(90deg, #0000, #000 3%, #000 94%, #000b 96%, #0005 98%, #0000); }
+.objet canvas, .objet img { position: absolute; inset: 0; width: 100%; height: 100%; } .objet canvas { opacity: 0; } .prete .objet canvas { opacity: 1; } .prete .objet img { visibility: hidden; }
+.annonce { position: absolute; z-index: 3; inset: auto var(--m) 26px; display: flex; justify-content: space-between; align-items: end; gap: 14px 40px; } .annonce h1 { font-size: var(--t); white-space: nowrap; margin-bottom: .04em; } .annonce h1 br { display: none; } .annonce p { max-width: 30ch; font-size: clamp(1.125rem, 1.18vw, 1.4rem); }
 
-.semaines { padding: 70px var(--m); } .semaines h2 { font-size: clamp(2.6rem, 5vw, 5.4rem); margin-bottom: 30px; } .semaines li { display: flex; gap: 20px; align-items: baseline; padding: 12px 0; border-top: 2px solid #7f94f0; } .semaines .gros { font-size: 2.6rem; min-width: 2.4em; }
-.vive .film { height: 720vh; } .vive .plateau { position: sticky; top: 0; height: 100svh; } .vive .compteur { opacity: 1; }
-.vive .annonce { opacity: var(--a, 1); visibility: var(--av, visible); }
+.semaines { padding: 70px var(--m); } .semaines h2 { font-size: clamp(2.6rem, 5vw, 5.4rem); margin-bottom: 30px; } .semaines li { display: flex; gap: clamp(14px, 1.6vw, 28px); align-items: baseline; padding: 12px 0; border-top: 2px solid #7f94f0; } .semaines .gros { font-size: 2.6rem; min-width: 1.9em; }
+.vive .film { height: 720vh; --V: calc(100svh - var(--bandeau)); } .vive .plateau { position: sticky; top: 0; height: 100svh; min-height: 0; } .vive .compteur { opacity: 1; }
+.vive .annonce { transform: translateY(calc(var(--b, var(--bandeau)) * -1)); opacity: var(--a, 1); visibility: var(--av, visible); }
 .vive .semaines { position: sticky; z-index: 3; top: 0; height: 100svh; margin-top: -100svh; padding: 0; pointer-events: none; }
-.vive .semaines h2 { position: absolute; left: var(--m); top: 76px; margin: 0; font-size: clamp(2rem, 3.7vw, 4.4rem); max-width: 8ch; opacity: var(--s, 0); }
-.vive .semaines li { position: absolute; left: var(--m); bottom: 30px; border: 0; padding: 0; display: block; font-size: clamp(1.25rem, 1.7vw, 1.8rem); line-height: 1.2; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .5s var(--doux); } .vive .semaines li.la { opacity: 1; transform: none; } .vive .semaines .gros { display: block; font-size: clamp(3rem, 6.4vw, 7.6rem); line-height: .9; width: min-content; min-width: 0; } .vive .semaines .gros::before { content: attr(data-s) ' '; }
-.regle { display: none; } .vive .regle { position: absolute; right: var(--m); bottom: 36px; display: flex; gap: 5px; opacity: var(--s, 0); } .regle i { width: clamp(16px, 2.6vw, 40px); height: 8px; background: linear-gradient(var(--orange), var(--orange)) 0 / calc(var(--k, 0) * 100%) 100% no-repeat #5b74e4; }
+.vive .semaines h2 { position: absolute; right: var(--m); top: calc(var(--T) + 10px); margin: 0; font-size: max(1.5rem, min(4.3vw, .085 * var(--g))); width: min-content; min-width: 4.4em; opacity: var(--s, 0); }
+.vive .semaines li { position: absolute; left: var(--m); bottom: 26px; border: 0; padding: 0; gap: .9em; align-items: end; font-size: clamp(1.125rem, 1.6vw, 1.7rem); line-height: 1.2; opacity: 0; transform: translateY(14px); transition: opacity .1s, transform 0s .1s; } .vive .semaines li.la { opacity: 1; transform: none; transition: opacity .3s .1s, transform .5s .1s var(--doux); } .vive .semaines .gros { font-size: var(--t); line-height: .86; min-width: 0; white-space: nowrap; margin-bottom: .02em; } .vive .semaines .gros::before { content: attr(data-s) ' '; }
+.regle { display: none; } .vive .regle { position: absolute; right: var(--m); bottom: 32px; display: flex; gap: 5px; opacity: var(--s, 0); } .regle i { width: clamp(16px, 2.6vw, 40px); height: 8px; background: linear-gradient(var(--orange), var(--orange)) 0 / calc(var(--k, 0) * 100%) 100% no-repeat #5b74e4; }
 
 .options { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: 100svh; background: var(--bleu); transition: background-color .9s; } .options.nuit { background: var(--nuit); }
-.vue { position: relative; overflow: clip; } .vue img { -webkit-mask: linear-gradient(90deg, #0000, #000 5%, #000 93.5%, #0000 99%); mask: linear-gradient(90deg, #0000, #000 5%, #000 93.5%, #0000 99%); position: absolute; left: 50%; top: 59%; width: min(108%, 118svh); height: auto; max-width: none; translate: -50% -50%; opacity: 0; transition: opacity .7s; } .vue img.la { opacity: 1; }
+.vue { position: relative; overflow: clip; } .vue img { position: absolute; left: 50%; top: 59%; width: min(108%, 118svh); height: auto; max-width: none; translate: -50% -50%; opacity: 0; transition: opacity .7s; } .vue img.la { opacity: 1; }
 .vue h2 { position: absolute; z-index: 1; left: var(--m); top: clamp(30px, 4vw, 60px); font-size: clamp(2.6rem, min(6.2vw, 9.6svh), 7.4rem); max-width: 6ch; }
-.fiche { background: var(--orange); color: #101f6e; padding: clamp(30px, 4vw, 60px) var(--m) var(--m); display: flex; flex-direction: column; justify-content: space-between; gap: 34px; } .fiche :focus-visible { outline-color: #101f6e; }
-.fiche fieldset { border-bottom: 3px solid #101f6e; } .fiche label { position: relative; display: grid; grid-template-columns: 62px 1fr auto; gap: 18px; align-items: center; min-height: clamp(66px, 9.4svh, 96px); border-top: 3px solid #101f6e; font-weight: 700; font-size: clamp(1.15rem, 1.5vw, 1.5rem); cursor: pointer; }
+.fiche { background: var(--orange); color: #101f6e; padding: clamp(30px, 4vw, 60px) var(--m) var(--m); display: flex; flex-direction: column; justify-content: space-between; gap: 34px; } .fiche > div > p { font-size: clamp(1.125rem, 1.18vw, 1.4rem); } .fiche :focus-visible { outline-color: #101f6e; }
+.fiche fieldset { border-bottom: 3px solid #101f6e; } .fiche label { position: relative; display: grid; grid-template-columns: 62px 1fr auto; gap: 18px; align-items: center; min-height: clamp(66px, 9.4svh, 96px); border-top: 3px solid #101f6e; font-weight: 700; font-size: clamp(1.15rem, 1.5vw, 1.5rem); line-height: 1.2; text-wrap: balance; cursor: pointer; }
 .fiche input { appearance: none; width: 62px; height: 34px; margin: 0; border: 3px solid #101f6e; background: linear-gradient(#101f6e, #101f6e) 4px 50% / 20px 20px no-repeat; transition: background-position .35s var(--doux), background-color .3s; cursor: pointer; } .fiche input:checked { background-color: #fff; background-position: calc(100% - 4px) 50%; }
-.fiche .somme { font-size: clamp(5rem, min(12.4vw, 24svh), 15rem); line-height: .8; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; margin: 14px 0 22px; } .fiche .somme span { font-size: .5em; vertical-align: .42em; margin-left: .06em; }
+.fiche > div > .somme { font-size: clamp(5rem, min(12.4vw, 24svh), 15rem); line-height: .8; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; margin: 24px 0; } .fiche .somme span { font-size: .5em; vertical-align: .42em; }
 .fiche a { display: block; text-align: center; background: #101f6e; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.25rem; padding: 20px; transition: background .2s; } .fiche a:hover { background: var(--bleu); }
 
 .non { background: #fff; color: var(--bleu); padding: clamp(80px, 9vw, 160px) var(--m) clamp(40px, 5vw, 80px); overflow: clip; }
-.non h2 { font-size: clamp(3.6rem, 13.2vw, 16rem); line-height: .88; } .non svg { width: 100%; height: auto; margin: clamp(30px, 4vw, 70px) 0; overflow: visible; } .non path { fill: var(--bleu); }
-.non ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 70px); font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.3; font-weight: 600; } .non a { white-space: nowrap; text-underline-offset: .2em; }
-@media (max-width: 760px) {
-  .plateau { height: calc(100svh - var(--bandeau)); } .geant { font-size: 74vw; } .geant b { align-self: start; margin-top: 18svh; } .objet { width: 142vw; top: 52%; } .compteur { left: 34vw; font-size: 104vw; line-height: 88svh; }
-  .annonce { display: block; } .annonce h1 { font-size: 16.4vw; } .annonce p { margin-top: 12px; }
-  .vive .film { height: 560vh; } .vive .regle { bottom: auto; top: 84px; } .regle i { width: 13px; } .vive .semaines h2 { font-size: 9.6vw; } .vive .semaines .gros { font-size: 15.4vw; width: auto; }
-  .options { display: block; } .vue { position: sticky; top: 0; z-index: 1; height: 74vw; background: inherit; } .vue h2 { font-size: 11vw; top: 18px; max-width: none; } .vue img { width: 118%; top: 62%; } .fiche { position: relative; padding-top: 10px; } .fiche label { min-height: 62px; } .fiche .somme { font-size: 31vw; }
-  .non ul { grid-template-columns: 1fr; } .non h2 { font-size: 17.4vw; }
+.non h2 { font-size: clamp(3.6rem, 13.2vw, 16rem); line-height: .88; } .non svg { width: 100%; height: auto; margin: clamp(30px, 4vw, 70px) 0; overflow: visible; } .non path { fill: var(--bleu); } .non text { font: 900 350px Epaules, 'Arial Narrow', sans-serif; letter-spacing: -.012em; fill: #fff; text-anchor: middle; }
+.non ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 70px); font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.3; font-weight: 600; } .non a { display: inline-block; padding-block: 11px; margin-block: -11px; white-space: nowrap; text-underline-offset: .2em; }
+/* écran plus haut que large : les chiffres en haut, la maquette dessous, les textes au pied */
+@media (max-aspect-ratio: 1/1) {
+  .film { --t: min(13.2vw, 9svh); --bas: calc(var(--V) - 1.84 * var(--t) - 128px); --o: min(110vw, 72svh - 110px); --dy: .85; --g: min(92vw, (var(--bas) - .313 * var(--o) - 62px) * 1.2); --dx: min(.454 * var(--o) + .12 * var(--g), 50vw - var(--m) - .22 * var(--g)); }
+  .annonce { display: block; } .annonce h1 { line-height: .92; margin: 0; } .annonce h1 br { display: inline; } .annonce p { max-width: 38ch; margin-top: 12px; font-size: clamp(1.125rem, 2.7vw, 1.6rem); }
+  .vive .film { height: 560vh; } .vive .semaines h2 { font-size: min(10.4vw, 7.2svh); } .vive .semaines li { display: block; bottom: 54px; font-size: clamp(1.125rem, 2.7vw, 1.7rem); } .vive .semaines .gros { display: block; margin: 0 0 8px; }
+  .vive .regle { left: var(--m); bottom: 28px; } .regle i { width: auto; flex: 1; }
 }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .annonce p { font-size: 1rem; } }
+/* écran large et bas */
+@media (min-aspect-ratio: 1/1) and (max-width: 1100px) { .film { --t: clamp(2.2rem, min(5vw, 11svh), 7.6rem); } }
+@media (min-aspect-ratio: 1/1) and (max-width: 1100px), (min-aspect-ratio: 1/1) and (max-height: 560px) { .annonce p { font-size: 1rem; line-height: 1.35; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 760px) { .annonce { display: block; } .annonce p { max-width: none; margin-top: 8px; } }
+/* le prix : la maquette reste sous les yeux pendant que l'on coche, le total aussi */
+@media (max-aspect-ratio: 1/1) {
+  .options { display: block; min-height: 0; } .vue { position: sticky; top: 0; z-index: 1; height: 74vw; background: inherit; } .vue h2 { font-size: 11vw; top: 18px; max-width: none; } .vue img { width: 108%; top: 60%; }
+  .fiche { position: relative; padding-top: 10px; } .fiche label { min-height: 62px; } .fiche > div > .somme { font-size: 29.5vw; }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 761px) { .vue { height: 60vw; } .vue h2 { font-size: 8vw; top: 26px; } .vue img { width: 86%; top: 59%; } .fiche label { min-height: 78px; font-size: 1.5rem; } .fiche > div > .somme { font-size: min(24vw, 17svh); } .fiche p { font-size: 1.25rem; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .vue { height: 58vw; } .vue img { width: 78%; top: 62%; } .fiche label { min-height: 54px; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 600px) { .vue { position: sticky; top: 0; height: 100svh; align-self: start; } .vue h2 { font-size: max(1.9rem, min(5vw, 9.6svh)); top: 22px; } .vue img { top: 61%; } .fiche label { min-height: 54px; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px), (min-aspect-ratio: 1/1) and (max-height: 600px) { .fiche { gap: 20px; } .fiche > div { display: flex; flex-direction: column; } .fiche .somme { order: -1; margin: 0 0 16px; } .fiche a { margin-top: 18px; } }
+@media (min-aspect-ratio: 1/1) and (max-width: 860px) { .options { grid-template-columns: 1fr 1fr; } .fiche > div > .somme { font-size: 5rem; } }
+@media (max-width: 760px) { .non ul { grid-template-columns: 1fr; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 760px) { .non h2 { font-size: 15.8vw; } }
 </style>
-<script>document.documentElement.classList.add('js');</script>
+<script>{ const d = document.documentElement.classList; d.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px) and (orientation: landscape)').matches) d.add('vive'); }</script>
 </head>
 <body>
 <aside class="limitless" aria-label="Site de démonstration">
@@ -69,10 +91,10 @@ h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 9
     <div class="compteur" aria-hidden="true"></div>
     <div class="objet"><img src="m/o-.webp" width="1200" height="800" alt="Maquette en coupe d’une piscine de 8 × 4 m : la terre, le béton, l’eau, la plage en bois et deux transats orange." fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
     <nav aria-label="Type 84"><a href="#haut">Type 84</a><a href="#prix">Calculer le prix</a></nav>
-    <div class="annonce"><h1>Une seule piscine.<br>Un seul prix.</h1><p>On construit une 8 × 4 m, toujours la même. À force, on la fait vite, bien, et on sait ce qu’elle coûte.</p></div>
+    <div class="annonce"><h1>Une seule piscine. <br>Un seul prix.</h1><p>On construit une 8 × 4 m, toujours la même. À force, on la fait vite, bien, et on sait ce qu’elle coûte.</p></div>
   </div>
   <section class="semaines"><h2>Neuf semaines, écrites au contrat.</h2>
-    <ol><li><span class="gros" data-s="Semaines">1 à 3</span> Mairie : on dépose, vous signez</li><li><span class="gros" data-s="Semaine">4</span> On creuse</li><li><span class="gros" data-s="Semaines">5 à 7</span> Béton, étanchéité, volet</li><li><span class="gros" data-s="Semaine">8</span> Plage et filtration</li><li><span class="gros" data-s="Semaine">9</span> À l’eau</li></ol>
+    <ol><li><span class="gros" data-s="Semaines">1 à 3</span> <span>La mairie a dit oui.<br>On commande, on trace au sol.</span></li><li><span class="gros" data-s="Semaine">4</span> On creuse</li><li><span class="gros" data-s="Semaines">5 à 7</span> Béton, étanchéité, volet</li><li><span class="gros" data-s="Semaine">8</span> Plage et filtration</li><li><span class="gros" data-s="Semaine">9</span> À l’eau</li></ol>
     <div class="regle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
 </header>
 <main>
@@ -85,10 +107,10 @@ h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 9
         <label><input type="checkbox" value="3700" data-o="pac"><span>Pompe à chaleur</span><span>3 700 €</span></label>
         <label><input type="checkbox" value="2600" data-o="pelle"><span>Accès étroit, petite pelle</span><span>2 600 €</span></label>
       </fieldset>
-      <div><p>Prix posé, terres évacuées, TTC. C’est celui du devis, et celui de la facture.</p><p class="gros somme" id="total">54 900<span>€</span></p><p class="lecteur" aria-live="polite" id="dit"></p><a href="#rendez-vous">Réserver ma semaine</a></div></div>
+      <div><p>Prix posé, terres évacuées, TTC. C’est celui du devis, et celui de la facture.</p><p class="gros somme" id="total">54 900<span> €</span></p><p class="lecteur" aria-live="polite" id="dit"></p><a href="#rendez-vous">Réserver ma semaine</a></div></div>
   </section>
-  <section class="non" id="rendez-vous"><h2>Vous voulez une forme haricot ? Pas chez nous.</h2>
-    <svg viewBox="0 0 1200 400" aria-hidden="true"><path id="haricot" d="M200 0H1000V400H200Z"/></svg>
+  <section class="non" id="rendez-vous"><h2>Vous voulez une forme haricot ?<br>Pas chez nous.</h2>
+    <svg viewBox="0 0 1200 400" aria-hidden="true"><path id="haricot" d="M200 0H1000V400H200Z"/><text x="600" y="342">8 × 4</text></svg>
     <ul><li>Si 8 × 4 m ne passe pas dans votre jardin, on vous le dit au téléphone.</li><li>En retard d’une semaine, on déduit 500 €.</li><li>Cinq semaines libres avant juin : <a href="tel:+33465718484">04 65 71 84 84</a>.</li></ul></section>
 </main>
 <aside class="limitless fin" aria-label="Retour chez Limitless">
@@ -97,7 +119,7 @@ h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 9
   <a href="../echantillon/">Voir Échantillon</a>
   <a class="oui" href="../../#contact">Demander un rendez-vous</a>
 </aside>
-<script type="module" src="chantier.js"></script>
+<script type="module" src="chantier.js" onerror="document.documentElement.classList.remove('vive')"></script>
 
 </body>
 </html>

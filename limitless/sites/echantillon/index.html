@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Échantillon, piscines du soir | Site de démonstration Limitless</title>
-<meta name="description" content="Site fictif d’un constructeur de piscines pensées pour la nuit, conçu par Limitless : on règle la lumière du bassin avec le doigt.">
+<meta name="description" content="Site fictif d’un constructeur de piscines pensées pour la nuit, conçu par Limitless : on règle la lumière du bassin avec le doigt.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#131b33">
 <link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
@@ -20,24 +20,25 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 :focus-visible { outline: 2px solid var(--lampe); outline-offset: 5px; }
 
 /* un seul jardin : on fait défiler la soirée, on tient le variateur (eau.js) */
-.scene { position: relative; height: calc(100svh - var(--bandeau)); min-height: 540px; overflow: clip; background: #131b33; touch-action: pan-y; }
+.scene { position: relative; height: calc(100svh - var(--bandeau)); min-height: min(540px, 100svh - var(--bandeau)); overflow: clip; background: #131b33; touch-action: pan-y; }
 .scene picture, .scene img, .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .scene img { object-fit: cover; object-position: 50% 80%; }
-.scene canvas { opacity: 0; } .vive .scene canvas { opacity: 1; }
+.scene canvas { opacity: 0; } .prete .scene canvas { opacity: 1; }
 .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 200px; background: linear-gradient(#0a122000, #0a1220d9); pointer-events: none; }
-.scene nav { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 20px var(--m); } .scene nav a { text-decoration: none; padding-block: 6px; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1px no-repeat; transition: background-size .5s var(--doux); } .scene nav a:hover { background-size: 100% 1px; }
-.scene h1 { position: relative; z-index: 2; font-size: clamp(2.8rem, 7.5vw, 9.6rem); padding: clamp(8px, 1.6vw, 28px) var(--m) 0; margin-left: -.04em; }
-.horloge { position: absolute; z-index: 2; left: calc(var(--m) - .05em); top: clamp(64px, 9vh, 110px); font-size: clamp(4.4rem, 15.5vw, 19rem); line-height: .9; letter-spacing: -.055em; opacity: 0; pointer-events: none; }
-.tableau { position: absolute; z-index: 3; inset: auto var(--m) 24px; display: flex; align-items: center; gap: 20px clamp(24px, 4vw, 70px); transform: translateY(calc(var(--b, 0) * -1px)); }
+.scene nav { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 18px var(--m); } .scene nav a { text-decoration: none; padding-block: 8px; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 0 1px no-repeat; transition: background-size .5s var(--doux); } .scene nav a:hover { background-size: 100% 1px; }
+.scene h1 { position: relative; z-index: 2; font-size: clamp(2.8rem, min(7.5vw, 15svh), 9.6rem); padding: clamp(8px, 1.6vw, 28px) var(--m) 0; margin-left: -.04em; }
+.horloge { position: absolute; z-index: 2; left: calc(var(--m) - .05em); top: clamp(64px, 9vh, 110px); font-size: clamp(4.4rem, min(15.5vw, 42svh), 19rem); line-height: .9; letter-spacing: -.055em; opacity: 0; pointer-events: none; }
+.tableau { position: absolute; z-index: 3; inset: auto var(--m) 24px; display: flex; align-items: center; gap: 20px clamp(24px, 4vw, 70px); }
+.vive .tableau { transform: translateY(calc(var(--b, var(--bandeau)) * -1)); }
 .variateur { flex: 0 1 560px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 24px; }
 .variateur input { appearance: none; width: 100%; height: 56px; background: none; margin: 0; cursor: grab; } .variateur input:active { cursor: grabbing; }
 .variateur input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--lampe) calc(var(--l) * 100%), #f0eadd66 0); } .variateur input::-moz-range-track { height: 2px; background: #f0eadd66; } .variateur input::-moz-range-progress { height: 2px; background: var(--lampe); }
 .variateur input::-webkit-slider-thumb { appearance: none; width: 38px; height: 38px; margin-top: -18px; border-radius: 50%; background: color-mix(in oklab, #59472e, #ffe0ab calc(var(--l) * 100%)); border: 2px solid var(--lampe); box-shadow: 0 0 46px calc(var(--l) * 22px) rgb(243 182 97 / calc(var(--l) * .75)); }
 .variateur input::-moz-range-thumb { width: 34px; height: 34px; border: 2px solid var(--lampe); border-radius: 50%; background: color-mix(in oklab, #59472e, #ffe0ab calc(var(--l) * 100%)); }
-.maison { margin-left: auto; background: none; border: 0; min-height: 48px; padding: 0; display: flex; align-items: center; gap: 14px; } .js .maison { visibility: visible; } .maison { visibility: hidden; }
+.maison { margin-left: auto; background: none; border: 0; min-height: 48px; padding: 0; display: flex; align-items: center; gap: 14px; } .maison, .variateur { visibility: hidden; } .js .maison, .js .variateur { visibility: visible; }
 .maison i { width: 24px; height: 34px; border: 2px solid var(--lampe); background: linear-gradient(var(--lampe), var(--lampe)) center / 2px 100% no-repeat, linear-gradient(var(--lampe), var(--lampe)) center / 100% 2px no-repeat; transition: background-color .5s, box-shadow .5s; } .maison[aria-pressed=true] i { background-color: #ffe0ab; box-shadow: 0 0 34px 4px #f3b66199; }
 
 .heures { padding: 70px var(--m); display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } .heures h2 { font-size: clamp(2.4rem, 5vw, 5rem); margin-bottom: 14px; } .heures p { max-width: 32ch; }
-.vive .soiree { height: 430vh; } .vive .scene { position: sticky; top: 0; height: 100svh; }
+.vive .soiree { height: 430vh; } .vive .scene { position: sticky; top: 0; height: 100svh; min-height: 0; }
 .vive .scene h1 { opacity: var(--t, 1); } .vive .horloge { opacity: var(--h, 0); }
 .vive .heures { position: sticky; z-index: 2; top: 0; height: 100svh; padding: 0; display: block; pointer-events: none; margin-top: -100svh; }
 .vive .heures li { position: absolute; right: var(--m); top: clamp(80px, 11vh, 130px); width: min(24ch, 30vw); font-size: clamp(1.2rem, 1.55vw, 1.6rem); line-height: 1.35; opacity: var(--o, 0); } .vive .heures h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -48,20 +49,23 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 .details figure { overflow: clip; } .details img { width: 100%; height: 100%; object-fit: cover; }
 .details figure:nth-of-type(1) { grid-column: 1 / 7; aspect-ratio: 720 / 580; } .details .un { grid-column: 7 / 12; align-self: end; padding-left: var(--m); }
 .details .deux { grid-column: 1 / 5; grid-row: 2; align-self: end; padding-left: var(--m); } .details figure:nth-of-type(2) { grid-column: 5 / 13; grid-row: 2; aspect-ratio: 960 / 380; }
-.details h2 { font-size: clamp(1.9rem, 3.3vw, 4rem); line-height: 1.05; margin-bottom: 18px; } .details p { max-width: 32ch; }
+.details h2 { font-size: clamp(1.9rem, 3.3vw, 4rem); line-height: 1.05; margin-bottom: 18px; } .details p { max-width: 32ch; text-wrap: pretty; }
 .prix { padding: clamp(110px, 16vw, 280px) var(--m); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 30px 60px; }
-.prix strong { font-weight: 400; font-size: clamp(4rem, 17.5vw, 22rem); line-height: .8; letter-spacing: -.065em; white-space: nowrap; } .prix h2 { font-size: clamp(1.4rem, 2vw, 2.3rem); line-height: 1.2; letter-spacing: -.015em; max-width: 15ch; }
+.prix strong { font-weight: 400; font-size: clamp(4rem, 15vw, 19rem); line-height: .8; letter-spacing: -.065em; white-space: nowrap; } .prix h2 { font-size: clamp(1.4rem, 2vw, 2.3rem); line-height: 1.2; letter-spacing: -.015em; max-width: 15ch; }
 .venir { background: var(--lampe); color: #22170a; padding: clamp(80px, 11vw, 190px) var(--m) clamp(34px, 3.4vw, 60px); } .venir :focus-visible { outline-color: #22170a; }
 .venir h2 { font-size: clamp(3rem, 11.4vw, 13rem); line-height: .88; letter-spacing: -.05em; }
-.venir div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 26px 60px; margin-top: clamp(50px, 8vw, 130px); font-size: clamp(1.15rem, 1.6vw, 1.55rem); line-height: 1.35; } .venir a { font-size: clamp(2rem, 4.6vw, 5rem); letter-spacing: -.035em; line-height: 1.1; text-decoration-thickness: 2px; text-underline-offset: .14em; white-space: nowrap; }
+.venir div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 26px 60px; margin-top: clamp(50px, 8vw, 130px); font-size: clamp(1.15rem, 1.6vw, 1.55rem); line-height: 1.35; } .venir div p { max-width: 32ch; text-wrap: balance; } .venir a { display: inline-block; padding-block: 5px; font-size: clamp(2rem, 4.6vw, 5rem); letter-spacing: -.035em; line-height: 1.1; text-decoration-thickness: 2px; text-underline-offset: .14em; white-space: nowrap; }
 @media (max-width: 760px) {
   .scene { height: calc(100svh - var(--bandeau)); } .scene nav a:nth-child(n+3) { display: none; } .scene h1 { font-size: 14.2vw; }
   .horloge { font-size: 26vw; } .vive .heures li { left: var(--m); right: var(--m); width: auto; top: calc(74px + 26vw); max-width: 26ch; }
   .maison { position: absolute; right: 0; top: -10px; } .variateur { flex: 1; } .variateur { grid-template-columns: 1fr; } .heures { grid-template-columns: 1fr; }
   .details { display: block; } .details > div { padding: 24px var(--m) 70px !important; } .details figure:nth-of-type(2) { aspect-ratio: 5 / 3; } .prix strong { font-size: 20.5vw; }
 }
+@media (min-width: 761px) and (max-width: 1100px) { .prix { column-gap: 24px; } .prix strong { font-size: 14vw; } }
+@media (max-width: 359px) { .limitless { column-gap: 12px; letter-spacing: -.01em; } .tableau { font-size: 1.05rem; } .maison { gap: 10px; } .maison i { width: 20px; height: 28px; } }
 </style>
-<script>document.documentElement.classList.add('js');</script>
+<!-- la hauteur de la soirée est réservée avant l'affichage : rien ne saute quand la scène est prête -->
+<script>document.documentElement.classList.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('vive');</script>
 </head>
 <body>
 <aside class="limitless" aria-label="Site de démonstration">
@@ -71,7 +75,7 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 </aside>
 <header class="soiree" id="haut">
   <div class="scene">
-    <picture><source media="(max-aspect-ratio: 1/1)" srcset="m/nuit-m.webp" width="1000" height="1275"><img src="m/nuit.webp" width="2200" height="1238" alt="La nuit, un bassin de 8 × 4 m éclairé au fond d’un jardin, un olivier, un mur en pierre sèche et une fenêtre allumée." fetchpriority="high"></picture>
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="m/nuit-m.webp" width="1200" height="1530"><img src="m/nuit.webp" width="2200" height="1238" alt="La nuit, un bassin de 8 × 4 m éclairé au fond d’un jardin, un olivier, un mur en pierre sèche et une fenêtre allumée." fetchpriority="high"></picture>
     <canvas aria-hidden="true"></canvas>
     <nav aria-label="Échantillon"><a href="#haut">Échantillon</a><a href="#prix">Ce que ça coûte</a><a href="#venir">Voir un bassin de nuit</a></nav>
     <h1>Vous vous en servirez surtout le soir.</h1>
@@ -87,9 +91,9 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 <main>
   <section class="texte"><p>En semaine, on rentre à dix-neuf heures. Alors nous construisons la piscine en partant de la lumière : où elle tombe, ce qu’elle montre, ce qu’elle laisse tranquille.</p></section>
   <section class="details">
-    <figure><img src="m/olivier.webp" width="720" height="580" alt="L’olivier du jardin, à peine éclairé, contre le ciel bleu nuit." loading="lazy"></figure>
+    <figure><img src="m/olivier-720.webp" srcset="m/olivier-720.webp 720w, m/olivier.webp 1440w" sizes="(max-width: 760px) 100vw, 50vw" width="1440" height="1160" alt="L’olivier du jardin, à peine éclairé, contre le ciel bleu nuit." loading="lazy"></figure>
     <div class="un"><h2>On revient un soir.</h2><p>Un mois après la mise en eau, on passe à la nuit tombée et on refait les réglages avec vous.</p></div>
-    <figure><img src="m/lampe.webp" width="960" height="380" alt="Le projecteur du bassin, un blanc chaud qui s’étale sur le fond." loading="lazy"></figure>
+    <figure><img src="m/lampe-960.webp" srcset="m/lampe-960.webp 960w, m/lampe.webp 1920w" sizes="(max-width: 760px) 152vw, 66vw" width="1920" height="760" alt="Le projecteur du bassin, un blanc chaud qui s’étale sur le fond." loading="lazy"></figure>
     <div class="deux"><h2>On ne vend pas de couleurs.</h2><p>Pas de bassin rose ni de mode discothèque. Un blanc chaud, qui baisse.</p></div>
   </section>
   <section class="prix" id="prix"><h2>8 × 4 m, volet et lumières compris, TTC</h2><strong>58 700 €</strong></section>
@@ -102,20 +106,21 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
   <a class="oui" href="../../#contact">Demander un rendez-vous</a>
 </aside>
 <script type="module">
-import { eau } from '../eau.js';
 const doc = document.documentElement, soiree = document.getElementById('haut'), scene = soiree.querySelector('.scene'), horloge = soiree.querySelector('.horloge'), lumiere = document.getElementById('lumiere'), maison = soiree.querySelector('.maison'), H = [...soiree.querySelectorAll('.heures li')];
-const lache = () => doc.classList.remove('js', 'vive');
+const lache = () => doc.classList.remove('js', 'vive', 'prete');
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), douce = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // la soirée : avancement, minutes depuis midi, clarté du ciel, lumière du bassin
 const FILM = [[0, 550, .9, .55], [.2, 566, .82, .5], [.36, 580, .6, .1], [.46, 586, .5, .1], [.64, 660, .0, .33], [.76, 664, 0, .33], [.9, 737, 0, .55], [1, 745, 0, .55]];
 const lire = (p, c) => { let i = 1; while (i < FILM.length - 1 && FILM[i][0] < p) i++; const a = FILM[i - 1], b = FILM[i]; return a[c] + (b[c] - a[c]) * douce(a[0], b[0], p); };
-let depart = 0, tenu = -1, l = 0, w = 0, min = -1, vaMaison = 1, s_ = 0;
+let depart = 0, tenu = -1, l = 0, w = 0, min = -1, vaMaison = 1;
 const dire = (v) => { soiree.style.setProperty('--l', v.toFixed(3)); };
 lumiere.addEventListener('input', () => { tenu = avance(); dire(lumiere.value / 100); if (scene_?.calme) { l = scene_.etat.l = lumiere.value / 100; scene_.peint(); } });
 maison.addEventListener('click', () => { vaMaison = 1 - vaMaison; maison.setAttribute('aria-pressed', !!vaMaison); if (scene_?.calme) { scene_.etat.w = vaMaison; scene_.peint(); } });
 const avance = () => borne(scrollY / Math.max(1, soiree.offsetHeight - innerHeight));
-var scene_; dire(.55);
-eau({
+// le variateur reste au bas de l'écran tant que le bandeau est visible
+let bas = -1; const cale = () => { const b = Math.max(0, soiree.offsetTop - scrollY); if (b !== bas) soiree.style.setProperty('--b', `${bas = b}px`); };
+let scene_; dire(.55); if (doc.classList.contains('vive')) cale();
+import('../eau.js').then(({ eau }) => eau({
   toile: scene.querySelector('canvas'), scene, genre: 'nuit', perdu: lache, etat: { l: .55, w: 1, jour: .85 },
   large: { image: 'm/nuit.webp', masque: 'm/nuit-masque.webp', horizon: .445, cadre: [.5, .8], calme: .7 },
   etroit: { image: 'm/nuit-m.webp', masque: 'm/nuit-masque-m.webp', horizon: .445, cadre: [.5, .8], calme: .7 },
@@ -128,14 +133,14 @@ eau({
     w += ((s > .9 ? vaMaison : 0) - w) * .07; e.w = w;
     if (tenu < 0) { const v = Math.round(l * 100); if (+lumiere.value !== v) { lumiere.value = v; dire(l); } }
     const m = Math.round(lire(p, 1)); if (m !== min) { min = m; const h = (12 + Math.floor(m / 60)) % 24; horloge.textContent = `${h} h ${String(m % 60).padStart(2, '0')}`; }
-    if (!s_ || scrollY < 200) { s_ = 1; soiree.style.setProperty('--b', Math.max(0, soiree.offsetTop - scrollY)); }
+    cale();
     soiree.style.setProperty('--t', 1 - douce(.05, .13, p)); soiree.style.setProperty('--h', douce(.14, .22, p));
     [[.2, .27, .48, .54], [.55, .62, .76, .81], [.82, .88, 2, 3]].forEach(([a, b, c, d], i) => H[i].style.setProperty('--o', douce(a, b, p) * (1 - douce(c, d, p))));
   }
-}).then((s) => { if (!s) return lache(); scene_ = s; if (!s.calme) doc.classList.add('vive'); else { s.peint(); scene.querySelector('canvas').style.opacity = 1; } }).catch(lache);
+})).then((s) => { if (!s) return lache(); scene_ = s; if (s.calme) s.peint(); doc.classList.add('prete'); }).catch(lache);
 // la prochaine soirée : premier jeudi du mois, à venir
 const j = new Date(), jeudi = (a, m) => { const d = new Date(a, m, 1); d.setDate(1 + (11 - d.getDay()) % 7); return d; }; let d = jeudi(j.getFullYear(), j.getMonth()); if (d < j) d = jeudi(j.getFullYear(), j.getMonth() + 1);
-document.getElementById('date').textContent = ` La prochaine fois, c’est le ${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}.`;
+document.getElementById('date').textContent = ` La prochaine fois, c’est le ${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/(\d) /, '$1\u00a0')}.`;
 </script>
 
 </body>

@@ -5,7 +5,7 @@ void main(){vec2 x=p*uR;vec3 c=vec3(.07,.13,.11);
   for(int i=0;i<4;i++){vec4 d=uD[i];if(x.x<d.x||x.x>d.x+d.z||x.y<d.y||x.y>d.y+d.w)continue;
     vec2 u=(x-vec2(d.x+d.z*.5,d.y+d.w))/uE;vec3 b,n;
     if(i==0){b=texture2D(uC[0],u).rgb;n=texture2D(uN[0],u).rgb;}else if(i==1){b=texture2D(uC[1],u).rgb;n=texture2D(uN[1],u).rgb;}else if(i==2){b=texture2D(uC[2],u).rgb;n=texture2D(uN[2],u).rgb;}else{b=texture2D(uC[3],u).rgb;n=texture2D(uN[3],u).rgb;}
-    b=pow(b,vec3(2.2));n=n*2.-1.;n.xy*=1.35;n=normalize(n);
+    b=pow(b,vec3(2.2));if(i==3)b*=.72;n=n*2.-1.;n.xy*=i==3?.27:1.35;n=normalize(n);
     vec3 l=normalize(vec3(uS.xy,uS.z));vec2 e=(uP-x)/uR.y;vec3 l2=normalize(vec3(e*1.4,.42));
     float df=max(dot(n,l),0.),d2=max(dot(n,l2),0.)*uK/(1.+dot(e,e)*7.);
     vec3 v=vec3(0,0,1),h=normalize(l+v),h2=normalize(l2+v);float br=i==0?1.:(i==1?.10:.03);
@@ -41,10 +41,12 @@ export async function matieres(sec) {
     const f = .35 + .85 * Math.sqrt(z); gl.uniform3f(U.T, f, f * (1 - .36 * bas * soir), f * (1 - .66 * bas * soir)); gl.uniform2f(U.P, px * q, py * q); gl.uniform1f(U.K, k); gl.uniform1f(U.E, 560 * q);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const tour = () => { id = 0; if (!vu) return; H += (+heure.value - H) * .12; px += (tx - px) * .14; py += (ty - py) * .14; k += (tk - k) * .08; peint(); id = requestAnimationFrame(tour); };
+  const tour = () => { id = 0; if (!vu || gl.isContextLost()) return; H += (+heure.value - H) * .12; px += (tx - px) * .14; py += (ty - py) * .14; k += (tk - k) * .08; peint(); id = requestAnimationFrame(tour); };
   cadre.addEventListener('pointermove', (e) => { const r = cadre.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (!tk) { px = tx; py = ty; } tk = 1; });
   cadre.addEventListener('pointerleave', () => { tk = 0; });
   if (calme) { const f = () => { H = +heure.value; peint(); }; heure.addEventListener('input', f); addEventListener('resize', f); f(); }
   else new IntersectionObserver(([e]) => { vu = e.isIntersecting; if (vu && !id) id = requestAnimationFrame(tour); }).observe(cadre);
   sec.classList.add('vive');
+  // si l'appareil reprend la mémoire vidéo, les photos des matières reviennent
+  toile.addEventListener('webglcontextlost', () => { sec.classList.remove('vive'); toile.remove(); });
 }

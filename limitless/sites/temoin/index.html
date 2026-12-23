@@ -21,11 +21,11 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
 .haut { position: relative; height: calc(100svh - var(--bandeau)); min-height: 640px; max-height: 1200px; background: var(--rouge); color: #fff; overflow: clip; }
 .haut canvas, .haut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .haut canvas { opacity: 0; touch-action: pan-y; } .vive .haut canvas { opacity: 1; } .vive .haut img { visibility: hidden; }
 .haut :focus-visible { outline-color: #fff; }
-.barre { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 4px 30px; padding: 16px var(--m); font-weight: 800; pointer-events: none; } .barre .t { margin-right: auto; font-weight: 600; } .barre a { pointer-events: auto; text-decoration: none; padding-block: 8px; } .barre a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
+.barre { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 4px 30px; padding: 16px var(--m); font-weight: 800; pointer-events: none; } .barre .t { margin-right: auto; font-weight: 600; } .barre a { pointer-events: auto; text-decoration: none; padding-block: 11px; } .barre a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
 .barre .appelez { background: var(--encre); padding: 12px 18px; margin-right: -4px; } .barre .appelez:hover { background: #fff; color: var(--encre); text-decoration: none; }
-.barre .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; letter-spacing: -.02em; } .barre svg { width: 28px; height: 28px; }
+.barre .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; letter-spacing: -.02em; } .barre svg { flex: none; width: 28px; height: 28px; }
 .haut h1 { position: relative; z-index: 2; pointer-events: none; padding: 6px var(--m) 0; font-size: clamp(2.9rem, min(5.9vw, 11.4svh), 8.4rem); line-height: .86; } .haut h1 span { display: block; }
-.indice { position: absolute; left: 0; top: 0; z-index: 2; font-weight: 800; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .5s; } .indice.la { opacity: 1; }
+.indice { position: absolute; left: 0; top: 0; z-index: 2; font-weight: 800; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .5s; background: var(--encre); padding: 5px 10px 3px; } .indice.la { opacity: 1; }
 .prix { position: absolute; z-index: 2; left: var(--m); bottom: 26px; pointer-events: none; }
 .prix .fort { font-weight: 900; font-size: clamp(2.6rem, 5.4vw, 6.8rem); line-height: .86; letter-spacing: -.055em; white-space: nowrap; } .prix .fort span { display: block; }
 .prix p + p { margin-top: 14px; font-weight: 700; }
@@ -35,28 +35,38 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
 .reglages input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--encre); border: 4px solid #fff; } .reglages input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--encre); border: 4px solid #fff; }
 .bout { display: block; background: var(--encre); color: #fff; text-align: center; text-decoration: none; font-weight: 800; font-size: 1.25rem; padding: 19px; margin-top: 10px; transition: background .2s, color .2s; } .bout:hover { background: #fff; color: var(--encre); }
 
-/* Julie : son écran avec le tracé du visiteur */
-.julie { display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px 24px; padding: clamp(80px, 11vw, 190px) var(--m); align-items: end; }
-.julie h2 { grid-column: 1 / 13; font-size: clamp(3rem, 11.2vw, 13.4rem); line-height: .82; letter-spacing: -.06em; }
-.fiche { grid-column: 1 / 8; margin-top: clamp(30px, 4vw, 70px); background: #ececea; padding: clamp(20px, 2.4vw, 40px); display: grid; grid-template-columns: auto 1fr; gap: 20px clamp(24px, 4vw, 70px); align-items: center; }
-.fiche svg { width: clamp(150px, 20vw, 330px); height: auto; overflow: visible; } .fiche dl { display: grid; gap: 12px; } .fiche dt { font-size: 1rem; } .fiche dd { font-weight: 900; font-size: clamp(1.4rem, 2.2vw, 2.3rem); line-height: 1; letter-spacing: -.03em; }
-.julie > p { grid-column: 9 / 13; font-size: clamp(1.125rem, 1.35vw, 1.4rem); }
-
 .suite { background: var(--encre); color: #fff; padding: clamp(80px, 9vw, 160px) var(--m); } .suite :focus-visible { outline-color: #fff; }
 .suite h2 { font-size: clamp(2.6rem, 6.5vw, 8.4rem); margin-bottom: clamp(40px, 5vw, 90px); }
 .suite li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: baseline; gap: 6px 24px; padding: clamp(18px, 2vw, 34px) 0 clamp(14px, 1.6vw, 28px); border-top: 4px solid #fff; }
 .suite li strong { font-weight: 900; font-size: clamp(2rem, 5.2vw, 6.6rem); line-height: .9; letter-spacing: -.05em; } .suite li span { font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.35; max-width: 34ch; }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .suite li { border-image: linear-gradient(90deg, #ff4a40 var(--f), #fff 0) 1; animation: file linear both; animation-timeline: view(); animation-range: entry 100% cover 62%; } @property --f { syntax: '<percentage>'; inherits: false; initial-value: 0%; } @keyframes file { from { --f: 0%; } to { --f: 100%; } } } }
 
+/* Julie : on recule, et le jardin n'est plus qu'une maquette sur son bureau (bureau.js) */
+.julie { position: relative; background: #fff; }
+.tableau { position: relative; height: 100svh; min-height: 640px; max-height: 1200px; overflow: clip; }
+.bureau, .bureau canvas, .bureau img { position: absolute; inset: 0; width: 100%; height: 100%; } .bureau img { object-fit: cover; } .bureau canvas { opacity: 0; } .julie.vive canvas { opacity: 1; } .julie.vive img { visibility: hidden; }
+.julie h2 { position: relative; padding: clamp(40px, 9svh, 96px) var(--m) 0; font-size: clamp(2.9rem, min(5.9vw, 11.4svh), 8.4rem); line-height: .97; } .julie h2 span { display: block; } .julie .quand { color: var(--rouge); }
+.julie .mot { position: absolute; left: var(--m); bottom: 30px; width: min(27vw, 34rem); font-size: clamp(1.125rem, 1.3vw, 1.4rem); line-height: 1.42; } .julie b { font-weight: 900; white-space: nowrap; }
+.julie .bout { position: absolute; right: var(--m); bottom: 26px; width: min(380px, 30vw); } .julie .bout:hover { background: var(--rouge); color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .julie { height: 240svh; } .js .tableau { position: sticky; top: 0; }
+  .julie.vive h2 > span, .julie.vive .mot, .julie.vive .bout { transition: opacity .5s, translate .8s var(--doux), background .2s; } .julie.vive h2 > span:nth-child(2) { transition-delay: .07s; } .julie.vive h2 > span:nth-child(3) { transition-delay: .14s; }
+  .julie.vive:not(.arrivee) h2 > span { opacity: 0; translate: -.5em 0; } .julie.vive:not(.arrivee) .mot, .julie.vive:not(.arrivee) .bout { opacity: 0; translate: 0 24px; pointer-events: none; }
+}
+
 .appel { background: var(--rouge); color: #fff; padding: clamp(60px, 7vw, 120px) var(--m) clamp(20px, 2.4vw, 40px); overflow: clip; } .appel :focus-visible { outline-color: #fff; }
 .appel p { font-size: clamp(1.4rem, 2.7vw, 3rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 900; max-width: 24ch; }
-.appel a { display: block; text-decoration: none; font-weight: 900; font-size: 15.1vw; line-height: 1; letter-spacing: -.065em; white-space: nowrap; margin: .16em 0 0 -.05em; } .appel a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
+.appel a { display: block; text-decoration: none; font-weight: 900; font-size: 14.45vw; line-height: 1; letter-spacing: -.045em; white-space: nowrap; margin: .16em 0 0 -.05em; } .appel a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 @media (max-width: 760px) {
-  .haut { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; } .barre .t { display: none; } .barre { order: 1; } .haut h1 { order: 2; font-size: 11.9vw; line-height: .88; } .toile { order: 3; } .prix { order: 4; } .reglages { order: 5; } .barre a { white-space: nowrap; } .barre .logo { font-size: 1.1rem; } .barre .appelez { padding: 10px 12px; }
-  .toile { position: relative; height: 96vw; margin-top: -10px; } .prix, .reglages { position: relative; left: auto; right: auto; bottom: auto; width: auto; padding: 0 var(--m); } .prix .fort { font-size: 14.6vw; } .reglages { padding-block: 16px 24px; }
-  .fiche, .julie > p { grid-column: 1 / -1; } .suite li { grid-template-columns: 1fr; gap: 12px; } .appel a { font-size: 14.6vw; }
+  .haut { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; } .barre .t { display: none; } .barre { order: 1; } .haut h1 { order: 2; font-size: 11.9vw; line-height: .88; } .toile { order: 3; } .prix { order: 4; } .reglages { order: 5; } .barre a { white-space: nowrap; } .barre { column-gap: 12px; } .barre .logo { font-size: min(1.1rem, 4.7vw); gap: 8px; } .barre svg { width: 22px; height: 22px; } .barre .appelez { padding: 11px 12px; font-size: min(1.125rem, 4.7vw); }
+  .toile { position: relative; height: 96vw; margin-top: -10px; } .haut img { object-position: 80% 50%; } .haut canvas { mask-image: linear-gradient(#000 88%, transparent); } .indice { font-size: 1rem; padding: 4px 9px 2px; } .prix, .reglages { position: relative; left: auto; right: auto; bottom: auto; width: auto; padding: 0 var(--m); } .prix .fort { font-size: 14.6vw; } .reglages { padding-block: 16px 24px; }
+  .suite li { grid-template-columns: 1fr; gap: 12px; }
+  .tableau { display: flex; flex-direction: column; } .julie h2 { font-size: 11.9vw; margin-bottom: auto; padding-top: clamp(22px, 4svh, 40px); } .julie .mot, .julie .bout { position: relative; left: auto; right: auto; bottom: auto; width: auto; margin: 0 var(--m); } .julie .mot { font-size: 1.0625rem; line-height: 1.36; } .julie .bout { margin-block: 16px 20px; }
+  .appel a { font-size: 13.95vw; }
 }
 @media (min-width: 761px) { .toile { position: absolute; inset: 0; } }
+@media (min-width: 1240px) and (max-height: 780px) { .prix #terre { max-width: 24ch; line-height: 1.3; margin-top: 10px; } .haut .reglages { width: min(66vw, 940px); display: grid; grid-template-columns: 1fr 1fr 290px; gap: 26px; align-items: center; } .reglages label { grid-template-columns: auto 1fr 2.9em; } .reglages .bout { margin: 0; } }
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) { .haut h1, .julie h2 { font-size: min(8.8vw, 6.1svh); } .prix .fort { font-size: 7.4vw; } .julie .mot { width: 47vw; } .reglages, .julie .bout { width: 38vw; } }
 </style>
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -67,19 +77,23 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
   <a href="../specimen/">Voir Spécimen</a>
 </aside>
 <header class="haut" id="haut">
-  <div class="toile"><img src="m/trace.webp" width="1440" height="850" alt="Un bassin de 8 × 4 m tracé à la bombe blanche sur un sol rouge, creusé et rempli, cinq camions de terre garés derrière." fetchpriority="high"><canvas aria-hidden="true"></canvas><span class="indice" aria-hidden="true">Tirez ce coin</span></div>
+  <div class="toile"><img src="m/trace.webp" width="1440" height="846" alt="Un bassin de 8 × 4 m tracé à la bombe blanche sur un sol rouge, creusé et rempli, cinq camions de terre garés derrière." fetchpriority="high"><canvas aria-hidden="true"></canvas><span class="indice" aria-hidden="true">Tirez ce coin</span></div>
   <div class="barre"><a class="logo" href="#haut"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2.5 2.5h25v25h-25z" fill="none" stroke="#fff" stroke-width="5"/></svg>Piscines Témoin</a><span class="t">Construction, rénovation, dépannage</span><a class="appelez" href="tel:+33465712084">04 65 71 20 84</a></div>
   <h1><span>Tracez</span> <span>votre bassin.</span> <span>On vous rappelle</span> <span>avant 18 h.</span></h1>
   <div class="prix"><p class="fort" id="fourchette" aria-live="polite"><span>52 000</span> <span>à 62 000 €</span></p><p id="terre">TTC, avec un volet, 5 camions de terre évacués.</p></div>
   <div class="reglages"><label>Longueur <input type="range" id="lo" min="5" max="11" step="0.5" value="8"><output id="lod">8 m</output></label><label>Largeur <input type="range" id="la" min="2.5" max="5.5" step="0.5" value="4"><output id="lad">4 m</output></label>
-    <a class="bout" href="../../demo/">Envoyer ce tracé</a></div>
+    <a class="bout" href="../../demo/#recevoir">Envoyer ce tracé</a></div>
 </header>
 <main>
-  <section class="julie"><h2>C’est Julie qui vous appelle.</h2>
-    <div class="fiche"><svg viewBox="0 0 220 140" aria-hidden="true"><rect id="f-bassin" fill="#fff" stroke="#d3211a" stroke-width="7"/></svg><dl><div><dt>Votre tracé</dt><dd id="f-taille">8 × 4 m</dd></div><div><dt>Terre à évacuer</dt><dd id="f-terre">64 m³</dd></div><div><dt>À rappeler</dt><dd id="f-heure">avant 18 h</dd></div></dl></div>
-    <p>Elle a votre tracé sous les yeux et le planning à côté. Si votre jardin ne va pas, ou si on ne peut pas venir avant l’été, elle vous le dit tout de suite.</p></section>
   <section class="suite"><h2>Et après l’appel ?</h2>
     <ol><li><strong>Cette semaine</strong><span>On passe chez vous. Vingt minutes, un mètre, une photo de l’accès.</span></li><li><strong>Deux jours après</strong><span>Vous recevez le devis et une page à votre nom, avec votre bassin dessiné.</span></li><li><strong>Quand vous voulez</strong><span>Vous dites oui, non, ou pas encore. On ne vous appelle pas tous les matins.</span></li></ol></section>
+  <section class="julie" id="julie">
+    <div class="tableau">
+      <div class="bureau"><picture><source media="(max-width: 760px), (max-aspect-ratio: 1/1)" srcset="m/julie-m.webp" width="780" height="1688"><img src="m/julie.webp" width="1440" height="900" alt="Le bureau de Julie : le bassin tracé n’est plus qu’une maquette rouge, posée entre un téléphone décroché, une tasse et le planning de la semaine." loading="lazy"></picture><canvas aria-hidden="true"></canvas></div>
+      <h2><span>C’est Julie</span> <span>qui vous appelle</span> <span class="quand" id="f-heure"><span>avant 18&nbsp;h.</span></span></h2>
+      <p class="mot">Elle a votre <b id="f-taille">8&nbsp;×&nbsp;4&nbsp;m</b> sous les yeux, <b id="f-terre">64&nbsp;m³</b> de terre à sortir, et le planning à côté. Si votre jardin ne va pas, ou si on ne peut pas venir avant l’été, elle vous le dit tout de suite.</p>
+      <a class="bout" href="../../demo/#recevoir">Envoyer ce tracé</a>
+    </div></section>
   <section class="appel"><p>La pompe s’arrête en plein mois d’août ? Même numéro, samedi compris.</p><a href="tel:+33465712084">04 65 71 20 84</a></section>
 </main>
 <aside class="limitless fin" aria-label="Retour chez Limitless">
@@ -89,18 +103,32 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
   <a class="oui" href="../../#contact">Demander un rendez-vous</a>
 </aside>
 <script type="module">
-const $ = (i) => document.getElementById(i), n = (x) => String(x).replace('.', ','), N = '\u00a0', doc = document.documentElement, etat = { L: 8, l: 4 }; let vol;
+const $ = (i) => document.getElementById(i), n = (x) => String(x).replace('.', ','), N = '\u00a0', doc = document.documentElement, etat = { L: 8, l: 4 }; let vol, fin;
 const k = (x) => (x * 1000).toLocaleString('fr-FR').replace(/\s/g, N);
 function dire() {
   const { L, l } = etat, S = L * l, t = (3200 + 110 * S + 6500 + 480 * S + 5900 + 5200 + 105 * S + 270 * (L + l) + 1400) * 1.2, m3 = Math.round(S * 1.55 * 1.3), c = Math.ceil(S * 1.55 * 1.3 / 15);
   $('lo').value = L; $('la').value = l; $('lod').textContent = n(L) + N + 'm'; $('lad').textContent = n(l) + N + 'm';
   $('fourchette').innerHTML = `<span>${k(Math.floor(t * .92 / 1000))}</span> <span>à ${k(Math.ceil(t * 1.08 / 1000))}${N}€</span>`; $('terre').textContent = `TTC, avec un volet, ${c} camions de terre évacués.`;
-  $('f-taille').textContent = n(L) + N + '×' + N + n(l) + N + 'm'; $('f-terre').textContent = m3 + N + 'm³'; const e = 18, f = $('f-bassin'); f.setAttribute('x', 110 - L * e / 2); f.setAttribute('y', 70 - l * e / 2); f.setAttribute('width', L * e); f.setAttribute('height', l * e);
+  $('f-taille').textContent = n(L) + N + '×' + N + n(l) + N + 'm'; $('f-terre').textContent = m3 + N + 'm³';
 }
-[['lo', 'L'], ['la', 'l']].forEach(([i, c]) => $(i).addEventListener('input', () => { etat[c] = +$(i).value; dire(); vol?.maj(); })); dire();
-const h = new Date(); $('f-heure').textContent = h.getHours() < 16 && h.getDay() % 7 ? 'aujourd’hui, avant 18' + N + 'h' : (h.getDay() === 6 || h.getDay() === 0 ? 'lundi' : h.getDay() === 5 ? 'samedi' : 'demain') + ', avant 18' + N + 'h';
+[['lo', 'L'], ['la', 'l']].forEach(([i, c]) => $(i).addEventListener('input', () => { etat[c] = +$(i).value; dire(); vol?.maj(); fin?.maj(); })); dire();
+// le tracé part avec le visiteur : la démo l'ouvre dans le cockpit
+document.querySelectorAll('.bout').forEach((a) => a.addEventListener('click', () => { try { sessionStorage.setItem('limitless-bassin', JSON.stringify({ L: etat.L, l: etat.l })); } catch {} }));
+const h = new Date(), j = h.getDay(), jour = h.getHours() < 16 && j ? 'aujourd’hui' : j === 6 || j === 0 ? 'lundi' : j === 5 ? 'samedi' : 'demain';
+$('f-heure').innerHTML = `<span>${jour},</span> <span>avant 18${N}h.</span>`;
+
 const lache = () => doc.classList.remove('js');
-document.fonts.load('900 100px Overpass', '8 × 4 m').then(() => import('./trace3d.js')).then(({ trace3d }) => { const scene = document.querySelector('.toile'); vol = trace3d({ toile: scene.querySelector('canvas'), scene, etat, change: dire, indice: scene.querySelector('.indice') }); if (vol) doc.classList.add('vive'); else lache(); }).catch((e) => { console.warn(e); lache(); });
+document.fonts.load('900 100px Overpass', '8 × 4 m').then(() => import('./trace3d.js')).then(({ trace3d }) => {
+  const scene = document.querySelector('.toile'); vol = trace3d({ toile: scene.querySelector('canvas'), scene, etat, change: () => { dire(); fin?.maj(); }, indice: scene.querySelector('.indice') }); if (!vol) return lache(); doc.classList.add('vive');
+  // le bureau de Julie se prépare quand on s'en approche
+  const sec = $('julie'), tab = sec.querySelector('.tableau'), arrive = (p) => sec.classList.toggle('arrivee', p > .87);
+  const avance = () => { const r = sec.getBoundingClientRect(), H = tab.offsetHeight, a = H * .25; return (a - r.top) / ((r.height - H) * .8 + a); };
+  new IntersectionObserver(async ([e], o) => {
+    if (!e.isIntersecting) return; o.disconnect();
+    try { const { bureau } = await import('./bureau.js'), b = sec.querySelector('.bureau'); fin = trace3d({ toile: b.querySelector('canvas'), scene: b, etat, change() {}, bureau: bureau({ avant: arrive }), avance }); if (fin) sec.classList.add('vive'); else lache(); } catch (x) { console.warn(x); lache(); }
+  }, { rootMargin: '120% 0%' }).observe(sec);
+  sec.addEventListener('focusin', () => { if (!sec.classList.contains('arrivee')) scrollTo({ top: sec.offsetTop + sec.offsetHeight - tab.offsetHeight, behavior: 'instant' }); });
+}).catch((e) => { console.warn(e); lache(); });
 </script>
 
 </body>

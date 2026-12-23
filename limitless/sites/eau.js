@@ -82,17 +82,24 @@ export async function eau(o) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
   const U = {}; for (const n of ['uImg', 'uMsk', 'uTxt', 'uCov', 'uT', 'uHor', 'uAsp', 'uEntree', 'uMonte', 'uL', 'uW', 'uJour', 'uCalme', 'uG']) U[n] = gl.getUniformLocation(pr, n);
-  const etroit = scene.clientWidth / scene.clientHeight < 1, v = etroit ? o.etroit : o.large;
-  const [img, msk] = await Promise.all([image(v.image), image(v.masque), o.titre ? document.fonts.load(o.titre.police.replace('$', '100px'), o.titre.texte) : 0]);
-  const tex = (n, src) => {
+  // deux cadrages : l'image et le masque suivent le format, même si l'on tourne l'appareil en cours de visite
+  const debout = () => scene.clientWidth / scene.clientHeight < 1;
+  const cadrage = (e) => (e ? o.etroit : o.large), charge = (e) => Promise.all([image(cadrage(e).image), image(cadrage(e).masque)]);
+  let etroit = debout(), v = cadrage(etroit), asp;
+  const [paire] = await Promise.all([charge(etroit), o.titre ? document.fonts.load(o.titre.police.replace('$', '100px'), o.titre.texte) : 0]);
+  const tex = (n) => {
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t);
-    if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     return t;
   };
-  tex(0, img); tex(1, msk); const tt = tex(2, null);
+  const ti = [tex(0), tex(1)], tt = tex(2);
   gl.uniform1i(U.uImg, 0); gl.uniform1i(U.uMsk, 1); gl.uniform1i(U.uTxt, 2);
-  const asp = img.naturalWidth / img.naturalHeight; gl.uniform1f(U.uHor, v.horizon); gl.uniform1f(U.uAsp, asp); gl.uniform1f(U.uCalme, v.calme ?? 1);
+  const poser = (p) => {
+    p.forEach((s, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, ti[k]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s); });
+    asp = p[0].naturalWidth / p[0].naturalHeight; gl.uniform1f(U.uHor, v.horizon); gl.uniform1f(U.uAsp, asp); gl.uniform1f(U.uCalme, v.calme ?? 1);
+  };
+  poser(paire);
   const etat = { entree: calme ? 1 : 0, monte: 0, l: 1, w: 1, jour: 0, ...(o.etat || {}) };
   let cov = [1, 1, 0, 0], echelle = Math.min(devicePixelRatio || 1, etroit ? 1.75 : 1.5), W = 0, H = 0;
 
@@ -102,11 +109,15 @@ export async function eau(o) {
     const r = w / h; let sx = 1, sy = 1; if (r > asp) sy = asp / r; else sx = r / asp;
     cov = [sx, sy, (1 - sx) * v.cadre[0], (1 - sy) * v.cadre[1]]; gl.uniform4fv(U.uCov, cov);
     if (o.titre) {
-      const c = document.createElement('canvas'), k = Math.min(1, 2048 / toile.width); c.width = toile.width * k; c.height = toile.height * k;
+      const c = document.createElement('canvas'), k = Math.min(1, 2048 / toile.width), nom = o.titre.texte; c.width = toile.width * k; c.height = toile.height * k;
       const x = c.getContext('2d'), m = o.titre.marge(w) * echelle * k; x.font = o.titre.police.replace('$', '100px'); if ('letterSpacing' in x) x.letterSpacing = '-3.5px';
-      const b = x.measureText(o.titre.texte), larg = b.actualBoundingBoxRight + b.actualBoundingBoxLeft, corps = 100 * (c.width - 2 * m) / larg;
-      x.font = o.titre.police.replace('$', corps + 'px'); if ('letterSpacing' in x) x.letterSpacing = (-.035 * corps) + 'px';
-      const g = x.measureText(o.titre.texte).actualBoundingBoxLeft; x.fillStyle = '#fff'; x.fillText(o.titre.texte, m + g, (v.pied - cov[3]) / cov[1] * c.height);
+      const b = x.measureText(nom), larg = b.actualBoundingBoxRight + b.actualBoundingBoxLeft, pied = (v.pied - cov[3]) / cov[1] * c.height;
+      // la largeur commande, sauf si l'accent devait sortir par le haut
+      const plein = c.width - 2 * m, corps = Math.min(100 * plein / larg, 100 * (pied - 18 * echelle * k) / b.actualBoundingBoxAscent);
+      // plus petit, le nom prend un peu d'air pour rester calé d'une marge à l'autre
+      const air = Math.min(.065, (plein / corps - larg / 100) / (nom.length - 1)) - .035;
+      x.font = o.titre.police.replace('$', corps + 'px'); if ('letterSpacing' in x) x.letterSpacing = (air * corps) + 'px';
+      const g = x.measureText(nom).actualBoundingBoxLeft; x.fillStyle = '#fff'; x.fillText(nom, m + g, pied);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     }
     peint(performance.now());
@@ -133,16 +144,31 @@ export async function eau(o) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // on ne calcule que si la scène est à l'écran, et on allège si l'appareil peine
-  let vu = false, id = 0, der = 0, lent = 0, n = 0;
+  // (un allégement qui n'accélère rien est annulé : la cadence est alors plafonnée par l'appareil, pas par le calcul)
+  let vu = false, id = 0, der = 0, lent = 0, n = 0, essai = 0, fige = false;
   function tour(t) {
     id = 0; if (!vu || document.hidden) return;
-    const e = t - der; der = t; if (e < 200 && ++n > 12) { lent = lent * .94 + e * .06; if (n % 60 === 0 && lent > 27 && echelle > .7) { echelle *= .72; lent = 16; taille(); } }
+    const e = t - der; der = t;
+    if (e < 200 && !fige && ++n > 12) {
+      lent = lent * .94 + e * .06;
+      if (n % 60 === 0) {
+        if (essai && lent > essai * .8) { echelle /= .72; fige = true; taille(); }
+        else if (lent > 27 && echelle > .95) { essai = lent; echelle *= .72; taille(); }
+        else essai = 0;
+      }
+    }
     o.avant?.(etat, t); peint(t); id = requestAnimationFrame(tour);
   }
   const relance = () => { if (!calme && !id && vu && !document.hidden) { der = performance.now(); id = requestAnimationFrame(tour); } };
   new IntersectionObserver(([e]) => { vu = e.isIntersecting; relance(); }).observe(toile);
   document.addEventListener('visibilitychange', relance);
-  new ResizeObserver(() => { if (scene.clientWidth !== W || Math.abs(scene.clientHeight - H) > 90) taille(); }).observe(scene);
+  new ResizeObserver(async () => {
+    const e = debout();
+    if (e !== etroit) {
+      const p = await charge(e).catch(() => null); if (debout() !== e || e === etroit) return;
+      if (p) { etroit = e; v = cadrage(e); poser(p); } taille();
+    } else if (scene.clientWidth !== W || Math.abs(scene.clientHeight - H) > 90) taille();
+  }).observe(scene);
   toile.addEventListener('webglcontextlost', () => { toile.remove(); o.perdu?.(); });
   taille();
   return { etat, goutte, peint: () => peint(performance.now()), calme };

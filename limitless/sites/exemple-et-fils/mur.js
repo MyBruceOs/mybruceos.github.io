@@ -13,19 +13,23 @@ void main(){vec2 u=vec2(p.x,(p.y-(1.-uH))/uH);vec4 c=vec4(0.);
 const charge = (s) => new Promise((o, n) => { const i = new Image(); i.onload = () => o(i); i.onerror = n; i.src = s; });
 
 export async function mur({ scene, toile, bulle, dire, annee, boutons }) {
-  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches, nom = petit ? 'mur-m' : 'mur';
-  const [couleur, carte] = await Promise.all([charge(`m/${nom}.webp`), charge(`m/${nom}-pierres.png`)]);
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // trois murs, un par format d'écran : on change de mur quand l'écran tourne
+  const tel = matchMedia('(max-width: 760px)'), haut = matchMedia('(max-aspect-ratio: 1/1)'), nom = () => tel.matches ? 'mur-m' : haut.matches ? 'mur-t' : 'mur';
+  const images = (f) => Promise.all([charge(`m/${f}.webp`), charge(`m/${f}-pierres.png`)]);
+  let format = nom(); const [couleur, carte] = await images(format);
   // à qui est chaque pierre : les plus anciennes en bas, les communes mêlées
   const N = 142; let g = 7; const al = () => (g = (g * 16807) % 2147483647) / 2147483647;
   const sac = COMMUNES.flatMap(([, n], i) => Array(n).fill(i)); for (let i = N - 1; i > 0; i--) { const j = Math.floor(al() * (i + 1)); [sac[i], sac[j]] = [sac[j], sac[i]]; }
   const an = (i) => 1987 + Math.floor(Math.pow(i / N, .82) * 39.99);
-  const c2 = document.createElement('canvas'); c2.width = carte.width; c2.height = carte.height; const x2 = c2.getContext('2d', { willReadFrequently: true }); x2.drawImage(carte, 0, 0); const px = x2.getImageData(0, 0, c2.width, c2.height).data;
+  const c2 = document.createElement('canvas'), x2 = c2.getContext('2d', { willReadFrequently: true }); let px;
+  const releve = (carte) => { c2.width = carte.width; c2.height = carte.height; x2.drawImage(carte, 0, 0); px = x2.getImageData(0, 0, c2.width, c2.height).data; }; releve(carte);
   const lire = (u, v) => { if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0; return px[(Math.floor(v * c2.height) * c2.width + Math.floor(u * c2.width)) * 4]; };
 
   const gl = toile.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
   const pr = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, V], [gl.FRAGMENT_SHADER, F]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(h)); return null; } gl.attachShader(pr, h); }
   gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const tex = (n, src, f, pm) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pm); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f]]) gl.texParameteri(gl.TEXTURE_2D, a, b); };
+  const posees = [], tex = (n, src, f, pm) => { gl.deleteTexture(posees[n] || null); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, posees[n] = gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pm); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f]]) gl.texParameteri(gl.TEXTURE_2D, a, b); };
   tex(0, couleur, gl.LINEAR, true); tex(1, carte, gl.NEAREST, false); tex(2, null, gl.NEAREST, false);
   const u = (n) => gl.getUniformLocation(pr, n), U = { H: u('uH'), T: u('uT'), F: u('uFond') }; gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uI'), 1); gl.uniform1i(u('uE'), 2); gl.uniform3f(U.F, .886, .627, .141);
   const E = new Uint8Array(144 * 4), doux = new Float32Array(144 * 2), chute = new Float32Array(42), HAUT = 1 / 1.7;   // le mur occupe le bas de la toile, le reste est l'espace de chute
@@ -52,17 +56,22 @@ export async function mur({ scene, toile, bulle, dire, annee, boutons }) {
   const tour = (t) => { id = 0; if (!t0) t0 = t; if (peint(t) && vu) id = requestAnimationFrame(tour); };
   const relance = () => { if (!id && vu) id = requestAnimationFrame(tour); };
   new IntersectionObserver(([e]) => { vu = e.isIntersecting; relance(); }, { threshold: .15 }).observe(toile);
-  new ResizeObserver(relance).observe(toile); toile.addEventListener('webglcontextlost', () => scene.classList.remove('vive'));
+  new ResizeObserver(relance).observe(toile); toile.addEventListener('webglcontextlost', () => { scene.classList.remove('vive'); document.documentElement.classList.remove('js'); });
+  const tourne = async () => { const f = nom(); if (f === format) return; format = f; const [a, b] = await images(f); if (f !== format || gl.isContextLost()) return; tex(0, a, gl.LINEAR, true); tex(1, b, gl.NEAREST, false); releve(b); oublie(); relance(); };
+  tel.addEventListener('change', tourne); haut.addEventListener('change', tourne);
 
   const premier = COMMUNES.map((_, c) => an(sac.indexOf(c)));
-  const choisir = (c) => { commune = c; boutons.forEach((b, i) => b.setAttribute('aria-pressed', i === c)); dire.textContent = c < 0 ? dire.dataset.repos : `${COMMUNES[c][1]} bassins à ${COMMUNES[c][0]}, le premier en ${premier[c]}.`.replace('à L’', 'à L’'); relance(); };
+  const choisir = (c) => { commune = c; boutons.forEach((b, i) => b.setAttribute('aria-pressed', i === c)); dire.textContent = c < 0 ? dire.dataset.repos : `${COMMUNES[c][1]} bassins à ${COMMUNES[c][0]}, le premier en ${premier[c]}.`; oublie(); relance(); };
   let tenu = -1; dire.dataset.repos = dire.textContent;
   boutons.forEach((b, i) => { b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') choisir(i); }); b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') choisir(tenu); }); b.addEventListener('click', () => { tenu = tenu === i ? -1 : i; choisir(tenu); }); });
-  toile.addEventListener('pointermove', (e) => {
-    const r = toile.getBoundingClientRect(), n = lire((e.clientX - r.left) / r.width, ((e.clientY - r.top) / r.height - (1 - HAUT)) / HAUT); vise = n;
+  // la pierre qu'on désigne, à la souris ou d'un appui du doigt ; le grand chiffre donne son année une fois le mur monté
+  const chiffre = (a) => { if (annee && bat === N) annee.textContent = a || an(N - 1); }, oublie = () => { vise = 0; bulle.classList.remove('la'); chiffre(commune >= 0 && premier[commune]); };
+  const montrer = (e) => {
+    const r = toile.getBoundingClientRect(), n = lire((e.clientX - r.left) / r.width, ((e.clientY - r.top) / r.height - (1 - HAUT)) / HAUT); vise = n; chiffre(n ? an(n - 1) : commune >= 0 && premier[commune]);
     if (n) { bulle.textContent = `${COMMUNES[sac[n - 1]][0]}, ${an(n - 1)}`; const s = scene.getBoundingClientRect(); bulle.style.translate = `${Math.min(e.clientX - s.left + 16, s.width - bulle.offsetWidth - 12)}px ${e.clientY - s.top - 52}px`; }
     bulle.classList.toggle('la', !!n); relance();
-  }, { passive: true });
-  toile.addEventListener('pointerleave', () => { vise = 0; bulle.classList.remove('la'); relance(); });
+  };
+  toile.addEventListener('pointermove', montrer, { passive: true }); toile.addEventListener('click', montrer);
+  toile.addEventListener('pointerleave', () => { oublie(); relance(); });
   return true;
 }
