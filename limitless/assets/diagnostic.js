@@ -82,7 +82,7 @@ function bilan() {
     'peu-de-devis': 'Moins de dix devis par an : un carnet et deux rappels bien placés suffisent. La Vitrine peut avoir du sens si les demandes manquent.',
     'signe-deja': 'Votre sujet n\'est sans doute pas la signature. Le temps passé, peut-être : regardez la deuxième ligne.',
     'trop-cher': `Il faudrait ${c.chantiers === Infinity ? 'trop de' : nombre(c.chantiers)} chantiers de plus pour le rembourser, sur ${nombre(n)} devis non signés. C'est trop. On vous le dirait aussi au téléphone.`,
-    oui: 'Ce n\'est pas une promesse : c\'est ce qu\'il faut pour que Le Système ne vous coûte rien. À vous de juger si c\'est atteignable.',
+    oui: 'Ce n\'est pas une promesse : c\'est ce qu\'il faut pour que Le Système ne vous coûte rien. À\u00a0vous de juger si c\'est atteignable.',
   };
   zone.innerHTML = `<div class="bilan">
     <h2 tabindex="-1">${titres[c.avis]}</h2>

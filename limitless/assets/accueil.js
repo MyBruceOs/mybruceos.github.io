@@ -214,9 +214,11 @@ function cinq() {
       return;
     }
     if (!studio.classList.contains('defile')) {
-      studio.classList.add('defile'); rang.classList.remove('entree'); rang.inert = true; regard = vue;
+      studio.classList.add('defile'); rang.classList.remove('entree'); regard = vue;
       if (actif >= 0) { choisir(-1, false, false); studio.classList.add('retour'); setTimeout(() => studio.classList.remove('retour'), 500); }
     }
+    // Pendant le récit, les panneaux ne répondent plus au clavier ; ils répondent dès que la page est revenue en haut.
+    rang.inert = mesurer() > .02;
     loger(f);
     regard += (vue - regard) * .08;
     const n = Math.round(p);
