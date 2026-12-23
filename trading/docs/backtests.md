@@ -2574,6 +2574,28 @@ Mêmes pivots H4 (3 bougies de chaque côté, 60 jours), mais utilisés autremen
 
 Témoin : 400 tirages avec les niveaux décalés au hasard donnent en moyenne +12,8 R par an (90 % entre +4,3 et +20,8), jamais autant que le robot (+31,9). Au niveau contre hors niveau : +0,43 contre −0,09 R par trade (t = 4,0). Réserve : ce filtre a été choisi sur ces mêmes trois années. Script : `mt5/tests/methode_fibo/robot_niveaux_hasard.py` (à lancer avec la bibliothèque `pullback`, non versée au dépôt).
 
+### Niveaux validés par l'utilisateur (23/12/2026)
+
+Il a validé les 17 niveaux de l'image : pivots H4 avec **6** bougies de chaque côté (le robot : 3), 60 jours. Rouge = plusieurs pivots au même prix (0,6 ATR) ; bleu = un seul, « également, mais j'aurais été plus prudent ». Environ 25 niveaux actifs, contre 49 pour le robot.
+
+**Robot or** : 111 de ses 222 trades sont sur un niveau de ce type, 111 sur un petit niveau seulement (R par année) :
+
+| Trades du robot | 2024 | 2025 | 2026 | Moyenne |
+|---|---|---|---|---|
+| Sur un niveau validé | +8,9 (39) | +11,9 (39) | +4,5 (33) | +0,23 R |
+| Sur un petit niveau | +25,1 (49) | +18,7 (34) | +26,6 (28) | +0,63 R |
+
+Écart non prouvé (t d'environ 1,6). Le robot reste inchangé.
+
+**Méthode Fibonacci sur ces niveaux** (oblique M1, avec accumulation) :
+
+| Entrée | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| BOS, stop sous le repli, moitié à 161,8 | +1,0 | +1,4 | +2,1 (29 trades en tout) |
+| Repli terminé, stop derrière le 0 %, 3R | +1,0 | +11,8 | +4,6 (56 trades en tout) |
+
+Sans accumulation : perdant ou nul. Les bleus font mieux que les rouges (petits échantillons). Trop peu de trades pour conclure.
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |

@@ -22,7 +22,7 @@ int main(int c,char**v){int TF=c>1?atoi(v[1]):5;L64 d0=c>2?atol(v[2]):0,d1=c>3?a
  vector<Bar> M0;{FILE*f=fopen("m1.bin","rb");Bar b;while(fread(&b,sizeof b,1,f)==1)M0.push_back(b);fclose(f);}
  {vector<Bar> q;L64 w=(P("AGE",60)+10)*86400;for(auto&b:M0)if(b.t>=d0-w&&b.t<d1+86400)q.push_back(b);M0=q;}
  int W=P("W",TF==1?12:TF==5?5:3),NB=P("NB",TF==1?300:TF==5?300:200),LMIN=P("LMIN",10);double TOL=P("TOL",0.5),LEG=P("LEG",1.0),DROP=P("DROP",1.5),NET=P("NET",0.1),VIOL=P("VIOL",0.15),FIB=P("FIB",0.5);int WAIT=P("WAIT",360),H0=P("H0",480),H1=P("H1",1200),HX=P("HX",1320),ENT=P("ENT",1),SLM=P("SLM",0),BTF=P("BTF",1),RET=P("RET",120),PV=P("PV",3),AGE=P("AGE",60),CB=P("CB",5),NAMD=P("NAMD",0),LVL=P("LVL",1),TL=P("TL",1);double DEEP=P("DEEP",0.70),RW=P("RW",0.6),RG=P("RG",30),COST=P("COST",0.35),BUF=P("BUF",0.5);
- printf("t,d,e,sl,leg,atr,tA,pA,tB,pB,tL,L,tBr,tH,H,niv,dist,amd,box0,box1,boxl,boxh,r1,x1,r2,x2,r3,x3,rf1,xf1,rf2,xf2,rpA,xpA,rpB,xpB,rpC,xpC,tR,RL,tr\n");
+ printf("t,d,e,sl,leg,atr,tA,pA,tB,pB,tL,L,tBr,tH,H,niv,dist,amd,box0,box1,boxl,boxh,r1,x1,r2,x2,r3,x3,rf1,xf1,rf2,xf2,rpA,xpA,rpB,xpB,rpC,xpC,tR,RL,tr,nb\n");
  vector<int> ixT,ixH,ix4;
  for(int d=1;d>=-1;d-=2){vector<Bar> M=M0;if(d<0)for(auto&b:M){double h=b.h;b.o=-b.o;b.h=-b.l;b.l=-h;b.c=-b.c;}
   auto T=agg(M,TF*60,false,ixT);auto H=agg(M,3600,true,ixH);auto Q=agg(M,14400,true,ix4);int n=M.size();
@@ -46,6 +46,7 @@ int main(int c,char**v){int TF=c>1?atoi(v[1]):5;L64 d0=c>2?atol(v[2]):0,d1=c>3?a
    // le creux doit être un vrai creux : le plus bas depuis le début de l'oblique
    bool low=true;for(int k=bA;k<bL;k++)if(T[k].l<Lo){low=false;break;}if(!low&&TL)continue;
    L64 tl=T[bL].t,tn=T[j].t+TF*60;double niv=0,di=1e9;for(auto&q:LV){if(q.conf>tl)continue;if(tl-q.t>AGE*86400)continue;double z=fabs(q.p-Lo);if(z<di){di=z;niv=q.p;}}
+   int nbp=0;for(auto&q:LV)if(q.conf<=tl&&tl-q.t<=AGE*86400&&fabs(q.p-niv)<=0.6*A)nbp++;
    if(LVL&&di>TOL*A)continue;done.insert(bL);
    // rectangle (accumulation) : 30 à 120 min M1 finissant dans la demi-heure avant le creux, puis creux en dessous
    int mL=endM[bL];while(M[mL].l>Lo+1e-9)mL--;int amd=0;double bl=0,bh=0;L64 b0=0,b1=0;for(int len=120;len>=30&&!amd;len-=15)for(int e=mL-1;e>mL-RG&&e-len>0;e-=3){double hi=-1e9,lo=1e9;for(int k=e-len+1;k<=e;k++){hi=max(hi,M[k].h);lo=min(lo,M[k].l);}if(hi-lo<=RW*A*sqrt(len/60.)&&Lo<lo&&T[j].c>lo){amd=1;bl=lo;bh=hi;b0=M[e-len+1].t;b1=M[e].t;break;}}
@@ -79,5 +80,5 @@ int main(int c,char**v){int TF=c>1?atoi(v[1]):5;L64 d0=c>2?atol(v[2]):0,d1=c>3?a
    L64 xt[8];double r[8];r[0]=sim(0,0,e+R,xt[0]);r[1]=sim(0,0,e+2*R,xt[1]);r[2]=sim(0,0,e+3*R,xt[2]);r[3]=sim(0,0,X1,xt[3]);r[4]=sim(0,0,X2,xt[4]);r[5]=sim(X1,.5,X2,xt[5]);r[6]=sim(X1,.5,max(X1,e+3*R),xt[6]);r[7]=sim(X1,.5,1e9,xt[7]);
    int kk=ixH[fi]-1;int tr=(H[kk].c>sma[kk]&&sma[kk]>sma[kk-10])?1:(H[kk].c<sma[kk]&&sma[kk]<sma[kk-10])?-1:0;double g=COST/R;
    printf("%ld,%d,%.2f,%.2f,%.2f,%.2f,%ld,%.2f,%ld,%.2f,%ld,%.2f,%ld,%ld,%.2f,%.2f,%.2f,%d,%ld,%ld,%.2f,%.2f",(L64)M[fi].t,d,d*e,d*sl,Hi-Lo,A,(L64)T[bA].t,d*T[bA].h,(L64)T[bB].t,d*T[bB].h,(L64)M[mL].t,d*Lo,tn,(L64)M[iH].t,d*Hi,d*niv,di/A,amd,b0,b1,d*bl,d*bh);
-   for(int z=0;z<8;z++)printf(",%.3f,%ld",r[z]-g,xt[z]);printf(",%ld,%.2f,%d\n",(L64)M[iR].t,d*RL,tr);}
+   for(int z=0;z<8;z++)printf(",%.3f,%ld",r[z]-g,xt[z]);printf(",%ld,%.2f,%d,%d\n",(L64)M[iR].t,d*RL,tr,nbp);}
  }}
