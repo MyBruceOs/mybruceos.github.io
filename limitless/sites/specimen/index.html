@@ -24,7 +24,7 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
 .lien:hover, .lien:focus-visible { background-size: 100% 1px; }
 
 /* ouverture : le nom se dresse derrière la maison et tremble dans l'eau (eau.js) */
-.haut { position: relative; height: calc(100svh - 48px); min-height: 520px; max-height: 1300px; overflow: clip; background: #8f9c97; touch-action: pan-y; }
+.haut { position: relative; height: calc(100svh - var(--bandeau)); min-height: 520px; max-height: 1300px; overflow: clip; background: #8f9c97; touch-action: pan-y; }
 .haut picture, .haut img, .haut canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .haut img { object-fit: cover; object-position: 50% 72%; animation: aube 2.6s cubic-bezier(.3, 0, .3, 1) both; }
 @keyframes aube { from { filter: brightness(.34) saturate(.8); } }
@@ -94,7 +94,7 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
 .ecrire dt { color: #a9bab4; }
 
 @media (max-width: 760px) {
-  .haut { height: calc(100svh - 84px); } .haut nav a:nth-child(3) { display: none; } .haut h1 { bottom: 68%; } .haut .cartel span { display: none; } .haut img { object-position: 36% 72%; }
+  .haut { height: calc(100svh - var(--bandeau)); } .haut nav a:nth-child(3) { display: none; } .haut h1 { bottom: 68%; } .haut .cartel span { display: none; } .haut img { object-position: 36% 72%; }
   .parti h2, .parti p, .devis .tete, .feuille { grid-column: 1 / -1; } .devis .tete { position: static; }
   .plan { justify-items: start; } .bassins .bas { flex-direction: column; align-items: start; inset-block-end: 26px; gap: 22px; }
   .feuille th { width: auto; } .feuille tr { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; border-top: 1px solid #ccd6d2; padding-block: 14px; } .feuille tr > * { border: 0 !important; padding: 0 !important; }
@@ -151,6 +151,12 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
     <dl><div><dt>Atelier</dt><dd>12, rue de l’Essai<br>84000 Saint-Exemple</dd></div><div><dt>Téléphone</dt><dd><a class="lien" href="tel:+33465710012">04 65 71 00 12</a></dd></div><div><dt>Délai actuel</dt><dd>Études en février,<br>chantier en septembre</dd></div><div><dt>Garantie</dt><dd>Attestation décennale jointe au devis</dd></div></dl>
   </section>
 </main>
+<aside class="limitless fin" aria-label="Retour chez Limitless">
+  <p>Ce site est de nous</p>
+  <a href="../../#cockpit">Voir le cockpit, derrière le site</a>
+  <a href="../exemple-et-fils/">Voir Exemple &amp; Fils</a>
+  <a class="oui" href="../../#contact">Demander un rendez-vous</a>
+</aside>
 <script type="module">
 import { eau } from '../eau.js';
 const doc = document.documentElement, haut = document.getElementById('haut'), img = haut.querySelector('img');

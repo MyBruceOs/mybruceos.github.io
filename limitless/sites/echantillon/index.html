@@ -20,7 +20,7 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 :focus-visible { outline: 2px solid var(--lampe); outline-offset: 5px; }
 
 /* un seul jardin : on fait défiler la soirée, on tient le variateur (eau.js) */
-.scene { position: relative; height: calc(100svh - 48px); min-height: 540px; overflow: clip; background: #131b33; touch-action: pan-y; }
+.scene { position: relative; height: calc(100svh - var(--bandeau)); min-height: 540px; overflow: clip; background: #131b33; touch-action: pan-y; }
 .scene picture, .scene img, .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .scene img { object-fit: cover; object-position: 50% 80%; }
 .scene canvas { opacity: 0; } .vive .scene canvas { opacity: 1; }
 .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 200px; background: linear-gradient(#0a122000, #0a1220d9); pointer-events: none; }
@@ -55,7 +55,7 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 .venir h2 { font-size: clamp(3rem, 11.4vw, 13rem); line-height: .88; letter-spacing: -.05em; }
 .venir div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 26px 60px; margin-top: clamp(50px, 8vw, 130px); font-size: clamp(1.15rem, 1.6vw, 1.55rem); line-height: 1.35; } .venir a { font-size: clamp(2rem, 4.6vw, 5rem); letter-spacing: -.035em; line-height: 1.1; text-decoration-thickness: 2px; text-underline-offset: .14em; white-space: nowrap; }
 @media (max-width: 760px) {
-  .scene { height: calc(100svh - 84px); } .scene nav a:nth-child(n+3) { display: none; } .scene h1 { font-size: 14.2vw; }
+  .scene { height: calc(100svh - var(--bandeau)); } .scene nav a:nth-child(n+3) { display: none; } .scene h1 { font-size: 14.2vw; }
   .horloge { font-size: 26vw; } .vive .heures li { left: var(--m); right: var(--m); width: auto; top: calc(74px + 26vw); max-width: 26ch; }
   .maison { position: absolute; right: 0; top: -10px; } .variateur { flex: 1; } .variateur { grid-template-columns: 1fr; } .heures { grid-template-columns: 1fr; }
   .details { display: block; } .details > div { padding: 24px var(--m) 70px !important; } .details figure:nth-of-type(2) { aspect-ratio: 5 / 3; } .prix strong { font-size: 20.5vw; }
@@ -95,6 +95,12 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
   <section class="prix" id="prix"><h2>8 × 4 m, volet et lumières compris, TTC</h2><strong>58 700 €</strong></section>
   <section class="venir" id="venir"><h2>Venez en voir un allumé.</h2><div><p>Le premier jeudi du mois, de 21 h à minuit, dans notre jardin.<span id="date"></span></p><a href="tel:+33465712140">04 65 71 21 40</a></div></section>
 </main>
+<aside class="limitless fin" aria-label="Retour chez Limitless">
+  <p>Ce site est de nous</p>
+  <a href="../../#cockpit">Voir le cockpit, derrière le site</a>
+  <a href="../temoin/">Voir Piscines Témoin</a>
+  <a class="oui" href="../../#contact">Demander un rendez-vous</a>
+</aside>
 <script type="module">
 import { eau } from '../eau.js';
 const doc = document.documentElement, soiree = document.getElementById('haut'), scene = soiree.querySelector('.scene'), horloge = soiree.querySelector('.horloge'), lumiere = document.getElementById('lumiere'), maison = soiree.querySelector('.maison'), H = [...soiree.querySelectorAll('.heures li')];

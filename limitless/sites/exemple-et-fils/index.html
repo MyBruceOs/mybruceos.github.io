@@ -19,7 +19,7 @@ h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
 /* l'enseigne et le mur : un seul tableau, qui tient dans l'écran */
-.enseigne { position: relative; min-height: calc(100svh - 48px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; overflow: clip; }
+.enseigne { position: relative; min-height: calc(100svh - var(--bandeau)); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; overflow: clip; }
 .enseigne .fronton { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px var(--m) 0; font-weight: 700; }
 .fronton a { text-decoration-thickness: 2px; text-underline-offset: .22em; padding-block: 6px; white-space: nowrap; }
 .enseigne h1 { align-self: end; font-size: 11.72vw; line-height: .8; letter-spacing: -.062em; margin: clamp(14px, 1.6vw, 28px) 0 0 calc(var(--m) - .05em); white-space: nowrap; }
@@ -93,6 +93,12 @@ h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
   </section>
   <section class="soir" id="soir"><h2>Appelez le soir, on est rentrés.</h2><div><p id="heure">Entre 18 h et 20 h, c’est Didier qui répond.</p><a class="appel" href="tel:+33465711987">04 65 71 19 87</a></div></section>
 </main>
+<aside class="limitless fin" aria-label="Retour chez Limitless">
+  <p>Ce site est de nous</p>
+  <a href="../../#cockpit">Voir le cockpit, derrière le site</a>
+  <a href="../type-84/">Voir Type 84</a>
+  <a class="oui" href="../../#contact">Demander un rendez-vous</a>
+</aside>
 <script type="module">
 import { mur } from './mur.js';
 const doc = document.documentElement, scene = document.getElementById('mur'), q = (s) => document.querySelector(s);

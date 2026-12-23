@@ -18,7 +18,7 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
 :focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
 
 /* le tracé : tout est rouge, sauf ce qu'on construit (trace3d.js) */
-.haut { position: relative; height: calc(100svh - 48px); min-height: 640px; max-height: 1200px; background: var(--rouge); color: #fff; overflow: clip; }
+.haut { position: relative; height: calc(100svh - var(--bandeau)); min-height: 640px; max-height: 1200px; background: var(--rouge); color: #fff; overflow: clip; }
 .haut canvas, .haut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .haut canvas { opacity: 0; touch-action: pan-y; } .vive .haut canvas { opacity: 1; } .vive .haut img { visibility: hidden; }
 .haut :focus-visible { outline-color: #fff; }
 .barre { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 4px 30px; padding: 16px var(--m); font-weight: 800; pointer-events: none; } .barre .t { margin-right: auto; font-weight: 600; } .barre a { pointer-events: auto; text-decoration: none; padding-block: 8px; } .barre a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
@@ -82,6 +82,12 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
     <ol><li><strong>Cette semaine</strong><span>On passe chez vous. Vingt minutes, un mètre, une photo de l’accès.</span></li><li><strong>Deux jours après</strong><span>Vous recevez le devis et une page à votre nom, avec votre bassin dessiné.</span></li><li><strong>Quand vous voulez</strong><span>Vous dites oui, non, ou pas encore. On ne vous appelle pas tous les matins.</span></li></ol></section>
   <section class="appel"><p>La pompe s’arrête en plein mois d’août ? Même numéro, samedi compris.</p><a href="tel:+33465712084">04 65 71 20 84</a></section>
 </main>
+<aside class="limitless fin" aria-label="Retour chez Limitless">
+  <p>Ce site est de nous</p>
+  <a href="../../#cockpit">Voir le cockpit, derrière le site</a>
+  <a href="../specimen/">Voir Spécimen</a>
+  <a class="oui" href="../../#contact">Demander un rendez-vous</a>
+</aside>
 <script type="module">
 const $ = (i) => document.getElementById(i), n = (x) => String(x).replace('.', ','), N = '\u00a0', doc = document.documentElement, etat = { L: 8, l: 4 }; let vol;
 const k = (x) => (x * 1000).toLocaleString('fr-FR').replace(/\s/g, N);
