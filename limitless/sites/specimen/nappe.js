@@ -11,10 +11,12 @@ float houle(float x,float f){return sin(x*2.6+uT*.55+f)*.60+sin(x*4.9-uT*.7+f*2.
 // bord haut et bord bas de la nappe : elle naît fine, prend du ventre, puis lâche les coins
 vec2 bords(float x){
   float n=s2(0.,.14,uP),v=s2(.07,.76,uP),q=s2(.50,1.,uP),h=s2(.54,.985,uP),amp=(.040+uV*.05)*(1.-q*.7);
-  float milieu=.515+houle(x,0.)*amp;
   float ventre=exp(-pow((x-.56*uAsp-.05*sin(uT*.3))/(max(uAsp,.95)*(.22+.34*v)),2.));
+  // les côtés remontent un instant avant de tomber, en retard sur le ventre : c'est ce qui fait liquide
+  float elan=s2(.05,.24,uP)*(1.-s2(.26,.56,uP)),cote=1.-ventre;
+  float milieu=.515+houle(x,0.)*amp-.062*elan*cote;
   float haut=milieu-.007*n-.09*v-h*.66;
-  float bas=milieu+.007*n+v*(.05+.44*ventre)+q*.66+(houle(x+.45,1.4)-houle(x,0.))*amp*v*1.1;
+  float bas=milieu+.007*n+v*(.05+.44*ventre)-.03*elan*cote*v+q*.66+(houle(x+.45,1.4)-houle(x,0.))*amp*v*1.1;
   return vec2(haut,mix(haut,bas,n));}
 vec2 mi(vec2 u){return 1.-abs(1.-abs(u));}
 vec3 ia(vec2 q){return texture2D(uA,mi((q+vec2(0.,uDa)-.5)*uCa.xy+uCa.zw)).rgb;}
@@ -46,7 +48,9 @@ void main(){
   vec2 v=p+dec;
   vec3 r=vec3(ib(v+dec*.018).r,ib(v).g,ib(v-dec*.022).b);
   // l'eau : dense et sombre quand la nappe est fine, puis de plus en plus claire
-  float dense=mix(2.05,0.,s2(.12,.90,uP))*(.74+.26*u);
+  // elle s'éclaircit par le milieu ; les bords restent verts en dernier
+  float trou=1.-s2(-.42,0.,length(vec2((x-.56*uAsp)/max(uAsp,.95),(p.y-.54)*.8))-1.12*s2(.26,.90,uP));
+  float dense=mix(2.15,0.,s2(.14,.96,uP))*(.74+.26*u)*(1.-.62*trou);
   r=r*exp(-vec3(1.05,.66,.70)*dense)+vec3(.010,.030,.026)*(1.-exp(-dense*1.4));
   // reflet du ciel sur la houle, rasant en haut de nappe
   float pente=on.y+on.x*.4,rf=s2(.35,1.5,pente)*.34*(1.-.55*p.y);
