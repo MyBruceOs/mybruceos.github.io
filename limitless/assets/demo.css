@@ -49,8 +49,16 @@ main .tournage { position: relative; }
 .pilules input:focus-visible + span { outline: 3px solid var(--rouge); outline-offset: 2px; }
 .fourchette strong { white-space: nowrap; font-weight: 800; }
 
-.sms { background: #ececea; padding: 20px 22px; display: grid; gap: 10px; max-width: 460px; }
-.sms .signe { font-weight: 800; }
+.client:has(.sms) { background: #ececea; }
+.sms { width: 100%; max-width: 460px; display: grid; gap: 8px; }
+.sms p { justify-self: start; max-width: 86%; background: #fff; padding: 13px 17px; border-radius: 4px 20px 20px 20px; box-shadow: 0 1px 1px rgb(0 0 0 / .09); animation: bulle .4s cubic-bezier(.2, .9, .3, 1.15) calc(.5s + var(--i, 0) * .55s) backwards; transform-origin: 0 0; }
+.sms .moi { justify-self: end; margin-bottom: 8px; background: var(--rouge); color: #fff; font-weight: 700; border-radius: 20px 4px 20px 20px; display: flex; align-items: center; gap: 14px; animation: none; }
+.sms .gabarit { flex: none; outline: 0; }
+@keyframes bulle { from { opacity: 0; transform: scale(.86) translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .sms p { animation: none; } }
+.attend { width: 100%; background: var(--encre); color: #fff; display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; padding: 20px; }
+.attend .gabarit { grid-row: 1; outline-color: var(--jaune); border-color: var(--encre); } .attend strong { font-size: 1.5rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .attend strong { grid-column: 2; } }
 
 .page-projet { width: 100%; display: grid; gap: 16px; }
 .page-projet h3 { margin-top: 26px; font-size: 1.45rem; }

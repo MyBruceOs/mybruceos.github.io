@@ -67,17 +67,18 @@ const client = [
     <button class="bouton" type="button" data-aller="1">Envoyer ma demande</button>`,
   () => `
     <h2 tabindex="-1">Bien reçu.</h2>
-    ${message(`Bonjour, votre tracé est arrivé : ${cotes()}${e.volet ? ', avec volet' : ''}.`, tri().quand.startsWith('À rappeler auj') ? 'Julie vous appelle aujourd\'hui avant 18 h.' : 'Julie vous appelle cette semaine, entre 17 h et 19 h.', e.acces === 'non' ? 'D\'ici là, pouvez-vous nous envoyer une photo du passage vers le jardin ?' : 'D\'ici là, si vous avez une photo du jardin, répondez à ce message.')}
+    ${message(`${gabarit(e.bassin.L, e.bassin.l)}<span>${cotes()}${e.volet ? ', avec volet' : ''}</span>`, `Bonjour, votre tracé est arrivé : ${cotes()}${e.volet ? ', avec volet' : ''}.`, tri().quand.startsWith('À rappeler auj') ? 'Julie vous appelle aujourd\'hui avant 18 h.' : 'Julie vous appelle cette semaine, entre 17 h et 19 h.', e.acces === 'non' ? 'D\'ici là, pouvez-vous nous envoyer une photo du passage vers le jardin ?' : 'D\'ici là, si vous avez une photo du jardin, répondez à ce message.')}
     <p class="petit doux">Parti tout seul, deux minutes après la demande.</p>`,
   () => `
     <h2 tabindex="-1">Le devis arrive.</h2>
-    ${message('Merci pour cet échange. Votre devis part demain.', 'Il arrivera avec une page à votre nom, pour voir votre bassin et relire tout ce qu\'on s\'est dit.')}
+    ${message('Merci pour l\'appel. On en parle ce soir à deux.', 'Merci pour cet échange. Votre devis part demain.', 'Il arrivera avec une page à votre nom, pour voir votre bassin et relire tout ce qu\'on s\'est dit.')}
     <p class="petit doux">Votre client sait quoi attendre, et quand.</p>`,
   () => pageProjet(),
   () => signature(),
 ];
 
-const message = (...p) => `<div class="sms">${p.map((x) => `<p>${x}</p>`).join('')}<p class="signe">Piscines Témoin</p></div>`;
+// Le fil de messages : d'abord ce que le client a envoyé, puis les réponses.
+const message = (envoi, ...p) => `<div class="sms"><p class="moi">${envoi}</p>${p.map((x, i) => `<p style="--i:${i}">${x}</p>`).join('')}</div>`;
 const choix = (nom, titre, options, actuel) => `
   <fieldset><legend>${titre}</legend><div class="pilules">${options.map(([v, t]) => `
     <label><input type="radio" name="${nom}" value="${v}" ${v === actuel ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
@@ -129,7 +130,7 @@ function pageProjet() {
 function signature() {
   if (e.signe) return `
     <h2 tabindex="-1">C'est signé.</h2>
-    ${message(`Merci ! Votre bassin de ${cotes()} est au planning.`, 'La déclaration en mairie part demain. Vous recevez la facture d\'acompte dans la journée.')}
+    ${message(`<span>Devis accepté, ${euros(total())}</span>`, `Merci ! Votre bassin de ${cotes()} est au planning.`, 'La déclaration en mairie part demain. Vous recevez la facture d\'acompte dans la journée.')}
     <p class="petit doux">Le même jour, sans que personne n'ait eu à y penser.</p>`;
   return `
     <h2 tabindex="-1">Votre devis</h2>
@@ -143,6 +144,11 @@ function signature() {
 
 /* Le cockpit */
 const gabarit = (L, l, genre = '') => `<i class="gabarit ${genre}" style="--l:${L};--g:${l}" aria-hidden="true"></i>`;
+const SIGNES = [
+  ['Piscine 9 × 4 m', '63 400 €', 'Terrassement en mars', gabarit(9, 4)],
+  ['Rénovation 7 × 3 m', '21 900 €', 'Nouveau liner en mars', gabarit(7, 3, 'reno')],
+  ['Piscine 8 × 3,5 m', '54 700 €', 'Terrassement en mai', gabarit(8, 3.5)],
+];
 const AUTRES = [
   ['Rénovation, 9 × 4 m', 'À rappeler cette semaine', 'Le liner a quinze ans. Photos reçues.', gabarit(9, 4, 'reno')],
   ['Spa encastré', 'Une réponse est partie', 'Hors de vos chantiers. Orienté vers un confrère.', gabarit(2.4, 2.4, 'spa')],
@@ -181,7 +187,10 @@ const entreprise = [
       <div class="jour"><label for="jour">Avancez dans le temps : <output id="jour-dit">jour ${e.jour}</output></label><input type="range" id="jour" min="0" max="14" step="1" value="${e.jour}"></div>
       <ol class="suivi">${SUIVI.map(([j, t, a]) => `<li data-jour="${j}" class="${a ? 'appel' : ''}"><span>Jour ${j}</span><p>${t}</p></li>`).join('')}</ol>`,
   () => {
-    if (!e.signe) return '<h2 tabindex="-1">En attente de sa signature</h2><p>Rien à faire de votre côté. Vous serez prévenu dès qu\'il accepte, ou s\'il dit non.</p>';
+    if (!e.signe) return '<h2 tabindex="-1">En attente de sa signature</h2><p>Rien à faire de votre côté. Vous serez prévenu dès qu\'il accepte, ou s\'il dit non.</p>'
+      + `<div class="attend">${gabarit(e.bassin.L, e.bassin.l)}<div><h3>Famille Modèle, ${cotes()}</h3><p>Page projet relue deux fois, la dernière un dimanche soir</p></div><strong>${euros(total())}</strong></div>
+      <h3>Déjà signés</h3>
+      <ul class="demandes">${SIGNES.map(([a, b, c, g]) => `<li>${g}<p class="quand">${b}</p><h3>${a}</h3><p>${c}</p></li>`).join('')}</ul>`;
     const { L, l } = e.bassin, rev = Math.ceil((L * l + 2 * (L + l) * 1.5) * 1.1);
     const plan = [['Déclaration en mairie', 0, 4], ['Terrassement', 5, 1], ['Structure et étanchéité', 6, 3], ['Filtration et margelles', 9, 1], ['Mise en eau', 10, 1]];
     return `<h2 tabindex="-1">Signé. Le chantier s'enclenche.</h2>

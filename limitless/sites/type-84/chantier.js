@@ -4,11 +4,11 @@ const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), douce = (a, b, x
 
 /* le film */
 async function film() {
-  const T = await (await fetch('f/temps.json')).json(), N = T.length, scene = $('.film'), toile = $('.objet canvas'), x = toile.getContext('2d'), [huit, quatre] = scene.querySelectorAll('.geant b'), cpt = $('.compteur'), dits = [...scene.querySelectorAll('.semaines li')], ticks = [...scene.querySelectorAll('.regle i')];
+  const pas0 = petit ? 2 : 1, T = (await (await fetch('f/temps.json')).json()).filter((_, i) => i % pas0 === 0), N = T.length, scene = $('.film'), toile = $('.objet canvas'), x = toile.getContext('2d'), [huit, quatre] = scene.querySelectorAll('.geant b'), cpt = $('.compteur'), dits = [...scene.querySelectorAll('.semaines li')], ticks = [...scene.querySelectorAll('.regle i')];
   toile.width = petit ? 720 : 1200; toile.height = petit ? 480 : 800;
   const chiffres = Array.from({ length: 9 }, (_, i) => { const s = document.createElement('span'); s.textContent = i + 1; s.style.transform = 'translateY(110%)'; cpt.append(s); return s; });
   // les images arrivent d'abord espacées, puis se complètent ; on ne garde décodées que celles qui sont proches
-  const brut = Array(N).fill(null), prete = new Map(), encours = new Set(), nom = (i) => `f/${petit ? 'm' : 'g'}${String(i).padStart(2, '0')}.webp`;
+  const brut = Array(N).fill(null), prete = new Map(), encours = new Set(), nom = (i) => `f/${petit ? 'm' : 'g'}${String(i * pas0).padStart(2, '0')}.webp`;
   const ordre = [N - 1, 0]; for (const pas of [16, 8, 4, 2, 1]) for (let i = 0; i < N; i += pas) if (!ordre.includes(i)) ordre.push(i);
   let iv = N - 1, i_ = N - 1, dernier = -1, vu = false, id = 0;
   const decode = async (i) => { if (prete.has(i) || encours.has(i) || !brut[i]) return; encours.add(i); try { prete.set(i, await createImageBitmap(brut[i])); } catch { /* image illisible : on garde sa voisine */ } encours.delete(i); if (prete.size > 26) { const loin = [...prete.keys()].sort((a, b) => Math.abs(b - iv) - Math.abs(a - iv)).slice(0, prete.size - 26); loin.forEach((k) => { prete.get(k).close(); prete.delete(k); }); } dernier = -1; };
