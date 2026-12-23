@@ -71,11 +71,11 @@ function bilan() {
   const c = calculer(r);
   remplir(7);
   const n = c.nonSignes, titres = {
-    'tout-signe': 'Vous signez tout. Gardez votre argent.',
-    'peu-de-devis': 'À ce rythme, le suivi peut se faire à la main.',
-    'signe-deja': `Vous signez déjà ${nombre(c.taux * 10, 0)} devis sur 10.`,
-    'trop-cher': 'Le Système coûterait trop cher pour vous.',
-    oui: c.chantiers === 1 ? `Un seul oui de plus sur ${nombre(n)} rembourse la première année.` : `${nombre(c.chantiers)} oui de plus sur ${nombre(n)} remboursent la première année.`,
+    'tout-signe': 'Vous signez tout. Gardez votre argent',
+    'peu-de-devis': 'À ce rythme, le suivi peut se faire à la main',
+    'signe-deja': `Vous signez déjà ${nombre(r.signes)} devis sur ${nombre(r.devis)}`,
+    'trop-cher': 'Le Système coûterait trop cher pour vous',
+    oui: c.chantiers === 1 ? `Un seul oui de plus sur ${nombre(n)} rembourse la première année` : `${nombre(c.chantiers)} oui de plus sur ${nombre(n)} remboursent la première année`,
   };
   const textes = {
     'tout-signe': 'Aucun devis perdu : Le Système ne vous servirait à rien aujourd\'hui.',
@@ -95,6 +95,7 @@ function bilan() {
     </ul>
     <p class="conseil">${CONSEILS[r.apres]}</p>
     <div class="actions"><a class="bouton" href="../demo/#rassurer">Voir une page projet</a><button class="bouton second" type="button" data-refaire>Changer mes réponses</button></div>
+    <div class="suite-bilan"><h2>On en parle vingt minutes ?</h2><p>Vos réponses seront jointes à la demande. Vous la relisez avant de l'envoyer.</p></div>
     <form id="formulaire" novalidate></form>
   </div>`;
   const essai = QUESTIONS[6].options.find((x) => x[0] === r.essai)[1], apres = QUESTIONS[5].options.find((x) => x[0] === r.apres)[1];

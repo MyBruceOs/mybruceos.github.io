@@ -12,6 +12,6 @@ export function calculer({ devis, signes, montant, marge, heures }) {
   if (nonSignes === 0) avis = 'tout-signe';
   else if (devis < 10) avis = 'peu-de-devis';
   else if (taux >= .7) avis = 'signe-deja';
-  else if (chantiers > nonSignes * .15) avis = 'trop-cher';
+  else if (chantiers > Math.max(1, nonSignes * .15)) avis = 'trop-cher';
   return { nonSignes, heuresPerdues, semaines: heuresPerdues / 35, margeChantier, chantiers, taux, avis };
 }

@@ -97,7 +97,8 @@ p { max-width: 60ch; text-wrap: pretty; }
 .erreur { color: #96100c; font-weight: 560; }
 .erreur:empty { display: none; }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.pret { display: grid; gap: 16px; }
+.pret { display: grid; gap: 16px; scroll-margin-top: 28px; }
+.rappel { font-size: 1.25rem; font-weight: 600; }
 .pret textarea { width: 100%; min-height: 230px; padding: 14px; border: 1.5px solid var(--ligne); border-radius: 3px; background: #fff; line-height: 1.5; resize: vertical; }
 
 /* Questions à déplier */

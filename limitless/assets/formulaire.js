@@ -45,12 +45,12 @@ export function monterFormulaire(form, contexte = () => '') {
       'Bonjour,', '',
       'Je voudrais un rendez-vous de vingt minutes.', '',
       `Nom : ${v.nom.trim()}`,
-      v.entreprise.trim() && `Entreprise : ${v.entreprise.trim()}`,
+      v.entreprise.trim() ? `Entreprise : ${v.entreprise.trim()}` : null,
       `Téléphone : ${v.tel.trim()}`,
       `À appeler : ${v.quand.toLowerCase()}`,
-      v.site.trim() && `Mon site : ${v.site.trim()}`,
-      plus && `\n${plus}`,
-    ].filter((x) => x === '' || x).join('\n');
+      v.site.trim() ? `Mon site : ${v.site.trim()}` : null,
+      plus ? `\n${plus}` : null,
+    ].filter((x) => x !== null).join('\n');
     pret(form, texte);
   });
 }
@@ -81,5 +81,7 @@ function pret(form, texte) {
     catch (e) { form.querySelector('textarea').select(); s.textContent = 'La copie est bloquée ici. Le texte est sélectionné : copiez-le avec Ctrl + C.'; }
   });
   typo(form);
-  form.querySelector('.pret').focus({ preventScroll: true });
+  const b = form.querySelector('.pret');
+  b.focus({ preventScroll: true });
+  if (b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start', behavior: 'instant' });
 }

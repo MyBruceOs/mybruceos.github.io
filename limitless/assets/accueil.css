@@ -116,6 +116,10 @@
   /* L'ombre portée au sol, lumière venue de la gauche */
   .js .panneau::before { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 34%; background: linear-gradient(rgb(0 0 0 / .46), rgb(0 0 0 / .17) 28%, rgb(0 0 0 / .05) 62%, transparent); transform-origin: 0 0; transform: skewX(var(--biais, 38deg)); filter: blur(7px); }
   .js .panneau::after { content: ''; position: absolute; left: -2%; right: -2%; top: calc(100% - 3px); height: 9px; background: rgb(0 0 0 / .62); filter: blur(4px); border-radius: 50%; }
+  .js .panneau::before { clip-path: inset(1px -90px -20px); } .js .panneau::after { clip-path: inset(3px -14px -14px); }
+  /* Pendant le récit, le site retenu garde le bassin de la famille Modèle */
+  .js .studio.passe .vitre video { opacity: 0; }
+  .js .legende .lien { margin-block: -12px; }
   .js li:nth-child(1) .panneau { --k: -2; --z: 40px; } .js li:nth-child(2) .panneau { --k: -1; --z: -40px; }
   .js li:nth-child(3) .panneau { --k: 0; --z: -70px; } .js li:nth-child(4) .panneau { --k: 1; --z: -40px; } .js li:nth-child(5) .panneau { --k: 2; --z: 40px; }
   .js .studio:not([data-actif], .defile) .panneau:is(:hover, :focus-visible) { --z: 90px; z-index: 3; }
@@ -158,6 +162,7 @@
   .offre .cadre { grid-template-columns: minmax(0, 3.2fr) minmax(0, 5fr) minmax(0, 3.9fr); }
   .js .annonce .suite { position: static; width: auto; margin-top: 16px; }
 }
+@media (min-width: 1500px) and (max-width: 2100px) and (min-height: 600px) { .js .studio { --h: min(52svh, 548px); } }
 @media (min-width: 1024px) and (max-height: 800px) { .js .studio { --h: min(47svh, 35vw); } }
 @media (min-width: 1024px) and (max-height: 760px) { .js .fiche h2 { font-size: 3rem; } }
 @media (min-width: 1024px) and (max-height: 700px) { .js .studio { --h: 42svh; } .studio .dires { top: 76px; } }
@@ -165,7 +170,8 @@
 /* La demande qui passe de panneau en panneau */
 .vol { position: absolute; left: 0; top: 0; z-index: 4; transform-origin: 0 0; pointer-events: none; will-change: transform; }
 .vol .carte { height: 100%; box-shadow: 0 26px 34px -10px rgb(0 0 0 / .5); line-height: 1.28; }
-.vol b { font-weight: 600; } .vol :is(span, em) { font-style: normal; }
+.vol :is(b, span, em, i) { display: block; font-style: normal; } .vol b { font-weight: 600; letter-spacing: -.01em; }
+.vol .carte { display: grid; grid-template-columns: 3.1em minmax(0, 1fr); column-gap: .7em; align-content: center; } .vol .carte > :is(b, span, em) { white-space: nowrap; }
 .place.vide .carte { visibility: hidden; }
 
 /* Sur téléphone, un seul panneau qui se retourne */
@@ -217,10 +223,10 @@
 .mise > * { flex: none; width: auto; max-width: none; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 2px 5px 6px -2px rgb(0 0 0 / .35), 16px 22px 26px -10px rgb(0 0 0 / .4); }
 .mise .haut { height: 100%; aspect-ratio: 430 / 816; object-fit: cover; object-position: top; transform: rotateY(-13deg); z-index: 1; }
 .mise .large { height: 82%; aspect-ratio: 960 / 600; } .mise .large + .haut { height: 74%; margin-left: -4.5vw; margin-bottom: -10px; }
-.mise .table { height: 66%; margin-left: -.9vw; } .mise .table.entier { width: 100%; height: auto; margin: 0; }
+.mise .table { height: 66%; margin-left: -.9vw; } .mise .table.entier { width: 100%; height: auto; margin: 0; } .mise .entier img { width: 100%; height: auto; }
 .mise .tel { height: 60%; aspect-ratio: 9 / 18.6; margin: 0 0 -12px -2.6vw; overflow: hidden; border: 4px solid var(--encre); border-radius: 14px; z-index: 1; } .mise .tel img { width: 100%; height: auto; }
 .lot figcaption { margin-top: 26px; font-size: 1rem; line-height: 1.3; }
-.conditions { padding-block: 22px clamp(60px, 7vw, 110px); max-width: none; }
+.conditions { padding-block: 22px clamp(60px, 7vw, 110px); }
 
 /* Un des cinq sites, monté couche par couche */
 .fabrique { background: var(--gris); overflow: clip; }
@@ -231,6 +237,7 @@
 .piece::before { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 24%; background: linear-gradient(rgb(0 0 0 / .42), rgb(0 0 0 / .14) 30%, rgb(0 0 0 / .04) 65%, transparent); transform-origin: 0 0; transform: skewX(40deg); filter: blur(8px); }
 .piece::after { content: ''; position: absolute; left: -2%; right: -2%; top: calc(100% - 4px); height: 10px; border-radius: 50%; background: rgb(0 0 0 / .55); filter: blur(5px); }
 .couche { position: absolute; inset: 0; width: 100%; height: 100%; }
+.couche:is(.photo, .enseigne) { filter: drop-shadow(-7px 10px 7px rgb(0 0 0 / calc(.32 * var(--o, 0)))); }
 .phrase { transition: filter .5s; } .phrase.brut { filter: brightness(0); }
 .fabrique ol { grid-column: 2; padding-bottom: 22vh; }
 .fabrique li { padding-block: 13vh; } .fabrique li:first-child { padding-top: 9vh; }
@@ -266,10 +273,11 @@
   .annonce .bouton { width: 100%; }
   .partir .cadre, .tarifs .tete { grid-template-columns: 1fr; }
   .contact { min-height: 0; } .contact .cadre { display: block; padding-top: 56px; padding-bottom: 48px; }
-  .plateau-nu { position: relative; z-index: 0; margin: 26px calc(-1 * var(--marge)) 0; height: min(108vw, 620px); overflow: clip; } .vue { height: 100%; width: auto; }
+  .contact h2 { position: relative; z-index: 1; }
+  .plateau-nu { position: relative; z-index: 0; margin: -132px calc(-1 * var(--marge)) 0; height: min(125vw, 760px); overflow: clip; } .vue { height: 100%; width: auto; }
   .demande { margin-top: 28px; display: flex; flex-direction: column; }
   .offre .cadre { grid-template-columns: minmax(0, 1fr); } .offre .cadre > div:first-child p { max-width: 46ch; } .cout .bouton { width: 100%; }
-  .mise { height: min(40vw, 260px); } .mise .table { height: 58%; } .mise .table.entier { height: 100%; width: auto; } .offre { overflow: clip; }
+  .mise { height: min(40vw, 260px); } .mise .table { height: 58%; } .mise:has(.entier) { height: auto; } .mise .table.entier { height: auto; width: 100%; } .offre { overflow: clip; }
   .prix { font-size: 3.4rem; }
   .page-client .cadre, .fabrique .cadre { display: block; }
   .dire-page, .fabrique h2 { padding-top: 64px; padding-bottom: 18px; }
@@ -281,6 +289,7 @@
   .questions li, .fabrique li { padding-block: 4vh 13vh; } .questions li:first-child, .fabrique li:first-child { padding-top: 3vh; }
   .questions .bouton { width: 100%; }
 }
+@media (max-width: 600px) { .plateau-nu { height: 146vw; } .vue { margin-left: -21vw; } }
 @media (max-width: 560px) { .calcul .bouton, .contact .bouton, .histoire .bouton { width: 100%; } .dire .actions { justify-self: stretch; } }
 
 /* Moins de mouvement demandé : les pages se lisent à plat, sans éléments collés */

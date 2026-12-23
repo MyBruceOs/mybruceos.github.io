@@ -12,6 +12,8 @@ const recit = $('#recit'), studio = $('#studio'), rang = $('#rang'), papiers = $
 const cases = [...rang.children], panneaux = cases.map((c) => $('.panneau', c));
 const grand = matchMedia('(min-width: 1024px) and (min-height: 600px)');
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
+// Écran bas et large, ou page très agrandie : pas de scène collée, tout se lit à plat.
+const bas = matchMedia('(orientation: landscape) and (max-height: 599px)');
 let actif = -1, favori = -1, proche = 0, teinte = '--gris';
 
 function derouler(t) {
@@ -60,7 +62,7 @@ function choisir(i, viser = true, papier = true) {
 const FILMS = ['specimen', 'exemple-et-fils', 'type-84', 'echantillon', 'temoin'], films = [], coupe = $('#films');
 let arret = calme.matches || !!navigator.connection?.saveData, enVue = true, avancee = 0, pret = false;
 const aTourner = (i) => pret && !arret && enVue && !document.hidden
-  && (!grand.matches ? i === proche : avancee > .02 ? i === (favori < 0 ? 4 : favori) && avancee < 6.9 : actif < 0 || i === actif);
+  && (!grand.matches ? i === proche : avancee > .02 ? i === (favori < 0 ? 4 : favori) && avancee < .42 : actif < 0 || i === actif);
 function tourner() {
   FILMS.forEach((nom, i) => {
     let v = films[i];
@@ -69,10 +71,11 @@ function tourner() {
       v = films[i] = document.createElement('video');
       Object.assign(v, { muted: true, loop: true, playsInline: true, src: `assets/films/${nom}.mp4`, width: 560, height: 1063 });
       v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-      v.addEventListener('playing', () => v.classList.add('tourne'), { once: true });
+      // Chaque film commence et finit par un fondu : on ne le montre qu'entre les deux, sinon l'affiche reste.
+      v.addEventListener('timeupdate', () => v.classList.toggle('tourne', v.currentTime > .4 && v.currentTime < v.duration - .9));
       $('.vitre', panneaux[i]).append(v);
     }
-    if (v.paused) v.play().catch(() => {});
+    if (v.paused) v.play().catch((e) => { if (e.name === 'NotAllowedError') { arret = true; coupe.textContent = 'Lancer les films'; } });
   });
 }
 coupe.addEventListener('click', () => { arret = !arret; coupe.textContent = arret ? 'Relancer les films' : 'Arrêter les films'; tourner(); });
@@ -88,7 +91,7 @@ rang.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="sites/"]');
   if (!a || e.defaultPrevented) return;
   const b = $('.vitre', a.closest('li')).getBoundingClientRect(), pc = (x, t) => borner(x / t * 100, 0, 100).toFixed(2);
-  try { sessionStorage.setItem('ouvre', [pc(b.top, innerHeight), pc(innerWidth - b.right, innerWidth), pc(innerHeight - b.bottom, innerHeight), pc(b.left, innerWidth)].join(' ')); } catch {}
+  try { sessionStorage.setItem('ouvre', [pc(b.top, innerHeight), pc(innerWidth - b.right, innerWidth), pc(innerHeight - b.bottom, innerHeight), pc(b.left, innerWidth)].join(' ')); sessionStorage.setItem('vu', panneaux.indexOf($('.panneau', a.closest('li')))); } catch {}
 });
 
 rang.addEventListener('click', (e) => {
@@ -198,10 +201,10 @@ function cinq() {
   const rendre = (p) => {
     const f = favori < 0 ? 4 : favori, avant = avancee;
     avancee = p;
-    if ((avant > .02) !== (p > .02) || (avant < 6.9) !== (p < 6.9)) tourner();
+    if ((avant > .02) !== (p > .02) || (avant < .42) !== (p < .42)) tourner();
     if (p < .02) {
       if (studio.classList.contains('defile')) {
-        studio.classList.remove('defile', 'passe');
+        studio.classList.remove('defile', 'passe'); rang.inert = false;
         panneaux.forEach((x) => { x.style.transform = ''; x.style.zIndex = ''; x.style.transformOrigin = ''; x.style.removeProperty('--biais'); });
         rang.style.setProperty('--vue', `${vue}deg`);
       }
@@ -211,7 +214,7 @@ function cinq() {
       return;
     }
     if (!studio.classList.contains('defile')) {
-      studio.classList.add('defile'); rang.classList.remove('entree'); regard = vue;
+      studio.classList.add('defile'); rang.classList.remove('entree'); rang.inert = true; regard = vue;
       if (actif >= 0) { choisir(-1, false, false); studio.classList.add('retour'); setTimeout(() => studio.classList.remove('retour'), 500); }
     }
     loger(f);
@@ -229,12 +232,12 @@ function cinq() {
       const favorite = i === f, j = favorite ? 0 : r++, s = i - 2;
       const t = favorite ? entre(p, 1.02, 1.5) : joint;
       const place = meler(s * .184 * W, favorite ? w / 2 - droite : droite - w * (3.5 - j), t);
-      const bord = !favorite && (j === 0 || j === 3) ? (j ? -1 : 1) * w * .021 : 0;
-      // De face, puis de profil, puis de dos : une seule rotation, dans le même sens.
-      const tour = favorite ? 0 : 90 * entre(p, .1 + j * .09, .56 + j * .09) + 90 * entre(p, 1.16 + j * .07, 1.62 + j * .07);
+      const bord = !favorite && (j === 0 || j === 3) ? (j ? -1 : 1) * w * .0081 : 0;
+      // De face, puis de trois quarts (le même angle pour les quatre), puis de dos : une seule rotation.
+      const biais = 56 - s * 9, tour = favorite ? 0 : biais * entre(p, .1 + j * .09, .56 + j * .09) + (180 - biais) * entre(p, 1.16 + j * .07, 1.62 + j * .07);
       const avance = favorite ? entre(p, .2, .8) * (1 - entre(p, 1.1, 1.5)) : p > 2.4 && p < 6.6 ? doux(1 - Math.abs(p - 3 - j) / .72) : 0;
       const angle = favorite ? meler(s, -2, t) * -9 * (1 - avance * .7) + regard : (s * -9 + regard) * (1 - t);
-      x.style.transform = `translateX(${(place + bord * avance).toFixed(1)}px) perspective(1500px) translateZ(${(meler(Z(s), 0, t) + avance * 60).toFixed(1)}px) rotateY(${(angle - tour).toFixed(2)}deg)`;
+      x.style.transform = `translateX(${(place + bord * avance).toFixed(1)}px) perspective(1500px) translateZ(${(meler(Z(s), 0, t) + avance * 24).toFixed(1)}px) rotateY(${(angle - tour).toFixed(2)}deg)`;
       x.style.transformOrigin = !favorite && p > 2.2 ? '50% 0' : '';
       x.style.setProperty('--biais', tour > 90 ? '-38deg' : '38deg');
       x.style.zIndex = avance > .3 ? 2 : 1;
@@ -265,7 +268,7 @@ function cinq() {
   const viser = (e) => { const d = e.target.closest('.dire'); if (d && !d.classList.contains('vu')) scrollTo({ top: recit.offsetTop + +d.dataset.acte * (recit.offsetHeight - studio.offsetHeight) / 7 }); };
   boite.addEventListener('focusin', viser);
   return () => {
-    s.arreter(); vol.remove(); barre.remove(); recit.classList.remove('cinq'); studio.classList.remove('defile', 'passe', 'retour');
+    s.arreter(); vol.remove(); barre.remove(); recit.classList.remove('cinq'); studio.classList.remove('defile', 'passe', 'retour'); rang.inert = false;
     panneaux.forEach((x) => { x.style.transform = ''; x.style.zIndex = ''; x.style.transformOrigin = ''; x.classList.remove('devant'); x.style.removeProperty('--biais'); $$('.tranche', x).forEach((n) => n.remove()); });
     ranger(); boite.remove(); $$('.dos', rang).forEach((d) => d.remove());
   };
@@ -314,12 +317,27 @@ function installer() {
   panneaux.forEach((p, n) => {
     if (grand.matches) { p.setAttribute('role', 'button'); p.setAttribute('aria-label', `Choisir ${SITES[n][0]}`); } else { p.removeAttribute('role'); p.setAttribute('aria-label', `Ouvrir le site de ${SITES[n][0]}`); }
   });
-  defaire = calme.matches ? () => {} : grand.matches ? cinq() : une();
+  defaire = calme.matches || bas.matches ? () => {} : grand.matches ? cinq() : une();
 }
 installer();
+// De retour d'un des cinq sites : on le retrouve au premier plan.
+try {
+  const i = +(sessionStorage.getItem('vu') ?? -1);
+  sessionStorage.removeItem('vu');
+  if (i >= 0 && !location.hash) {
+    retenir(i);
+    if (grand.matches) choisir(i, false);
+    else {
+      rang.scrollTo({ left: cases[i].offsetLeft - cases[0].offsetLeft, behavior: 'instant' });
+      proche = i; marquer(i); peindreFace();
+      if (scrollY === 0) rang.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
+} catch {}
 if (location.hash === '#cockpit') repere.scrollIntoView({ behavior: 'instant' });
 grand.addEventListener('change', installer);
 calme.addEventListener('change', installer);
+bas.addEventListener('change', installer);
 
 /* ---------- La page projet et le montage ---------- */
 const etroit = matchMedia('(max-width: 1023px)');
@@ -327,8 +345,8 @@ if (!calme.matches) {
   const ecran = $('#ecran'), page = $('img', ecran), REPERES = [0, .222, .598, .748, .748];
   ecran.parentNode.classList.add('suivi-auto');
   ecran.removeAttribute('tabindex'); ecran.removeAttribute('role'); ecran.removeAttribute('aria-label');
-  suivre(surListe([...$('#questions').children], () => (etroit.matches ? .68 : .36)), (p) => {
-    const q = paliers(borner(p, 0, 3.99), .7), n = Math.floor(q), y = meler(REPERES[n], REPERES[n + 1], q - n);
+  suivre(surListe([...$('#questions').children], () => (etroit.matches ? .68 : .28)), (p) => {
+    const q = paliers(borner(p, 0, 3.99), .4), n = Math.floor(q), y = meler(REPERES[n], REPERES[n + 1], q - n);
     page.style.transform = `translateY(${-Math.min(y * page.offsetHeight, page.offsetHeight - ecran.clientHeight)}px)`;
   });
 
@@ -337,18 +355,25 @@ if (!calme.matches) {
   const poser = (el, a, z, ouvert, k) => { el.style.opacity = borner(a * 1.6); el.style.transform = `translate3d(${(1 - a) * 16 * k}%, ${(1 - a) * -8 * k}%, ${(z * ouvert + (1 - a) * 320) * k}px)`; };
   suivre(surListe([...$('#pas').children], () => (etroit.matches ? .7 : .5)), (p) => {
     const k = etroit.matches ? .45 : 1, fin = entre(p, 2.9, 3.3), ouvert = 1 - fin;
+    piece.style.setProperty('--o', ouvert);
     piece.style.transform = `perspective(1700px) rotateX(3deg) rotateY(${meler(meler(12, 25, entre(p, -.3, .5)), 12, fin) * (etroit.matches ? .72 : 1)}deg)`;
-    poser(phrase, entre(p, -.35, .1), 36, ouvert, k);
-    poser(photo, entre(p, .6, 1.1), 30, ouvert, k);
+    poser(phrase, entre(p, -.35, .1), 0, ouvert, k);
+    poser(photo, entre(p, .6, 1.1), 16, ouvert, k);
     fond.style.opacity = entre(p, 1.6, 1.95);
-    poser(enseigne, entre(p, 1.65, 2.1), 65, ouvert, k);
-    poser(tel, entre(p, 2.6, 3), 90, ouvert, k);
+    poser(enseigne, entre(p, 1.65, 2.1), 26, ouvert, k);
+    poser(tel, entre(p, 2.6, 3), 26, ouvert, k);
     phrase.classList.toggle('brut', p < 1.78);
   });
 }
 
 // Le rendez-vous
-monterFormulaire($('#formulaire'), () => (favori >= 0 ? `Le site que j'ai choisi : ${SITES[favori][0]}.` : ''));
+let offre = '';
+$$('[data-offre]').forEach((a) => a.addEventListener('click', () => {
+  offre = a.dataset.offre;
+  const r = $('#rappel');
+  r.textContent = `Vous voulez parler ${offre === 'La Vitrine' ? 'de La Vitrine' : `du ${offre.slice(3)}`}.`; r.hidden = false;
+}));
+monterFormulaire($('#formulaire'), () => [offre && `Offre : ${offre}.`, favori >= 0 && `Le site que j'ai choisi : ${SITES[favori][0]}.`].filter(Boolean).join('\n'));
 // Le panneau vide : le nom et le numéro s'y écrivent à mesure qu'on remplit le formulaire.
 const vierge = $('#vierge'), nom = $('.nom', vierge), numero = $('.numero', vierge);
 const ecrire = () => {
