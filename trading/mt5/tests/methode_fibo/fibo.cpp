@@ -20,14 +20,14 @@ vector<Bar> agg(const vector<Bar>&M,int s,bool srv,vector<int>&ix){vector<Bar> R
  for(size_t i=0;i<M.size();i++){L64 t=M[i].t,off=srv?(usS(t)?10800:7200):0,k=(t+off)/s*s-off;if(k!=last){R.push_back({(double)k,M[i].o,M[i].h,M[i].l,M[i].c});last=k;}else{auto&b=R.back();b.h=max(b.h,M[i].h);b.l=min(b.l,M[i].l);b.c=M[i].c;}ix[i]=R.size()-1;}return R;}
 int main(int c,char**v){int TF=c>1?atoi(v[1]):5;L64 d0=c>2?atol(v[2]):0,d1=c>3?atol(v[3]):4e9;
  vector<Bar> M0;{FILE*f=fopen("m1.bin","rb");Bar b;while(fread(&b,sizeof b,1,f)==1)M0.push_back(b);fclose(f);}
- {vector<Bar> q;L64 w=70*86400;for(auto&b:M0)if(b.t>=d0-w&&b.t<d1+86400)q.push_back(b);M0=q;}
- int W=P("W",TF==1?12:TF==5?5:3),NB=P("NB",TF==1?300:TF==5?300:200),LMIN=P("LMIN",10);double TOL=P("TOL",0.5),LEG=P("LEG",1.0),DROP=P("DROP",1.5),NET=P("NET",0.1),VIOL=P("VIOL",0.15),FIB=P("FIB",0.5);int WAIT=P("WAIT",360),H0=P("H0",480),H1=P("H1",1200),HX=P("HX",1320),ENT=P("ENT",1),SLM=P("SLM",0),BTF=P("BTF",1),RET=P("RET",120),CB=P("CB",5),NAMD=P("NAMD",0),LVL=P("LVL",1),TL=P("TL",1);double DEEP=P("DEEP",0.70),RW=P("RW",0.6),RG=P("RG",30),COST=P("COST",0.35),BUF=P("BUF",0.5);
+ {vector<Bar> q;L64 w=(P("AGE",60)+10)*86400;for(auto&b:M0)if(b.t>=d0-w&&b.t<d1+86400)q.push_back(b);M0=q;}
+ int W=P("W",TF==1?12:TF==5?5:3),NB=P("NB",TF==1?300:TF==5?300:200),LMIN=P("LMIN",10);double TOL=P("TOL",0.5),LEG=P("LEG",1.0),DROP=P("DROP",1.5),NET=P("NET",0.1),VIOL=P("VIOL",0.15),FIB=P("FIB",0.5);int WAIT=P("WAIT",360),H0=P("H0",480),H1=P("H1",1200),HX=P("HX",1320),ENT=P("ENT",1),SLM=P("SLM",0),BTF=P("BTF",1),RET=P("RET",120),PV=P("PV",3),AGE=P("AGE",60),CB=P("CB",5),NAMD=P("NAMD",0),LVL=P("LVL",1),TL=P("TL",1);double DEEP=P("DEEP",0.70),RW=P("RW",0.6),RG=P("RG",30),COST=P("COST",0.35),BUF=P("BUF",0.5);
  printf("t,d,e,sl,leg,atr,tA,pA,tB,pB,tL,L,tBr,tH,H,niv,dist,amd,box0,box1,boxl,boxh,r1,x1,r2,x2,r3,x3,rf1,xf1,rf2,xf2,rpA,xpA,rpB,xpB,rpC,xpC,tR,RL,tr\n");
  vector<int> ixT,ixH,ix4;
  for(int d=1;d>=-1;d-=2){vector<Bar> M=M0;if(d<0)for(auto&b:M){double h=b.h;b.o=-b.o;b.h=-b.l;b.l=-h;b.c=-b.c;}
   auto T=agg(M,TF*60,false,ixT);auto H=agg(M,3600,true,ixH);auto Q=agg(M,14400,true,ix4);int n=M.size();
   vector<double> atr(H.size(),0),sma(H.size(),0);{double a=0,s=0;for(size_t i=0;i<H.size();i++){a+=H[i].h-H[i].l;if(i>=14)a-=H[i-14].h-H[i-14].l;atr[i]=a/14;s+=H[i].c;if(i>=100)s-=H[i-100].c;sma[i]=i>=99?s/100:0;}}
-  struct Lv{double p;L64 t,conf;};vector<Lv> LV;for(size_t p=3;p+3<Q.size();p++){bool h=true,l=true;for(int a=1;a<=3;a++){if(Q[p-a].h>=Q[p].h||Q[p+a].h>Q[p].h)h=false;if(Q[p-a].l<=Q[p].l||Q[p+a].l<Q[p].l)l=false;}L64 cf=Q[p+3].t+14400;if(h)LV.push_back({Q[p].h,(L64)Q[p].t,cf});if(l)LV.push_back({Q[p].l,(L64)Q[p].t,cf});}
+  struct Lv{double p;L64 t,conf;};vector<Lv> LV;for(size_t p=PV;p+PV<Q.size();p++){bool h=true,l=true;for(int a=1;a<=PV;a++){if(Q[p-a].h>=Q[p].h||Q[p+a].h>Q[p].h)h=false;if(Q[p-a].l<=Q[p].l||Q[p+a].l<Q[p].l)l=false;}L64 cf=Q[p+PV].t+14400;if(h)LV.push_back({Q[p].h,(L64)Q[p].t,cf});if(l)LV.push_back({Q[p].l,(L64)Q[p].t,cf});}
   vector<int> ph;vector<int> endM(T.size());for(int i=0;i<n;i++)endM[ixT[i]]=i;
   set<int> done;
   for(int j=60;j+1<(int)T.size();j++){
@@ -45,7 +45,7 @@ int main(int c,char**v){int TF=c>1?atoi(v[1]):5;L64 d0=c>2?atol(v[2]):0,d1=c>3?a
    if(bA<0||done.count(bL))continue;double Lo=T[bL].l;
    // le creux doit être un vrai creux : le plus bas depuis le début de l'oblique
    bool low=true;for(int k=bA;k<bL;k++)if(T[k].l<Lo){low=false;break;}if(!low&&TL)continue;
-   L64 tl=T[bL].t,tn=T[j].t+TF*60;double niv=0,di=1e9;for(auto&q:LV){if(q.conf>tl)continue;if(tl-q.t>60*86400)continue;double z=fabs(q.p-Lo);if(z<di){di=z;niv=q.p;}}
+   L64 tl=T[bL].t,tn=T[j].t+TF*60;double niv=0,di=1e9;for(auto&q:LV){if(q.conf>tl)continue;if(tl-q.t>AGE*86400)continue;double z=fabs(q.p-Lo);if(z<di){di=z;niv=q.p;}}
    if(LVL&&di>TOL*A)continue;done.insert(bL);
    // rectangle (accumulation) : 30 à 120 min M1 finissant dans la demi-heure avant le creux, puis creux en dessous
    int mL=endM[bL];while(M[mL].l>Lo+1e-9)mL--;int amd=0;double bl=0,bh=0;L64 b0=0,b1=0;for(int len=120;len>=30&&!amd;len-=15)for(int e=mL-1;e>mL-RG&&e-len>0;e-=3){double hi=-1e9,lo=1e9;for(int k=e-len+1;k<=e;k++){hi=max(hi,M[k].h);lo=min(lo,M[k].l);}if(hi-lo<=RW*A*sqrt(len/60.)&&Lo<lo&&T[j].c>lo){amd=1;bl=lo;bh=hi;b0=M[e-len+1].t;b1=M[e].t;break;}}

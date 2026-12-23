@@ -2541,6 +2541,26 @@ Règle : 50 % touché, repli de 70 % au plus, entrée à la clôture M1 au-delà
 
 **Suite proposée** : règles figées sur d'autres actifs (US100, SP500, FTSE) ou sur l'or 2018 – 2023, pour avoir plus de trades jamais vus. Pas de robot tant que ce n'est pas confirmé.
 
+### Les niveaux H4 automatiques sont-ils de vrais niveaux clés ? Non (23/12/2026)
+
+Question de l'utilisateur : « est-ce que tu es sûr que tu prends les trades à des bons niveaux clés ? ». Mesure : à chaque touche d'un niveau, le prix fait-il 1 ATR H1 dans le sens du rebond avant 1 ATR dans l'autre sens (sans avantage : 50 %) ?
+
+| Niveaux | Touches | Rebond |
+|---|---|---|
+| Témoin : prix décalés au hasard | 53 409 | 49,4 % |
+| Pivots H4 du robot (3 bougies de chaque côté) | 9 069 | 48,6 % |
+| Au moins 4 pivots au même prix | 2 434 | 49,6 % |
+| Gros pivots H4 (12 bougies), 1re et 2e touche | 319 | 40,8 % (±5,5) |
+| Pivots Daily (2 de chaque côté), 1re et 2e touche | 260 | 41,5 % (±6,1) |
+| Plus haut / bas de la veille, 1re touche | 665 | 46,6 % (±3,8) |
+
+- Environ 49 niveaux actifs à la fois ; un niveau est à moins de 0,5 ATR du prix 59 % du temps : le filtre « niveau » ne trie presque rien.
+- Un gros niveau est plutôt traversé d'au moins 1 ATR à la première arrivée (environ 6 fois sur 10) : compatible avec une prise de liquidité avant un éventuel retour.
+- Méthode Fibonacci (BOS, `pA`) avec gros pivots (`PV=12`, 60 jours), sans accumulation : M1 +0,5 / +2,2 / +5,7 R (59 trades), M5 +0,5 / +2,3 / +9,4 R (53). Mieux que −7,3 / −8,0 / +7,5, mais `PV=20` est négatif : simple piste.
+- Lignes de l'utilisateur (3777,52, 3704,63, 3685,12, 3642,36, 3569,06) : seule 3685 correspond à un pivot H4 connu au 27/11 ; l'historique s'arrête avant décembre, donc comparaison impossible pour les autres.
+
+**Suite** : l'utilisateur trie 17 niveaux H4 numérotés (`h4.py`) pour apprendre sa façon de choisir ; ensuite seulement, nouveau test.
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
