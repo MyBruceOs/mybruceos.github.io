@@ -104,7 +104,7 @@ function pageProjet() {
       </div>
 
       <h3>Trois chantiers près de chez vous</h3>
-      <ul class="chantiers">${chantiers.map(([i, t, d]) => `
+      <ul class="chantiers" tabindex="0" aria-label="Trois chantiers voisins">${chantiers.map(([i, t, d]) => `
         <li><img src="${new URL(`${i}.webp`, PHOTOS)}" alt="" width="720" height="480" loading="lazy"><strong>${t}</strong><span>${d}</span></li>`).join('')}</ul>
       <p class="petit doux">Photos d'illustration. Chez vous, ce sont vos chantiers, avec l'accord des propriétaires.</p>
 
@@ -142,16 +142,17 @@ function signature() {
 }
 
 /* Le cockpit */
+const gabarit = (L, l, genre = '') => `<i class="gabarit ${genre}" style="--l:${L};--g:${l}" aria-hidden="true"></i>`;
 const AUTRES = [
-  ['Rénovation, 9 × 4 m', 'À rappeler cette semaine', 'Le liner a quinze ans. Photos reçues.'],
-  ['Spa encastré', 'Une réponse est partie', 'Hors de vos chantiers. Orienté vers un confrère.'],
-  ['Piscine 6 × 3 m', 'Une photo manque', 'Elle a été demandée hier, puis ce matin.'],
+  ['Rénovation, 9 × 4 m', 'À rappeler cette semaine', 'Le liner a quinze ans. Photos reçues.', gabarit(9, 4, 'reno')],
+  ['Spa encastré', 'Une réponse est partie', 'Hors de vos chantiers. Orienté vers un confrère.', gabarit(2.4, 2.4, 'spa')],
+  ['Piscine 6 × 3 m', 'Une photo manque', 'Elle a été demandée hier, puis ce matin.', gabarit(6, 3)],
 ];
 function liste(nouvelle) {
   const t = tri();
   return `<ul class="demandes">
-    ${nouvelle ? `<li class="neuve"><p class="quand">${t.quand}</p><h3>Piscine ${cotes()}${e.volet ? ', avec volet' : ''}</h3><ul class="raisons">${t.r.map(([ok, x]) => `<li class="${ok ? 'oui' : 'non'}">${x}</li>`).join('')}</ul></li>` : ''}
-    ${AUTRES.map(([a, b, c]) => `<li><p class="quand">${b}</p><h3>${a}</h3><p>${c}</p></li>`).join('')}</ul>`;
+    ${nouvelle ? `<li class="neuve">${gabarit(e.bassin.L, e.bassin.l)}<p class="quand">${t.quand}</p><h3>Piscine ${cotes()}${e.volet ? ', avec volet' : ''}</h3><ul class="raisons">${t.r.map(([ok, x]) => `<li class="${ok ? 'oui' : 'non'}">${x}</li>`).join('')}</ul></li>` : ''}
+    ${AUTRES.map(([a, b, c, g]) => `<li>${g}<p class="quand">${b}</p><h3>${a}</h3><p>${c}</p></li>`).join('')}</ul>`;
 }
 
 const SUIVI = [
@@ -172,6 +173,7 @@ const entreprise = [
     return `<h2 tabindex="-1">Le devis est prêt. Relisez-le.</h2>
       <p>Les quantités viennent du tracé, les prix de votre tarif. Tout se corrige.</p>
       <div class="chiffrage">${l.map(([n], i) => `<label><span>${n}</span><input inputmode="numeric" data-ligne="${i}" value="${m[i].toLocaleString('fr-FR').replace(/\s/g, ' ')}" aria-label="${n}, en euros hors taxes"></label>`).join('')}</div>
+      <div class="parts" id="parts" aria-hidden="true"></div>
       <p class="somme"><span>Total TTC</span><strong id="somme" aria-live="polite">${euros(total())}</strong></p>
       <button class="bouton" type="button" data-aller="3">Envoyer avec la page projet</button>`;
   },
@@ -196,6 +198,7 @@ const entreprise = [
 /* Affichage */
 function rendre(focus) {
   const c = $('#client'), en = $('#entreprise');
+  c.dataset.etape = e.etape;
   c.innerHTML = `<p class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M0 0h30v30H0z" fill="#d3211a"/><path d="M7 9h16v12H7z" fill="none" stroke="#fff" stroke-width="4"/></svg>Piscines Témoin</p>${client[e.etape]()}`;
   en.innerHTML = `<div class="bureau"><div class="barre"><b>Votre cockpit</b><ul>${['Demandes', 'Devis', 'Relances', 'Signés'].map((x, i) => `<li${i === Math.max(0, e.etape - 1) ? ' class="ici"' : ''}>${x}</li>`).join('')}</ul></div>${entreprise[e.etape]()}</div>`;
   $('#etapes').innerHTML = ETAPES.map((x, i) => `<li><button type="button" data-aller="${i}" ${i === e.etape ? 'aria-current="step"' : ''}>${x.nom}</button></li>`).join('');
@@ -203,13 +206,34 @@ function rendre(focus) {
   $('#plateau').dataset.actif = e.cote;
   document.querySelectorAll('.bascule button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === e.cote));
   $('#suite').hidden = !e.signe;
+  c.scrollTop = 0; en.scrollTop = 0;
   if (e.etape === 0) brancherTrace();
+  if (e.etape === 2) parts();
   if (e.etape === 3) { brancherVolume(); avancer(); }
   if (focus) {
     const s = $('#scene').getBoundingClientRect().top + scrollY - 12;
     scrollTo({ top: s, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     $(`#${e.cote} h2`).focus({ preventScroll: true });
   }
+}
+// La demande passe du téléphone au cockpit, le devis fait le chemin inverse.
+const calme = matchMedia('(prefers-reduced-motion: reduce)'), large = matchMedia('(min-width: 1001px)');
+function voler(d, vers, classe, contenu) {
+  if (calme.matches || !large.matches || !vers) return;
+  const a = vers.getBoundingClientRect(), v = document.createElement('div');
+  v.className = `vole ${classe}`; v.setAttribute('aria-hidden', 'true'); v.innerHTML = contenu;
+  v.style.cssText = `left:${a.left + scrollX}px;top:${a.top + scrollY}px;width:${a.width}px;height:${Math.min(a.height, 190)}px`;
+  document.body.append(v);
+  vers.style.visibility = 'hidden';
+  const dx = d.left - a.left, dy = d.top - a.top, s = Math.min(1, d.width / a.width);
+  v.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: `translate(${dx * .45}px, ${dy * .45 - 60}px) scale(${(1 + s) / 2}) rotate(${dx < 0 ? 3 : -3}deg)`, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.5, 0, .15, 1)' })
+    .finished.catch(() => {}).then(() => { vers.style.visibility = ''; v.remove(); });
+}
+function envoyer(i, bouton) {
+  const d = bouton.getBoundingClientRect(), avant = e.etape;
+  aller(i);
+  if (avant === 0 && i === 1) voler(d, $('.neuve'), 'noir', $('.neuve').innerHTML);
+  if (avant === 2 && i === 3) voler(d, $('#volume'), 'blanc', '<b>Votre devis</b>');
 }
 function aller(i, hash = true) {
   e.etape = i; e.cote = ETAPES[i].cote;
@@ -223,8 +247,10 @@ function estimer() {
   $('#fourchette').innerHTML = `Pour un bassin comme celui-ci, comptez <strong>de ${euros(Math.floor(t * .92 / 1000) * 1000)} à ${euros(Math.ceil(t * 1.08 / 1000) * 1000)}</strong>.`;
 }
 function brancherTrace() {
-  creerTrace($('#plan'), { bassin: e.bassin, change: (b) => { e.bassin = { ...b }; neuf(); estimer(); } });
+  creerTrace($('#plan'), { bassin: e.bassin, bombe: '255, 255, 255', sol: '#c41d16', carreau: '#d83d36', eau: '#8fdbe0', change: (b) => { e.bassin = { ...b }; neuf(); estimer(); } });
 }
+// Chaque ligne du devis, à sa place dans le total
+function parts() { $('#parts').innerHTML = montants().map((p) => `<i style="flex-grow:${Math.max(1, p)}"></i>`).join(''); }
 function brancherVolume() {
   $('#volume').innerHTML = dessinerBassin({ L: e.bassin.L, l: e.bassin.l, volet: e.volet, ferme: e.ferme / 100, revetement: e.revetement });
 }
@@ -238,7 +264,7 @@ function avancer() {
 
 document.addEventListener('click', (x) => {
   const a = x.target.closest('[data-aller]'), c = x.target.closest('[data-cote]');
-  if (a) aller(+a.dataset.aller);
+  if (a) envoyer(+a.dataset.aller, a);
   if (c) { e.cote = c.dataset.cote; $('#plateau').dataset.actif = e.cote; document.querySelectorAll('.bascule button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === e.cote)); }
 });
 document.addEventListener('input', (x) => {
@@ -248,7 +274,7 @@ document.addEventListener('input', (x) => {
   if (t.dataset.ligne) {
     if (!e.prix) e.prix = lignes().map((l) => l[1]);
     e.prix[+t.dataset.ligne] = Math.min(999999, +t.value.replace(/\D/g, '') || 0);
-    $('#somme').textContent = euros(total());
+    $('#somme').textContent = euros(total()); parts();
   }
 });
 document.addEventListener('change', (x) => {

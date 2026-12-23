@@ -27,7 +27,11 @@ p { text-wrap: pretty; }
 .limitless a:focus-visible { outline: 3px solid #161514; outline-offset: 2px; }
 .bas { margin: 0; }
 
+/* Depuis l'accueil Limitless, le panneau choisi grandit jusqu'à devenir la page */
 @view-transition { navigation: auto; }
+.ouvre::view-transition-old(root) { animation: none; }
+.ouvre::view-transition-new(root) { animation: ouvrir .85s cubic-bezier(.7, 0, .15, 1) both; }
+@keyframes ouvrir { from { clip-path: var(--ouvre); } to { clip-path: inset(0); } }
 @media (max-width: 640px) { .limitless { font-size: .95rem; } .limitless p { width: 100%; padding-bottom: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

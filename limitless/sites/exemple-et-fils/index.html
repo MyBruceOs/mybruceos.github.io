@@ -4,49 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exemple &amp; Fils, piscines maçonnées | Site de démonstration Limitless</title>
-<meta name="description" content="Site fictif d’une entreprise familiale de piscines, conçu par Limitless : une enseigne, trois prénoms, la liste des villages.">
+<meta name="description" content="Site fictif d’une entreprise familiale de piscines, conçu par Limitless : un mur de 142 pierres, une par bassin, et trois prénoms.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#e2a024">
 <link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/besley.woff2" crossorigin>
 <link rel="stylesheet" href="../commun.css">
+<script src="../ouvrir.js"></script>
 <style>
 @font-face { font-family: Besley; src: url(../../assets/fonts/besley.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
-:root { --ocre: #e2a024; --brique: #6d1a12; --cypres: #1c3a2a; --chaux: #fdf5e3; --m: clamp(18px, 4vw, 70px); }
+:root { --ocre: #e2a024; --brique: #6d1a12; --cypres: #1c3a2a; --chaux: #fdf5e3; --m: clamp(18px, 3.4vw, 60px); --doux: cubic-bezier(.22, .8, .2, 1); }
 body { background: var(--ocre); color: var(--brique); font: 500 1.125rem/1.55 Besley, Georgia, serif; }
-h1, h2, h3 { font-weight: 900; line-height: .98; letter-spacing: -.02em; }
-:focus-visible { outline: 3px solid var(--brique); outline-offset: 3px; }
-.mur { text-align: center; padding: clamp(26px, 3vw, 44px) var(--m) 0; }
-.mur > p { font-weight: 700; font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
-.mur h1 { font-size: clamp(3.4rem, 11.2vw, 13rem); line-height: .86; letter-spacing: -.05em; margin: .1em 0 .14em; white-space: nowrap; }
-.mur h1 span { display: inline; }
-.mur .tel { display: inline-block; margin: 26px 0 0; font-weight: 900; font-size: clamp(1.5rem, 3vw, 2.7rem); text-decoration-thickness: 3px; text-underline-offset: .16em; }
-.facade { margin-top: clamp(20px, 2.4vw, 36px); }
-.facade img { width: 100%; height: clamp(300px, 52vw, 760px); object-fit: cover; object-position: 50% 62%; border: solid var(--brique); border-width: clamp(8px, 1vw, 16px) 0; }
-.parole { background: var(--cypres); color: var(--chaux); padding: clamp(60px, 8vw, 130px) var(--m); }
-.parole h2 { font-size: clamp(2.1rem, 5.6vw, 5.8rem); max-width: 17ch; }
-.famille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px clamp(24px, 4vw, 70px); margin-top: clamp(40px, 5vw, 80px); }
-.famille h3 { font-size: clamp(1.6rem, 2.6vw, 2.5rem); color: var(--ocre); }
-.famille p { margin-top: 8px; max-width: 32ch; }
-.villages { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(30px, 6vw, 110px); padding: clamp(60px, 8vw, 130px) var(--m); align-items: start; }
-.villages h2 { font-size: clamp(2.1rem, 4.4vw, 4.4rem); }
-.villages img { width: 100%; height: auto; margin-top: 34px; }
-.villages ul { font-size: clamp(1.25rem, 2vw, 1.9rem); font-weight: 700; line-height: 1.25; }
-.villages li { display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-bottom: 3px solid var(--brique); }
-.villages li span:last-child { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
-.prix { background: var(--chaux); padding: clamp(60px, 8vw, 130px) var(--m); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(30px, 6vw, 110px); }
-.prix h2 { font-size: clamp(2.1rem, 4.4vw, 4.4rem); }
-.prix strong { font-weight: 900; } .prix p + p { margin-top: 1em; }
-.prix ul { margin-top: 1.2em; } .prix li { padding: 12px 0 12px 42px; position: relative; }
-.prix li svg { position: absolute; left: 0; top: 15px; width: 26px; height: 24px; }
-.fin { text-align: center; padding: clamp(60px, 8vw, 120px) var(--m); }
-.fin h2 { font-size: clamp(2.3rem, 7vw, 7.4rem); }
-.fin a { display: inline-block; margin-top: 34px; background: var(--brique); color: var(--chaux); font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 2.3rem); text-decoration: none; padding: .55em 1em .6em; }
-.fin a:hover { background: var(--cypres); } .fin p { margin-top: 24px; }
-@media (max-width: 760px) {
-  .mur h1 { font-size: 18.4vw; line-height: .86; } .mur h1 span { display: block; }
-  .famille, .villages, .prix { grid-template-columns: 1fr; } .facade img { height: 84vw; object-position: 66% 60%; }
+h1, h2, h3 { font-weight: 900; line-height: .96; letter-spacing: -.03em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+/* l'enseigne et le mur : un seul tableau, qui tient dans l'écran */
+.enseigne { position: relative; min-height: calc(100svh - 48px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; overflow: clip; }
+.enseigne .fronton { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px var(--m) 0; font-weight: 700; }
+.fronton a { text-decoration-thickness: 2px; text-underline-offset: .22em; padding-block: 6px; white-space: nowrap; }
+.enseigne h1 { align-self: end; font-size: 11.72vw; line-height: .8; letter-spacing: -.062em; margin: clamp(14px, 1.6vw, 28px) 0 0 calc(var(--m) - .05em); white-space: nowrap; }
+.mur { position: relative; min-height: 0; margin: clamp(-60px, -3vw, -10px) var(--m) 0; aspect-ratio: 2200 / 561; }
+.mur img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mur canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 170%; touch-action: pan-y; opacity: 0; }
+.js .mur picture { opacity: 0; } .js .mur.vive canvas { opacity: 1; }
+.bulle { position: absolute; left: 0; top: 0; z-index: 3; background: var(--brique); color: var(--chaux); font-weight: 700; padding: 6px 14px 8px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; } .bulle.la { opacity: 1; }
+.sol { background: var(--brique); color: var(--chaux); padding: 22px var(--m) 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 40px; align-items: end; }
+.sol .dire { font-weight: 700; font-size: clamp(1.15rem, 1.65vw, 1.6rem); line-height: 1.25; min-height: 1.25em; }
+.sol .annee { font-weight: 900; font-size: clamp(2.6rem, 5.2vw, 5.4rem); line-height: .8; letter-spacing: -.04em; color: var(--ocre); grid-row: 1 / 3; grid-column: 2; }
+.communes { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 1.9vw, 34px); margin-left: -2px; }
+.communes button { background: none; border: 0; padding: 12px 2px; font-weight: 700; color: var(--chaux); background: linear-gradient(var(--ocre), var(--ocre)) 0 calc(100% - 8px) / 0 3px no-repeat; transition: background-size .45s var(--doux); }
+.communes button:hover, .communes button[aria-pressed=true] { background-size: 100% 3px; } .communes i { font-style: normal; color: var(--ocre); margin-left: .35em; }
+
+/* trois prénoms, trois outils */
+.equipe { background: var(--cypres); color: var(--chaux); padding: clamp(90px, 12vw, 200px) 0 clamp(60px, 8vw, 130px); overflow: clip; }
+.equipe h2 { font-size: clamp(2.4rem, 7.1vw, 8rem); max-width: 14ch; padding-inline: var(--m); margin-bottom: clamp(50px, 7vw, 120px); }
+.qui { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; align-items: end; padding: clamp(26px, 3.4vw, 56px) var(--m); min-height: clamp(260px, 31vw, 560px); }
+.qui h3 { grid-column: 1 / 9; font-size: clamp(4.6rem, 15.6vw, 17.5rem); line-height: .78; letter-spacing: -.065em; color: var(--ocre); }
+.qui p { grid-column: 9 / 13; position: relative; z-index: 2; font-size: clamp(1.1rem, 1.3vw, 1.3rem); }
+.qui img { position: absolute; z-index: 1; width: 74%; height: auto; right: -4%; top: 4%; filter: drop-shadow(-14px 26px 16px #0a1a12a6); transform-origin: 60% 50%; transition: rotate .9s var(--doux), translate .9s var(--doux); rotate: var(--r); }
+.qui:hover img { rotate: calc(var(--r) - 3deg); translate: 0 -10px; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .qui img { animation: poser linear both; animation-timeline: view(); animation-range: entry 10% cover 46%; } @keyframes poser { from { transform: translateX(62%) rotate(9deg); } to { transform: none; } } } }
+
+.prix { position: relative; background: var(--chaux); padding: clamp(90px, 12vw, 200px) var(--m); display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(40px, 5vw, 80px) 24px; }
+.prix h2 { grid-column: 1 / -1; font-size: clamp(2.4rem, 7.1vw, 8rem); max-width: 15ch; }
+.prix ul { grid-column: 1 / 8; font-weight: 700; font-size: clamp(1.25rem, 2vw, 2rem); line-height: 1.2; } .prix li { padding: 18px 0; border-top: 3px solid var(--brique); } .prix li:last-child { border-bottom: 3px solid var(--brique); }
+.rocher { grid-column: 9 / 13; align-self: end; } .rocher strong { display: block; font-weight: 900; font-size: clamp(1.5rem, 2.2vw, 2.2rem); line-height: 1.08; letter-spacing: -.02em; margin-bottom: 14px; }
+
+/* le soir : la page sait quelle heure il est */
+.soir { --ciel: var(--ocre); background: var(--ciel); padding: clamp(90px, 13vw, 220px) var(--m) clamp(40px, 4vw, 70px); }
+.soir h2 { font-size: clamp(3rem, 11.6vw, 13rem); line-height: .84; letter-spacing: -.055em; }
+.soir div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 34px 60px; margin-top: clamp(50px, 7vw, 110px); }
+.soir p { font-size: clamp(1.15rem, 1.65vw, 1.6rem); line-height: 1.35; max-width: 30ch; }
+.appel { font-weight: 900; font-size: clamp(2rem, 5.6vw, 6rem); line-height: 1; letter-spacing: -.045em; text-decoration: none; white-space: nowrap; background: linear-gradient(currentColor, currentColor) 0 100% / 100% clamp(4px, .5vw, 8px) no-repeat; padding-bottom: .12em; transition: background-size .5s var(--doux); } .appel:hover { background-size: 0 clamp(4px, .5vw, 8px); background-position-x: 100%; }
+.soir.nuit { --ciel: var(--cypres); color: var(--ocre); }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .enseigne { min-height: 0; } .enseigne .fronton { flex-direction: column; gap: 0; } .enseigne h1 { font-size: 19.7vw; line-height: .86; margin-top: 18px; } .enseigne h1 span { display: block; }
+  .mur { aspect-ratio: 1000 / 924; margin-top: 26px; } .sol { grid-template-columns: 1fr; } .sol .annee { grid-row: auto; grid-column: 1; order: -1; } .communes { flex-direction: column; } .communes button { text-align: left; font-size: 1.2rem; border-bottom: 1px solid #fdf5e340; min-height: 48px; } .sol .dire { min-height: 2.5em; }
+  .qui { display: block; min-height: 0; padding-block: 30px 44px; } .qui img { position: relative; width: 112%; max-width: none; right: auto; left: 4%; margin-top: 10px; top: 0; } .qui p { margin-top: 26px; }
+  .prix ul, .rocher { grid-column: 1 / -1; }
 }
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <aside class="limitless" aria-label="Site de démonstration">
@@ -54,38 +72,37 @@ h1, h2, h3 { font-weight: 900; line-height: .98; letter-spacing: -.02em; }
   <a href="../../">Revenir chez Limitless</a>
   <a href="../type-84/">Voir Type 84</a>
 </aside>
-<header>
-  <div class="mur">
-    <p>Piscines maçonnées en pays d’Exemple depuis 1987</p>
-    <h1><span>Exemple</span> <span>&amp; Fils</span></h1>
-  </div>
-  <div class="facade"><img src="../../assets/photos/mur-pierre.webp" srcset="../../assets/photos/mur-pierre-m.webp 1000w, ../../assets/photos/mur-pierre.webp 1800w" sizes="(max-width: 700px) 60vw, 100vw" width="1800" height="1200" alt="Piscine bordée d’une plage en bois et d’un mur en pierre, des cyprès derrière." fetchpriority="high"></div>
-  <div class="mur"><a class="tel" href="tel:+33465711987">04 65 71 19 87</a></div>
+<header class="enseigne">
+  <p class="fronton"><span>Piscines maçonnées en pays d’Exemple depuis 1987</span> <a href="tel:+33465711987">04 65 71 19 87</a></p>
+  <h1><span>Exemple</span> <span>&amp; Fils</span></h1>
+  <div class="mur" id="mur"><picture><source media="(max-width: 760px), (max-aspect-ratio: 1/1)" srcset="m/mur-m.webp" width="1000" height="924"><img src="m/mur.webp" width="2200" height="561" alt="Un mur en pierre sèche monté de 142 pierres, une par bassin construit."></picture><canvas aria-hidden="true"></canvas><p class="bulle" aria-hidden="true"></p></div>
+  <div class="sol"><p class="dire" aria-live="polite">142 pierres, une par bassin. Les plus anciennes sont en bas.</p><p class="annee" aria-hidden="true">2026</p>
+    <div class="communes" role="group" aria-label="Montrer les bassins d’une commune"><button type="button" aria-pressed="false">Saint-Exemple <i>31</i></button><button type="button" aria-pressed="false">Villeneuve-l’Essai <i>24</i></button><button type="button" aria-pressed="false">Châteaumodèle <i>22</i></button><button type="button" aria-pressed="false">Montbrouillon <i>19</i></button><button type="button" aria-pressed="false">L’Isle-sur-Maquette <i>17</i></button><button type="button" aria-pressed="false">Témoin-les-Bains <i>16</i></button><button type="button" aria-pressed="false">Croquis-du-Rhône <i>13</i></button></div></div>
 </header>
 <main>
-  <section class="parole" style="margin-top:clamp(40px,5vw,80px)">
+  <section class="equipe">
     <h2>Ceux qui creusent sont ceux qui reviennent.</h2>
-    <div class="famille">
-      <div><h3>Marcel</h3><p>A monté la première en 1987. Passe encore voir les fonds de fouille, surtout quand on ne lui demande rien.</p></div>
-      <div><h3>Didier</h3><p>Maçon. C’est lui qui vient mesurer, qui signe le devis et qui tient le chantier.</p></div>
-      <div><h3>Inès</h3><p>Filtration et dépannage. Son numéro est sur le couvercle de votre local.</p></div>
-    </div>
-  </section>
-  <section class="villages">
-    <div><h2>Demandez à vos voisins.</h2><p style="margin-top:20px;max-width:34ch">142 bassins, tous à moins de 40 km de l’atelier. On vous donne trois adresses avant de vous donner un prix.</p><img src="../../assets/photos/mur-detail.webp" width="960" height="730" alt="Mur en pierre sèche, parasol et cyprès au bord du bassin." loading="lazy"></div>
-    <ul>
-      <li><span>Saint-Exemple</span><span>31 bassins</span></li><li><span>Villeneuve-l’Essai</span><span>24</span></li><li><span>Châteaumodèle</span><span>22</span></li><li><span>Montbrouillon</span><span>19</span></li><li><span>L’Isle-sur-Maquette</span><span>17</span></li><li><span>Témoin-les-Bains</span><span>16</span></li><li><span>Croquis-du-Rhône</span><span>13</span></li>
-    </ul>
+    <div class="qui" style="--r:-7deg"><h3>Marcel</h3><img src="m/pelle.webp" width="1336" height="207" alt="La pelle de Marcel, fer usé, manche en bois." loading="lazy"><p>A monté la première en 1987. Passe encore voir les fonds de fouille, surtout quand on ne lui demande rien.</p></div>
+    <div class="qui" style="--r:5deg"><h3>Didier</h3><img src="m/truelle.webp" width="1334" height="347" alt="La truelle de Didier." loading="lazy"><p>Maçon. C’est lui qui vient mesurer, qui signe le devis et qui tient le chantier.</p></div>
+    <div class="qui" style="--r:-5deg"><h3>Inès</h3><img src="m/cle.webp" width="1336" height="281" alt="La clé à tube d’Inès, peinture rouge écaillée." loading="lazy"><p>Filtration et dépannage. Son numéro est sur le couvercle de votre local.</p></div>
   </section>
   <section class="prix">
-    <div><h2>Une 8 × 4 m avec son volet, c’est 56 400 €.</h2></div>
-    <div>
-      <p>TTC, sur un terrain où la pelle passe. <strong>Si on tombe sur du rocher, on vous appelle avant de continuer,</strong> et vous décidez.</p>
-      <ul><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>Bassin maçonné, enduit deux couches</li><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>Volet roulant et local technique</li><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>Terres évacuées, jardin remis droit</li><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>La mise en service, et une visite l’été suivant</li></ul>
-    </div>
+    <h2>Une 8 × 4 m avec son volet, c’est 56 400 €.</h2>
+    <ul><li>Bassin maçonné, enduit deux couches</li><li>Volet roulant et local technique</li><li>Terres évacuées, jardin remis droit</li><li>La mise en service, et une visite l’été suivant</li></ul>
+    <p class="rocher"><strong>Si on tombe sur du rocher, on vous appelle avant de continuer.</strong> Vous décidez. Le prix est TTC, sur un terrain où la pelle passe. Et avant de vous le donner, on vous donne trois adresses de voisins.</p>
   </section>
-  <section class="fin"><h2>Appelez le soir, on est rentrés.</h2><a href="tel:+33465711987">04 65 71 19 87</a><p>Entre 18 h et 20 h, c’est Didier qui répond.</p></section>
+  <section class="soir" id="soir"><h2>Appelez le soir, on est rentrés.</h2><div><p id="heure">Entre 18 h et 20 h, c’est Didier qui répond.</p><a class="appel" href="tel:+33465711987">04 65 71 19 87</a></div></section>
 </main>
+<script type="module">
+import { mur } from './mur.js';
+const doc = document.documentElement, scene = document.getElementById('mur'), q = (s) => document.querySelector(s);
+mur({ scene, toile: scene.querySelector('canvas'), bulle: scene.querySelector('.bulle'), dire: q('.dire'), annee: q('.annee'), boutons: [...document.querySelectorAll('.communes button')] })
+  .then((ok) => ok ? scene.classList.add('vive') : doc.classList.remove('js')).catch(() => doc.classList.remove('js'));
+// la réponse dépend de l'heure du visiteur
+const d = new Date(), h = d.getHours() + d.getMinutes() / 60, il = `Il est ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`, dim = d.getDay() === 0;
+q('#heure').textContent = dim ? 'C’est dimanche, on est à table. Rappelez demain entre 18 h et 20 h.' : h >= 18 && h < 20 ? `${il}, Didier est rentré. C’est le bon moment.` : h >= 7 && h < 18 ? `${il}, Didier est sur un chantier. Il décroche à partir de 18 h.` : `${il}, tout le monde dort. Appelez demain entre 18 h et 20 h.`;
+if (h >= 18 || h < 7) q('#soir').classList.add('nuit');
+</script>
 
 </body>
 </html>

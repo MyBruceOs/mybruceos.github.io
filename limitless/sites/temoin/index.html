@@ -4,42 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piscines Témoin, construction et dépannage | Site de démonstration Limitless</title>
-<meta name="description" content="Site fictif d’une entreprise de piscines qui répond vite, conçu par Limitless : on trace son bassin, le prix s’affiche.">
+<meta name="description" content="Site fictif d’une entreprise de piscines qui répond vite, conçu par Limitless : on tire un coin du bassin, le trou se creuse, le prix suit.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#d3211a">
 <link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../commun.css">
+<script src="../ouvrir.js"></script>
 <style>
 @font-face { font-family: Overpass; src: url(../../assets/fonts/overpass.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-:root { --rouge: #d3211a; --encre: #1a1a1a; --m: clamp(18px, 3.6vw, 60px); }
-body { background: #fff; color: var(--encre); font: 400 1.125rem/1.5 Overpass, Arial, sans-serif; }
-h1, h2, h3, .fort { font-weight: 900; line-height: .98; letter-spacing: -.03em; }
+:root { --rouge: #d3211a; --encre: #1a1a1a; --m: clamp(18px, 3vw, 54px); --doux: cubic-bezier(.22, .8, .2, 1); }
+body { background: #fff; color: var(--encre); font: 500 1.125rem/1.5 Overpass, Arial, sans-serif; }
+h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
 :focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
-.barre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 30px; padding: 12px var(--m); font-weight: 800; }
-.barre a { text-decoration: none; } .barre a:hover { text-decoration: underline; }
-.barre .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; letter-spacing: -.02em; } .barre svg { width: 30px; height: 30px; }
-.haut { background: var(--rouge); color: #fff; padding: clamp(28px, 3.6vw, 56px) var(--m); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 30px clamp(30px, 5vw, 90px); align-items: end; }
-.haut h1 { font-size: clamp(3rem, 7.6vw, 8.2rem); }
-.haut :focus-visible, .appel :focus-visible { outline-color: #fff; }
-.carte { background: #fff; color: var(--encre); padding: 18px 20px 22px; }
-.carte svg { width: 100%; height: auto; touch-action: none; }
-.carte label { display: grid; grid-template-columns: 5.4em 1fr 4.2em; align-items: center; gap: 12px; font-weight: 700; min-height: 48px; }
-.carte input { accent-color: var(--rouge); width: 100%; height: 34px; }
-.carte output { text-align: right; font-variant-numeric: tabular-nums; }
-.carte .fort { font-size: clamp(1.7rem, 2.7vw, 2.6rem); margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
-.carte .bout { display: block; background: var(--encre); color: #fff; text-align: center; text-decoration: none; font-weight: 800; padding: 17px; margin-top: 14px; }
-.carte .bout:hover { background: #000; text-decoration: underline; }
-.image { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.image img { width: 100%; height: 100%; object-fit: cover; min-height: 340px; }
-.image div { padding: clamp(40px, 6vw, 100px) clamp(18px, 4vw, 70px) clamp(40px, 6vw, 100px) var(--m); align-self: center; }
-.image h2, .suite h2 { font-size: clamp(2.2rem, 4.6vw, 4.8rem); } .image p { margin-top: 18px; max-width: 40ch; }
-.suite { padding: clamp(40px, 6vw, 100px) var(--m); border-top: 14px solid var(--encre); }
-.suite ol { margin-top: 34px; } .suite li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 6px 30px; padding: 20px 0; border-top: 3px solid var(--encre); font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.35; }
-.suite li strong { font-weight: 900; color: var(--rouge); }
-.appel { background: var(--rouge); color: #fff; padding: clamp(40px, 5vw, 80px) var(--m) clamp(30px, 4vw, 60px); overflow: clip; }
-.appel p { font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 700; max-width: 44ch; } .appel a { display: block; text-decoration: none; font-weight: 900; font-size: 13.4vw; line-height: 1; letter-spacing: -.055em; white-space: nowrap; margin-top: .12em; } .appel a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
-@media (max-width: 760px) { .haut, .image { grid-template-columns: 1fr; } .haut h1 { font-size: 14.6vw; } .suite li { grid-template-columns: 1fr; } .barre .t { display: none; } }
+
+/* le tracé : tout est rouge, sauf ce qu'on construit (trace3d.js) */
+.haut { position: relative; height: calc(100svh - 48px); min-height: 640px; max-height: 1200px; background: var(--rouge); color: #fff; overflow: clip; }
+.haut canvas, .haut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .haut canvas { opacity: 0; touch-action: pan-y; } .vive .haut canvas { opacity: 1; } .vive .haut img { visibility: hidden; }
+.haut :focus-visible { outline-color: #fff; }
+.barre { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 4px 30px; padding: 16px var(--m); font-weight: 800; pointer-events: none; } .barre .t { margin-right: auto; font-weight: 600; } .barre a { pointer-events: auto; text-decoration: none; padding-block: 8px; } .barre a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
+.barre .appelez { background: var(--encre); padding: 12px 18px; margin-right: -4px; } .barre .appelez:hover { background: #fff; color: var(--encre); text-decoration: none; }
+.barre .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; letter-spacing: -.02em; } .barre svg { width: 28px; height: 28px; }
+.haut h1 { position: relative; z-index: 2; pointer-events: none; padding: 6px var(--m) 0; font-size: clamp(2.9rem, min(5.9vw, 11.4svh), 8.4rem); line-height: .86; } .haut h1 span { display: block; }
+.indice { position: absolute; left: 0; top: 0; z-index: 2; font-weight: 800; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .5s; } .indice.la { opacity: 1; }
+.prix { position: absolute; z-index: 2; left: var(--m); bottom: 26px; pointer-events: none; }
+.prix .fort { font-weight: 900; font-size: clamp(2.6rem, 5.4vw, 6.8rem); line-height: .86; letter-spacing: -.055em; white-space: nowrap; } .prix .fort span { display: block; }
+.prix p + p { margin-top: 14px; font-weight: 700; }
+.reglages { position: absolute; z-index: 2; right: var(--m); bottom: 26px; width: min(380px, 30vw); }
+.reglages label { display: grid; grid-template-columns: 5em 1fr 3.6em; align-items: center; gap: 12px; font-weight: 800; min-height: 48px; } .reglages output { text-align: right; }
+.reglages input { appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: grab; } .reglages input::-webkit-slider-runnable-track { height: 4px; background: #fff; } .reglages input::-moz-range-track { height: 4px; background: #fff; }
+.reglages input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--encre); border: 4px solid #fff; } .reglages input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--encre); border: 4px solid #fff; }
+.bout { display: block; background: var(--encre); color: #fff; text-align: center; text-decoration: none; font-weight: 800; font-size: 1.25rem; padding: 19px; margin-top: 10px; transition: background .2s, color .2s; } .bout:hover { background: #fff; color: var(--encre); }
+
+/* Julie : son écran avec le tracé du visiteur */
+.julie { display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px 24px; padding: clamp(80px, 11vw, 190px) var(--m); align-items: end; }
+.julie h2 { grid-column: 1 / 13; font-size: clamp(3rem, 11.2vw, 13.4rem); line-height: .82; letter-spacing: -.06em; }
+.fiche { grid-column: 1 / 8; margin-top: clamp(30px, 4vw, 70px); background: #ececea; padding: clamp(20px, 2.4vw, 40px); display: grid; grid-template-columns: auto 1fr; gap: 20px clamp(24px, 4vw, 70px); align-items: center; }
+.fiche svg { width: clamp(150px, 20vw, 330px); height: auto; overflow: visible; } .fiche dl { display: grid; gap: 12px; } .fiche dt { font-size: 1rem; } .fiche dd { font-weight: 900; font-size: clamp(1.4rem, 2.2vw, 2.3rem); line-height: 1; letter-spacing: -.03em; }
+.julie > p { grid-column: 9 / 13; font-size: clamp(1.125rem, 1.35vw, 1.4rem); }
+
+.suite { background: var(--encre); color: #fff; padding: clamp(80px, 9vw, 160px) var(--m); } .suite :focus-visible { outline-color: #fff; }
+.suite h2 { font-size: clamp(2.6rem, 6.5vw, 8.4rem); margin-bottom: clamp(40px, 5vw, 90px); }
+.suite li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: baseline; gap: 6px 24px; padding: clamp(18px, 2vw, 34px) 0 clamp(14px, 1.6vw, 28px); border-top: 4px solid #fff; }
+.suite li strong { font-weight: 900; font-size: clamp(2rem, 5.2vw, 6.6rem); line-height: .9; letter-spacing: -.05em; } .suite li span { font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.35; max-width: 34ch; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .suite li { border-image: linear-gradient(90deg, #ff4a40 var(--f), #fff 0) 1; animation: file linear both; animation-timeline: view(); animation-range: entry 100% cover 62%; } @property --f { syntax: '<percentage>'; inherits: false; initial-value: 0%; } @keyframes file { from { --f: 0%; } to { --f: 100%; } } } }
+
+.appel { background: var(--rouge); color: #fff; padding: clamp(60px, 7vw, 120px) var(--m) clamp(20px, 2.4vw, 40px); overflow: clip; } .appel :focus-visible { outline-color: #fff; }
+.appel p { font-size: clamp(1.4rem, 2.7vw, 3rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 900; max-width: 24ch; }
+.appel a { display: block; text-decoration: none; font-weight: 900; font-size: 15.1vw; line-height: 1; letter-spacing: -.065em; white-space: nowrap; margin: .16em 0 0 -.05em; } .appel a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
+@media (max-width: 760px) {
+  .haut { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; } .barre .t { display: none; } .barre { order: 1; } .haut h1 { order: 2; font-size: 11.9vw; line-height: .88; } .toile { order: 3; } .prix { order: 4; } .reglages { order: 5; } .barre a { white-space: nowrap; } .barre .logo { font-size: 1.1rem; } .barre .appelez { padding: 10px 12px; }
+  .toile { position: relative; height: 96vw; margin-top: -10px; } .prix, .reglages { position: relative; left: auto; right: auto; bottom: auto; width: auto; padding: 0 var(--m); } .prix .fort { font-size: 14.6vw; } .reglages { padding-block: 16px 24px; }
+  .fiche, .julie > p { grid-column: 1 / -1; } .suite li { grid-template-columns: 1fr; gap: 12px; } .appel a { font-size: 14.6vw; }
+}
+@media (min-width: 761px) { .toile { position: absolute; inset: 0; } }
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <aside class="limitless" aria-label="Site de démonstration">
@@ -47,39 +66,36 @@ h1, h2, h3, .fort { font-weight: 900; line-height: .98; letter-spacing: -.03em; 
   <a href="../../">Revenir chez Limitless</a>
   <a href="../specimen/">Voir Spécimen</a>
 </aside>
-<header>
-  <div class="barre"><a class="logo" href="#haut"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M0 0h30v30H0z" fill="#d3211a"/><path d="M7 9h16v12H7z" fill="none" stroke="#fff" stroke-width="4"/></svg>Piscines Témoin</a><span class="t">Construction, rénovation, dépannage</span><a href="tel:+33465712084">04 65 71 20 84</a></div>
-  <div class="haut" id="haut">
-    <h1>Tracez votre bassin. On vous rappelle avant 18 h.</h1>
-    <div class="carte">
-      <svg viewBox="0 0 420 210" role="img" aria-label="Plan du bassin dans le jardin"><path d="M0 0h420v210H0z" fill="#ececec"/><g stroke="#d5d5d5"><path d="M0 35h420M0 70h420M0 105h420M0 140h420M0 175h420M35 0v210M70 0v210M105 0v210M140 0v210M175 0v210M210 0v210M245 0v210M280 0v210M315 0v210M350 0v210M385 0v210"/></g><rect id="bassin" fill="#fff" stroke="#d3211a" stroke-width="7"/><text id="dit" text-anchor="middle" x="210" y="113" font-family="Overpass, Arial" font-weight="900" font-size="25" fill="#1a1a1a"></text></svg>
-      <label>Longueur <input type="range" id="lo" min="5" max="11" step="0.5" value="8"><output id="lod"></output></label>
-      <label>Largeur <input type="range" id="la" min="2.5" max="5.5" step="0.5" value="4"><output id="lad"></output></label>
-      <p class="fort" id="fourchette" aria-live="polite">52 000 à 62 000 €</p><p>TTC, avec un volet, terres évacuées.</p>
-      <a class="bout" href="../../demo/">Envoyer ce tracé</a>
-    </div>
-  </div>
+<header class="haut" id="haut">
+  <div class="toile"><img src="m/trace.webp" width="1440" height="850" alt="Un bassin de 8 × 4 m tracé à la bombe blanche sur un sol rouge, creusé et rempli, cinq camions de terre garés derrière." fetchpriority="high"><canvas aria-hidden="true"></canvas><span class="indice" aria-hidden="true">Tirez ce coin</span></div>
+  <div class="barre"><a class="logo" href="#haut"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2.5 2.5h25v25h-25z" fill="none" stroke="#fff" stroke-width="5"/></svg>Piscines Témoin</a><span class="t">Construction, rénovation, dépannage</span><a class="appelez" href="tel:+33465712084">04 65 71 20 84</a></div>
+  <h1><span>Tracez</span> <span>votre bassin.</span> <span>On vous rappelle</span> <span>avant 18 h.</span></h1>
+  <div class="prix"><p class="fort" id="fourchette" aria-live="polite"><span>52 000</span> <span>à 62 000 €</span></p><p id="terre">TTC, avec un volet, 5 camions de terre évacués.</p></div>
+  <div class="reglages"><label>Longueur <input type="range" id="lo" min="5" max="11" step="0.5" value="8"><output id="lod">8 m</output></label><label>Largeur <input type="range" id="la" min="2.5" max="5.5" step="0.5" value="4"><output id="lad">4 m</output></label>
+    <a class="bout" href="../../demo/">Envoyer ce tracé</a></div>
 </header>
 <main>
-  <section class="image"><div><h2>C’est Julie qui vous appelle.</h2><p>Elle a votre tracé sous les yeux et le planning à côté. Si votre jardin ne va pas, ou si on ne peut pas venir avant l’été, elle vous le dit tout de suite.</p></div><img src="../../assets/photos/terrasse.webp" width="1500" height="1000" alt="Terrasse claire au bord d’un bassin, une maison à baies vitrées derrière." loading="lazy"></section>
+  <section class="julie"><h2>C’est Julie qui vous appelle.</h2>
+    <div class="fiche"><svg viewBox="0 0 220 140" aria-hidden="true"><rect id="f-bassin" fill="#fff" stroke="#d3211a" stroke-width="7"/></svg><dl><div><dt>Votre tracé</dt><dd id="f-taille">8 × 4 m</dd></div><div><dt>Terre à évacuer</dt><dd id="f-terre">64 m³</dd></div><div><dt>À rappeler</dt><dd id="f-heure">avant 18 h</dd></div></dl></div>
+    <p>Elle a votre tracé sous les yeux et le planning à côté. Si votre jardin ne va pas, ou si on ne peut pas venir avant l’été, elle vous le dit tout de suite.</p></section>
   <section class="suite"><h2>Et après l’appel ?</h2>
     <ol><li><strong>Cette semaine</strong><span>On passe chez vous. Vingt minutes, un mètre, une photo de l’accès.</span></li><li><strong>Deux jours après</strong><span>Vous recevez le devis et une page à votre nom, avec votre bassin dessiné.</span></li><li><strong>Quand vous voulez</strong><span>Vous dites oui, non, ou pas encore. On ne vous appelle pas tous les matins.</span></li></ol></section>
   <section class="appel"><p>La pompe s’arrête en plein mois d’août ? Même numéro, samedi compris.</p><a href="tel:+33465712084">04 65 71 20 84</a></section>
 </main>
-<script>
-const $ = (i) => document.getElementById(i), n = (x) => String(x).replace('.', ',');
-function dessiner() {
-  const L = +$('lo').value, l = +$('la').value, S = L * l, e = 35;
-  $('bassin').setAttribute('width', L * e); $('bassin').setAttribute('height', l * e);
-  $('bassin').setAttribute('x', 210 - L * e / 2); $('bassin').setAttribute('y', 105 - l * e / 2);
-  $('dit').textContent = n(L) + '\u00a0×\u00a0' + n(l) + '\u00a0m';
-  $('lod').textContent = n(L) + '\u00a0m'; $('lad').textContent = n(l) + '\u00a0m';
-  const t = (3200 + 110 * S + 6500 + 480 * S + 5900 + 5200 + 105 * S + 270 * (L + l) + 1400) * 1.2;
-  const k = (x) => (x * 1000).toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
-  $('fourchette').textContent = k(Math.floor(t * .92 / 1000)) + ' à ' + k(Math.ceil(t * 1.08 / 1000)) + '\u00a0€';
+<script type="module">
+const $ = (i) => document.getElementById(i), n = (x) => String(x).replace('.', ','), N = '\u00a0', doc = document.documentElement, etat = { L: 8, l: 4 }; let vol;
+const k = (x) => (x * 1000).toLocaleString('fr-FR').replace(/\s/g, N);
+function dire() {
+  const { L, l } = etat, S = L * l, t = (3200 + 110 * S + 6500 + 480 * S + 5900 + 5200 + 105 * S + 270 * (L + l) + 1400) * 1.2, m3 = Math.round(S * 1.55 * 1.3), c = Math.ceil(S * 1.55 * 1.3 / 15);
+  $('lo').value = L; $('la').value = l; $('lod').textContent = n(L) + N + 'm'; $('lad').textContent = n(l) + N + 'm';
+  $('fourchette').innerHTML = `<span>${k(Math.floor(t * .92 / 1000))}</span> <span>à ${k(Math.ceil(t * 1.08 / 1000))}${N}€</span>`; $('terre').textContent = `TTC, avec un volet, ${c} camions de terre évacués.`;
+  $('f-taille').textContent = n(L) + N + '×' + N + n(l) + N + 'm'; $('f-terre').textContent = m3 + N + 'm³'; const e = 18, f = $('f-bassin'); f.setAttribute('x', 110 - L * e / 2); f.setAttribute('y', 70 - l * e / 2); f.setAttribute('width', L * e); f.setAttribute('height', l * e);
 }
-['lo', 'la'].forEach((i) => $(i).addEventListener('input', dessiner));
-dessiner();
+[['lo', 'L'], ['la', 'l']].forEach(([i, c]) => $(i).addEventListener('input', () => { etat[c] = +$(i).value; dire(); vol?.maj(); })); dire();
+const h = new Date(); $('f-heure').textContent = h.getHours() < 16 && h.getDay() % 7 ? 'aujourd’hui, avant 18' + N + 'h' : (h.getDay() === 6 || h.getDay() === 0 ? 'lundi' : h.getDay() === 5 ? 'samedi' : 'demain') + ', avant 18' + N + 'h';
+const lache = () => doc.classList.remove('js');
+document.fonts.load('900 100px Overpass', '8 × 4 m').then(() => import('./trace3d.js')).then(({ trace3d }) => { const scene = document.querySelector('.toile'); vol = trace3d({ toile: scene.querySelector('canvas'), scene, etat, change: dire, indice: scene.querySelector('.indice') }); if (vol) doc.classList.add('vive'); else lache(); }).catch((e) => { console.warn(e); lache(); });
 </script>
+
 </body>
 </html>

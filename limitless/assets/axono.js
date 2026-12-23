@@ -27,7 +27,7 @@ export function dessinerBassin({ L, l, volet, ferme = .3, revetement }) {
     const x = i * .34, z = -i * .33;
     d += poly(teinter(R.fond, 1.06), plat(0, 0, x, l, z)) + poly(teinter(R.fond, .74), [[x, 0, z], [x, l, z], [x, l, z - .33], [x, 0, z - .33]]);
   }
-  d += poly(R.eau, plat(0, 0, L, l, -.14), 'fill-opacity=".66"');
+  d += poly('url(#eau)', plat(0, 0, L, l, -.14));
   const n = Math.round(L * l / 2.6);
   for (let i = 0; i < n; i++) {
     const x = ((i * 7.31) % 1 + (i * .618) % 1) % 1 * (L - 1.1) + .2, y = (i * .7548) % 1 * (l - .5) + .25;
@@ -40,6 +40,8 @@ export function dessinerBassin({ L, l, volet, ferme = .3, revetement }) {
     for (let x = x0; x < L; x += .16) d += trait([x, 0, -.08], [x, l, -.08], '#c4c1b7', .02);
     d += trait([x0, 0, -.08], [x0, l, -.08], '#8f8c82', .05);
   }
+  const [ex, ey] = pr(0, l / 2, -.14), [fx, fy] = pr(L, l / 2, -.14);
+  s += `<linearGradient id="eau" gradientUnits="userSpaceOnUse" x1="${ex}" y1="${ey}" x2="${fx}" y2="${fy}"><stop stop-color="${R.pastille}" stop-opacity=".42"/><stop offset=".45" stop-color="${R.eau}" stop-opacity=".72"/><stop offset="1" stop-color="${teinter(R.eau, .8)}" stop-opacity=".86"/></linearGradient>`;
   s += `<clipPath id="ouverture"><path d="M${pts(...plat(0, 0, L, l))}Z"/></clipPath><g clip-path="url(#ouverture)">${d}</g><path d="M${pts(...plat(0, 0, L, l))}Z" fill="none" stroke="#8f8a7c" stroke-width=".025"/>`;
 
   // Les cotes

@@ -1,6 +1,16 @@
-Photos d'illustration : Unsplash (licence Unsplash, usage commercial permis), identifiants photo-
-maison-verre 1582268611958, villa-blanche 1613490493576, murs-blancs 1523217582562, maison-axe 1602343168117,
-villa-angle 1580587771525, mur-pierre et mur-detail 1576013551627, vue-dessus 1562778612, nuit-patio 1416331108676,
-nuit-palmiers 1551882547, nuit-mosaique 1571896349842, terrasse 1512917774080, maison-bois 1564013799919,
-villa-cascade 1600596542815
+Origine des images du site
+
+Photos d'illustration de la page projet (Unsplash, licence Unsplash, usage commercial permis), identifiants photo- :
+terrasse 1512917774080, maison-bois 1564013799919, villa-cascade 1600596542815.
 Dans un vrai site client, ce sont les photos de ses chantiers.
+
+Images générées par IA (Higgsfield) : sites/specimen/m/aube*, sites/echantillon/m/nuit*, et les détails olivier et lampe qui en sont tirés.
+À vérifier avant la mise en ligne : les conditions d'usage commercial du forfait utilisé.
+
+Images calculées en 3D par nos soins (Blender) : le studio (assets/img/studio*), le mur et les outils d'Exemple & Fils,
+les trois maisons et les matières de Spécimen, le chantier et les options de Type 84.
+Textures, ciels et objets utilisés dans ces scènes : Poly Haven (https://polyhaven.com), licence CC0.
+
+Films (assets/films) : enregistrés sur les cinq sites de démonstration.
+
+Bibliothèque : assets/lib/three-leger.js est un extrait de three.js 0.188 (https://threejs.org), licence MIT.

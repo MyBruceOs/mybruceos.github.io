@@ -6,50 +6,62 @@
 <title>Échantillon, piscines du soir | Site de démonstration Limitless</title>
 <meta name="description" content="Site fictif d’un constructeur de piscines pensées pour la nuit, conçu par Limitless : on règle la lumière du bassin avec le doigt.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0e1a2b">
+<meta name="theme-color" content="#131b33">
 <link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="m/nuit.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="m/nuit-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="stylesheet" href="../commun.css">
+<script src="../ouvrir.js"></script>
 <style>
 @font-face { font-family: Glyphe; src: url(../../assets/fonts/faculty-glyphic.woff2) format('woff2'); font-weight: 400; font-display: swap; }
-:root { --nuit: #0e1a2b; --lune: #ece6d8; --lampe: #f3b661; --brume: #a9b4c4; --m: clamp(20px, 5vw, 90px); }
-body { background: var(--nuit); color: var(--lune); font: 400 1.1875rem/1.6 Glyphe, 'Gill Sans', Optima, sans-serif; }
-h1, h2 { font-weight: 400; line-height: 1.02; letter-spacing: -.025em; }
+:root { --nuit: #0a1220; --lune: #f0eadd; --lampe: #f3b661; --m: clamp(20px, 3.6vw, 64px); --doux: cubic-bezier(.22, .8, .2, 1); }
+body { background: var(--nuit); color: var(--lune); font: 400 1.1875rem/1.55 Glyphe, 'Gill Sans', Optima, sans-serif; }
+h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 :focus-visible { outline: 2px solid var(--lampe); outline-offset: 5px; }
-.haut { position: relative; min-height: min(1040px, 100svh); display: flex; flex-direction: column; justify-content: space-between; overflow: clip; --l: .55; }
-.haut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
-.haut .eteint { filter: brightness(.46) saturate(.65) hue-rotate(8deg); }
-.haut .allume { filter: brightness(1.32) saturate(1.2); opacity: var(--l); -webkit-mask-image: radial-gradient(ellipse 62% 46% at 50% 66%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 62% 46% at 50% 66%, #000 30%, transparent 100%); }
-.haut::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0e1a2bd0, #0e1a2b00 42%, #0e1a2b00 62%, #0e1a2bcc); }
-.haut > *:not(img) { position: relative; z-index: 1; }
-.haut .nom { display: flex; justify-content: space-between; padding: 24px var(--m); } .haut .nom a { text-decoration: none; padding-block: 6px; } .haut .nom a:hover { color: var(--lampe); }
-.haut h1 { font-size: clamp(2.9rem, 8.3vw, 9rem); padding: 0 var(--m); max-width: 12ch; margin-bottom: auto; margin-top: clamp(16px, 3vw, 50px); }
-.variateur { display: grid; justify-content: start; grid-template-columns: auto min(420px, 60vw); align-items: center; gap: 10px 28px; padding: 26px var(--m) clamp(28px, 4vw, 54px); }
-.variateur input { appearance: none; width: 100%; height: 48px; background: none; margin: 0; cursor: grab; }
-.variateur input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--lampe) calc(var(--l) * 100%), var(--brume) 0); }
-.variateur input::-moz-range-track { height: 2px; background: var(--brume); }
-.variateur input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -16px; border-radius: 50%; background: var(--lampe); box-shadow: 0 2px 30px 4px rgb(243 182 97 / calc(var(--l) * .8)); }
-.variateur input::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--lampe); }
-.texte { padding: clamp(80px, 12vw, 200px) var(--m); display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; }
-.texte p { grid-column: 4 / 12; font-size: clamp(1.6rem, 3.3vw, 3.4rem); line-height: 1.22; letter-spacing: -.015em; }
-.heures { display: grid; gap: clamp(70px, 9vw, 150px); }
-.heures li { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end; }
-.heures img { width: 100%; height: auto; } .heures div { padding-bottom: 6px; }
-.heures h2 { font-size: clamp(2.6rem, 6vw, 6.4rem); } .heures p { margin-top: 16px; color: #ccd2da; max-width: 34ch; }
-.heures li:nth-child(1) img { grid-column: 1 / 9; } .heures li:nth-child(1) div { grid-column: 9 / 13; padding-right: var(--m); }
-.heures li:nth-child(2) img { grid-column: 6 / 13; order: 2; } .heures li:nth-child(2) div { grid-column: 1 / 6; padding-left: var(--m); }
-.prix { padding: clamp(90px, 12vw, 200px) var(--m); display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px 24px; }
-.prix h2 { grid-column: 1 / 8; font-size: clamp(2.2rem, 4.8vw, 5.2rem); }
-.prix div { grid-column: 8 / 13; } .prix p + p { margin-top: 1em; } .prix p { color: #ccd2da; } .prix p strong { color: var(--lune); font-weight: 400; }
-.venir { background: var(--lampe); color: #251a08; padding: clamp(50px, 7vw, 110px) var(--m); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 30px 60px; }
-.venir h2 { font-size: clamp(2.4rem, 6.2vw, 6.6rem); max-width: 13ch; } .venir a { font-size: 1.4rem; text-underline-offset: .25em; } .venir p { max-width: 30ch; }
-.venir :focus-visible { outline-color: #251a08; }
+
+/* un seul jardin : on fait défiler la soirée, on tient le variateur (eau.js) */
+.scene { position: relative; height: calc(100svh - 48px); min-height: 540px; overflow: clip; background: #131b33; touch-action: pan-y; }
+.scene picture, .scene img, .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .scene img { object-fit: cover; object-position: 50% 80%; }
+.scene canvas { opacity: 0; } .vive .scene canvas { opacity: 1; }
+.scene::after { content: ''; position: absolute; inset: auto 0 0; height: 200px; background: linear-gradient(#0a122000, #0a1220d9); pointer-events: none; }
+.scene nav { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 20px var(--m); } .scene nav a { text-decoration: none; padding-block: 6px; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1px no-repeat; transition: background-size .5s var(--doux); } .scene nav a:hover { background-size: 100% 1px; }
+.scene h1 { position: relative; z-index: 2; font-size: clamp(2.8rem, 7.5vw, 9.6rem); padding: clamp(8px, 1.6vw, 28px) var(--m) 0; margin-left: -.04em; }
+.horloge { position: absolute; z-index: 2; left: calc(var(--m) - .05em); top: clamp(64px, 9vh, 110px); font-size: clamp(4.4rem, 15.5vw, 19rem); line-height: .9; letter-spacing: -.055em; opacity: 0; pointer-events: none; }
+.tableau { position: absolute; z-index: 3; inset: auto var(--m) 24px; display: flex; align-items: center; gap: 20px clamp(24px, 4vw, 70px); transform: translateY(calc(var(--b, 0) * -1px)); }
+.variateur { flex: 0 1 560px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 24px; }
+.variateur input { appearance: none; width: 100%; height: 56px; background: none; margin: 0; cursor: grab; } .variateur input:active { cursor: grabbing; }
+.variateur input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--lampe) calc(var(--l) * 100%), #f0eadd66 0); } .variateur input::-moz-range-track { height: 2px; background: #f0eadd66; } .variateur input::-moz-range-progress { height: 2px; background: var(--lampe); }
+.variateur input::-webkit-slider-thumb { appearance: none; width: 38px; height: 38px; margin-top: -18px; border-radius: 50%; background: color-mix(in oklab, #59472e, #ffe0ab calc(var(--l) * 100%)); border: 2px solid var(--lampe); box-shadow: 0 0 46px calc(var(--l) * 22px) rgb(243 182 97 / calc(var(--l) * .75)); }
+.variateur input::-moz-range-thumb { width: 34px; height: 34px; border: 2px solid var(--lampe); border-radius: 50%; background: color-mix(in oklab, #59472e, #ffe0ab calc(var(--l) * 100%)); }
+.maison { margin-left: auto; background: none; border: 0; min-height: 48px; padding: 0; display: flex; align-items: center; gap: 14px; } .js .maison { visibility: visible; } .maison { visibility: hidden; }
+.maison i { width: 24px; height: 34px; border: 2px solid var(--lampe); background: linear-gradient(var(--lampe), var(--lampe)) center / 2px 100% no-repeat, linear-gradient(var(--lampe), var(--lampe)) center / 100% 2px no-repeat; transition: background-color .5s, box-shadow .5s; } .maison[aria-pressed=true] i { background-color: #ffe0ab; box-shadow: 0 0 34px 4px #f3b66199; }
+
+.heures { padding: 70px var(--m); display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } .heures h2 { font-size: clamp(2.4rem, 5vw, 5rem); margin-bottom: 14px; } .heures p { max-width: 32ch; }
+.vive .soiree { height: 430vh; } .vive .scene { position: sticky; top: 0; height: 100svh; }
+.vive .scene h1 { opacity: var(--t, 1); } .vive .horloge { opacity: var(--h, 0); }
+.vive .heures { position: sticky; z-index: 2; top: 0; height: 100svh; padding: 0; display: block; pointer-events: none; margin-top: -100svh; }
+.vive .heures li { position: absolute; right: var(--m); top: clamp(80px, 11vh, 130px); width: min(24ch, 30vw); font-size: clamp(1.2rem, 1.55vw, 1.6rem); line-height: 1.35; opacity: var(--o, 0); } .vive .heures h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.texte { padding: clamp(110px, 16vw, 280px) var(--m); }
+.texte p { font-size: clamp(2rem, 5.3vw, 6.4rem); line-height: 1.06; letter-spacing: -.03em; max-width: 21ch; }
+.details { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(50px, 6vw, 110px) 24px; }
+.details figure { overflow: clip; } .details img { width: 100%; height: 100%; object-fit: cover; }
+.details figure:nth-of-type(1) { grid-column: 1 / 7; aspect-ratio: 720 / 580; } .details .un { grid-column: 7 / 12; align-self: end; padding-left: var(--m); }
+.details .deux { grid-column: 1 / 5; grid-row: 2; align-self: end; padding-left: var(--m); } .details figure:nth-of-type(2) { grid-column: 5 / 13; grid-row: 2; aspect-ratio: 960 / 380; }
+.details h2 { font-size: clamp(1.9rem, 3.3vw, 4rem); line-height: 1.05; margin-bottom: 18px; } .details p { max-width: 32ch; }
+.prix { padding: clamp(110px, 16vw, 280px) var(--m); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 30px 60px; }
+.prix strong { font-weight: 400; font-size: clamp(4rem, 17.5vw, 22rem); line-height: .8; letter-spacing: -.065em; white-space: nowrap; } .prix h2 { font-size: clamp(1.4rem, 2vw, 2.3rem); line-height: 1.2; letter-spacing: -.015em; max-width: 15ch; }
+.venir { background: var(--lampe); color: #22170a; padding: clamp(80px, 11vw, 190px) var(--m) clamp(34px, 3.4vw, 60px); } .venir :focus-visible { outline-color: #22170a; }
+.venir h2 { font-size: clamp(3rem, 11.4vw, 13rem); line-height: .88; letter-spacing: -.05em; }
+.venir div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 26px 60px; margin-top: clamp(50px, 8vw, 130px); font-size: clamp(1.15rem, 1.6vw, 1.55rem); line-height: 1.35; } .venir a { font-size: clamp(2rem, 4.6vw, 5rem); letter-spacing: -.035em; line-height: 1.1; text-decoration-thickness: 2px; text-underline-offset: .14em; white-space: nowrap; }
 @media (max-width: 760px) {
-  .haut { min-height: 92svh; } .haut img { object-position: 38% 72%; } .haut .nom a:nth-child(n+3) { display: none; }
-  .haut h1 { font-size: 15.4vw; }
-  .variateur { grid-template-columns: 1fr; justify-content: stretch; gap: 0; } .texte p, .prix h2, .prix div { grid-column: 1 / -1; }
-  .heures li { display: block; } .heures li div { padding: 22px var(--m) 0 !important; }
+  .scene { height: calc(100svh - 84px); } .scene nav a:nth-child(n+3) { display: none; } .scene h1 { font-size: 14.2vw; }
+  .horloge { font-size: 26vw; } .vive .heures li { left: var(--m); right: var(--m); width: auto; top: calc(74px + 26vw); max-width: 26ch; }
+  .maison { position: absolute; right: 0; top: -10px; } .variateur { flex: 1; } .variateur { grid-template-columns: 1fr; } .heures { grid-template-columns: 1fr; }
+  .details { display: block; } .details > div { padding: 24px var(--m) 70px !important; } .details figure:nth-of-type(2) { aspect-ratio: 5 / 3; } .prix strong { font-size: 20.5vw; }
 }
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <aside class="limitless" aria-label="Site de démonstration">
@@ -57,28 +69,68 @@ h1, h2 { font-weight: 400; line-height: 1.02; letter-spacing: -.025em; }
   <a href="../../">Revenir chez Limitless</a>
   <a href="../temoin/">Voir Piscines Témoin</a>
 </aside>
-<header class="haut" id="haut">
-  <img class="eteint" src="../../assets/photos/nuit-patio.webp" srcset="../../assets/photos/nuit-patio-m.webp 1000w, ../../assets/photos/nuit-patio.webp 1800w" sizes="(max-width: 700px) 60vw, 100vw" width="1800" height="1205" alt="Bassin arrondi dans un patio, la nuit, des arcades éclairées au fond." fetchpriority="high">
-  <img class="allume" src="../../assets/photos/nuit-patio.webp" srcset="../../assets/photos/nuit-patio-m.webp 1000w, ../../assets/photos/nuit-patio.webp 1800w" sizes="(max-width: 700px) 60vw, 100vw" width="1800" height="1205" alt="">
-  <nav class="nom" aria-label="Échantillon"><a href="#haut">Échantillon</a><a href="#prix">Ce que ça coûte</a><a href="#venir">Voir un bassin de nuit</a></nav>
-  <h1>Vous vous en servirez surtout le soir.</h1>
-  <div class="variateur"><label for="lumiere">Allumer le bassin</label><input id="lumiere" type="range" min="0" max="100" value="55"></div>
+<header class="soiree" id="haut">
+  <div class="scene">
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="m/nuit-m.webp" width="1000" height="1275"><img src="m/nuit.webp" width="2200" height="1238" alt="La nuit, un bassin de 8 × 4 m éclairé au fond d’un jardin, un olivier, un mur en pierre sèche et une fenêtre allumée." fetchpriority="high"></picture>
+    <canvas aria-hidden="true"></canvas>
+    <nav aria-label="Échantillon"><a href="#haut">Échantillon</a><a href="#prix">Ce que ça coûte</a><a href="#venir">Voir un bassin de nuit</a></nav>
+    <h1>Vous vous en servirez surtout le soir.</h1>
+    <p class="horloge" aria-hidden="true">21 h 10</p>
+    <div class="tableau"><div class="variateur"><label for="lumiere">Allumer le bassin</label><input id="lumiere" type="range" min="0" max="100" value="55"></div><button class="maison" type="button" aria-pressed="true"><i aria-hidden="true"></i>La maison</button></div>
+  </div>
+  <ol class="heures">
+    <li><h2>21 h 40</h2><p>Le ciel éclaire encore. Les projecteurs restent éteints, seules les marches sont soulignées.</p></li>
+    <li><h2>23 h</h2><p>L’eau prend le relais. On la règle à un tiers de la puissance, jamais plus.</p></li>
+    <li><h2>Minuit passé</h2><p>À vous de régler : l’eau d’abord, la maison ensuite.</p></li>
+  </ol>
 </header>
 <main>
   <section class="texte"><p>En semaine, on rentre à dix-neuf heures. Alors nous construisons la piscine en partant de la lumière : où elle tombe, ce qu’elle montre, ce qu’elle laisse tranquille.</p></section>
-  <ul class="heures">
-    <li><img src="../../assets/photos/nuit-palmiers.webp" width="1400" height="933" alt="Bassin au crépuscule, le ciel violet se reflète entre les palmiers." loading="lazy"><div><h2>21 h 40</h2><p>Le ciel éclaire encore. Les projecteurs restent éteints, seules les marches sont soulignées.</p></div></li>
-    <li><img src="../../assets/photos/nuit-mosaique.webp" width="1200" height="1200" alt="Mosaïque bleu nuit sous l’eau, la maison éclairée derrière." loading="lazy"><div><h2>23 h</h2><p>La mosaïque prend le relais. On règle l’eau à un tiers de la puissance, jamais plus.</p></div></li>
-  </ul>
-  <section class="prix" id="prix"><h2>8 × 4 m, volet et lumières compris : 58 700 € TTC</h2>
-    <div><p><strong>On revient un soir.</strong> Un mois après la mise en eau, on passe à la nuit tombée et on refait les réglages avec vous.</p><p><strong>On ne vend pas de couleurs.</strong> Pas de bassin rose ni de mode discothèque. Un blanc chaud, qui baisse.</p></div></section>
-  <section class="venir" id="venir"><h2>Venez en voir un allumé.</h2><p>Le premier jeudi du mois, de 21 h à minuit, dans notre jardin.<br><a href="tel:+33465712140">04 65 71 21 40</a></p></section>
+  <section class="details">
+    <figure><img src="m/olivier.webp" width="720" height="580" alt="L’olivier du jardin, à peine éclairé, contre le ciel bleu nuit." loading="lazy"></figure>
+    <div class="un"><h2>On revient un soir.</h2><p>Un mois après la mise en eau, on passe à la nuit tombée et on refait les réglages avec vous.</p></div>
+    <figure><img src="m/lampe.webp" width="960" height="380" alt="Le projecteur du bassin, un blanc chaud qui s’étale sur le fond." loading="lazy"></figure>
+    <div class="deux"><h2>On ne vend pas de couleurs.</h2><p>Pas de bassin rose ni de mode discothèque. Un blanc chaud, qui baisse.</p></div>
+  </section>
+  <section class="prix" id="prix"><h2>8 × 4 m, volet et lumières compris, TTC</h2><strong>58 700 €</strong></section>
+  <section class="venir" id="venir"><h2>Venez en voir un allumé.</h2><div><p>Le premier jeudi du mois, de 21 h à minuit, dans notre jardin.<span id="date"></span></p><a href="tel:+33465712140">04 65 71 21 40</a></div></section>
 </main>
-<script>
-const haut = document.getElementById('haut'), lumiere = document.getElementById('lumiere');
-const regler = () => haut.style.setProperty('--l', lumiere.value / 100);
-lumiere.addEventListener('input', regler);
-regler();
+<script type="module">
+import { eau } from '../eau.js';
+const doc = document.documentElement, soiree = document.getElementById('haut'), scene = soiree.querySelector('.scene'), horloge = soiree.querySelector('.horloge'), lumiere = document.getElementById('lumiere'), maison = soiree.querySelector('.maison'), H = [...soiree.querySelectorAll('.heures li')];
+const lache = () => doc.classList.remove('js', 'vive');
+const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), douce = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+// la soirée : avancement, minutes depuis midi, clarté du ciel, lumière du bassin
+const FILM = [[0, 550, .9, .55], [.2, 566, .82, .5], [.36, 580, .6, .1], [.46, 586, .5, .1], [.64, 660, .0, .33], [.76, 664, 0, .33], [.9, 737, 0, .55], [1, 745, 0, .55]];
+const lire = (p, c) => { let i = 1; while (i < FILM.length - 1 && FILM[i][0] < p) i++; const a = FILM[i - 1], b = FILM[i]; return a[c] + (b[c] - a[c]) * douce(a[0], b[0], p); };
+let depart = 0, tenu = -1, l = 0, w = 0, min = -1, vaMaison = 1, s_ = 0;
+const dire = (v) => { soiree.style.setProperty('--l', v.toFixed(3)); };
+lumiere.addEventListener('input', () => { tenu = avance(); dire(lumiere.value / 100); if (scene_?.calme) { l = scene_.etat.l = lumiere.value / 100; scene_.peint(); } });
+maison.addEventListener('click', () => { vaMaison = 1 - vaMaison; maison.setAttribute('aria-pressed', !!vaMaison); if (scene_?.calme) { scene_.etat.w = vaMaison; scene_.peint(); } });
+const avance = () => borne(scrollY / Math.max(1, soiree.offsetHeight - innerHeight));
+var scene_; dire(.55);
+eau({
+  toile: scene.querySelector('canvas'), scene, genre: 'nuit', perdu: lache, etat: { l: .55, w: 1, jour: .85 },
+  large: { image: 'm/nuit.webp', masque: 'm/nuit-masque.webp', horizon: .445, cadre: [.5, .8], calme: .7 },
+  etroit: { image: 'm/nuit-m.webp', masque: 'm/nuit-masque-m.webp', horizon: .445, cadre: [.5, .8], calme: .7 },
+  avant(e, t) {
+    if (!depart) depart = t; const s = (t - depart) / 1000, p = avance();
+    if (tenu >= 0 && Math.abs(p - tenu) > .1) tenu = -1;
+    e.entree = douce(-.3, 1.6, s); e.jour = lire(p, 2);
+    // à l'arrivée, la maison s'allume, puis le bassin : on voit à quoi sert le variateur
+    const vise = tenu >= 0 ? lumiere.value / 100 : lire(p, 3) * douce(1.6, 3.4, s); l += (vise - l) * .12; e.l = l;
+    w += ((s > .9 ? vaMaison : 0) - w) * .07; e.w = w;
+    if (tenu < 0) { const v = Math.round(l * 100); if (+lumiere.value !== v) { lumiere.value = v; dire(l); } }
+    const m = Math.round(lire(p, 1)); if (m !== min) { min = m; const h = (12 + Math.floor(m / 60)) % 24; horloge.textContent = `${h} h ${String(m % 60).padStart(2, '0')}`; }
+    if (!s_ || scrollY < 200) { s_ = 1; soiree.style.setProperty('--b', Math.max(0, soiree.offsetTop - scrollY)); }
+    soiree.style.setProperty('--t', 1 - douce(.05, .13, p)); soiree.style.setProperty('--h', douce(.14, .22, p));
+    [[.2, .27, .48, .54], [.55, .62, .76, .81], [.82, .88, 2, 3]].forEach(([a, b, c, d], i) => H[i].style.setProperty('--o', douce(a, b, p) * (1 - douce(c, d, p))));
+  }
+}).then((s) => { if (!s) return lache(); scene_ = s; if (!s.calme) doc.classList.add('vive'); else { s.peint(); scene.querySelector('canvas').style.opacity = 1; } }).catch(lache);
+// la prochaine soirée : premier jeudi du mois, à venir
+const j = new Date(), jeudi = (a, m) => { const d = new Date(a, m, 1); d.setDate(1 + (11 - d.getDay()) % 7); return d; }; let d = jeudi(j.getFullYear(), j.getMonth()); if (d < j) d = jeudi(j.getFullYear(), j.getMonth() + 1);
+document.getElementById('date').textContent = ` La prochaine fois, c’est le ${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}.`;
 </script>
+
 </body>
 </html>

@@ -1,6 +1,5 @@
 // Le bassin tracé à la bombe sur le plan du jardin. Coins à tirer, ou flèches du clavier.
 
-const BOMBE = [211, 33, 26];
 const MIN = { L: 4, l: 2 }, MAX = { L: 12, l: 6 };
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
 const demi = (v) => Math.round(v * 2) / 2;
@@ -20,7 +19,7 @@ export function garderBassin(b) { try { sessionStorage.setItem(CLE, JSON.stringi
 let graine = 7;
 const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
 
-export function creerTrace(boite, { bassin, centre, change, place }) {
+export function creerTrace(boite, { bassin, change, place, bombe: teinteBombe = '211, 33, 26', sol = '#e9e9e7', carreau = '#d3d3d0', eau = '#fff' }) {
   const b = { ...bassin };
   const toile = document.createElement('canvas');
   toile.setAttribute('aria-hidden', 'true');
@@ -71,7 +70,7 @@ export function creerTrace(boite, { bassin, centre, change, place }) {
     for (let i = 0; i < n * 3.4; i++) {
       const t = alea(), g = (alea() + alea() + alea() - 1.5) * ep * 1.25;
       const nx = (y2 - y1) / n, ny = -(x2 - x1) / n, s = .8 + alea() * 1.9;
-      c.fillStyle = `rgba(${BOMBE},${.35 + alea() * .5})`;
+      c.fillStyle = `rgba(${teinteBombe},${.35 + alea() * .5})`;
       c.fillRect(x1 + (x2 - x1) * t + nx * g, y1 + (y2 - y1) * t + ny * g, s, s * 1.5);
     }
   }
@@ -86,7 +85,7 @@ export function creerTrace(boite, { bassin, centre, change, place }) {
       c.drawImage(socle, 0, 0);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       const x = b.L * k / 2, y = b.l * k / 2, d = k * .16;
-      c.fillStyle = '#fff';
+      c.fillStyle = eau;
       c.fillRect(cx - x, cy - y, x * 2, y * 2);
       bombe(c, cx - x - d, cy - y, cx + x + d, cy - y);
       bombe(c, cx - x - d, cy + y, cx + x + d, cy + y);
@@ -111,10 +110,10 @@ export function creerTrace(boite, { bassin, centre, change, place }) {
     toile.width = socle.width = Math.round(w * dpr); toile.height = socle.height = Math.round(h * dpr);
     const c = socle.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.fillStyle = '#e9e9e7';
+    c.fillStyle = sol;
     c.fillRect(0, 0, w, h);
     // Un carreau par mètre.
-    c.fillStyle = '#d3d3d0';
+    c.fillStyle = carreau;
     for (let x = cx % k; x < w; x += k) c.fillRect(Math.round(x), 0, 1, h);
     for (let y = cy % k; y < h; y += k) c.fillRect(0, Math.round(y), w, 1);
     dessiner();
