@@ -1,0 +1,135 @@
+/* Accueil : l'eau est fixe derrière la page, le récit défile dessus. */
+
+body { background: var(--profond); }
+#eau { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; opacity: 0; transition: opacity .7s; display: none; }
+.vive #eau { display: block; }
+.prete #eau { opacity: 1; }
+main, .entete { position: relative; }
+.entete { position: absolute; inset: 0 0 auto; z-index: 5; color: var(--blanc); }
+
+.decor { position: absolute; inset: 0; }
+.decor img { width: 100%; height: 100%; object-fit: cover; }
+.vive .temps:not(.accroche) .decor, .vive .contact .decor { display: none; }
+.vive.prete .decor { display: none; }
+.si-vive { display: none; }
+.vive .si-vive { display: list-item; }
+
+.temps { position: relative; color: var(--blanc); }
+.scene { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding-block: 110px 60px; }
+.vive .temps { min-height: 165vh; }
+.vive .accroche { min-height: 100vh; }
+.vive .temps:not(.accroche) .scene { position: sticky; top: 0; }
+.dire { max-width: 640px; display: grid; gap: 26px; justify-items: start; }
+.accroche .dire { max-width: min(47vw, 760px); }
+.dire .actions { margin-top: 8px; }
+.temps .chapo { max-width: 34em; }
+
+.comparer .scene { align-items: flex-start; padding-top: clamp(96px, 15vh, 170px); }
+.comparer .dire { max-width: none; grid-template-columns: 1.25fr 1fr; gap: 30px 60px; align-items: end; }
+.comparer h2 { font-size: clamp(2rem, 4.3vw, 4.2rem); }
+
+.projet .dire { max-width: 600px; }
+.questions { display: grid; gap: 14px; margin-top: 4px; }
+.questions dt { font-weight: 650; font-size: 1.15rem; line-height: 1.35; }
+.questions dd { color: #d5ebe8; }
+
+.horizon .scene { align-items: stretch; padding-block: clamp(100px, 14vh, 160px) clamp(40px, 8vh, 80px); }
+.horizon .dire { max-width: 1100px; align-content: space-between; }
+.horizon h2 { font-size: clamp(1.8rem, 5vw, 4.9rem); }
+
+/* Le local technique */
+.technique { position: relative; background: var(--margelle); padding-block: clamp(72px, 9vw, 140px); }
+.intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px 64px; align-items: end; }
+.coupe { margin-top: clamp(36px, 5vw, 72px); margin-inline: calc(-1 * var(--marge)); }
+.coupe svg { width: 100%; }
+.corps { fill: #fff; stroke: #08323a; stroke-width: 4; transition: fill .25s; }
+[data-organe] { cursor: pointer; }
+[data-organe].actif .corps { fill: var(--rose); }
+.jet { opacity: .35; transition: opacity .25s; }
+.actif .jet { opacity: 1; }
+[data-flux] { opacity: 0; stroke-dasharray: 2 18; }
+[data-flux].actif { opacity: 1; animation: coule 1.1s linear infinite; }
+@keyframes coule { to { stroke-dashoffset: -20; } }
+.circuit { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; margin-top: 34px; }
+.circuit button { background: none; border: 0; padding: 14px 0 12px; font: inherit; letter-spacing: inherit; text-align: left; width: 100%; border-top: 5px solid var(--pierre); transition: border-color .2s; }
+.circuit button:hover { border-color: #93aaa9; }
+.circuit button[aria-pressed=true] { border-color: var(--rose); }
+.circuit p { font-size: 1.0625rem; line-height: 1.5; }
+.circuit strong { display: block; font-weight: 650; }
+
+/* La pelouse à tracer */
+.essai { position: relative; background: var(--pelouse); min-height: min(860px, 100vh); display: flex; align-items: flex-end; overflow: hidden; }
+.pelouse { position: absolute; inset: 0; }
+.essai .cadre { position: relative; pointer-events: none; padding-block: 40px; }
+.consigne { pointer-events: auto; background: var(--profond); color: var(--blanc); padding: clamp(24px, 3vw, 40px); max-width: 430px; display: grid; gap: 16px; justify-items: start; border-radius: 4px 4px 4px 34px; }
+.consigne h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); }
+.cotes { font-weight: 650; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+
+/* Les tarifs, en coupe de bassin */
+.tarifs { position: relative; background: var(--margelle); padding-block: clamp(72px, 9vw, 140px); }
+.marches { display: grid; grid-template-columns: 1fr 1.25fr 1fr; margin-top: clamp(44px, 6vw, 84px); border-top: 14px solid #fff; background: var(--pierre); align-items: start; box-shadow: 0 -1px 0 #93aaa9; }
+.marche { color: var(--blanc); padding: 30px clamp(20px, 3vw, 48px) 44px; display: grid; gap: 10px; align-content: start; justify-items: start; border-bottom: 14px solid #fff; }
+.petit-bain { background: linear-gradient(#2c8286, #1f757a); min-height: 430px; padding-left: max(var(--marge), calc((100vw - var(--large)) / 2)); }
+.moyen-bain { background: linear-gradient(#2c8286, #0d545b); min-height: 640px; }
+.grand-bain { background: linear-gradient(#2c8286, #06343b); min-height: 760px; padding-right: max(var(--marge), calc((100vw - var(--large)) / 2)); }
+.moyen-bain, .grand-bain { border-left: 14px solid #fff; margin-left: -14px; }
+.fond-a { font-family: var(--titre); font-stretch: 92%; font-weight: 640; font-size: 1.05rem; background: #fff; color: var(--encre); padding: 5px 12px 4px; border-radius: 2px; }
+.marche h3 { font-size: clamp(1.6rem, 2.3vw, 2.2rem); margin-top: 16px; }
+.prix { font-size: 1.15rem; } .prix strong { font-weight: 650; font-size: clamp(1.7rem, 2.4vw, 2.2rem); margin-right: .15em; letter-spacing: -.01em; }
+.marche ul { display: grid; gap: 9px; margin-block: 16px 18px; line-height: 1.4; }
+.marche li { padding-left: 1.3em; position: relative; }
+.marche li::before { content: ''; position: absolute; left: 0; top: .42em; width: .7em; height: .42em; border-radius: .12em; background: var(--clair); }
+.conditions { margin-top: 28px; max-width: 80ch; }
+.partir { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; margin-top: clamp(72px, 9vw, 130px); }
+.partir ul { display: grid; gap: 14px; font-size: 1.2rem; line-height: 1.4; }
+.partir li { padding-bottom: 14px; border-bottom: 2px solid var(--pierre); }
+.calcul { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; margin-top: clamp(72px, 9vw, 130px); }
+.calcul > div { display: grid; gap: 22px; justify-items: start; align-content: start; font-size: 1.2rem; }
+
+/* La nuit, le rendez-vous */
+.contact { position: relative; color: var(--blanc); overflow: hidden; padding-top: clamp(90px, 12vw, 170px); }
+.contact .grille { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px 80px; align-items: start; }
+.contact form { background: var(--profond); padding: clamp(22px, 2.6vw, 38px); border-radius: 4px 4px 34px 4px; display: grid; gap: 18px; }
+.contact .pied { position: relative; margin-top: clamp(80px, 12vw, 190px); }
+.enseigne { position: relative; max-width: none; text-align: center; white-space: nowrap; font-family: var(--titre); font-stretch: 150%; font-weight: 420; font-size: 14.2vw; line-height: .76; letter-spacing: -.03em; color: #d9f6f2; margin-bottom: -.02em; user-select: none; }
+
+/* Formulaire partagé */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.pret { display: grid; gap: 16px; }
+.pret textarea { width: 100%; min-height: 190px; padding: 14px; border: 0; border-radius: 6px; background: #fff; color: var(--encre); font-size: 1rem; line-height: 1.5; resize: vertical; }
+.contact .erreur { color: #ffb3c6; }
+
+@media (max-width: 980px) {
+  .accroche .dire { max-width: 560px; }
+  .intro, .comparer .dire, .partir, .calcul, .contact .grille { grid-template-columns: minmax(0, 1fr); }
+  .circuit { grid-template-columns: 1fr; gap: 0; margin-top: 0; }
+  .circuit li p { display: none; padding-bottom: 18px; }
+  .circuit li.actif p, html:not(.js) .circuit li p { display: block; }
+  .circuit button { font-size: 1.15rem; padding-block: 16px; border-top-width: 3px; }
+  .marches { grid-template-columns: 1fr; }
+  .marche { min-height: 0; padding-inline: var(--marge); border-bottom: 0; }
+  .moyen-bain, .grand-bain { border-left: 0; margin-left: 0; border-top: 14px solid #fff; }
+  .petit-bain { background: #2c8286; } .moyen-bain { background: #17676d; } .grand-bain { background: #06343b; border-bottom: 14px solid #fff; }
+  .grand-bain { padding-bottom: 60px; }
+}
+@media (max-aspect-ratio: 9/10) {
+  .accroche .scene { align-items: stretch; padding-block: 116px 30px; }
+  .accroche .dire { max-width: 600px; gap: 16px; grid-template-rows: auto auto 1fr; }
+  .accroche .actions { align-self: end; }
+  .comparer .scene { padding-top: 74px; }
+  .comparer .dire { gap: 16px; }
+  .vive .projet .scene { position: relative; }
+  .projet .scene { align-items: flex-start; padding-block: 74px 60px; }
+  .projet .dire { gap: 16px; }
+  .questions, .projet .actions { width: 100%; }
+  .questions { margin-top: 62vh; background: var(--profond); padding: 26px 24px; border-radius: 4px 4px 34px 4px; }
+}
+@media (max-width: 640px) {
+  .duo { grid-template-columns: 1fr; }
+  .accroche .second { display: none; }
+  .essai { align-items: flex-end; min-height: 820px; }
+  .essai .cadre { padding: 0; }
+  .consigne { max-width: none; border-radius: 0; padding-inline: var(--marge); }
+}
+
+.horizon .chapo { max-width: 21em; }

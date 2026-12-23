@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo : une demande de piscine, du tracé à la signature | Limitless</title>
+<meta name="description" content="Jouez votre propre client : tracez un bassin, puis regardez la demande arriver dans une entreprise de piscine. Tri, devis, page projet, signature.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#edf0ea">
+<link rel="icon" href="../assets/img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/demo.css">
+<noscript><style>#scene { display: none; }</style></noscript>
+</head>
+<body class="sur-pierre">
+<a class="evite" href="#scene">Aller à la démo</a>
+<header class="entete cadre">
+  <a class="marque" href="../">Limitless</a>
+  <nav aria-label="Principale">
+    <a href="./" aria-current="page">Démo</a>
+    <a href="../#tarifs">Tarifs</a>
+    <a href="../diagnostic/">Diagnostic</a>
+    <a href="../#contact">Rendez-vous</a>
+  </nav>
+</header>
+<main>
+  <div class="cadre titre-demo">
+    <h1>Jouez votre client, puis passez de l’autre côté.</h1>
+    <p>Piscines Témoin est une entreprise inventée. Ses prix, ses chantiers et ses clients le sont aussi.</p>
+  </div>
+  <noscript><div class="cadre"><p class="sans-js">La démo a besoin de JavaScript. Vous pouvez l’activer, ou lire <a href="../piscinistes/">comment ça se passe</a>.</p></div></noscript>
+  <div class="cadre" id="scene">
+    <ol class="etapes" id="etapes" aria-label="Étapes de la démo"></ol>
+    <div class="bascule" role="group" aria-label="Côté affiché">
+      <button type="button" data-cote="client">Chez le client</button>
+      <button type="button" data-cote="entreprise">Dans l’entreprise</button>
+    </div>
+    <div class="plateau" id="plateau">
+      <section class="cote client" id="client" aria-label="Ce que voit le client"></section>
+      <section class="cote entreprise" id="entreprise" aria-label="Ce que voit l’entreprise"></section>
+    </div>
+  </div>
+  <section class="suite" id="suite" hidden>
+    <div class="cadre">
+      <h2>La vôtre aurait vos prix, vos chantiers et votre nom.</h2>
+      <div class="actions">
+        <a class="bouton" href="../#contact">Prendre rendez-vous</a>
+        <a class="bouton second" href="../diagnostic/">Faire le calcul</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="pied cadre">
+  <ul>
+    <li><a href="../">Accueil</a></li>
+    <li><a href="../diagnostic/">Diagnostic</a></li>
+    <li><a href="../piscinistes/">Pour les piscinistes</a></li>
+    <li><a href="../mentions-legales/">Mentions légales</a></li>
+    <li><a href="../confidentialite/">Confidentialité</a></li>
+  </ul>
+</footer>
+<script type="module" src="../assets/demo.js"></script>
+</body>
+</html>

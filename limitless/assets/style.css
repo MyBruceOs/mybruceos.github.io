@@ -1,0 +1,142 @@
+/* Limitless : base commune. Eau, margelle, et le rose des bombes de traçage. */
+
+@font-face {
+  font-family: Anybody;
+  src: url(fonts/anybody.woff2) format('woff2');
+  unicode-range: U+20-D6, U+D8-17F, U+2000-206F, U+20AC; /* sans « × », trop petit dans cette police */
+  font-weight: 100 900; font-stretch: 50% 150%; font-display: swap;
+}
+@font-face {
+  font-family: Commissioner;
+  src: url(fonts/commissioner.woff2) format('woff2');
+  font-weight: 100 900; font-display: swap;
+}
+
+:root {
+  --profond: #06343b;
+  --eau: #12666d;
+  --clair: #b9dcd8;
+  --margelle: #edf0ea;
+  --pierre: #d9dfd6;
+  --encre: #08323a;
+  --sourdine: #3f6168;
+  --blanc: #f7faf7;
+  --rose: #ff4d7a;
+  --sur-rose: #041f25; /* l'encre, un peu plus foncée, pour rester lisible sur le rose */
+  --pelouse: #7f9f4e;
+
+  --titre: Anybody, Commissioner, Arial, sans-serif;
+  --texte: Commissioner, 'Segoe UI', Arial, sans-serif;
+  --marge: clamp(20px, 5vw, 80px);
+  --large: 1360px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--margelle); color: var(--encre);
+  font: 400 1.125rem/1.6 var(--texte);
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img, svg, canvas { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07em; }
+
+h1, h2, h3, .titre {
+  font-family: var(--titre); font-stretch: 118%; font-weight: 480;
+  line-height: 1.04; letter-spacing: -.012em; text-wrap: balance;
+}
+h1 { font-size: clamp(2.35rem, 5.3vw, 5.1rem); }
+h2 { font-size: clamp(1.95rem, 3.9vw, 3.6rem); }
+h3 { font-size: clamp(1.2rem, 1.6vw, 1.45rem); line-height: 1.2; font-weight: 560; }
+p { max-width: 62ch; text-wrap: pretty; }
+.chapo { font-size: clamp(1.15rem, 1.5vw, 1.35rem); line-height: 1.5; }
+.petit { font-size: 1rem; line-height: 1.5; }
+.doux { color: var(--sourdine); }
+
+.cadre { width: 100%; max-width: calc(var(--large) + 2 * var(--marge)); margin-inline: auto; padding-inline: var(--marge); }
+
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+
+.evite {
+  position: absolute; left: var(--marge); top: -80px; z-index: 20;
+  background: var(--rose); color: var(--sur-rose); padding: 12px 18px; font-weight: 650;
+}
+.evite:focus { top: 12px; }
+.lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Boutons */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 54px;
+  padding: 12px 26px; border: 0; border-radius: 27px; background: var(--rose); color: var(--sur-rose);
+  font: 650 1.0625rem/1.25 var(--texte); text-decoration: none; text-align: center;
+  transition: background-color .18s, box-shadow .18s;
+}
+.bouton:hover { background: #ff6d92; }
+.bouton:active { box-shadow: inset 0 3px 0 rgb(8 50 58 / .28); }
+.bouton.second { background: transparent; box-shadow: inset 0 0 0 2px currentColor; color: inherit; }
+.bouton.second:hover { background: rgb(255 255 255 / .14); }
+.sur-pierre .bouton.second:hover { background: rgb(8 50 58 / .07); }
+.bouton[disabled] { background: var(--pierre); color: var(--sourdine); cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+/* En-tête */
+.entete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 34px; padding-block: 22px; }
+.marque {
+  font-family: var(--titre); font-stretch: 150%; font-weight: 520; font-size: 1.32rem;
+  letter-spacing: -.01em; text-decoration: none; margin-right: auto; padding-block: 8px;
+}
+.entete nav { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+.entete nav a { text-decoration: none; padding-block: 10px; font-weight: 500; font-size: 1.05rem; }
+.entete nav a:hover, .entete nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--rose); text-decoration-thickness: 3px; }
+
+/* Champs */
+.champ { display: grid; gap: 6px; }
+.champ label, .champ .libelle { font-weight: 560; font-size: 1.02rem; }
+.champ input, .champ textarea, .champ select {
+  width: 100%; min-height: 52px; padding: 12px 14px; border: 2px solid transparent; border-radius: 6px;
+  background: #fff; color: var(--encre); font-size: 1.0625rem;
+}
+.sur-pierre .champ input, .sur-pierre .champ textarea, .sur-pierre .champ select { border-color: #93aaa9; }
+.champ input:focus-visible, .champ textarea:focus-visible, .champ select:focus-visible { outline-offset: 0; border-color: var(--encre); }
+.champ [aria-invalid=true] { border-color: #b3123f; }
+.erreur { color: #a50f38; font-weight: 560; font-size: 1rem; }
+.erreur:empty { display: none; }
+
+/* Pied de page */
+.pied { padding-block: 34px 40px; }
+.pied ul { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.pied a, .pied button { display: inline-block; padding-block: 9px; font-size: 1rem; }
+.pied button { background: none; border: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: .2em; }
+
+/* Pages de texte */
+.page-texte { padding-block: clamp(32px, 6vw, 84px) clamp(60px, 9vw, 130px); }
+.page-texte h1 { font-size: clamp(2.1rem, 4.4vw, 4rem); max-width: 18ch; }
+.page-texte h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); margin-top: 2.2em; margin-bottom: .55em; }
+.page-texte p + p, .page-texte ul { margin-top: .9em; }
+.page-texte ul { max-width: 62ch; }
+.page-texte li { padding-left: 1.3em; position: relative; margin-top: .45em; }
+.page-texte li::before { content: ''; position: absolute; left: 0; top: .62em; width: .62em; height: .36em; border-radius: .12em; background: var(--eau); }
+.a-completer { background: #ffd6e0; padding: 0 .3em; border-radius: 3px; }
+
+@media (max-width: 640px) {
+  body { font-size: 1.0625rem; }
+  .entete { padding-block: 10px; row-gap: 0; }
+  .marque { width: 100%; }
+  .entete nav { gap: 0 20px; }
+  .actions .bouton { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Piquets du tracé (assets/trace.js) */
+.piquet { position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 0; border: 0; background: none; touch-action: none; z-index: 2; border-radius: 50%; }
+.piquet::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgb(8 50 58 / .85); transition: inset .15s; }
+.piquet:hover::before, .piquet.tire::before { inset: 9px; background: var(--rose); }

@@ -1,0 +1,280 @@
+import { creerTrace, lireBassin, metres, surface } from './trace.js';
+import { lancerBassin, REVETEMENTS } from './bassin.js';
+import { typo } from './typo.js';
+
+document.documentElement.classList.add('js');
+const $ = (s, d = document) => d.querySelector(s);
+const euros = (n) => `${Math.round(n).toLocaleString('fr-FR').replace(/\s/g, '\u00a0')}\u00a0€`;
+
+const ETAPES = [
+  { id: 'tracer', nom: 'Tracer', cote: 'client' },
+  { id: 'recevoir', nom: 'Recevoir', cote: 'entreprise' },
+  { id: 'chiffrer', nom: 'Chiffrer', cote: 'entreprise' },
+  { id: 'rassurer', nom: 'Rassurer', cote: 'client' },
+  { id: 'signer', nom: 'Signer', cote: 'client' },
+];
+
+const e = {
+  etape: 0, cote: 'client', bassin: lireBassin(), volet: true, acces: 'oui', quand: 'ete',
+  revetement: 'sable', prix: null, jour: 0, signe: false,
+};
+let scene3d = null;
+
+/* Le devis de l'entreprise inventée */
+function lignes() {
+  const { L, l } = e.bassin, S = L * l;
+  const r = [
+    ['Terrassement et évacuation des terres', 3200 + 110 * S],
+    ['Structure béton et étanchéité', 6500 + 480 * S],
+    ['Filtration et local technique', 5900],
+    ['Margelles', 2 * (L + l) * 135],
+    ['Mise en service et prise en main', 1400],
+  ];
+  if (e.volet) r.splice(4, 0, ['Volet roulant', 5200 + 105 * S]);
+  if (e.acces === 'non') r.splice(1, 0, ['Accès étroit : mini-pelle et petite benne', 2600]);
+  return r.map(([n, p]) => [n, Math.round(p / 10) * 10]);
+}
+const montants = () => e.prix || lignes().map((x) => x[1]);
+const totalHT = () => montants().reduce((a, b) => a + b, 0);
+const total = () => totalHT() * 1.2;
+const cotes = () => `${metres(e.bassin.L)} × ${metres(e.bassin.l)} m`;
+const neuf = () => { e.prix = null; e.jour = 0; e.signe = false; };
+
+/* Le tri : trois règles, toujours expliquées */
+function tri() {
+  const S = e.bassin.L * e.bassin.l;
+  const r = [
+    S >= 18 && S <= 50 ? [1, `${surface(e.bassin)} m², dans vos chantiers habituels`] : [0, `${surface(e.bassin)} m², en dehors de vos chantiers habituels`],
+    e.acces === 'oui' ? [1, 'Une pelle passe jusqu\'au jardin'] : [0, 'Accès étroit : photo demandée au client'],
+    e.quand === 'ete' ? [1, 'Pour cet été : une place reste en avril'] : [1, 'Pour l\'an prochain : vous avez le temps de le recevoir'],
+  ];
+  const urgent = r.every((x) => x[0]) && e.quand === 'ete';
+  return { r, quand: urgent ? 'À rappeler aujourd\'hui' : r[1][0] ? 'À rappeler cette semaine' : 'Une photo manque, elle est demandée' };
+}
+
+/* Côté client */
+const client = [
+  () => `
+    <h2 tabindex="-1">Où voulez-vous votre piscine ?</h2>
+    <div class="pelouse" id="pelouse"></div>
+    <p class="cotes" id="cotes" aria-live="polite"></p>
+    <div class="choix">
+      ${choix('volet', 'Un volet roulant ?', [['oui', 'Oui'], ['non', 'Non']], e.volet ? 'oui' : 'non')}
+      ${choix('acces', 'Une pelle peut passer ?', [['oui', 'Oui'], ['non', 'Non, c\'est étroit']], e.acces)}
+      ${choix('quand', 'Pour quand ?', [['ete', 'Cet été'], ['suivant', 'L\'an prochain']], e.quand)}
+    </div>
+    <p class="fourchette" id="fourchette" aria-live="polite"></p>
+    <button class="bouton" type="button" data-aller="1">Envoyer ma demande</button>`,
+  () => `
+    <h2 tabindex="-1">Bien reçu.</h2>
+    ${message(`Bonjour, votre tracé est arrivé : ${cotes()}${e.volet ? ', avec volet' : ''}.`, tri().quand.startsWith('À rappeler auj') ? 'Julie vous appelle aujourd\'hui avant 18 h.' : 'Julie vous appelle cette semaine, entre 17 h et 19 h.', e.acces === 'non' ? 'D\'ici là, pouvez-vous nous envoyer une photo du passage vers le jardin ?' : 'D\'ici là, si vous avez une photo du jardin, répondez à ce message.')}
+    <p class="petit doux">Parti tout seul, deux minutes après la demande.</p>`,
+  () => `
+    <h2 tabindex="-1">Le devis arrive.</h2>
+    ${message('Merci pour cet échange. Votre devis part demain.', 'Il arrivera avec une page à votre nom, pour voir votre bassin et relire tout ce qu\'on s\'est dit.')}
+    <p class="petit doux">Votre client sait quoi attendre, et quand.</p>`,
+  () => pageProjet(),
+  () => signature(),
+];
+
+const message = (...p) => `<div class="sms">${p.map((x) => `<p>${x}</p>`).join('')}<p class="signe">Piscines Témoin</p></div>`;
+const choix = (nom, titre, options, actuel) => `
+  <fieldset><legend>${titre}</legend><div class="pilules">${options.map(([v, t]) => `
+    <label><input type="radio" name="${nom}" value="${v}" ${v === actuel ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+
+function pageProjet() {
+  const S = e.bassin.L * e.bassin.l;
+  const mairie = S > 10
+    ? ['Une déclaration préalable suffit.', `Entre 10 et 100 m², une piscine sans abri haut n'a pas besoin de permis de construire. La vôtre fait ${surface(e.bassin)} m².`]
+    : ['Pas de démarche, en principe.', `Jusqu'à 10 m², une piscine n'a rien à déclarer hors secteur protégé. La vôtre fait ${surface(e.bassin)} m².`];
+  const chantiers = [
+    ['chantier-gris', '11 × 4 m, plage en bois', 'À 6 km de chez vous, livrée en mai'],
+    ['chantier-vert', '7 × 3,5 m, avec volet', 'À 11 km, livrée en juin'],
+    ['chantier-petit', '5 × 3 m, petit jardin', 'À 14 km, livrée en septembre'],
+  ];
+  return `
+    <div class="page-projet">
+      <p class="de">Piscines Témoin, pour vous</p>
+      <h2 tabindex="-1">Votre piscine de ${cotes()}</h2>
+      <div class="volume"><canvas id="volume" tabindex="0" role="img" aria-label="Votre bassin de ${cotes()} en volume. Flèches gauche et droite pour tourner autour."></canvas></div>
+      <div class="reglages">
+        <fieldset><legend>Couleur du fond</legend><div class="pastilles">${Object.entries(REVETEMENTS).map(([k, r]) => `
+          <label><input type="radio" name="revetement" value="${k}" ${k === e.revetement ? 'checked' : ''}><i style="background:${r.pastille}"></i><span>${r.nom}</span></label>`).join('')}</div></fieldset>
+        <p class="petit doux">Faites glisser l'image pour tourner autour.</p>
+      </div>
+
+      <h3>Trois chantiers près de chez vous</h3>
+      <ul class="chantiers">${chantiers.map(([i, t, d]) => `
+        <li><img src="${new URL(`img/${i}.webp`, import.meta.url)}" alt="" width="720" height="480" loading="lazy"><strong>${t}</strong><span>${d}</span></li>`).join('')}</ul>
+      <p class="petit doux">Images de synthèse. Chez vous : vos photos, avec l'accord des propriétaires.</p>
+
+      <h3>${mairie[0]}</h3>
+      <p>${mairie[1]}</p>
+      ${S > 10 ? '<ol class="mairie"><li><strong>Dossier</strong>On le prépare, vous signez.</li><li><strong>Dépôt</strong>On le porte en mairie.</li><li><strong>Réponse</strong>Comptez un mois.</li><li><strong>Travaux</strong>Le panneau est posé, on creuse.</li></ol>' : ''}
+      <p class="petit doux">Règle générale. Votre commune peut demander plus : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F31404" rel="noopener">la fiche officielle</a>.</p>
+
+      <h3>Vos questions, nos réponses</h3>
+      <div class="faq">
+        <details open><summary>Vous n'êtes pas les moins chers. Pourquoi ?</summary><p>Notre prix comprend l'évacuation des terres et la mise en service. Vérifiez que ces deux lignes figurent dans les autres devis.</p></details>
+        <details><summary>Et si le bassin a un problème dans cinq ans ?</summary><p>La garantie décennale couvre les dommages qui touchent la solidité du bassin ou le rendent inutilisable. Notre attestation est jointe au devis.</p></details>
+        <details><summary>Et la sécurité des enfants ?</summary><p>La loi demande une barrière, une alarme, une couverture ou un abri. ${e.volet ? 'Votre volet est une couverture : il compte s\'il est conforme à la norme, et le nôtre l\'est.' : 'Vous n\'avez pas pris de volet. On choisit ensemble l\'un des trois autres avant les travaux.'}</p></details>
+        <details><summary>Qui vient si la pompe s'arrête en août ?</summary><p>Nous. Le numéro du dépannage est en haut de votre dossier, et il répond le samedi.</p></details>
+      </div>
+
+      <div class="montant"><p>Votre devis<strong>${euros(total())} TTC</strong></p>
+      <button class="bouton" type="button" data-aller="4">Lire et signer le devis</button></div>
+    </div>`;
+}
+
+function signature() {
+  if (e.signe) return `
+    <h2 tabindex="-1">C'est signé.</h2>
+    ${message(`Merci ! Votre bassin de ${cotes()} est au planning.`, 'La déclaration en mairie part demain. Vous recevez la facture d\'acompte dans la journée.')}
+    <p class="petit doux">Le même jour, sans que personne n'ait eu à y penser.</p>`;
+  return `
+    <h2 tabindex="-1">Votre devis</h2>
+    <table class="devis"><tbody>${lignes().map(([n], i) => `<tr><td>${n}</td><td>${euros(montants()[i])}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total HT</td><td>${euros(totalHT())}</td></tr><tr class="ttc"><td>Total TTC</td><td>${euros(total())}</td></tr></tfoot></table>
+    <form id="signer" class="signer">
+      <label class="coche"><input type="checkbox" required> <span>J'ai lu le devis et j'accepte. Pour la démo, rien n'est signé pour de vrai.</span></label>
+      <button class="bouton" type="submit">Accepter le devis</button>
+    </form>`;
+}
+
+/* Côté entreprise */
+const AUTRES = [
+  ['Rénovation, 9 × 4 m', 'À rappeler cette semaine', 'Le liner a quinze ans. Photos reçues.'],
+  ['Spa encastré', 'Une réponse est partie', 'Hors de vos chantiers. Orienté vers un confrère.'],
+  ['Piscine 6 × 3 m', 'Une photo manque', 'Elle a été demandée hier, puis ce matin.'],
+];
+function liste(nouvelle) {
+  const t = tri();
+  return `<ul class="demandes">
+    ${nouvelle ? `<li class="neuve"><p class="quand">${t.quand}</p><h3>Piscine ${cotes()}${e.volet ? ', avec volet' : ''}</h3><ul class="raisons">${t.r.map(([ok, x]) => `<li class="${ok ? 'oui' : 'non'}">${x}</li>`).join('')}</ul></li>` : ''}
+    ${AUTRES.map(([a, b, c]) => `<li><p class="quand">${b}</p><h3>${a}</h3><p>${c}</p></li>`).join('')}</ul>`;
+}
+
+const SUIVI = [
+  [0, 'Le devis part, avec la page projet.'],
+  [1, 'La page est ouverte à 21 h 14.'],
+  [3, 'Un message part : comment se passe la mairie.'],
+  [6, 'La page est rouverte, un dimanche soir.'],
+  [7, 'Appelez-le ce matin : il a relu la page hier soir.', 1],
+  [10, 'Un message part : il peut visiter le chantier de 11 × 4 m.'],
+  [14, 'Un dernier message lui demande un oui ou un non.'],
+];
+
+const entreprise = [
+  () => `<h2 tabindex="-1">Un mardi, 10 h 40</h2><p>Vous êtes sur un chantier. Trois demandes sont déjà triées.</p>${liste(false)}`,
+  () => `<h2 tabindex="-1">Une demande de plus, déjà triée</h2>${liste(true)}<button class="bouton" type="button" data-aller="2">Préparer le devis</button>`,
+  () => {
+    const l = lignes(), m = montants();
+    return `<h2 tabindex="-1">Le devis est prêt. Relisez-le.</h2>
+      <p>Les quantités viennent du tracé, les prix de votre tarif. Tout se corrige.</p>
+      <div class="chiffrage">${l.map(([n], i) => `<label><span>${n}</span><input inputmode="numeric" data-ligne="${i}" value="${m[i].toLocaleString('fr-FR').replace(/\s/g, ' ')}" aria-label="${n}, en euros hors taxes"></label>`).join('')}</div>
+      <p class="somme"><span>Total TTC</span><strong id="somme" aria-live="polite">${euros(total())}</strong></p>
+      <button class="bouton" type="button" data-aller="3">Envoyer avec la page projet</button>`;
+  },
+  () => `<h2 tabindex="-1">Le devis est parti. Et après ?</h2>
+      <div class="jour"><label for="jour">Avancez dans le temps : <output id="jour-dit">jour ${e.jour}</output></label><input type="range" id="jour" min="0" max="14" step="1" value="${e.jour}"></div>
+      <ol class="suivi">${SUIVI.map(([j, t, a]) => `<li data-jour="${j}" class="${a ? 'appel' : ''}"><span>Jour ${j}</span><p>${t}</p></li>`).join('')}</ol>`,
+  () => {
+    if (!e.signe) return '<h2 tabindex="-1">En attente de sa signature</h2><p>Rien à faire de votre côté. Vous serez prévenu dès qu\'il accepte, ou s\'il dit non.</p>';
+    const { L, l } = e.bassin, rev = Math.ceil((L * l + 2 * (L + l) * 1.5) * 1.1);
+    const plan = [['Déclaration en mairie', 0, 4], ['Terrassement', 5, 1], ['Structure et étanchéité', 6, 3], ['Filtration et margelles', 9, 1], ['Mise en eau', 10, 1]];
+    return `<h2 tabindex="-1">Signé. Le chantier s'enclenche.</h2>
+      <h3>Au planning</h3>
+      <ul class="planning" aria-label="Planning sur onze semaines">${plan.map(([n, d, s]) => `<li><span>${n}</span><i style="--d:${d};--s:${s}"></i><b>${s > 1 ? `${s} semaines` : '1 semaine'}</b></li>`).join('')}</ul>
+      <h3>À commander</h3>
+      <ul class="commande"><li><b>${rev} m²</b> de revêtement ${REVETEMENTS[e.revetement].nom.toLowerCase()}</li><li><b>${Math.ceil(2 * (L + l) / .5) + 4}</b> margelles de 50 cm</li><li><b>${Math.round(L * l * 1.4)} m³</b> d'eau, à prévoir avec le client</li></ul>
+      <h3>À encaisser</h3>
+      <p>Facture d'acompte de 30 % envoyée : <b>${euros(total() * .3)} TTC</b>.</p>
+      <p class="petit">Planning, stock et factures font partie du Sur-mesure.</p>`;
+  },
+];
+
+/* Affichage */
+function rendre(focus) {
+  const c = $('#client'), en = $('#entreprise');
+  scene3d = null;
+  c.innerHTML = client[e.etape](); en.innerHTML = `<div class="bureau">${entreprise[e.etape]()}</div>`;
+  $('#etapes').innerHTML = ETAPES.map((x, i) => `<li><button type="button" data-aller="${i}" ${i === e.etape ? 'aria-current="step"' : ''}>${x.nom}</button></li>`).join('');
+  typo(c); typo(en);
+  $('#plateau').dataset.actif = e.cote;
+  document.querySelectorAll('.bascule button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === e.cote));
+  $('#suite').hidden = !e.signe;
+  if (e.etape === 0) brancherTrace();
+  if (e.etape === 3) { brancherVolume(); avancer(); }
+  if (focus) {
+    const s = $('#scene').getBoundingClientRect().top + scrollY - 12;
+    scrollTo({ top: s, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    $(`#${e.cote} h2`).focus({ preventScroll: true });
+  }
+}
+function aller(i, hash = true) {
+  e.etape = i; e.cote = ETAPES[i].cote;
+  if (hash) history.replaceState(null, '', `#${ETAPES[i].id}`);
+  rendre(true);
+}
+
+function estimer() {
+  const t = total();
+  $('#cotes').textContent = `${cotes()}, soit ${surface(e.bassin)} m²`;
+  $('#fourchette').innerHTML = `Pour un bassin comme celui-ci, comptez <strong>de ${euros(Math.floor(t * .92 / 1000) * 1000)} à ${euros(Math.ceil(t * 1.08 / 1000) * 1000)}</strong>.`;
+}
+function brancherTrace() {
+  creerTrace($('#pelouse'), { bassin: e.bassin, change: (b) => { e.bassin = { ...b }; neuf(); estimer(); } });
+}
+function brancherVolume() {
+  const t = $('#volume');
+  let s = null;
+  try { s = lancerBassin(t, { L: e.bassin.L, l: e.bassin.l, volet: e.volet, revetement: e.revetement }); } catch (x) { s = null; }
+  if (!s) {
+    t.replaceWith(Object.assign(new Image(), { src: new URL('img/chantier-sable.webp', import.meta.url), alt: 'Exemple de bassin de 8 × 4 m' }));
+    $('.reglages').innerHTML = '<p class="petit doux">Un exemple de 8 × 4 m : votre navigateur n\'affiche pas le bassin en volume.</p>';
+    typo($('.reglages'));
+  }
+  scene3d = s;
+}
+function avancer() {
+  $('#jour-dit').textContent = `jour ${e.jour}`;
+  document.querySelectorAll('.suivi li').forEach((x) => {
+    const passe = +x.dataset.jour <= e.jour;
+    x.classList.toggle('passe', passe);
+  });
+}
+
+document.addEventListener('click', (x) => {
+  const a = x.target.closest('[data-aller]'), c = x.target.closest('[data-cote]');
+  if (a) aller(+a.dataset.aller);
+  if (c) { e.cote = c.dataset.cote; $('#plateau').dataset.actif = e.cote; document.querySelectorAll('.bascule button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === e.cote)); }
+});
+document.addEventListener('input', (x) => {
+  const t = x.target;
+  if (t.id === 'jour') { e.jour = +t.value; avancer(); }
+  if (t.dataset.ligne) {
+    if (!e.prix) e.prix = lignes().map((l) => l[1]);
+    e.prix[+t.dataset.ligne] = Math.min(999999, +t.value.replace(/\D/g, '') || 0);
+    $('#somme').textContent = euros(total());
+  }
+});
+document.addEventListener('change', (x) => {
+  const t = x.target;
+  if (t.name === 'revetement') { e.revetement = t.value; scene3d && scene3d.regler({ revetement: t.value }); }
+  if (t.name === 'volet') { e.volet = t.value === 'oui'; neuf(); estimer(); }
+  if (t.name === 'acces') { e.acces = t.value; neuf(); estimer(); }
+  if (t.name === 'quand') { e.quand = t.value; }
+  if (t.dataset.ligne) t.value = (e.prix || montants())[+t.dataset.ligne].toLocaleString('fr-FR').replace(/\s/g, ' ');
+});
+document.addEventListener('submit', (x) => {
+  if (x.target.id !== 'signer') return;
+  x.preventDefault();
+  e.signe = true; e.cote = 'entreprise';
+  rendre(true);
+});
+addEventListener('hashchange', () => { const i = ETAPES.findIndex((x) => `#${x.id}` === location.hash); if (i >= 0 && i !== e.etape) aller(i, false); });
+
+const depart = ETAPES.findIndex((x) => `#${x.id}` === location.hash);
+if (depart > 0) { e.etape = depart; e.cote = ETAPES[depart].cote; }
+rendre(false);
+if (depart > 0) requestAnimationFrame(() => $('#scene').scrollIntoView({ behavior: 'instant' }));

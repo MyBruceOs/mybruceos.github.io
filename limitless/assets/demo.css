@@ -1,0 +1,140 @@
+/* La démo : deux côtés, clair chez le client, profond dans l'entreprise. */
+
+.titre-demo { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px 60px; align-items: end; padding-block: clamp(20px, 3vw, 46px) clamp(22px, 2.6vw, 40px); }
+.titre-demo h1 { font-size: clamp(1.9rem, 3.7vw, 3.4rem); }
+.sans-js { background: #fff; padding: 20px; }
+#scene { padding-block: 12px; }
+
+.etapes { display: flex; gap: 4px; }
+.etapes li { flex: 1; }
+.etapes button { width: 100%; min-height: 54px; border: 0; background: var(--pierre); color: var(--encre); font-weight: 560; font-size: 1.05rem; transition: background-color .18s; }
+.etapes li:first-child button { border-radius: 4px 0 0 0; } .etapes li:last-child button { border-radius: 0 4px 0 0; }
+.etapes button:hover { background: #c6d0c5; }
+.etapes button[aria-current] { background: var(--rose); color: var(--sur-rose); font-weight: 650; }
+
+.bascule { display: none; }
+.plateau { display: grid; grid-template-columns: 1.45fr 1fr; min-height: 640px; transition: grid-template-columns .5s cubic-bezier(.3, .7, .2, 1); }
+.plateau[data-actif=entreprise] { grid-template-columns: 1fr 1.45fr; }
+.cote { padding: clamp(22px, 2.8vw, 44px); min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.cote > * { max-width: 100%; }
+.cote h2 { font-size: clamp(1.5rem, 2.2vw, 2.15rem); line-height: 1.12; outline: none; }
+.cote h3 { font-size: 1.2rem; }
+.client { background: #fff; border-radius: 0 0 0 4px; }
+.entreprise { background: var(--profond); color: var(--blanc); border-radius: 0 0 34px 0; }
+
+/* Tracer */
+.client .pelouse { position: relative; width: 100%; height: clamp(250px, 32vw, 400px); background: #5c7a37; overflow: hidden; }
+.cotes { font-weight: 650; font-size: 1.25rem; }
+.choix { display: flex; flex-wrap: wrap; gap: 18px 34px; }
+.choix legend, .reglages legend { font-weight: 560; margin-bottom: 8px; font-size: 1.02rem; }
+.pilules { display: flex; flex-wrap: wrap; gap: 6px; }
+.pilules label, .pastilles label { position: relative; cursor: pointer; }
+.pilules input, .pastilles input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pilules span { display: block; padding: 10px 17px; border-radius: 22px; background: var(--margelle); box-shadow: inset 0 0 0 2px transparent; }
+.pilules input:checked + span { background: var(--eau); color: #fff; }
+.pilules input:focus-visible + span { outline: 3px solid var(--rose); outline-offset: 2px; }
+.fourchette strong { white-space: nowrap; }
+
+/* Messages */
+.sms { background: var(--margelle); padding: 20px 22px; border-radius: 22px 22px 22px 4px; display: grid; gap: 10px; max-width: 460px; }
+.sms .signe { font-weight: 650; }
+
+/* Page projet */
+.page-projet { width: 100%; display: grid; gap: 16px; }
+.page-projet h3 { margin-top: 20px; }
+.de { font-weight: 560; color: var(--sourdine); }
+.volume { margin-inline: calc(-1 * clamp(22px, 2.8vw, 44px)); background: #7aa0a0; }
+.volume canvas, .volume img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; touch-action: pan-y; cursor: grab; }
+.volume canvas:active { cursor: grabbing; }
+.volume canvas:focus-visible { outline-offset: -5px; }
+.reglages { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 30px; }
+.pastilles { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.pastilles label { display: flex; align-items: center; gap: 9px; min-height: 44px; }
+.pastilles i { width: 34px; height: 22px; border-radius: 4px; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #93aaa9; }
+.pastilles input:checked + i { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--rose); }
+.pastilles input:focus-visible + i { outline: 3px solid var(--encre); outline-offset: 7px; }
+.chantiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 1rem; line-height: 1.35; }
+.chantiers img { width: 100%; height: auto; margin-bottom: 9px; }
+.chantiers strong { display: block; font-weight: 650; } .chantiers span { color: var(--sourdine); }
+.mairie { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 1rem; line-height: 1.35; padding-top: 6px; }
+.mairie li { border-top: 5px solid var(--eau); padding-top: 9px; } .mairie li:first-child { border-color: var(--rose); }
+.mairie strong { display: block; font-weight: 650; }
+.faq details { border-top: 2px solid var(--pierre); } .faq details:last-child { border-bottom: 2px solid var(--pierre); }
+.faq summary { font-weight: 600; padding: 13px 34px 13px 0; cursor: pointer; position: relative; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; position: absolute; right: 6px; top: 1.15em; width: 11px; height: 11px; border: solid var(--encre); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform .2s; }
+.faq details[open] summary::after { transform: translateY(5px) rotate(225deg); }
+.faq p { padding-bottom: 16px; }
+.montant { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-top: 16px; padding: 20px 22px; background: var(--margelle); }
+.montant strong { display: block; font-size: 1.6rem; font-weight: 650; line-height: 1.2; }
+
+/* Signature */
+.devis { width: 100%; border-collapse: collapse; }
+.devis td { padding: 11px 0; border-bottom: 1px solid var(--pierre); vertical-align: top; }
+.devis td:last-child { text-align: right; white-space: nowrap; padding-left: 16px; font-variant-numeric: tabular-nums; }
+.devis tfoot td { border: 0; } .devis .ttc td { font-weight: 650; font-size: 1.35rem; padding-top: 2px; }
+.signer { display: grid; gap: 18px; justify-items: start; }
+.coche { display: flex; gap: 12px; align-items: flex-start; max-width: 480px; }
+.coche input { flex: none; width: 26px; height: 26px; margin: 1px 0 0; accent-color: var(--eau); }
+
+/* Entreprise */
+.bureau { position: sticky; top: 24px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.bureau > * { max-width: 100%; }
+.demandes { width: 100%; display: grid; }
+.demandes > li { padding-block: 16px; border-top: 1px solid rgb(247 250 247 / .28); display: grid; gap: 3px; }
+.demandes h3 { font-size: 1.15rem; }
+.quand { color: var(--clair); font-size: 1rem; }
+.demandes .neuve { background: var(--blanc); color: var(--encre); padding: 20px 22px; margin-bottom: 8px; border: 0; gap: 8px; animation: arrive .55s cubic-bezier(.2, .8, .2, 1); }
+.neuve .quand { justify-self: start; background: var(--rose); color: var(--sur-rose); font-weight: 650; padding: 4px 11px; border-radius: 3px; }
+.neuve h3 { font-size: 1.4rem; }
+@keyframes arrive { from { transform: translateY(-26px); opacity: 0; } }
+.raisons { display: grid; gap: 5px; }
+.raisons li { padding-left: 1.6em; position: relative; }
+.raisons li::before { content: ''; position: absolute; left: 2px; top: .3em; width: 6px; height: 12px; border: solid var(--eau); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.raisons .non::before { width: 11px; height: 0; top: .72em; border-width: 0 0 3px; border-color: #b3123f; transform: none; }
+.chiffrage { width: 100%; }
+.chiffrage label { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-block: 7px; border-top: 1px solid rgb(247 250 247 / .28); }
+.chiffrage input { width: 112px; flex: none; min-height: 44px; text-align: right; padding: 6px 12px; border: 0; border-radius: 4px; background: #fff; color: var(--encre); font-variant-numeric: tabular-nums; }
+.somme { width: 100%; max-width: none; display: flex; justify-content: space-between; align-items: baseline; border-top: 3px solid var(--blanc); padding-top: 12px; }
+.somme strong { font-size: 1.8rem; font-weight: 650; }
+.jour { width: 100%; display: grid; gap: 10px; }
+.jour output { font-weight: 650; }
+.jour input { width: 100%; height: 44px; margin: 0; accent-color: var(--rose); cursor: pointer; }
+.suivi { width: 100%; }
+.suivi li { display: grid; grid-template-columns: 74px 1fr; gap: 12px; padding: 13px 14px; margin-inline: -14px; opacity: .64; transition: opacity .25s, background-color .25s; }
+.suivi li.passe { opacity: 1; }
+.suivi span { font-weight: 650; }
+.suivi li.appel.passe { background: var(--rose); color: var(--sur-rose); font-weight: 600; }
+.planning { width: 100%; display: grid; gap: 10px; }
+.planning li { display: grid; grid-template-columns: 178px 1fr; gap: 2px 14px; align-items: center; font-size: 1rem; }
+.planning i { height: 20px; background: var(--clair); border-radius: 3px; width: calc(var(--s) * 100% / 11); margin-left: calc(var(--d) * 100% / 11); }
+.planning li:last-child i { background: var(--rose); }
+.planning b { display: none; }
+.commande { display: grid; gap: 6px; } .commande b { font-weight: 650; }
+
+.suite { background: var(--eau); color: var(--blanc); padding-block: clamp(48px, 7vw, 96px); margin-top: 40px; }
+.suite .cadre { display: grid; gap: 28px; }
+.suite h2 { max-width: 20ch; }
+.sur-pierre .suite .second:hover { background: rgb(255 255 255 / .14); }
+
+@media (max-width: 1000px) {
+  .titre-demo { grid-template-columns: minmax(0, 1fr); }
+  .plateau, .plateau[data-actif=entreprise] { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .plateau[data-actif=client] .entreprise, .plateau[data-actif=entreprise] .client { display: none; }
+  .client, .entreprise { border-radius: 0 0 4px 4px; }
+  .bascule { display: grid; grid-template-columns: 1fr 1fr; }
+  .bascule button { min-height: 50px; border: 0; background: var(--margelle); box-shadow: inset 0 -2px 0 var(--pierre); font-weight: 560; }
+  .bascule button[data-cote=client][aria-pressed=true] { background: #fff; box-shadow: none; }
+  .bascule button[data-cote=entreprise][aria-pressed=true] { background: var(--profond); color: #fff; box-shadow: none; }
+}
+@media (max-width: 640px) {
+  #scene { padding-inline: 0; }
+  .etapes { gap: 2px; } .etapes li button { padding: 0 2px; font-size: .95rem; border-radius: 0 !important; }
+  .cote { padding-inline: var(--marge); }
+  .volume { margin-inline: calc(-1 * var(--marge)); }
+  .volume canvas { aspect-ratio: 1; }
+  .chantiers { grid-template-columns: 1fr; gap: 20px; }
+  .mairie { grid-template-columns: 1fr 1fr; }
+  .cote > .bouton, .bureau > .bouton, .montant .bouton, .signer .bouton { width: 100%; }
+  .planning li { grid-template-columns: 1fr; }
+}
