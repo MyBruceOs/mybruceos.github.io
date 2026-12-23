@@ -2561,6 +2561,19 @@ Question de l'utilisateur : « est-ce que tu es sûr que tu prends les trades à
 
 **Suite** : l'utilisateur trie 17 niveaux H4 numérotés (`h4.py`) pour apprendre sa façon de choisir ; ensuite seulement, nouveau test.
 
+### Et le robot or ? Ses niveaux H4 comptent (23/12/2026)
+
+Mêmes pivots H4 (3 bougies de chaque côté, 60 jours), mais utilisés autrement : repli **dans le sens de la tendance H1**, mèche à moins de 0,25 ATR du niveau, puis CHoCH en M1. Règle complète du robot, 3R, frais déduits :
+
+| Version | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| **Robot (niveau H4 touché)** | +33,9 (88) | +30,6 (73) | +31,2 (61) |
+| Sans filtre de niveau | +1,7 (185) | +19,8 (174) | +27,6 (162) |
+| Seulement hors niveau H4 | −25,0 (102) | −3,4 (112) | −1,6 (113) |
+| Gros niveaux H4 (12 bougies, 180 jours) | +17,4 (27) | +4,0 (15) | +18,3 (31) |
+
+Témoin : 400 tirages avec les niveaux décalés au hasard donnent en moyenne +12,8 R par an (90 % entre +4,3 et +20,8), jamais autant que le robot (+31,9). Au niveau contre hors niveau : +0,43 contre −0,09 R par trade (t = 4,0). Réserve : ce filtre a été choisi sur ces mêmes trois années. Script : `mt5/tests/methode_fibo/robot_niveaux_hasard.py` (à lancer avec la bibliothèque `pullback`, non versée au dépôt).
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
