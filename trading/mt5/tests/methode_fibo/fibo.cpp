@@ -21,8 +21,8 @@ vector<Bar> agg(const vector<Bar>&M,int s,bool srv,vector<int>&ix){vector<Bar> R
 int main(int c,char**v){int TF=c>1?atoi(v[1]):5;L64 d0=c>2?atol(v[2]):0,d1=c>3?atol(v[3]):4e9;
  vector<Bar> M0;{FILE*f=fopen("m1.bin","rb");Bar b;while(fread(&b,sizeof b,1,f)==1)M0.push_back(b);fclose(f);}
  {vector<Bar> q;L64 w=70*86400;for(auto&b:M0)if(b.t>=d0-w&&b.t<d1+86400)q.push_back(b);M0=q;}
- int W=P("W",TF==1?12:TF==5?5:3),NB=P("NB",TF==1?300:TF==5?300:200),LMIN=P("LMIN",10);double TOL=P("TOL",0.5),LEG=P("LEG",1.0),DROP=P("DROP",1.5),NET=P("NET",0.1),VIOL=P("VIOL",0.15),FIB=P("FIB",0.5);int WAIT=P("WAIT",360),H0=P("H0",480),H1=P("H1",1200),HX=P("HX",1320),ENT=P("ENT",1),CB=P("CB",5),NAMD=P("NAMD",0),LVL=P("LVL",1),TL=P("TL",1);double DEEP=P("DEEP",0.70),RW=P("RW",0.6),RG=P("RG",30),COST=P("COST",0.35),BUF=P("BUF",0.5);
- printf("t,d,e,sl,leg,atr,tA,pA,tB,pB,tL,L,tBr,tH,H,niv,dist,amd,box0,box1,boxl,boxh,r1,x1,r2,x2,r3,x3,rf1,xf1,rf2,xf2,mfe,tstop,tr\n");
+ int W=P("W",TF==1?12:TF==5?5:3),NB=P("NB",TF==1?300:TF==5?300:200),LMIN=P("LMIN",10);double TOL=P("TOL",0.5),LEG=P("LEG",1.0),DROP=P("DROP",1.5),NET=P("NET",0.1),VIOL=P("VIOL",0.15),FIB=P("FIB",0.5);int WAIT=P("WAIT",360),H0=P("H0",480),H1=P("H1",1200),HX=P("HX",1320),ENT=P("ENT",1),SLM=P("SLM",0),BTF=P("BTF",1),RET=P("RET",120),CB=P("CB",5),NAMD=P("NAMD",0),LVL=P("LVL",1),TL=P("TL",1);double DEEP=P("DEEP",0.70),RW=P("RW",0.6),RG=P("RG",30),COST=P("COST",0.35),BUF=P("BUF",0.5);
+ printf("t,d,e,sl,leg,atr,tA,pA,tB,pB,tL,L,tBr,tH,H,niv,dist,amd,box0,box1,boxl,boxh,r1,x1,r2,x2,r3,x3,rf1,xf1,rf2,xf2,rpA,xpA,rpB,xpB,rpC,xpC,tR,RL,tr\n");
  vector<int> ixT,ixH,ix4;
  for(int d=1;d>=-1;d-=2){vector<Bar> M=M0;if(d<0)for(auto&b:M){double h=b.h;b.o=-b.o;b.h=-b.l;b.l=-h;b.c=-b.c;}
   auto T=agg(M,TF*60,false,ixT);auto H=agg(M,3600,true,ixH);auto Q=agg(M,14400,true,ix4);int n=M.size();
@@ -51,21 +51,33 @@ int main(int c,char**v){int TF=c>1?atoi(v[1]):5;L64 d0=c>2?atol(v[2]):0,d1=c>3?a
    int mL=endM[bL];while(M[mL].l>Lo+1e-9)mL--;int amd=0;double bl=0,bh=0;L64 b0=0,b1=0;for(int len=120;len>=30&&!amd;len-=15)for(int e=mL-1;e>mL-RG&&e-len>0;e-=3){double hi=-1e9,lo=1e9;for(int k=e-len+1;k<=e;k++){hi=max(hi,M[k].h);lo=min(lo,M[k].l);}if(hi-lo<=RW*A*sqrt(len/60.)&&Lo<lo&&T[j].c>lo){amd=1;bl=lo;bh=hi;b0=M[e-len+1].t;b1=M[e].t;break;}}
    double Hi=-1e9;int iH=mL;for(int k=mL;k<=im;k++)if(M[k].h>Hi){Hi=M[k].h;iH=k;}
    if(NAMD&&!amd)continue;
-   int fi=-1;double e=0;
-   if(!ENT){for(int i=im+1;i<n&&M[i].t<=tn+WAIT*60;i++){if(M[i].t-M[i-1].t>1800)break;e=Lo+FIB*(Hi-Lo);if(M[i].l<=e){if(Hi-Lo>=LEG*A)fi=i;break;}if(M[i].h>Hi){Hi=M[i].h;iH=i;}}
-   }else{ // on attend la fin du repli : 50 % touché, pas plus profond que DEEP, puis clôture au-dessus des CB derniers plus hauts M1
-    bool tch=false;for(int i=im+1;i<n&&M[i].t<=tn+WAIT*60;i++){if(M[i].t-M[i-1].t>1800)break;double G=Hi-Lo;
-     if(!tch){if(M[i].l<=Lo+FIB*G){if(G<LEG*A)break;tch=true;}else{if(M[i].h>Hi){Hi=M[i].h;iH=i;}continue;}}
-     if(M[i].l<Hi-DEEP*G)break; if(M[i].h>Hi)break;
-     double hh=-1e9;for(int k=i-CB;k<i;k++)hh=max(hh,M[k].h);
-     if(M[i].c>hh&&M[i].c>M[i].o){fi=i;e=M[i].c;break;}}}
-   if(fi<0)continue;if(!ENT)e=min(e,M[fi].o);L64 tp=M[fi].t+(euS(M[fi].t)?7200:3600);int mn=tp%86400/60;if(mn<H0||mn>=H1)continue;
-   double sl=Lo-BUF,R=e-sl;if(R<1.5)continue;double tg[5]={e+R,e+2*R,e+3*R,Lo+1.618*(Hi-Lo),Lo+2.618*(Hi-Lo)},r[5];L64 xt[5];for(int q=0;q<5;q++)r[q]=NAN;double mfe=0;L64 dy=tp/86400,ts=0;
-   for(int i=fi;i<n;i++){L64 q=M[i].t+(euS(M[i].t)?7200:3600);bool end=(q/86400!=dy||q%86400/60>=HX);if(i>fi&&(end||M[i].t-M[i-1].t>1800)&&HX<1440){for(int z=0;z<5;z++)if(isnan(r[z])){r[z]=(M[i-1].c-e)/R;xt[z]=M[i-1].t;}break;}
-    if((!ENT||i>fi)&&M[i].l<=sl){ts=M[i].t;double f=min(sl,i>fi?M[i].o:sl);for(int z=0;z<5;z++)if(isnan(r[z])){r[z]=(f-e)/R;xt[z]=M[i].t;}break;}
-    if(i>fi){mfe=max(mfe,(M[i].h-e)/R);for(int z=0;z<5;z++)if(isnan(r[z])&&M[i].h>=tg[z]){r[z]=(tg[z]-e)/R;xt[z]=M[i].t;}}
-    bool all=true;for(int z=0;z<5;z++)if(isnan(r[z]))all=false;if(all)break;}
-   if(isnan(r[0])||isnan(r[4]))continue;int kk=ixH[fi]-1;int tr=(H[kk].c>sma[kk]&&sma[kk]>sma[kk-10])?1:(H[kk].c<sma[kk]&&sma[kk]<sma[kk-10])?-1:0;
-   double g=COST/R;printf("%ld,%d,%.2f,%.2f,%.2f,%.2f,%ld,%.2f,%ld,%.2f,%ld,%.2f,%ld,%ld,%.2f,%.2f,%.2f,%d,%ld,%ld,%.2f,%.2f",(L64)M[fi].t,d,d*e,d*sl,Hi-Lo,A,(L64)T[bA].t,d*T[bA].h,(L64)T[bB].t,d*T[bB].h,(L64)M[mL].t,d*Lo,tn,(L64)M[iH].t,d*Hi,d*niv,di/A,amd,b0,b1,d*bl,d*bh);
-   for(int z=0;z<5;z++)printf(",%.3f,%ld",r[z]-g,xt[z]);printf(",%.2f,%ld,%d\n",mfe,ts,tr);}
+   // ENT : 0 pile à 50 % ; 1 clôture > CB derniers plus hauts ; 2 BOS (clôture > 100 %) ; 3 cassure du petit sommet interne du repli ; 4 retest du 100 % après le BOS. SLM : 0 derrière le 0 %, 1 derrière l'extrême du repli
+   int fi=-1,iT=-1,iR=-1,iB=-1;double e=0,RL=1e9;bool bos=false;
+   for(int i=im+1;i<n&&M[i].t<=(iT<0?tn:M[iT].t)+WAIT*60;i++){if(M[i].t-M[i-1].t>1800)break;double G=Hi-Lo;
+    if(iT<0){double q=Lo+FIB*G;if(M[i].l>q){if(M[i].h>Hi){Hi=M[i].h;iH=i;}continue;}if(G<LEG*A)break;iT=i;if(ENT==0){fi=i;e=min(q,M[i].o);RL=M[i].l;iR=i;break;}}
+    if(bos){if(M[i].l<=Hi){fi=i;e=min(Hi,M[i].o);break;}if(M[i].h>=Lo+1.618*G||M[i].t-M[iB].t>RET*60)break;continue;}
+    if(M[i].l<RL){RL=M[i].l;iR=i;}
+    if(RL<Hi-DEEP*G)break;
+    bool up=M[i].c>M[i].o;
+    if(ENT==1){if(M[i].h>Hi)break;double hh=-1e9;for(int k=i-CB;k<i;k++)hh=max(hh,M[k].h);if(up&&M[i].c>hh){fi=i;e=M[i].c;break;}}
+    if(ENT==2&&M[i].c>Hi&&(BTF<=1||i+1>=n||(L64)(M[i].t/(BTF*60))!=(L64)(M[i+1].t/(BTF*60)))){fi=i;e=M[i].c;break;}
+    if(ENT==4&&M[i].c>Hi){bos=true;iB=i;}
+    if(ENT==3){ if(M[i].h>Hi)break;double ph3=0;for(int k=iR-1;k>iH+2;k--){if(k+3>i-1)continue;bool z=true;for(int q=1;q<=3&&z;q++)if(M[k-q].h>=M[k].h||M[k+q].h>M[k].h)z=false;if(z){ph3=M[k].h;break;}}
+      if(ph3>0&&up&&M[i].c>ph3){fi=i;e=M[i].c;break;}}
+   }
+   if(fi<0)continue;L64 tp=M[fi].t+(euS(M[fi].t)?7200:3600);int mn=tp%86400/60;if(mn<H0||mn>=H1)continue;
+   double X1=Lo+1.618*(Hi-Lo),X2=Lo+2.618*(Hi-Lo),sl=(SLM?RL:Lo)-BUF,R=e-sl;if(R<1.5||X1-e<0.3*R)continue;L64 dy=tp/86400;
+   bool lim=(ENT==0||ENT==4);if(lim&&false)continue;
+   // une sortie : tp1 (part f, puis stop à l'entrée) et tp2
+   auto sim=[&](double t1,double f,double t2,L64&xt){double st=sl,got=0,left=1;for(int i=fi;i<n;i++){if(i>fi){L64 q=M[i].t+(euS(M[i].t)?7200:3600);if(HX<1440&&(q/86400!=dy||q%86400/60>=HX||M[i].t-M[i-1].t>1800)){xt=M[i-1].t;return got+left*(M[i-1].c-e)/R;}}
+     else if(!lim)continue;
+     if(M[i].l<=st){xt=M[i].t;return got+left*((i>fi?min(st,M[i].o):st)-e)/R;}
+     if(i==fi)continue;
+     if(f>0&&left==1&&M[i].h>=t1){got=f*(t1-e)/R;left=1-f;st=e;if(M[i].h>=t2){xt=M[i].t;return got+left*(t2-e)/R;}continue;}
+     if(M[i].h>=t2){xt=M[i].t;return got+left*(t2-e)/R;}}
+     xt=M[n-1].t;return got+left*(M[n-1].c-e)/R;};
+   L64 xt[8];double r[8];r[0]=sim(0,0,e+R,xt[0]);r[1]=sim(0,0,e+2*R,xt[1]);r[2]=sim(0,0,e+3*R,xt[2]);r[3]=sim(0,0,X1,xt[3]);r[4]=sim(0,0,X2,xt[4]);r[5]=sim(X1,.5,X2,xt[5]);r[6]=sim(X1,.5,max(X1,e+3*R),xt[6]);r[7]=sim(X1,.5,1e9,xt[7]);
+   int kk=ixH[fi]-1;int tr=(H[kk].c>sma[kk]&&sma[kk]>sma[kk-10])?1:(H[kk].c<sma[kk]&&sma[kk]<sma[kk-10])?-1:0;double g=COST/R;
+   printf("%ld,%d,%.2f,%.2f,%.2f,%.2f,%ld,%.2f,%ld,%.2f,%ld,%.2f,%ld,%ld,%.2f,%.2f,%.2f,%d,%ld,%ld,%.2f,%.2f",(L64)M[fi].t,d,d*e,d*sl,Hi-Lo,A,(L64)T[bA].t,d*T[bA].h,(L64)T[bB].t,d*T[bB].h,(L64)M[mL].t,d*Lo,tn,(L64)M[iH].t,d*Hi,d*niv,di/A,amd,b0,b1,d*bl,d*bh);
+   for(int z=0;z<8;z++)printf(",%.3f,%ld",r[z]-g,xt[z]);printf(",%ld,%.2f,%d\n",(L64)M[iR].t,d*RL,tr);}
  }}

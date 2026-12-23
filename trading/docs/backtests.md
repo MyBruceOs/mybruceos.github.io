@@ -2519,6 +2519,28 @@ Résultats à 3R, en R par année (nombre de trades) ; 2026 jusqu'au 26/11 :
 
 **Suite** : l'utilisateur trie des setups détectés (oui / non) pour corriger le détecteur avant d'aller plus loin. Code : `mt5/tests/methode_fibo/` (`fibo.cpp`, `run.sh`, `an.py`, `juge.py` ; demande `m1.bin`, les bougies M1 de l'or).
 
+### Entrée au BOS, après le retracement (demande de l'utilisateur, 23/12/2026)
+
+Règle : 50 % touché, repli de 70 % au plus, entrée à la clôture M1 au-delà du 100 % (BOS), stop derrière l'extrême du repli (0,5 $), moitié à 161,8 puis stop à l'entrée, reste à 261,8 (`ENT=2 SLM=1 NAMD=1`, sortie `pA`). R par année (nombre de trades) :
+
+| Version | 2024 | 2025 | 2026 | Gagnants |
+|---|---|---|---|---|
+| **BOS, stop sous le repli, oblique M1** | +1,9 (16) | +4,4 (18) | +1,8 (13) | 62 % |
+| BOS, stop sous le repli, oblique M5 | −1,7 (16) | +6,0 (27) | +2,1 (18) | 57 % |
+| Retest du 100 % après le BOS, M1 | +1,1 (15) | +7,6 (18) | −0,4 (12) | 58 % |
+| BOS, stop derrière le 0 %, M1 | +1,0 (16) | +2,2 (18) | −1,4 (13) | 66 % |
+| Cassure du petit sommet interne, stop sous le repli, M1 | −1,8 (8) | −7,4 (11) | +1,5 (9) | 29 % |
+| BOS sans accumulation, M1 | −7,3 (99) | −8,0 (63) | +7,5 (51) | 54 % |
+
+**Contrôle indépendant (3 vérifications)** : trades et sorties recalculés sans écart, aucune anticipation. Mais :
+- +0,17 R par trade sur 47 trades : intervalle à 95 % de −0,11 à +0,46 R ; corrigé du nombre de variantes essayées, p = 0,71. Compatible avec la chance. Sans les 3 meilleurs trades, le total tombe de +8,1 à +2,9 R.
+- Le résultat tient à des seuils de taille ajoutés par nous : jambe d'au moins 1 ATR H1 (`LEG`), chute d'au moins 1,5 ATR (`DROP`), clôture de cassure à 0,1 ATR (`NET`). Sans `LEG` ni `DROP` : 207 trades, −0,01 R par trade.
+- Spread compté sur les ventes (prix du fichier supposés en bid) : environ +0,10 R par trade.
+- Retirer l'oblique, le niveau ou l'accumulation ramène la moyenne vers zéro, mais ce n'est qu'un indice ; le témoin sans oblique retire aussi d'autres filtres, donc l'apport de l'oblique n'est pas prouvé.
+- Il faudrait environ 275 nouveaux trades pour confirmer, soit plus de 14 ans à 16 trades par an.
+
+**Suite proposée** : règles figées sur d'autres actifs (US100, SP500, FTSE) ou sur l'or 2018 – 2023, pour avoir plus de trades jamais vus. Pas de robot tant que ce n'est pas confirmé.
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
