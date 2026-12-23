@@ -18,6 +18,8 @@ const e = {
   etape: 0, cote: 'client', bassin: lireBassin(), volet: true, acces: 'oui', quand: 'ete',
   revetement: 'sable', ferme: 30, prix: null, jour: 0, signe: false,
 };
+const e10 = () => e.bassin.L * e.bassin.l <= 10; // jusqu'à 10 m², rien à déclarer en mairie
+const calme = matchMedia('(prefers-reduced-motion: reduce)'), large = matchMedia('(min-width: 1001px)');
 const PHOTOS = new URL('photos/', import.meta.url);
 
 /* Le devis de l'entreprise inventée */
@@ -38,7 +40,7 @@ const montants = () => e.prix || lignes().map((x) => x[1]);
 const totalHT = () => montants().reduce((a, b) => a + b, 0);
 const total = () => totalHT() * 1.2;
 const cotes = () => `${metres(e.bassin.L)} × ${metres(e.bassin.l)} m`;
-const neuf = () => { e.prix = null; e.jour = 0; e.signe = false; };
+const neuf = () => { e.prix = null; e.jour = 0; e.signe = false; $('#suite').hidden = true; };
 
 /* Le tri : trois règles, toujours expliquées */
 function tri() {
@@ -49,36 +51,39 @@ function tri() {
     e.quand === 'ete' ? [1, 'Pour cet été : une place reste en avril'] : [1, 'Pour l\'an prochain : vous avez le temps de le recevoir'],
   ];
   const urgent = r.every((x) => x[0]) && e.quand === 'ete';
-  return { r, quand: urgent ? 'À rappeler aujourd\'hui' : r[1][0] ? 'À rappeler cette semaine' : 'Une photo manque, elle est demandée' };
+  return { r, quand: urgent ? 'À rappeler aujourd\'hui' : r[1][0] ? 'À rappeler demain' : 'Une photo manque, elle est demandée' };
 }
 
 /* Côté client */
 const client = [
   () => `
-    <h2 tabindex="-1">Où voulez-vous votre piscine ?</h2>
-    <div class="plan" id="plan"></div>
-    <p class="cotes" id="cotes" aria-live="polite"></p>
+    <h2 tabindex="-1">Tracez votre bassin.</h2>
+    <div class="plan" id="plan">${e.touche ? '' : '<span class="indice" aria-hidden="true">Tirez un coin</span>'}</div>
+    <div class="mesure"><p class="cotes" id="cotes" aria-live="polite"></p><p class="fourchette" id="fourchette" aria-live="polite"></p></div>
     <div class="choix">
       ${choix('volet', 'Un volet roulant ?', [['oui', 'Oui'], ['non', 'Non']], e.volet ? 'oui' : 'non')}
-      ${choix('acces', 'Une pelle peut passer ?', [['oui', 'Oui'], ['non', 'Non, c\'est étroit']], e.acces)}
-      ${choix('quand', 'Pour quand ?', [['ete', 'Cet été'], ['suivant', 'L\'an prochain']], e.quand)}
+      ${choix('acces', 'Une pelle passe ?', [['oui', 'Oui'], ['non', 'Non']], e.acces)}
+      ${choix('quand', 'Quand ?', [['ete', 'Cet été'], ['suivant', 'L\'an prochain']], e.quand)}
     </div>
-    <p class="fourchette" id="fourchette" aria-live="polite"></p>
-    <button class="bouton" type="button" data-aller="1">Envoyer ma demande</button>`,
+    <div class="agir"><button class="bouton" type="button" data-aller="1">Envoyer ma demande</button></div>`,
   () => `
     <h2 tabindex="-1">Bien reçu.</h2>
-    ${message(`${gabarit(e.bassin.L, e.bassin.l)}<span>${cotes()}${e.volet ? ', avec volet' : ''}</span>`, `Bonjour, votre tracé est arrivé : ${cotes()}${e.volet ? ', avec volet' : ''}.`, tri().quand.startsWith('À rappeler auj') ? 'Julie vous appelle aujourd\'hui avant 18 h.' : 'Julie vous appelle cette semaine, entre 17 h et 19 h.', e.acces === 'non' ? 'D\'ici là, pouvez-vous nous envoyer une photo du passage vers le jardin ?' : 'D\'ici là, si vous avez une photo du jardin, répondez à ce message.')}
-    <p class="petit doux">Parti tout seul, deux minutes après la demande.</p>`,
+    ${message(`${gabarit(e.bassin.L, e.bassin.l)}<span>${cotes()}${e.volet ? ', avec volet' : ''}</span>`, `Bonjour, votre tracé est arrivé : ${cotes()}${e.volet ? ', avec volet' : ''}.`, tri().quand.startsWith('À rappeler auj') ? 'Julie vous appelle aujourd\'hui, avant 18 h.' : 'Julie vous appelle demain, avant 18 h.', e.acces === 'non' ? 'D\'ici là, pouvez-vous nous envoyer une photo du passage vers le jardin ?' : 'D\'ici là, si vous avez une photo du jardin, répondez à ce message.')}
+    <p class="petit doux">Parti tout seul, deux minutes après la demande.</p>
+    ${versCote('entreprise', 'Revenir dans le cockpit')}`,
   () => `
     <h2 tabindex="-1">Le devis arrive.</h2>
     ${message('Merci pour l\'appel. On en parle ce soir à deux.', 'Merci pour cet échange. Votre devis part demain.', 'Il arrivera avec une page à votre nom, pour voir votre bassin et relire tout ce qu\'on s\'est dit.')}
-    <p class="petit doux">Votre client sait quoi attendre, et quand.</p>`,
+    <p class="petit doux">Votre client sait quoi attendre, et quand.</p>
+    ${versCote('entreprise', 'Revenir dans le cockpit')}`,
   () => pageProjet(),
   () => signature(),
 ];
 
 // Le fil de messages : d'abord ce que le client a envoyé, puis les réponses.
 const message = (envoi, ...p) => `<div class="sms"><p class="moi">${envoi}</p>${p.map((x, i) => `<p style="--i:${i}">${x}</p>`).join('')}</div>`;
+// Sur téléphone, un seul côté est à l'écran : ce bouton mène à l'autre.
+const versCote = (cote, t) => `<div class="agir seul"><button class="bouton" type="button" data-cote="${cote}">${t}</button></div>`;
 const choix = (nom, titre, options, actuel) => `
   <fieldset><legend>${titre}</legend><div class="pilules">${options.map(([v, t]) => `
     <label><input type="radio" name="${nom}" value="${v}" ${v === actuel ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
@@ -116,10 +121,10 @@ function pageProjet() {
 
       <h3>Vos questions, nos réponses</h3>
       <div class="faq">
-        <details open><summary>Vous n'êtes pas les moins chers. Pourquoi ?</summary><p>Notre prix comprend l'évacuation des terres et la mise en service. Vérifiez que ces deux lignes figurent dans les autres devis.</p></details>
-        <details><summary>Et si le bassin a un problème dans cinq ans ?</summary><p>La garantie décennale couvre les dommages qui touchent la solidité du bassin ou le rendent inutilisable. Notre attestation est jointe au devis.</p></details>
-        <details><summary>Et la sécurité des enfants ?</summary><p>La loi demande une barrière, une alarme, une couverture ou un abri. ${e.volet ? 'Votre volet est une couverture : il compte s\'il est conforme à la norme, et le nôtre l\'est.' : 'Vous n\'avez pas pris de volet. On choisit ensemble l\'un des trois autres avant les travaux.'}</p></details>
+        <details open><summary>Et si le bassin a un problème dans cinq ans ?</summary><p>La garantie décennale couvre les dommages qui touchent la solidité du bassin ou le rendent inutilisable. Notre attestation est jointe au devis.</p></details>
         <details><summary>Qui vient si la pompe s'arrête en août ?</summary><p>Nous. Le numéro du dépannage est en haut de votre dossier, et il répond le samedi.</p></details>
+        <details><summary>Vous n'êtes pas les moins chers. Pourquoi ?</summary><p>Notre prix comprend l'évacuation des terres et la mise en service. Vérifiez que ces deux lignes figurent dans les autres devis.</p></details>
+        <details><summary>Et la sécurité des enfants ?</summary><p>La loi demande une barrière, une alarme, une couverture ou un abri. ${e.volet ? 'Votre volet est une couverture : il compte s\'il est conforme à la norme, et le nôtre l\'est.' : 'Vous n\'avez pas pris de volet. On choisit ensemble l\'un des trois autres avant les travaux.'}</p></details>
       </div>
 
       <div class="montant"><p>Votre devis<strong>${euros(total())} TTC</strong></p>
@@ -130,13 +135,14 @@ function pageProjet() {
 function signature() {
   if (e.signe) return `
     <h2 tabindex="-1">C'est signé.</h2>
-    ${message(`<span>Devis accepté, ${euros(total())}</span>`, `Merci ! Votre bassin de ${cotes()} est au planning.`, 'La déclaration en mairie part demain. Vous recevez la facture d\'acompte dans la journée.')}
-    <p class="petit doux">Le même jour, sans que personne n'ait eu à y penser.</p>`;
+    ${message(`<span>Devis accepté, ${euros(total())}</span>`, `Merci ! Votre bassin de ${cotes()} est au planning.`, `${e10() ? 'Pas de déclaration à faire. On vous propose une date cette semaine.' : 'La déclaration en mairie part demain.'} Vous recevez la facture d'acompte dans la journée.`)}
+    <p class="petit doux">Le même jour, sans que personne n'ait eu à y penser.</p>
+    ${versCote('entreprise', 'Revenir dans le cockpit')}`;
   return `
     <h2 tabindex="-1">Votre devis</h2>
     <table class="devis"><tbody>${lignes().map(([n], i) => `<tr><td>${n}</td><td>${euros(montants()[i])}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total HT</td><td>${euros(totalHT())}</td></tr><tr class="ttc"><td>Total TTC</td><td>${euros(total())}</td></tr></tfoot></table>
-    <form id="signer" class="signer">
+    <form id="signer" class="signer agir">
       <label class="coche"><input type="checkbox" required> <span>J'ai lu le devis et j'accepte. Pour la démo, rien n'est signé pour de vrai.</span></label>
       <button class="bouton" type="submit">Accepter le devis</button>
     </form>`;
@@ -161,10 +167,10 @@ function liste(nouvelle) {
     ${AUTRES.map(([a, b, c, g]) => `<li>${g}<p class="quand">${b}</p><h3>${a}</h3><p>${c}</p></li>`).join('')}</ul>`;
 }
 
-const SUIVI = [
+const suivi = () => [
   [0, 'Le devis part, avec la page projet.'],
   [1, 'La page est ouverte à 21 h 14.'],
-  [3, 'Un message part : comment se passe la mairie.'],
+  [3, e10() ? 'Un message part : comment se passe le chantier.' : 'Un message part : comment se passe la mairie.'],
   [6, 'La page est rouverte, un dimanche soir.'],
   [7, 'Appelez-le ce matin : il a relu la page hier soir.', 1],
   [10, 'Un message part : il peut visiter le chantier de 9 × 4 m.'],
@@ -172,80 +178,97 @@ const SUIVI = [
 ];
 
 const entreprise = [
-  () => `<h2 tabindex="-1">Un mardi, 10 h 40</h2><p>Vous êtes sur un chantier. Trois demandes sont déjà triées.</p>${liste(false)}`,
-  () => `<h2 tabindex="-1">Une demande de plus, déjà triée</h2>${liste(true)}<button class="bouton" type="button" data-aller="2">Préparer le devis</button>`,
+  () => `<h2 tabindex="-1">Un mardi, 10 h 40</h2><p>Vous êtes sur un chantier. Trois demandes sont déjà triées.</p>${liste(false)}${versCote('client', 'Faire la demande d\'un client')}`,
+  () => `<h2 tabindex="-1">Une demande de plus, déjà triée</h2>${liste(true)}<div class="agir"><button class="bouton" type="button" data-aller="2">Préparer le devis</button></div>`,
   () => {
     const l = lignes(), m = montants();
     return `<h2 tabindex="-1">Le devis est prêt. Relisez-le.</h2>
       <p>Les quantités viennent du tracé, les prix de votre tarif. Tout se corrige.</p>
-      <div class="chiffrage">${l.map(([n], i) => `<label><span>${n}</span><input inputmode="numeric" data-ligne="${i}" value="${m[i].toLocaleString('fr-FR').replace(/\s/g, ' ')}" aria-label="${n}, en euros hors taxes"></label>`).join('')}</div>
+      <div class="chiffrage">${l.map(([n], i) => `<label><span>${n}</span><input inputmode="numeric" enterkeyhint="done" data-ligne="${i}" value="${m[i].toLocaleString('fr-FR').replace(/\s/g, ' ')}" aria-label="${n}, en euros hors taxes"></label>`).join('')}</div>
       <div class="parts" id="parts" aria-hidden="true"></div>
-      <p class="somme"><span>Total TTC</span><strong id="somme" aria-live="polite">${euros(total())}</strong></p>
-      <button class="bouton" type="button" data-aller="3">Envoyer avec la page projet</button>`;
+      <div class="agir"><p class="somme"><span>Total TTC</span><strong id="somme" aria-live="polite">${euros(total())}</strong></p>
+      <button class="bouton" type="button" data-aller="3">Envoyer avec la page projet</button></div>`;
   },
   () => `<h2 tabindex="-1">Le devis est parti. Et après ?</h2>
       <div class="jour"><label for="jour">Avancez dans le temps : <output id="jour-dit">jour ${e.jour}</output></label><input type="range" id="jour" min="0" max="14" step="1" value="${e.jour}"></div>
-      <ol class="suivi">${SUIVI.map(([j, t, a]) => `<li data-jour="${j}" class="${a ? 'appel' : ''}"><span>Jour ${j}</span><p>${t}</p></li>`).join('')}</ol>`,
+      <ol class="suivi">${suivi().map(([j, t, a]) => `<li data-jour="${j}" class="${a ? 'appel' : ''}"><span>Jour ${j}</span><p>${t}</p></li>`).join('')}</ol>
+      <div class="agir"><button class="bouton seul" type="button" data-cote="client">Voir ce que votre client reçoit</button><button class="bouton second" type="button" data-aller="4">Passer à la signature</button></div>`,
   () => {
     if (!e.signe) return '<h2 tabindex="-1">En attente de sa signature</h2><p>Rien à faire de votre côté. Vous serez prévenu dès qu\'il accepte, ou s\'il dit non.</p>'
       + `<div class="attend">${gabarit(e.bassin.L, e.bassin.l)}<div><h3>Famille Modèle, ${cotes()}</h3><p>Page projet relue deux fois, la dernière un dimanche soir</p></div><strong>${euros(total())}</strong></div>
       <h3>Déjà signés</h3>
-      <ul class="demandes">${SIGNES.map(([a, b, c, g]) => `<li>${g}<p class="quand">${b}</p><h3>${a}</h3><p>${c}</p></li>`).join('')}</ul>`;
+      <ul class="demandes">${SIGNES.map(([a, b, c, g]) => `<li>${g}<p class="quand">${b}</p><h3>${a}</h3><p>${c}</p></li>`).join('')}</ul>${versCote('client', 'Lire et signer à sa place')}`;
     const { L, l } = e.bassin, rev = Math.ceil((L * l + 2 * (L + l) * 1.5) * 1.1);
-    const plan = [['Déclaration en mairie', 0, 4], ['Terrassement', 5, 1], ['Structure et étanchéité', 6, 3], ['Filtration et margelles', 9, 1], ['Mise en eau', 10, 1]];
+    const avance = e10() ? 5 : 0, n = 11 - avance, revetement = REVETEMENTS[e.revetement].nom;
+    const plan = [['Déclaration en mairie', 0, 4], ['Terrassement', 5, 1], ['Structure et étanchéité', 6, 3], ['Filtration et margelles', 9, 1], ['Mise en eau', 10, 1]].slice(avance ? 1 : 0).map(([t, d, s]) => [t, d - avance, s]);
     return `<h2 tabindex="-1">Signé. Le chantier s'enclenche.</h2>
-      <h3>Au planning</h3>
-      <ul class="planning" aria-label="Planning sur onze semaines">${plan.map(([n, d, s]) => `<li><span>${n}</span><i style="--d:${d};--s:${s}"></i><b>${s > 1 ? `${s} semaines` : '1 semaine'}</b></li>`).join('')}</ul>
-      <h3>À commander</h3>
-      <ul class="commande"><li><b>${rev} m²</b> de revêtement ${REVETEMENTS[e.revetement].nom.toLowerCase()}</li><li><b>${Math.ceil(2 * (L + l) / .5) + 4}</b> margelles de 50 cm</li><li><b>${Math.round(L * l * 1.4)} m³</b> d'eau, à prévoir avec le client</li></ul>
-      <h3>À encaisser</h3>
-      <p>Facture d'acompte de 30 % envoyée : <b>${euros(total() * .3)} TTC</b>.</p>
-      <p class="petit">Planning, stock et factures font partie du Sur-mesure.</p>`;
+      <h3>Au planning, sur ${avance ? 'six' : 'onze'} semaines</h3>
+      <div class="planning" style="--n:${n}"><p class="semaines" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<span>${i + 1}</span>`).join('')}</p>
+        <ul>${plan.map(([t, d, s], i) => `<li><span>${t}</span><i style="--d:${d};--s:${s};--i:${i}"></i><b>${s}\u00a0semaine${s > 1 ? 's' : ''}</b></li>`).join('')}</ul></div>
+      <div class="ensuite">
+        <div><h3>À commander</h3>
+        <ul class="commande"><li><b>${rev} m²</b><span>Revêtement ${revetement[0].toLowerCase() + revetement.slice(1)}</span></li><li><b>${Math.ceil(2 * (L + l) / .5) + 4}</b><span>Margelles de 50 cm</span></li><li><b>${Math.round(L * l * 1.4)} m³</b><span>Eau, à prévoir avec le client</span></li></ul></div>
+        <div><h3>À encaisser</h3>
+        <div class="acompte"><p>Acompte de 30 %, facture envoyée</p><strong>${euros(total() * .3)} TTC</strong></div></div>
+      </div>
+      <p class="petit doux">Planning, stock et factures font partie du Sur-mesure.</p>
+      <div class="agir"><a class="bouton" href="#suite">Et pour votre entreprise ?</a></div>`;
   },
 ];
 
 /* Affichage */
 function rendre(focus) {
-  const c = $('#client'), en = $('#entreprise');
+  const c = $('#client'), en = $('#entreprise'), scene = $('#scene');
+  scene.dataset.etape = e.etape; scene.toggleAttribute('data-signe', e.signe && e.etape === 4);
   c.dataset.etape = e.etape;
-  c.innerHTML = `<p class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M0 0h30v30H0z" fill="#d3211a"/><path d="M7 9h16v12H7z" fill="none" stroke="#fff" stroke-width="4"/></svg>Piscines Témoin</p>${client[e.etape]()}`;
+  c.innerHTML = `<p class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2.5 2.5h25v25h-25z" fill="none" stroke="currentColor" stroke-width="5"/></svg>Piscines Témoin</p>${client[e.etape]()}`;
   en.innerHTML = `<div class="bureau"><div class="barre"><b>Votre cockpit</b><ul>${['Demandes', 'Devis', 'Relances', 'Signés'].map((x, i) => `<li${i === Math.max(0, e.etape - 1) ? ' class="ici"' : ''}>${x}</li>`).join('')}</ul></div>${entreprise[e.etape]()}</div>`;
-  $('#etapes').innerHTML = ETAPES.map((x, i) => `<li><button type="button" data-aller="${i}" ${i === e.etape ? 'aria-current="step"' : ''}>${x.nom}</button></li>`).join('');
+  $('#etapes').innerHTML = ETAPES.map((x, i) => `<li${i < e.etape || (e.signe && e.etape === 4) ? ' class="faite"' : ''}><button type="button" data-aller="${i}" ${i === e.etape ? 'aria-current="step"' : ''}>${x.nom}</button></li>`).join('');
   typo(c); typo(en);
-  $('#plateau').dataset.actif = e.cote;
-  document.querySelectorAll('.bascule button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === e.cote));
+  montrer(e.cote);
   $('#suite').hidden = !e.signe;
   c.scrollTop = 0; en.scrollTop = 0;
   if (e.etape === 0) brancherTrace();
   if (e.etape === 2) parts();
   if (e.etape === 3) { brancherVolume(); avancer(); }
-  if (focus) {
-    const s = $('#scene').getBoundingClientRect().top + scrollY - 12;
-    scrollTo({ top: s, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    $(`#${e.cote} h2`).focus({ preventScroll: true });
-  }
+  if (focus) { cadrer(); $(`#${e.cote} h2`).focus({ preventScroll: true }); }
+}
+function montrer(cote) {
+  e.cote = cote; $('#plateau').dataset.actif = cote;
+  document.querySelectorAll('.bascule button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === cote));
+}
+// On ne défile que si la scène dépasse de l'écran.
+function cadrer() {
+  const r = $(large.matches ? '#client' : '#etapes').getBoundingClientRect();
+  if (r.top >= 0 && (large.matches ? r.bottom <= innerHeight : r.top < innerHeight * .25)) return;
+  scrollTo({ top: scrollY + r.top - (large.matches ? Math.max(12, (innerHeight - r.height) / 2) : 12), behavior: calme.matches ? 'instant' : 'smooth' });
 }
 // La demande passe du téléphone au cockpit, le devis fait le chemin inverse.
-const calme = matchMedia('(prefers-reduced-motion: reduce)'), large = matchMedia('(min-width: 1001px)');
 function voler(d, vers, classe, contenu) {
   if (calme.matches || !large.matches || !vers) return;
   const a = vers.getBoundingClientRect(), v = document.createElement('div');
   v.className = `vole ${classe}`; v.setAttribute('aria-hidden', 'true'); v.innerHTML = contenu;
-  v.style.cssText = `left:${a.left + scrollX}px;top:${a.top + scrollY}px;width:${a.width}px;height:${Math.min(a.height, 190)}px`;
+  v.style.cssText = `left:${a.left + scrollX}px;top:${a.top + scrollY}px;width:${a.width}px;height:${Math.min(a.height, 260)}px`;
   document.body.append(v);
   vers.style.visibility = 'hidden';
   const dx = d.left - a.left, dy = d.top - a.top, s = Math.min(1, d.width / a.width);
   v.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: `translate(${dx * .45}px, ${dy * .45 - 60}px) scale(${(1 + s) / 2}) rotate(${dx < 0 ? 3 : -3}deg)`, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.5, 0, .15, 1)' })
     .finished.catch(() => {}).then(() => { vers.style.visibility = ''; v.remove(); });
 }
+const hauts = () => ['#etapes', '#entreprise'].map((s) => $(s).getBoundingClientRect().top);
 function envoyer(i, bouton) {
-  const d = bouton.getBoundingClientRect(), avant = e.etape;
+  const d = bouton.getBoundingClientRect(), avant = e.etape, h = hauts();
   aller(i);
+  // Le titre s'efface après la première étape : le cockpit monte prendre sa place.
+  const h2 = hauts();
   if (avant === 0 && i === 1) voler(d, $('.neuve'), 'noir', $('.neuve').innerHTML);
-  if (avant === 2 && i === 3) voler(d, $('#volume'), 'blanc', '<b>Votre devis</b>');
+  if (avant === 2 && i === 3) voler(d, $('#volume'), 'dessin', $('#volume').innerHTML);
+  if (large.matches && !calme.matches) ['#etapes', '#entreprise'].forEach((s, k) => { if (Math.abs(h[k] - h2[k]) > 2) $(s).animate([{ transform: `translateY(${h[k] - h2[k]}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.6, 0, .1, 1)' }); });
 }
 function aller(i, hash = true) {
-  e.etape = i; e.cote = ETAPES[i].cote;
+  // Sur téléphone, le devis envoyé laisse d'abord voir les relances ; #rassurer ouvre toujours la page du client.
+  e.cote = e.etape === 2 && i === 3 && hash && !large.matches ? 'entreprise' : ETAPES[i].cote;
+  e.etape = i;
   if (hash) history.replaceState(null, '', `#${ETAPES[i].id}`);
   rendre(true);
 }
@@ -253,13 +276,24 @@ function aller(i, hash = true) {
 function estimer() {
   const t = total();
   $('#cotes').textContent = `${cotes()}, soit ${surface(e.bassin)} m²`;
-  $('#fourchette').innerHTML = `Pour un bassin comme celui-ci, comptez <strong>de ${euros(Math.floor(t * .92 / 1000) * 1000)} à ${euros(Math.ceil(t * 1.08 / 1000) * 1000)}</strong>.`;
+  $('#fourchette').innerHTML = `De ${euros(Math.floor(t * .92 / 1000) * 1000).slice(0, -2)} à ${euros(Math.ceil(t * 1.08 / 1000) * 1000)} <small>TTC</small>`;
 }
 function brancherTrace() {
-  creerTrace($('#plan'), { bassin: e.bassin, bombe: '255, 255, 255', sol: '#c41d16', carreau: '#d83d36', eau: '#8fdbe0', change: (b) => { e.bassin = { ...b }; neuf(); estimer(); } });
+  creerTrace($('#plan'), { bassin: e.bassin, bombe: '255, 255, 255', sol: '#c41d16', carreau: '#d83d36', eau: '#8fdbe0', change: (b) => {
+    if (b.L !== e.bassin.L || b.l !== e.bassin.l) { neuf(); e.touche = true; $('.indice')?.classList.add('parti'); }
+    e.bassin = { ...b }; estimer();
+  } });
 }
 // Chaque ligne du devis, à sa place dans le total
-function parts() { $('#parts').innerHTML = montants().map((p) => `<i style="flex-grow:${Math.max(1, p)}"></i>`).join(''); }
+function parts() {
+  const m = montants(), b = $('#parts');
+  if (b.children.length !== m.length) b.innerHTML = '<i></i>'.repeat(m.length);
+  m.forEach((p, i) => { b.children[i].style.flexGrow = Math.max(1, p); });
+}
+const viser = (t) => {
+  const l = t.closest?.('.chiffrage label'), n = l ? [...l.parentNode.children].indexOf(l) : -1;
+  document.querySelectorAll('#parts i').forEach((x, i) => x.classList.toggle('vise', i === n));
+};
 function brancherVolume() {
   $('#volume').innerHTML = dessinerBassin({ L: e.bassin.L, l: e.bassin.l, volet: e.volet, ferme: e.ferme / 100, revetement: e.revetement });
 }
@@ -274,15 +308,18 @@ function avancer() {
 document.addEventListener('click', (x) => {
   const a = x.target.closest('[data-aller]'), c = x.target.closest('[data-cote]');
   if (a) envoyer(+a.dataset.aller, a);
-  if (c) { e.cote = c.dataset.cote; $('#plateau').dataset.actif = e.cote; document.querySelectorAll('.bascule button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === e.cote)); }
+  if (c) { montrer(c.dataset.cote); if (!c.closest('.bascule')) { cadrer(); $(`#${e.cote} h2`).focus({ preventScroll: true }); } }
 });
+document.addEventListener('pointerover', (x) => viser(x.target));
+document.addEventListener('focusin', (x) => { viser(x.target); if (x.target.dataset.ligne) requestAnimationFrame(() => x.target.select()); });
+document.addEventListener('keydown', (x) => { if (x.key === 'Enter' && x.target.dataset?.ligne) x.target.blur(); });
 document.addEventListener('input', (x) => {
   const t = x.target;
   if (t.id === 'jour') { e.jour = +t.value; avancer(); }
   if (t.id === 'ferme') { e.ferme = +t.value; brancherVolume(); }
   if (t.dataset.ligne) {
     if (!e.prix) e.prix = lignes().map((l) => l[1]);
-    e.prix[+t.dataset.ligne] = Math.min(999999, +t.value.replace(/\D/g, '') || 0);
+    e.prix[+t.dataset.ligne] = Math.min(999999, +t.value.replace(/[.,]\d{1,2}\s*€?\s*$/, '').replace(/\D/g, '') || 0); // sans les centimes
     $('#somme').textContent = euros(total()); parts();
   }
 });
@@ -305,4 +342,3 @@ addEventListener('hashchange', () => { const i = ETAPES.findIndex((x) => `#${x.i
 const depart = ETAPES.findIndex((x) => `#${x.id}` === location.hash);
 if (depart > 0) { e.etape = depart; e.cote = ETAPES[depart].cote; }
 rendre(false);
-if (depart > 0) requestAnimationFrame(() => $('#scene').scrollIntoView({ behavior: 'instant' }));

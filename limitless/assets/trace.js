@@ -105,7 +105,7 @@ export function creerTrace(boite, { bassin, change, place, bombe: teinteBombe = 
     if (!r.width) return;
     w = r.width; h = r.height; dpr = Math.min(2, devicePixelRatio || 1);
     const z = place ? place(w, h) : { x: 0, y: 0, l: w, h };
-    k = Math.min((z.l - 60) / MAX.L, (z.h - 60) / MAX.l);
+    k = Math.min((z.l - 48) / MAX.L, (z.h - 42) / MAX.l);
     cx = z.x + z.l / 2; cy = z.y + z.h / 2;
     toile.width = socle.width = Math.round(w * dpr); toile.height = socle.height = Math.round(h * dpr);
     const c = socle.getContext('2d');

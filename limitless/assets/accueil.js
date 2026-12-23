@@ -344,7 +344,7 @@ bas.addEventListener('change', installer);
 /* ---------- La page projet et le montage ---------- */
 const etroit = matchMedia('(max-width: 1023px)');
 if (!calme.matches) {
-  const ecran = $('#ecran'), page = $('img', ecran), REPERES = [0, .222, .598, .748, .748];
+  const ecran = $('#ecran'), page = $('img', ecran), REPERES = [0, .223, .585, .73, .73];
   ecran.parentNode.classList.add('suivi-auto');
   ecran.removeAttribute('tabindex'); ecran.removeAttribute('role'); ecran.removeAttribute('aria-label');
   suivre(surListe([...$('#questions').children], () => (etroit.matches ? .68 : .28)), (p) => {

@@ -11,10 +11,15 @@
 <link rel="preload" href="../assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="../assets/demo.css">
-<noscript><style>#scene { display: none; }</style></noscript>
+<link rel="preload" href="../assets/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/img/studio.webp" as="image" media="(min-width: 701px)">
+<link rel="preload" href="../assets/img/studio-tel.webp" as="image" media="(max-width: 700px)">
+<link rel="modulepreload" href="../assets/trace.js">
+<link rel="modulepreload" href="../assets/axono.js">
+<noscript><style>#scene { display: block; height: auto; } .etapes, .bascule, .plateau { display: none; }</style></noscript>
 </head>
 <body>
-<a class="evite" href="#scene">Aller à la démo</a>
+<a class="evite" href="#etapes">Aller à la démo</a>
 <header class="entete cadre">
   <a class="marque" href="../">Limitless</a>
   <nav aria-label="Principale">
@@ -26,19 +31,18 @@
 </header>
 <main>
   <div class="tournage">
-  <div class="fond-demo" aria-hidden="true"><picture><source media="(max-width: 1000px)" srcset="../assets/img/studio-tel.webp"><img src="../assets/img/studio.webp" width="1760" height="1100" alt=""></picture></div>
-  <div class="cadre titre-demo">
-    <h1>Faites la demande de votre client, puis ouvrez le cockpit</h1>
-    <p><a href="../sites/temoin/">Piscines Témoin</a> est une entreprise inventée. Ses prix, ses chantiers et ses clients le sont aussi.</p>
-  </div>
-  <noscript><div class="cadre"><p class="sans-js">La démo a besoin de JavaScript. Vous pouvez l’activer, ou lire <a href="../piscinistes/">comment ça se passe</a>.</p></div></noscript>
-  <div class="cadre" id="scene">
+  <div class="fond-demo" aria-hidden="true"></div>
+  <div class="cadre" id="scene" data-etape="0">
+    <script>if (/^#(recevoir|chiffrer|rassurer|signer)$/.test(location.hash)) document.getElementById('scene').dataset.etape = 1;</script>
+    <div class="titre-demo"><h1>Faites la demande de votre client, <span>puis ouvrez le cockpit</span></h1></div>
+    <p class="avis"><a href="../sites/temoin/">Piscines Témoin</a> est une entreprise inventée. Ses prix, ses chantiers et ses clients le sont aussi.</p>
+    <noscript><p class="sans-js">La démo a besoin de JavaScript. Vous pouvez l’activer, ou lire <a href="../piscinistes/">comment ça se passe</a>.</p></noscript>
     <ol class="etapes" id="etapes" aria-label="Étapes de la démo"></ol>
     <div class="bascule" role="group" aria-label="Côté affiché">
       <button type="button" data-cote="client">Chez le client</button>
       <button type="button" data-cote="entreprise">Dans le cockpit</button>
     </div>
-    <div class="plateau" id="plateau">
+    <div class="plateau" id="plateau" data-actif="client">
       <section class="cote client" id="client" aria-label="Ce que voit le client"></section>
       <section class="cote entreprise" id="entreprise" aria-label="Le cockpit de l’entreprise"></section>
     </div>
