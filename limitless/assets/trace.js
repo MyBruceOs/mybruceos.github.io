@@ -91,11 +91,12 @@ export function creerTrace(boite, { bassin, change, place, bombe: teinteBombe = 
       bombe(c, cx - x - d, cy + y, cx + x + d, cy + y);
       bombe(c, cx - x, cy - y - d, cx - x, cy + y + d);
       bombe(c, cx + x, cy - y - d, cx + x, cy + y + d);
-      c.fillStyle = '#1a1a1a';
+      const dehors = b.L * k < 120; // bassin trop petit à l'écran : les cotes passent autour
+      c.fillStyle = dehors ? '#fff' : '#1a1a1a';
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.font = `800 ${Math.max(18, Math.min(28, k * .46))}px Overpass, Arial, sans-serif`;
-      c.fillText(`${metres(b.L)} m`, cx, cy - y + Math.max(k * .48, 26));
-      c.save(); c.translate(cx - x + Math.max(k * .48, 26), cy); c.rotate(-Math.PI / 2); c.fillText(`${metres(b.l)} m`, 0, 0); c.restore();
+      c.fillText(`${metres(b.L)} m`, cx, dehors ? cy - y - 24 : cy - y + Math.max(k * .48, 26));
+      c.save(); c.translate(dehors ? cx - x - 28 : cx - x + Math.max(k * .48, 26), cy); c.rotate(-Math.PI / 2); c.fillText(`${metres(b.l)} m`, 0, 0); c.restore();
       coins.forEach(({ p, sx, sy }) => { p.style.transform = `translate(${cx + sx * x - 24}px, ${cy + sy * y - 24}px)`; });
     });
   }

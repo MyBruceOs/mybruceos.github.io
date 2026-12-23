@@ -114,8 +114,8 @@ const doc = document.documentElement, scene = document.getElementById('mur'), q 
 import('./mur.js').then(({ mur }) => mur({ scene, toile: scene.querySelector('canvas'), bulle: scene.querySelector('.bulle'), dire: q('.dire'), annee: q('.annee'), boutons: [...document.querySelectorAll('.communes button')] }))
   .then((ok) => ok ? scene.classList.add('vive') : doc.classList.remove('js')).catch(() => doc.classList.remove('js'));
 // la réponse dépend de l'heure du visiteur
-const d = new Date(), h = d.getHours() + d.getMinutes() / 60, il = `Il est ${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, '0')}`, dim = d.getDay() === 0;
-q('#heure').textContent = dim ? 'C’est dimanche, on est à table. Rappelez demain entre 18\u00a0h et 20\u00a0h.' : h >= 18 && h < 20 ? `${il}, Didier est rentré. C’est le bon moment.` : h >= 7 && h < 18 ? `${il}, Didier est sur un chantier. Il décroche à partir de 18\u00a0h.` : `${il}, tout le monde dort. Appelez demain entre 18\u00a0h et 20\u00a0h.`;
+const d = new Date(), h = d.getHours() + d.getMinutes() / 60, il = `Il est ${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, '0')}`, dim = d.getDay() === 0, quand = dim ? 'demain' : h < 7 ? 'ce soir' : d.getDay() === 6 ? 'lundi' : 'demain';
+q('#heure').textContent = h < 7 || h >= 22 ? `${il}, tout le monde dort. Appelez ${quand} entre 18\u00a0h et 20\u00a0h.` : dim ? 'C’est dimanche, on est à table. Rappelez demain entre 18\u00a0h et 20\u00a0h.' : h >= 18 && h < 20 ? `${il}, Didier est rentré. C’est le bon moment.` : h >= 20 ? `${il}, on passe à table. Appelez ${quand} entre 18\u00a0h et 20\u00a0h.` : `${il}, Didier est sur un chantier. Il décroche à partir de 18\u00a0h.`;
 if (h >= 18 || h < 7) q('#soir').classList.add('nuit');
 </script>
 

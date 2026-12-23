@@ -49,13 +49,16 @@ h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 9
 .fiche > div > .somme { font-size: clamp(5rem, min(12.4vw, 24svh), 15rem); line-height: .8; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; margin: 24px 0; } .fiche .somme span { font-size: .5em; vertical-align: .42em; }
 .fiche a { display: block; text-align: center; background: #101f6e; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.25rem; padding: 20px; transition: background .2s; } .fiche a:hover { background: var(--bleu); }
 
+.reserver { background: var(--bleu); color: #fff; padding: clamp(60px, 7vw, 130px) var(--m) clamp(50px, 6vw, 110px); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 40px; align-items: end; }
+.reserver h2 { font-size: clamp(2.6rem, 5.4vw, 6rem); max-width: 11ch; } .reserver p { font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.3; max-width: 30ch; } .reserver a { grid-column: 1 / -1; font-size: calc((100vw - 2 * var(--m)) / 5.55); line-height: .86; white-space: nowrap; text-decoration: none; color: inherit; margin-top: clamp(10px, 2vw, 34px); transition: color .2s; } .reserver a:hover { color: var(--orange); }
+@media (max-width: 760px) { .reserver { grid-template-columns: 1fr; } }
 .non { background: #fff; color: var(--bleu); padding: clamp(80px, 9vw, 160px) var(--m) clamp(40px, 5vw, 80px); overflow: clip; }
 .non h2 { font-size: clamp(3.6rem, 13.2vw, 16rem); line-height: .88; } .non svg { width: 100%; height: auto; margin: clamp(30px, 4vw, 70px) 0; overflow: visible; } .non path { fill: var(--bleu); } .non text { font: 900 350px Epaules, 'Arial Narrow', sans-serif; letter-spacing: -.012em; fill: #fff; text-anchor: middle; }
-.non ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 70px); font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.3; font-weight: 600; } .non a { display: inline-block; padding-block: 11px; margin-block: -11px; white-space: nowrap; text-underline-offset: .2em; }
+.non ul { display: grid; grid-template-columns: repeat(2, minmax(0, 32ch)); justify-content: space-between; gap: 24px clamp(24px, 4vw, 70px); font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.3; font-weight: 600; } .non a { display: inline-block; padding-block: 11px; margin-block: -11px; white-space: nowrap; text-underline-offset: .2em; }
 /* écran plus haut que large : les chiffres en haut, la maquette dessous, les textes au pied */
 @media (max-aspect-ratio: 1/1) {
-  .film { --t: min(13.2vw, 9svh); --bas: calc(var(--V) - 1.84 * var(--t) - 128px); --o: min(110vw, 72svh - 110px); --dy: .85; --g: min(92vw, (var(--bas) - .313 * var(--o) - 62px) * 1.2); --dx: min(.454 * var(--o) + .12 * var(--g), 50vw - var(--m) - .22 * var(--g)); }
-  .annonce { display: block; } .annonce h1 { line-height: .92; margin: 0; } .annonce h1 br { display: inline; } .annonce p { max-width: 38ch; margin-top: 12px; font-size: clamp(1.125rem, 2.7vw, 1.6rem); }
+  .film { --t: min(13.2vw, 9svh); --bas: calc(var(--V) - 2.16 * var(--t) - 128px); --o: min(110vw, 72svh - 110px); --dy: .85; --g: min(92vw, (var(--bas) - .313 * var(--o) - 62px) * 1.2); --dx: min(.454 * var(--o) + .12 * var(--g), 50vw - var(--m) - .22 * var(--g)); }
+  .annonce { display: block; } .annonce h1 { line-height: 1.08; margin: 0; } .annonce h1 br { display: inline; } .annonce p { max-width: 38ch; margin-top: 12px; font-size: clamp(1.125rem, 2.7vw, 1.6rem); }
   .vive .film { height: 560vh; } .vive .semaines h2 { font-size: min(10.4vw, 7.2svh); } .vive .semaines li { display: block; bottom: 54px; font-size: clamp(1.125rem, 2.7vw, 1.7rem); } .vive .semaines .gros { display: block; margin: 0 0 8px; }
   .vive .regle { left: var(--m); bottom: 28px; } .regle i { width: auto; flex: 1; }
 }
@@ -94,7 +97,7 @@ h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 9
     <div class="annonce"><h1>Une seule piscine. <br>Un seul prix.</h1><p>On construit une 8 × 4 m, toujours la même. À force, on la fait vite, bien, et on sait ce qu’elle coûte.</p></div>
   </div>
   <section class="semaines"><h2>Neuf semaines, écrites au contrat.</h2>
-    <ol><li><span class="gros" data-s="Semaines">1 à 3</span> <span>La mairie a dit oui.<br>On commande, on trace au sol.</span></li><li><span class="gros" data-s="Semaine">4</span> On creuse</li><li><span class="gros" data-s="Semaines">5 à 7</span> Béton, étanchéité, volet</li><li><span class="gros" data-s="Semaine">8</span> Plage et filtration</li><li><span class="gros" data-s="Semaine">9</span> À l’eau</li></ol>
+    <ol><li><span class="gros" data-s="Semaines">1 à 3</span> <span>La mairie a dit oui.<br>On commande, on trace au sol.</span></li><li><span class="gros" data-s="Semaine">4</span> On creuse</li><li><span class="gros" data-s="Semaines">5 à 7</span> Béton, étanchéité, filtration</li><li><span class="gros" data-s="Semaine">8</span> Margelles et plage</li><li><span class="gros" data-s="Semaine">9</span> À l’eau</li></ol>
     <div class="regle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
 </header>
 <main>
@@ -109,9 +112,10 @@ h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 9
       </fieldset>
       <div><p>Prix posé, terres évacuées, TTC. C’est celui du devis, et celui de la facture.</p><p class="gros somme" id="total">54 900<span> €</span></p><p class="lecteur" aria-live="polite" id="dit"></p><a href="#rendez-vous">Réserver ma semaine</a></div></div>
   </section>
-  <section class="non" id="rendez-vous"><h2>Vous voulez une forme haricot ?<br>Pas chez nous.</h2>
+  <section class="reserver" id="rendez-vous"><h2>Cinq semaines libres avant juin.</h2><p>Votre 8 × 4 m à <span id="rappel">54 900 €</span> TTC. On bloque la semaine au téléphone.</p><a class="gros" href="tel:+33465718484">04 65 71 84 84</a></section>
+  <section class="non"><h2>Vous voulez une forme haricot ?<br>Pas chez nous.</h2>
     <svg viewBox="0 0 1200 400" aria-hidden="true"><path id="haricot" d="M200 0H1000V400H200Z"/><text x="600" y="342">8 × 4</text></svg>
-    <ul><li>Si 8 × 4 m ne passe pas dans votre jardin, on vous le dit au téléphone.</li><li>En retard d’une semaine, on déduit 500 €.</li><li>Cinq semaines libres avant juin : <a href="tel:+33465718484">04 65 71 84 84</a>.</li></ul></section>
+    <ul><li>Si 8 × 4 m ne passe pas dans votre jardin, on vous le dit au téléphone.</li><li>En retard d’une semaine, on déduit 500 €.</li></ul></section>
 </main>
 <aside class="limitless fin" aria-label="Retour chez Limitless">
   <p>Ce site est de nous</p>

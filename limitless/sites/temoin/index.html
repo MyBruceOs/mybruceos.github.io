@@ -81,7 +81,7 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
   <div class="barre"><a class="logo" href="#haut"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2.5 2.5h25v25h-25z" fill="none" stroke="#fff" stroke-width="5"/></svg>Piscines Témoin</a><span class="t">Construction, rénovation, dépannage</span><a class="appelez" href="tel:+33465712084">04 65 71 20 84</a></div>
   <h1><span>Tracez</span> <span>votre bassin.</span> <span>On vous rappelle</span> <span>avant 18 h.</span></h1>
   <div class="prix"><p class="fort" id="fourchette" aria-live="polite"><span>52 000</span> <span>à 62 000 €</span></p><p id="terre">TTC, avec un volet, 5 camions de terre évacués.</p></div>
-  <div class="reglages"><label>Longueur <input type="range" id="lo" min="5" max="11" step="0.5" value="8"><output id="lod">8 m</output></label><label>Largeur <input type="range" id="la" min="2.5" max="5.5" step="0.5" value="4"><output id="lad">4 m</output></label>
+  <div class="reglages"><label>Longueur <input type="range" id="lo" autocomplete="off" min="5" max="11" step="0.5" value="8"><output id="lod">8 m</output></label><label>Largeur <input type="range" id="la" autocomplete="off" min="2.5" max="5.5" step="0.5" value="4"><output id="lad">4 m</output></label>
     <a class="bout" href="../../demo/#recevoir">Envoyer ce tracé</a></div>
 </header>
 <main>
@@ -104,6 +104,7 @@ h1, h2, h3 { font-weight: 900; line-height: .94; letter-spacing: -.045em; }
 </aside>
 <script type="module">
 const $ = (i) => document.getElementById(i), n = (x) => String(x).replace('.', ','), N = '\u00a0', doc = document.documentElement, etat = { L: 8, l: 4 }; let vol, fin;
+try { const b = JSON.parse(sessionStorage.getItem('limitless-bassin')); if (b?.L && b?.l) { etat.L = Math.min(11, Math.max(5, b.L)); etat.l = Math.min(5.5, Math.max(2.5, b.l)); } } catch {}
 const k = (x) => (x * 1000).toLocaleString('fr-FR').replace(/\s/g, N);
 function dire() {
   const { L, l } = etat, S = L * l, t = (3200 + 110 * S + 6500 + 480 * S + 5900 + 5200 + 105 * S + 270 * (L + l) + 1400) * 1.2, m3 = Math.round(S * 1.55 * 1.3), c = Math.ceil(S * 1.55 * 1.3 / 15);

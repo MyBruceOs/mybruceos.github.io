@@ -44,7 +44,7 @@ if (!calme) { lancer(); plat.addEventListener('change', lancer); }
 const total = $('#total'), cases = [...document.querySelectorAll('.fiche input')], vue = $('.vue'), options = $('.options'), euros = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
 let affiche = 54900, jeton = 0, but = 54900;
 function choix() {
-  but = cases.reduce((s, c) => s + (c.checked ? +c.value : 0), 46000); $('#dit').textContent = `Total : ${euros(but)} €`;
+  but = cases.reduce((s, c) => s + (c.checked ? +c.value : 0), 46000); $('#dit').textContent = `Total : ${euros(but)} €`; $('#rappel').textContent = `${euros(but)}\u00a0€`;
   const de = affiche, t0 = performance.now(), moi = ++jeton; const compte = (t) => { if (moi !== jeton) return; const k = calme ? 1 : 1 - Math.pow(1 - borne((t - t0) / 520), 3); affiche = de + (but - de) * k; total.firstChild.data = euros(affiche); if (k < 1) requestAnimationFrame(compte); }; requestAnimationFrame(compte);
   const cle = cases.filter((c) => c.checked).map((c) => c.dataset.o).join('-'), src = `m/o-${cle}.webp`; options.classList.toggle('nuit', cle.includes('proj'));
   let im = [...vue.querySelectorAll('img')].find((i) => i.getAttribute('src') === src); if (!im) { im = new Image(1200, 800); im.alt = ''; im.src = src; vue.append(im); }

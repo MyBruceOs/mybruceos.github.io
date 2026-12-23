@@ -85,7 +85,7 @@
 .dires .dire :is(h2, h3) { font-size: clamp(2.3rem, 4.2vw, 4.7rem); line-height: 1; letter-spacing: -.03em; max-width: none; }
 
 @media (min-width: 1024px) and (min-height: 600px) {
-  .js .studio { height: 100svh; min-height: 600px; --h: min(52svh, 35vw, 680px); --w: min(calc(var(--h) * .527), 17.2vw); }
+  .js .studio { height: 100svh; min-height: 600px; --h: min(52svh, 32.6vw, 680px); --w: min(calc(var(--h) * .527), 17.2vw); }
   .js .annonce { transition: opacity .25s, visibility .25s; }
   .js .annonce .suite { position: absolute; right: var(--marge); bottom: 2px; margin: 0; width: min(47vw, 720px); }
   .js .annonce .actions { display: none; }
@@ -158,14 +158,16 @@
   .studio .dires .fin p { max-width: 46ch; }
 }
 @media (min-width: 1024px) and (max-width: 1239px) and (min-height: 600px) {
-  .js .studio { --h: min(46svh, 35vw, 640px); }
+  .js .studio { --h: min(46svh, 32.6vw, 640px); }
+  .js .dos .volet .dedans { font-size: 6.4cqw; } .js .dos .volet li > span { white-space: normal; } .js .dos .volet li { padding-block: .5em; }
+  .js .dos .volet :is(li, .carte) { grid-template-columns: 2.5em minmax(0, 1fr); column-gap: .5em; } .js .dos .volet .plan { font-size: .82em; }
   .offre .cadre { grid-template-columns: minmax(0, 3.2fr) minmax(0, 5fr) minmax(0, 3.9fr); }
   .js .annonce .suite { position: static; width: auto; margin-top: 16px; }
 }
-@media (min-width: 1500px) and (max-width: 2100px) and (min-height: 600px) { .js .studio { --h: min(52svh, 548px); } }
-@media (min-width: 1024px) and (max-height: 800px) { .js .studio { --h: min(47svh, 35vw); } }
+@media (min-width: 1500px) and (max-width: 2100px) and (min-height: 600px) { .js .studio { --h: min(52svh, 548px, 32.6vw); } }
+@media (min-width: 1024px) and (max-height: 800px) { .js .studio { --h: min(47svh, 32.6vw); } }
 @media (min-width: 1024px) and (max-height: 760px) { .js .fiche h2 { font-size: 3rem; } }
-@media (min-width: 1024px) and (max-height: 700px) { .js .studio { --h: 42svh; } .studio .dires { top: 76px; } }
+@media (min-width: 1024px) and (max-height: 700px) { .js .studio { --h: 44svh; } .studio .dires { top: 76px; } }
 
 /* La demande qui passe de panneau en panneau */
 .vol { position: absolute; left: 0; top: 0; z-index: 4; transform-origin: 0 0; pointer-events: none; will-change: transform; }

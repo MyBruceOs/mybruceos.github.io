@@ -6,7 +6,7 @@ import { suivre, surListe, reveiller, borner, doux, entre, meler, paliers } from
 
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
 const SITES = [
-  ['Spécimen', '--sauge'], ['Exemple & Fils', '--ciel'], ['Type 84', '--orange'], ['Échantillon', '--mauve'], ['Piscines Témoin', '--jaune'],
+  ['Spécimen', '--sauge', 59800], ['Exemple & Fils', '--ciel', 56400], ['Type\u00a084', '--orange', 54900], ['Échantillon', '--mauve', 58700], ['Piscines Témoin', '--jaune', 57216],
 ];
 const recit = $('#recit'), studio = $('#studio'), rang = $('#rang'), papiers = $('#papiers'), histoire = $('#histoire'), repere = $('#cockpit');
 const cases = [...rang.children], panneaux = cases.map((c) => $('.panneau', c));
@@ -32,6 +32,7 @@ function retenir(i) {
   document.documentElement.style.setProperty('--papier', `var(${SITES[i][1]})`);
   $('#constat').textContent = `Vous avez choisi ${SITES[i][0]} sans lire son devis`;
   typo($('#constat').parentNode);
+  chiffrer(SITES[i][2]);
 }
 
 function choisir(i, viser = true, papier = true) {
@@ -133,19 +134,21 @@ marquer(0);
 vignettes.addEventListener('click', (e) => {
   const i = [...vignettes.children].indexOf(e.target.closest('button'));
   if (i < 0) return;
+  // Le dernier panneau arrête le rang avant l'avant-dernier : la vignette touchée fait foi, pas la position.
+  vise = i; proche = i; tourner(); marquer(i); derouler(SITES[i][1]); retenir(i); peindreFace();
   rang.scrollTo({ left: cases[i].offsetLeft - cases[0].offsetLeft, behavior: calme.matches ? 'auto' : 'smooth' });
-  retenir(i); peindreFace();
 });
-let attente = 0;
+let attente = 0, vise = -1;
+['pointerdown', 'wheel'].forEach((t) => rang.addEventListener(t, () => { vise = -1; }, { passive: true }));
 rang.addEventListener('scroll', () => {
   if (grand.matches) return;
   clearTimeout(attente);
   attente = setTimeout(() => {
     const b = rang.getBoundingClientRect().left, d = cases.map((c) => Math.abs(c.getBoundingClientRect().left - b - 20));
-    const i = rang.scrollLeft + rang.clientWidth > rang.scrollWidth - 8 ? 4 : d.indexOf(Math.min(...d));
+    const i = vise >= 0 ? vise : rang.scrollLeft + rang.clientWidth > rang.scrollWidth - 8 ? 4 : d.indexOf(Math.min(...d));
     if (i === proche) return;
     proche = i; tourner(); marquer(i); derouler(SITES[i][1]); peindreFace(i);
-    document.documentElement.style.setProperty('--papier', `var(${SITES[i][1]})`);
+    if (favori >= 0) retenir(i); else document.documentElement.style.setProperty('--papier', `var(${SITES[i][1]})`);
   }, 90);
 }, { passive: true });
 
@@ -158,6 +161,15 @@ function garnir(j, oui) {
   garni[j] = oui;
   places[j].classList.toggle('vide', !oui);
   $$('[data-avec]', volets[j]).forEach((x) => { x.textContent = (oui ? x.dataset.avec : x.dataset.sans).replace(/ (?=\d|€)/g, '\u202f'); });
+}
+// Le devis de la famille Modèle est au prix du site choisi, et les totaux suivent.
+function chiffrer(prix) {
+  const e = (n) => `${n.toLocaleString('fr-FR').replace(/\s/g, '\u202f')}\u202f€`;
+  $('em', places[1]).textContent = `${e(prix)}, à relire`;
+  [0, 86100, 141800, 140000].forEach((n, j) => {
+    if (n) $('.total b', volets[j]).dataset.avec = e(n + prix);
+    const o = garni[j] ?? true; garni[j] = null; garnir(j, o);
+  });
 }
 let acteVu = -1;
 function dire(n) {
@@ -178,11 +190,11 @@ function cinq() {
   vol.className = 'vol'; vol.hidden = true; vol.setAttribute('aria-hidden', 'true');
   vol.innerHTML = $('.carte', places[0]).outerHTML;
   studio.append(vol);
-  const statut = $('em', vol), mots = places.map((p) => $('em', p).textContent);
+  const statut = $('em', vol);
   panneaux.forEach((p) => p.insertAdjacentHTML('beforeend', '<span class="tranche"></span><span class="tranche"></span>'));
   const barre = document.createElement('p');
   barre.className = 'barre'; barre.setAttribute('aria-hidden', 'true');
-  barre.innerHTML = '<b>Votre cockpit</b><span></span>';
+  barre.innerHTML = '<b>Votre cockpit</b>';
   studio.append(barre);
   let pose = -1, regard = 0;
 
@@ -190,7 +202,6 @@ function cinq() {
   const loger = (f) => {
     if (f === pose) return;
     pose = f;
-    $('span', barre).textContent = SITES[f][0];
     $$('.dos', rang).forEach((d) => d.remove());
     panneaux.filter((_, i) => i !== f).forEach((p, j) => { const d = document.createElement('span'); d.className = 'dos'; d.append(volets[j]); p.append(d); });
   };
@@ -205,7 +216,7 @@ function cinq() {
     if (p < .02) {
       if (studio.classList.contains('defile')) {
         studio.classList.remove('defile', 'passe'); rang.inert = false;
-        panneaux.forEach((x) => { x.style.transform = ''; x.style.zIndex = ''; x.style.transformOrigin = ''; x.style.removeProperty('--biais'); });
+        panneaux.forEach((x) => { x.style.transform = ''; x.style.zIndex = ''; x.style.transformOrigin = ''; x.style.removeProperty('--biais'); x.style.removeProperty('--w'); });
         rang.style.setProperty('--vue', `${vue}deg`);
       }
       vol.hidden = true; barre.style.clipPath = 'inset(100% 0 0)';
@@ -228,13 +239,15 @@ function cinq() {
 
     // Le site retenu se range à gauche ; les quatre volets se rejoignent à droite et ne font plus qu'un écran.
     let r = 0;
-    const W = studio.clientWidth, w = panneaux[0].offsetWidth, bord = parseFloat(getComputedStyle($('.entete', studio)).paddingLeft) + $('.entete', studio).offsetLeft, marge = Math.max(16, Math.min(bord, (W - 5.25 * w) / 2));
+    const W = studio.clientWidth, w = panneaux[f].offsetWidth, bord = parseFloat(getComputedStyle($('.entete', studio)).paddingLeft) + $('.entete', studio).offsetLeft, marge = Math.max(16, Math.min(bord, (W - 5.25 * w) / 2));
+    // Au dos, les panneaux s'élargissent pendant qu'ils sont sur la tranche : le cockpit se lit mieux, et rien ne se voit.
+    const wd = Math.max(w, Math.min(w * 1.34, (W - 2 * marge - w - 28) / 4));
     const joint = entre(p, 1.28, 1.84), droite = W / 2 - marge;
     panneaux.forEach((x, i) => {
       const favorite = i === f, j = favorite ? 0 : r++, s = i - 2;
       const t = favorite ? entre(p, 1.02, 1.5) : joint;
-      const place = meler(s * .184 * W, favorite ? w / 2 - droite : droite - w * (3.5 - j), t);
-      const bord = !favorite && (j === 0 || j === 3) ? (j ? -1 : 1) * w * .0081 : 0;
+      const place = meler(s * .184 * W, favorite ? w / 2 - droite : droite - wd * (3.5 - j), t);
+      const bord = !favorite && (j === 0 || j === 3) ? (j ? -1 : 1) * wd * .0081 : 0;
       // De face, puis de trois quarts (le même angle pour les quatre), puis de dos : une seule rotation.
       const biais = 56 - s * 9, tour = favorite ? 0 : biais * entre(p, .1 + j * .09, .56 + j * .09) + (180 - biais) * entre(p, 1.16 + j * .07, 1.62 + j * .07);
       const avance = favorite ? entre(p, .2, .8) * (1 - entre(p, 1.1, 1.5)) : p > 2.4 && p < 6.6 ? doux(1 - Math.abs(p - 3 - j) / .72) : 0;
@@ -242,10 +255,11 @@ function cinq() {
       x.style.transform = `translateX(${(place + bord * avance).toFixed(1)}px) perspective(1500px) translateZ(${(meler(Z(s), 0, t) + avance * 24).toFixed(1)}px) rotateY(${(angle - tour).toFixed(2)}deg)`;
       x.style.transformOrigin = !favorite && p > 2.2 ? '50% 0' : '';
       x.style.setProperty('--biais', tour > 90 ? '-38deg' : '38deg');
+      if (tour > 90) x.style.setProperty('--w', `${wd.toFixed(1)}px`); else x.style.removeProperty('--w');
       x.style.zIndex = avance > .3 ? 2 : 1;
       x.classList.toggle('devant', !favorite && avance > .3);
     });
-    barre.style.left = `${W - marge - 4 * w}px`; barre.style.width = `${4 * w}px`;
+    barre.style.left = `${W - marge - 4 * wd}px`; barre.style.width = `${4 * wd}px`;
     barre.style.clipPath = `inset(${(1 - entre(p, 1.78, 1.96)) * 100}% 0 0)`;
 
     // La demande : elle sort du site, puis passe de volet en volet.
@@ -262,7 +276,7 @@ function cinq() {
       const corps = parseFloat(getComputedStyle(places[vers]).fontSize);
       vol.style.width = `${large}px`; vol.style.height = `${5.9 * corps}px`; vol.style.fontSize = `${corps}px`;
       vol.style.transform = `translate(${meler(a.left, b.left, t) - cadre.left}px, ${meler(a.top, b.top, t) - cadre.top - Math.sin(Math.PI * t) * 46}px) scale(${l / large}) rotate(${Math.sin(Math.PI * t) * 3}deg)`;
-      statut.textContent = mots[t > .5 || porte < 0 ? vers : porte];
+      statut.textContent = $('em', places[t > .5 || porte < 0 ? vers : porte]).textContent;
     }
   };
   const s = suivre(mesurer, rendre);
@@ -271,7 +285,7 @@ function cinq() {
   boite.addEventListener('focusin', viser);
   return () => {
     s.arreter(); vol.remove(); barre.remove(); recit.classList.remove('cinq'); studio.classList.remove('defile', 'passe', 'retour'); rang.inert = false;
-    panneaux.forEach((x) => { x.style.transform = ''; x.style.zIndex = ''; x.style.transformOrigin = ''; x.classList.remove('devant'); x.style.removeProperty('--biais'); $$('.tranche', x).forEach((n) => n.remove()); });
+    panneaux.forEach((x) => { x.style.transform = ''; x.style.zIndex = ''; x.style.transformOrigin = ''; x.classList.remove('devant'); x.style.removeProperty('--biais'); x.style.removeProperty('--w'); $$('.tranche', x).forEach((n) => n.remove()); });
     ranger(); boite.remove(); $$('.dos', rang).forEach((d) => d.remove());
   };
 }

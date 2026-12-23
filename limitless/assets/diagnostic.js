@@ -11,10 +11,10 @@ const QUESTIONS = [
   { cle: 'signes', titre: 'Combien sont signés ?', unite: 'signés par an', exemple: 12, min: 0, max: 2000 },
   { cle: 'montant', titre: 'Quel est le montant moyen d\'un chantier, hors taxes ?', unite: '€ HT', exemple: 38000, min: 500, max: 2000000 },
   { cle: 'marge', titre: 'Sur 100 € facturés, combien vous reste-t-il ?', aide: 'Une fois payés le matériel, les équipes et la sous-traitance. Un ordre de grandeur suffit.', unite: '€ sur 100', exemple: 20, min: 1, max: 95 },
-  { cle: 'heures', titre: 'Combien d\'heures passez-vous sur un devis ?', aide: 'Avec la visite, la route et le chiffrage.', unite: 'heures', exemple: 5, min: .5, max: 100, decimal: true },
+  { cle: 'heures', titre: 'Combien d\'heures <span style="white-space:nowrap">passez-vous</span> sur un devis ?', aide: 'Avec la visite, la route et le chiffrage.', unite: 'heures', exemple: 5, min: .5, max: 100, decimal: true },
   { cle: 'apres', titre: 'Qu\'est-ce que votre client reçoit, une fois chez lui ?', options: [
     ['email', 'Le devis, par email'], ['rappel', 'Le devis, puis je le rappelle'], ['chantiers', 'Le devis, et je lui fais voir des chantiers'], ['dossier', 'Un dossier ou une page à son nom']] },
-  { cle: 'essai', titre: 'Pour signer plus, qu\'avez-vous déjà essayé ?', options: [
+  { cle: 'essai', titre: 'Pour signer plus, <span style="white-space:nowrap">qu\'avez-vous</span> déjà essayé ?', options: [
     ['rien', 'Rien de particulier'], ['rappels', 'Rappeler plus souvent'], ['logiciel', 'Un logiciel'], ['aide', 'Un commercial, ou une agence']] },
 ];
 
@@ -99,7 +99,7 @@ function bilan() {
     <form id="formulaire" novalidate></form>
   </div>`;
   const essai = QUESTIONS[6].options.find((x) => x[0] === r.essai)[1], apres = QUESTIONS[5].options.find((x) => x[0] === r.apres)[1];
-  monterFormulaire($('#formulaire'), () => `Mes chiffres : ${nombre(r.devis)} devis par an, ${nombre(r.signes)} signés, ${euros(r.montant)} HT en moyenne, ${nombre(r.heures, 1)} h par devis.\nAprès la visite : ${apres.toLowerCase()}.\nDéjà essayé : ${essai.toLowerCase()}.`);
+  monterFormulaire($('#formulaire'), () => `Mes chiffres : ${nombre(r.devis)} devis par an, ${nombre(r.signes)} signés, ${euros(r.montant)} HT en moyenne, ${nombre(r.marge)} € de marge sur 100, ${nombre(r.heures, 1)} h par devis.\nAprès la visite : ${apres.toLowerCase()}.\nDéjà essayé : ${essai.toLowerCase()}.`);
   typo(zone);
   $('.bilan h2').focus({ preventScroll: true });
   scrollTo({ top: 0, behavior: 'instant' });

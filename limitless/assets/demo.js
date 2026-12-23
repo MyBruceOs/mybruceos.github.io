@@ -122,7 +122,7 @@ function pageProjet() {
       <h3>Vos questions, nos réponses</h3>
       <div class="faq">
         <details open><summary>Et si le bassin a un problème dans cinq ans ?</summary><p>La garantie décennale couvre les dommages qui touchent la solidité du bassin ou le rendent inutilisable. Notre attestation est jointe au devis.</p></details>
-        <details><summary>Qui vient si la pompe s'arrête en août ?</summary><p>Nous. Le numéro du dépannage est en haut de votre dossier, et il répond le samedi.</p></details>
+        <details><summary>Qui vient si la pompe s'arrête en août ?</summary><p>Nous, au <a href="tel:+33465712084">04 65 71 20 84</a>, samedi compris.</p></details>
         <details><summary>Vous n'êtes pas les moins chers. Pourquoi ?</summary><p>Notre prix comprend l'évacuation des terres et la mise en service. Vérifiez que ces deux lignes figurent dans les autres devis.</p></details>
         <details><summary>Et la sécurité des enfants ?</summary><p>La loi demande une barrière, une alarme, une couverture ou un abri. ${e.volet ? 'Votre volet est une couverture : il compte s\'il est conforme à la norme, et le nôtre l\'est.' : 'Vous n\'avez pas pris de volet. On choisit ensemble l\'un des trois autres avant les travaux.'}</p></details>
       </div>
@@ -141,9 +141,10 @@ function signature() {
   return `
     <h2 tabindex="-1">Votre devis</h2>
     <table class="devis"><tbody>${lignes().map(([n], i) => `<tr><td>${n}</td><td>${euros(montants()[i])}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td>Total HT</td><td>${euros(totalHT())}</td></tr><tr class="ttc"><td>Total TTC</td><td>${euros(total())}</td></tr></tfoot></table>
+    <tfoot><tr><td>Total HT</td><td>${euros(totalHT())}</td></tr><tr><td>TVA 20\u00a0%</td><td>${euros(total() - totalHT())}</td></tr></tfoot></table>
     <form id="signer" class="signer agir">
-      <label class="coche"><input type="checkbox" required> <span>J'ai lu le devis et j'accepte. Pour la démo, rien n'est signé pour de vrai.</span></label>
+      <p class="somme"><span>Total TTC</span><strong>${euros(total())}</strong></p>
+      <label class="coche"><input type="checkbox" required> <span>J'ai lu et j'accepte. C'est une démo, rien n'est signé.</span></label>
       <button class="bouton" type="submit">Accepter le devis</button>
     </form>`;
 }
@@ -183,7 +184,7 @@ const entreprise = [
   () => {
     const l = lignes(), m = montants();
     return `<h2 tabindex="-1">Le devis est prêt. Relisez-le.</h2>
-      <p>Les quantités viennent du tracé, les prix de votre tarif. Tout se corrige.</p>
+      <p>Les quantités viennent du tracé, les prix hors taxes de votre tarif. Tout se corrige.</p>
       <div class="chiffrage">${l.map(([n], i) => `<label><span>${n}</span><input inputmode="numeric" enterkeyhint="done" data-ligne="${i}" value="${m[i].toLocaleString('fr-FR').replace(/\s/g, ' ')}" aria-label="${n}, en euros hors taxes"></label>`).join('')}</div>
       <div class="parts" id="parts" aria-hidden="true"></div>
       <div class="agir"><p class="somme"><span>Total TTC</span><strong id="somme" aria-live="polite">${euros(total())}</strong></p>
@@ -269,12 +270,12 @@ function aller(i, hash = true) {
   // Sur téléphone, le devis envoyé laisse d'abord voir les relances ; #rassurer ouvre toujours la page du client.
   e.cote = e.etape === 2 && i === 3 && hash && !large.matches ? 'entreprise' : ETAPES[i].cote;
   e.etape = i;
-  if (hash) history.replaceState(null, '', `#${ETAPES[i].id}`);
+  if (hash && location.hash !== `#${ETAPES[i].id}`) history.pushState(null, '', `#${ETAPES[i].id}`);
   rendre(true);
 }
 
 function estimer() {
-  const t = total();
+  const t = lignes().reduce((a, x) => a + x[1], 0) * 1.2;
   $('#cotes').textContent = `${cotes()}, soit ${surface(e.bassin)} m²`;
   $('#fourchette').innerHTML = `De ${euros(Math.floor(t * .92 / 1000) * 1000).slice(0, -2)} à ${euros(Math.ceil(t * 1.08 / 1000) * 1000)} <small>TTC</small>`;
 }
@@ -318,7 +319,7 @@ document.addEventListener('input', (x) => {
   if (t.id === 'jour') { e.jour = +t.value; avancer(); }
   if (t.id === 'ferme') { e.ferme = +t.value; brancherVolume(); }
   if (t.dataset.ligne) {
-    if (!e.prix) e.prix = lignes().map((l) => l[1]);
+    const prix = [...montants()]; neuf(); e.prix = prix; // un prix corrigé, c'est un nouveau devis : il repart à signer
     e.prix[+t.dataset.ligne] = Math.min(999999, +t.value.replace(/[.,]\d{1,2}\s*€?\s*$/, '').replace(/\D/g, '') || 0); // sans les centimes
     $('#somme').textContent = euros(total()); parts();
   }
@@ -337,8 +338,15 @@ document.addEventListener('submit', (x) => {
   e.signe = true; e.cote = 'entreprise';
   rendre(true);
 });
-addEventListener('hashchange', () => { const i = ETAPES.findIndex((x) => `#${x.id}` === location.hash); if (i >= 0 && i !== e.etape) aller(i, false); });
+addEventListener('hashchange', () => { const i = location.hash ? ETAPES.findIndex((x) => `#${x.id}` === location.hash) : 0; if (i >= 0 && i !== e.etape) aller(i, false); });
 
+// Recharger la page, ou y revenir, garde le devis tel qu'il était
+const CLE = 'limitless-demo';
+addEventListener('pagehide', () => { try { sessionStorage.setItem(CLE, JSON.stringify({ ...e, etape: 0, cote: 'client' })); } catch { /* tant pis */ } });
+if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') try {
+  const g = JSON.parse(sessionStorage.getItem(CLE));
+  if (g && g.bassin.L === e.bassin.L && g.bassin.l === e.bassin.l) Object.assign(e, g);
+} catch { /* rien de gardé */ }
 const depart = ETAPES.findIndex((x) => `#${x.id}` === location.hash);
 if (depart > 0) { e.etape = depart; e.cote = ETAPES[depart].cote; }
 rendre(false);

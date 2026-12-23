@@ -44,10 +44,11 @@ export function dessinerBassin({ L, l, volet, ferme = .3, revetement }) {
   s += `<linearGradient id="eau" gradientUnits="userSpaceOnUse" x1="${ex}" y1="${ey}" x2="${fx}" y2="${fy}"><stop stop-color="${R.pastille}" stop-opacity=".42"/><stop offset=".45" stop-color="${R.eau}" stop-opacity=".72"/><stop offset="1" stop-color="${teinter(R.eau, .8)}" stop-opacity=".86"/></linearGradient>`;
   s += `<clipPath id="ouverture"><path d="M${pts(...plat(0, 0, L, l))}Z"/></clipPath><g clip-path="url(#ouverture)">${d}</g><path d="M${pts(...plat(0, 0, L, l))}Z" fill="none" stroke="#8f8a7c" stroke-width=".025"/>`;
 
-  // Les cotes
+  // Les cotes : même taille à l'écran quel que soit le bassin
+  const t0 = ((L + l + 4 * P + 1.1) * C + 1) * .042;
   const cote = (a, b, t, dx) => {
     const [x1, y1] = pr(...a), [x2, y2] = pr(...b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-    return `${trait(a, b, '#d3211a', .045)}<circle cx="${x1}" cy="${y1}" r=".09" fill="#d3211a"/><circle cx="${x2}" cy="${y2}" r=".09" fill="#d3211a"/><text x="${mx + dx}" y="${my + .62}" text-anchor="middle" font-size=".56" font-weight="800" fill="#1a1a1a">${t}</text>`;
+    return `${trait(a, b, '#d3211a', .045)}<circle cx="${x1}" cy="${y1}" r=".09" fill="#d3211a"/><circle cx="${x2}" cy="${y2}" r=".09" fill="#d3211a"/><text x="${mx + dx * (.5 + t0 * .9)}" y="${my + .1 + t0}" text-anchor="middle" font-size="${t0.toFixed(2)}" font-weight="800" fill="#1a1a1a">${t}</text>`;
   };
   s += cote([0, l + P + .55, 0], [L, l + P + .55, 0], `${metres(L)}\u00a0m`, -.75) + cote([L + P + .55, 0, 0], [L + P + .55, l, 0], `${metres(l)}\u00a0m`, .75);
 

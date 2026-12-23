@@ -63,6 +63,8 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
 }
 @media (min-width: 761px) and (max-width: 1100px) { .prix { column-gap: 24px; } .prix strong { font-size: 14vw; } }
 @media (max-width: 359px) { .limitless { column-gap: 12px; letter-spacing: -.01em; } .tableau { font-size: 1.05rem; } .maison { gap: 10px; } .maison i { width: 20px; height: 28px; } }
+/* en hauteur, la maison est hors de l’image : son interrupteur n’allumerait rien */
+@media (max-aspect-ratio: 1/1) { .maison, .et-maison { display: none; } }
 </style>
 <!-- la hauteur de la soirée est réservée avant l'affichage : rien ne saute quand la scène est prête -->
 <script>document.documentElement.classList.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('vive');</script>
@@ -85,7 +87,7 @@ h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.03em; }
   <ol class="heures">
     <li><h2>21 h 40</h2><p>Le ciel éclaire encore. Les projecteurs restent éteints, seules les marches sont soulignées.</p></li>
     <li><h2>23 h</h2><p>L’eau prend le relais. On la règle à un tiers de la puissance, jamais plus.</p></li>
-    <li><h2>Minuit passé</h2><p>À vous de régler : l’eau d’abord, la maison ensuite.</p></li>
+    <li><h2>Minuit passé</h2><p>À vous de régler<span class="et-maison"> : l’eau d’abord, la maison ensuite</span>.</p></li>
   </ol>
 </header>
 <main>
@@ -110,7 +112,7 @@ const doc = document.documentElement, soiree = document.getElementById('haut'), 
 const lache = () => doc.classList.remove('js', 'vive', 'prete');
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), douce = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // la soirée : avancement, minutes depuis midi, clarté du ciel, lumière du bassin
-const FILM = [[0, 550, .9, .55], [.2, 566, .82, .5], [.36, 580, .6, .1], [.46, 586, .5, .1], [.64, 660, .0, .33], [.76, 664, 0, .33], [.9, 737, 0, .55], [1, 745, 0, .55]];
+const FILM = [[0, 550, .9, .55], [.2, 566, .82, .5], [.36, 580, .6, .1], [.46, 586, .5, .1], [.64, 660, .0, .33], [.76, 664, 0, .33], [.9, 737, 0, .33], [1, 745, 0, .33]];
 const lire = (p, c) => { let i = 1; while (i < FILM.length - 1 && FILM[i][0] < p) i++; const a = FILM[i - 1], b = FILM[i]; return a[c] + (b[c] - a[c]) * douce(a[0], b[0], p); };
 let depart = 0, tenu = -1, l = 0, w = 0, min = -1, vaMaison = 1;
 const dire = (v) => { soiree.style.setProperty('--l', v.toFixed(3)); };
