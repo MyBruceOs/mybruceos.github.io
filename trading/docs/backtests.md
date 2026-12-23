@@ -2611,6 +2611,24 @@ Sans accumulation : perdant ou nul. Les bleus font mieux que les rouges (petits 
 
 **Méthode Fibonacci (oblique M1, accumulation), niveaux de l'utilisateur, pile à 50 %, 3R** : −1,9 / +9,8 / +1,0 (85 trades). Seulement dans le sens de la tendance H1 : +3,5 / +10,9 / +2,6 (41 trades, +0,41 R par trade, t = 1,6) ; mais avec l'oblique en M5 : −2,8 / +17,7 / −3,3 (44). Piste à revoir sur d'autres données, rien de confirmé. Script : `robot_entree50.py`.
 
+### Retour à la base : niveau, tendance H1, retour à 50 % (23/12/2026)
+
+Test simplifié (`base.cpp`) : un creux touche un niveau validé (pivot de 6 bougies de chaque côté, H4 sur 60 jours ou H1 sur 20 jours, à 0,5 ATR H1 près), le prix part d'au moins K ATR H1, puis revient à 50 % : entrée à cours limité, stop 0,50 $ derrière le 0 %, 3R, 8:00-20:00, frais 0,35 $. Ni oblique, ni accumulation.
+
+Dans le sens de la tendance H1, fermeture à 22:00 (R par année, trades) :
+
+| Mouvement (creux M1) | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| ≥ 1 ATR H1 | −58,4 (503) | +39,2 (382) | −2,5 (350) |
+| ≥ 2 ATR H1 | +22,9 (245) | +27,5 (183) | +23,1 (165) |
+| **≥ 3 ATR H1** | **+14,3 (164)** | **+20,5 (132)** | **+18,2 (109)** |
+| ≥ 4 ATR H1 | +17,4 (118) | +9,0 (90) | +13,4 (72) |
+
+- Le détecteur précédent (oblique M1) prenait des mouvements médians de 14 $ (1,6 ATR) ; ici, 37 $ et une dizaine d'heures. Les captures de l'utilisateur montrent environ 16, 49 et 68 $.
+- ≥ 3 ATR : +0,13 R par trade (t = 2,3). Creux M5 : +9,1 / +21,6 / +2,7 ; creux M15 : +5,0 / +15,8 / −4,8. Contre la tendance (M5) : +1,6 / +0,5 / +1,8.
+- Gardé jusqu'à 5 jours (creux M1) : +20,1 / +40,7 / +14,2 (296 trades, +0,25 R) ; en M5 et M15, 2026 est légèrement perdant.
+- **Limites :** le gain vient surtout des achats (+0,18 R contre +0,07 R en vente ; ventes −2,4 / −1,9 / +18,0), dans un or longtemps haussier ; tranche de 2 à 3 ATR seule : nulle ; plusieurs dizaines de variantes regardées. À confirmer.
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
