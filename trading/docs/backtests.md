@@ -2596,6 +2596,21 @@ Il a validé les 17 niveaux de l'image : pivots H4 avec **6** bougies de chaque 
 
 Sans accumulation : perdant ou nul. Les bleus font mieux que les rouges (petits échantillons). Trop peu de trades pour conclure.
 
+### Entrer à 50 % sur les niveaux validés (23/12/2026)
+
+**Règles du robot (tendance H1, niveau, CHoCH, MM100), niveaux de l'utilisateur, 3R, stop sous le creux** (R par année, trades) :
+
+| Entrée | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| **Actuelle : clôture au-dessus du dernier plus haut** | +8,9 (39) | +11,9 (39) | +4,5 (33) |
+| Ordre pile à 50 % | −29,1 (83) | −3,4 (72) | +19,5 (68) |
+| 50 % touché puis repli terminé | −10,9 (38) | +5,9 (21) | −1,4 (27) |
+| 50 % touché puis BOS, stop sous le repli | +0,4 (10) | +4,1 (16) | +4,4 (15) |
+
+À 61,8 % ou avec un délai de 3 h : même conclusion. L'ordre à 50 % prend aussi les replis qui continuent de baisser.
+
+**Méthode Fibonacci (oblique M1, accumulation), niveaux de l'utilisateur, pile à 50 %, 3R** : −1,9 / +9,8 / +1,0 (85 trades). Seulement dans le sens de la tendance H1 : +3,5 / +10,9 / +2,6 (41 trades, +0,41 R par trade, t = 1,6) ; mais avec l'oblique en M5 : −2,8 / +17,7 / −3,3 (44). Piste à revoir sur d'autres données, rien de confirmé. Script : `robot_entree50.py`.
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
