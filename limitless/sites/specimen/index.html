@@ -45,6 +45,7 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
 /* trois maisons : chaque planche recouvre la précédente, les plans sont à la même échelle */
 .bassins li { position: sticky; top: 0; height: 100svh; min-height: min(560px, 100svh); overflow: clip; background: var(--nuit); color: #fff; }
 .bassins li:not(:last-child) { margin-bottom: 40svh; }
+.suite canvas { display: none; }
 .bassins img { position: absolute; inset: -9% 0; width: 100%; height: 118%; object-fit: cover; }
 .bassins li::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(#11221d00, #11221dc4); }
 .bassins .bas { position: absolute; z-index: 1; inset: auto var(--m) 34px; display: flex; justify-content: space-between; align-items: end; gap: 30px; }
@@ -58,6 +59,16 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
   .plan svg { animation: trace linear both; animation-timeline: view(); animation-range: entry 55% entry 125%; }
   @keyframes trace { from { clip-path: inset(-4px 100% -12px -4px); } to { clip-path: inset(-4px -4px -12px -4px); } }
 } }
+
+/* la nappe d'eau (nappe.js) : les trois maisons tiennent dans un seul écran, la même longueur de page qu'avant qu'elle ne démarre */
+@media (prefers-reduced-motion: no-preference) {
+  .js .bassins li:not(:last-child) { margin-bottom: 80svh; }
+  .suite.vive { height: 460svh; background: var(--nuit); }
+  .suite.vive .cadre { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .suite.vive .cadre canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .suite.vive .bassins li { position: absolute; inset: 0; margin: 0; min-height: 0; background: none; } .suite.vive .bassins li::after, .suite.vive .bassins picture { display: none; }
+  .suite.vive .plan svg { animation: none; }
+}
 
 .devis { position: relative; z-index: 1; background: #fff; display: grid; grid-template-columns: repeat(12, 1fr); gap: 50px 24px; padding: clamp(110px, 14vw, 240px) var(--m); align-items: start; }
 .devis .tete { grid-column: 1 / 6; position: sticky; top: 12vh; }
@@ -128,11 +139,11 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
     <h2>Le bassin se dessine en même temps que la maison.</h2>
     <p>Nous construisons six piscines par an, avec les architectes qui les ont imaginées. Nous arrivons avant le permis, quand on peut encore déplacer un mur.</p>
   </section>
-  <ul class="bassins" id="bassins">
+  <div class="suite" id="bassins"><div class="cadre"><canvas aria-hidden="true"></canvas><ul class="bassins">
     <li><picture><source media="(max-aspect-ratio: 1/1)" srcset="m/maison-t-m.webp" width="1200" height="1800"><img src="m/maison-t-1600.webp" srcset="m/maison-t-1600.webp 1600w, m/maison-t.webp 2400w" sizes="max(100vw, 177vh)" width="2400" height="1600" alt="Long bassin vert sombre dans l’axe d’une porte percée dans un mur en béton de planches. Derrière la porte, un vieil arbre, puis les collines." loading="lazy" fetchpriority="low"></picture><div class="bas"><div class="cartel"><h3>Maison T.</h3><strong>Livrée en 2023</strong><span>L’eau vise la porte, la porte vise l’arbre.</span></div><div class="plan" style="--L:12"><svg viewBox="0 0 12 4" aria-hidden="true"><path d="M0 0H12V4H0Z"/><path d="M10.8 0V4M11.2 0V4M11.6 0V4"/></svg><p>12 × 4 m, fond 1,40 m</p></div></div></li>
     <li><picture><source media="(max-aspect-ratio: 1/1)" srcset="m/maison-r-m.webp" width="1200" height="1800"><img src="m/maison-r-1600.webp" srcset="m/maison-r-1600.webp 1600w, m/maison-r.webp 2400w" sizes="max(100vw, 177vh)" width="2400" height="1600" alt="Bassin clair au milieu d’un patio blanc, un olivier qui passe par-dessus le mur et son ombre sur la chaux." loading="lazy" fetchpriority="low"></picture><div class="bas"><div class="cartel"><h3>Maison R.</h3><strong>Livrée en 2024</strong><span>Un patio, quatre murs à la chaux, un olivier chez le voisin.</span></div><div class="plan" style="--L:8"><svg viewBox="0 0 8 4" aria-hidden="true"><path d="M0 0H8V4H0Z"/><path d="M.4 1.2V2.8M.8 1.2V2.8M1.2 1.2V2.8"/></svg><p>8 × 4 m, fond 1,50 m</p></div></div></li>
     <li><picture><source media="(max-aspect-ratio: 1/1)" srcset="m/maison-l-m.webp" width="1200" height="1800"><img src="m/maison-l-1600.webp" srcset="m/maison-l-1600.webp 1600w, m/maison-l.webp 2400w" sizes="max(100vw, 177vh)" width="2400" height="1600" alt="L’eau affleure le bord du bassin et descend le long d’un mur en mosaïque vert sombre, face à une prairie sèche et à des collines." loading="lazy" fetchpriority="low"></picture><div class="bas"><div class="cartel"><h3>Maison L.</h3><strong>Livrée en 2022</strong><span>L’eau passe par-dessus le bord, on ne l’entend pas de la terrasse.</span></div><div class="plan" style="--L:9"><svg viewBox="0 0 9 4" aria-hidden="true"><path d="M0 0H9V4H0Z"/><path d="M0 4.35H9"/></svg><p>9 × 4 m, débordement sur un côté</p></div></div></li>
-  </ul>
+  </ul></div></div>
   <section class="devis" id="devis">
     <div class="tete"><h2>Le devis tient sur une page.</h2><p>Pour un bassin de 8 × 4 m avec volet immergé, sur un terrain accessible. Chaque ligne correspond à une personne qui vient chez vous.</p></div>
     <table class="feuille"><thead class="lecteur"><tr><th>Poste</th><th>Qui vient</th><th>Prix</th></tr></thead><tbody>
@@ -181,6 +192,8 @@ import('../eau.js').then(({ eau }) => eau({
 })).then((s) => { if (!s) return lache(); scene = s; if (s.calme) { s.etat.entree = 1; s.peint(); } doc.classList.add('vive'); }).catch(lache);
 haut.addEventListener('pointermove', (e) => { if (e.offsetY > haut.clientHeight * .62) doc.classList.add('touchee'); }, { passive: true });
 haut.addEventListener('pointerdown', () => doc.classList.add('touchee'), { passive: true });
+const suite = document.getElementById('bassins');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); import('./nappe.js').then((m) => m.nappe(suite)).catch((e) => { console.warn(e); suite.classList.remove('vive'); }); }, { rootMargin: '1400px' }).observe(suite);
 const mat = document.getElementById('matieres');
 new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); mat.classList.add('proche'); import('./matieres.js').then((m) => m.matieres(mat)); }, { rootMargin: '900px' }).observe(mat);
 </script>
