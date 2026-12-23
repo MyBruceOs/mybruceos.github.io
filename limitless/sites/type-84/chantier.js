@@ -19,13 +19,13 @@ async function film() {
     const a = Math.floor(v), f = v - a; if (Math.abs(v - dernier) < .004) return; const p = proche(a); if (p < 0) return; dernier = v; x.globalAlpha = 1; x.clearRect(0, 0, toile.width, toile.height); x.drawImage(prete.get(p), 0, 0, toile.width, toile.height);
     if (p === a && f > .02 && prete.has(a + 1)) { x.globalAlpha = f; x.drawImage(prete.get(a + 1), 0, 0, toile.width, toile.height); }
   }
-  let sem = 1, phase = -2;
+  let sem = 0, phase = -2;
   function tour() {
     id = 0; if (!vu) return; const p = borne(scrollY / Math.max(1, scene.offsetHeight - innerHeight));
     iv = p < .2 ? (N - 1) * (1 - douce(.05, .19, p)) : (N - 1) * borne((p - .22) / .7); i_ += (iv - i_) * .16; if (Math.abs(iv - i_) < .01) i_ = iv;
     for (let d = 0; d < 9; d++) { decode(borne(Math.round(iv) + d, 0, N - 1)); decode(borne(Math.round(iv) - d, 0, N - 1)); } dessine(i_);
     const ouvre = douce(.03, .17, p); huit.style.transform = `translateX(${-ouvre * 130}%)`; quatre.style.transform = `translateX(${ouvre * 130}%)`;
-    const t = T[Math.round(i_)], n = p < .17 ? 0 : borne(Math.floor(t - .001) + 1, 1, 9); sem += (n - sem) * .13; chiffres.forEach((c, i) => { const y = (i + 1 - sem) * 105; c.style.visibility = Math.abs(y) < 112 ? '' : 'hidden'; if (Math.abs(y) < 112) c.style.transform = `translateY(${y.toFixed(2)}%)`; });
+    const t = T[Math.round(i_)], n = p < .19 ? 0 : borne(Math.floor(t - .001) + 1, 1, 9); sem += (n - sem) * .13; chiffres.forEach((c, i) => { const y = (i + 1 - sem) * 105; c.style.visibility = Math.abs(y) < 112 ? '' : 'hidden'; if (Math.abs(y) < 112) c.style.transform = `translateY(${y.toFixed(2)}%)`; });
     if (scrollY < 260) scene.style.setProperty('--b', Math.max(0, scene.offsetTop - scrollY)); scene.style.setProperty('--a', 1 - douce(.02, .08, p)); scene.style.setProperty('--av', p > .08 ? 'hidden' : 'visible'); scene.style.setProperty('--s', douce(.17, .22, p));
     const ph = !n ? -1 : n <= 3 ? 0 : n === 4 ? 1 : n <= 7 ? 2 : n === 8 ? 3 : 4; if (ph !== phase) { phase = ph; dits.forEach((d, i) => d.classList.toggle('la', i === ph)); } ticks.forEach((k, i) => k.style.setProperty('--k', n ? borne(t - i).toFixed(2) : 0));
     id = requestAnimationFrame(tour);
