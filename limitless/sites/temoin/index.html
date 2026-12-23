@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piscines Témoin, construction et dépannage | Site de démonstration Limitless</title>
+<meta name="description" content="Site fictif d’une entreprise de piscines qui répond vite, conçu par Limitless : on trace son bassin, le prix s’affiche.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d3211a">
+<link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../commun.css">
+<style>
+@font-face { font-family: Overpass; src: url(../../assets/fonts/overpass.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --rouge: #d3211a; --encre: #1a1a1a; --m: clamp(18px, 3.6vw, 60px); }
+body { background: #fff; color: var(--encre); font: 400 1.125rem/1.5 Overpass, Arial, sans-serif; }
+h1, h2, h3, .fort { font-weight: 900; line-height: .98; letter-spacing: -.03em; }
+:focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
+.barre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 30px; padding: 12px var(--m); font-weight: 800; }
+.barre a { text-decoration: none; } .barre a:hover { text-decoration: underline; }
+.barre .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; letter-spacing: -.02em; } .barre svg { width: 30px; height: 30px; }
+.haut { background: var(--rouge); color: #fff; padding: clamp(28px, 3.6vw, 56px) var(--m); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 30px clamp(30px, 5vw, 90px); align-items: end; }
+.haut h1 { font-size: clamp(3rem, 7.6vw, 8.2rem); }
+.haut :focus-visible, .appel :focus-visible { outline-color: #fff; }
+.carte { background: #fff; color: var(--encre); padding: 18px 20px 22px; }
+.carte svg { width: 100%; height: auto; touch-action: none; }
+.carte label { display: grid; grid-template-columns: 5.4em 1fr 4.2em; align-items: center; gap: 12px; font-weight: 700; min-height: 48px; }
+.carte input { accent-color: var(--rouge); width: 100%; height: 34px; }
+.carte output { text-align: right; font-variant-numeric: tabular-nums; }
+.carte .fort { font-size: clamp(1.7rem, 2.7vw, 2.6rem); margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+.carte .bout { display: block; background: var(--encre); color: #fff; text-align: center; text-decoration: none; font-weight: 800; padding: 17px; margin-top: 14px; }
+.carte .bout:hover { background: #000; text-decoration: underline; }
+.image { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.image img { width: 100%; height: 100%; object-fit: cover; min-height: 340px; }
+.image div { padding: clamp(40px, 6vw, 100px) clamp(18px, 4vw, 70px) clamp(40px, 6vw, 100px) var(--m); align-self: center; }
+.image h2, .suite h2 { font-size: clamp(2.2rem, 4.6vw, 4.8rem); } .image p { margin-top: 18px; max-width: 40ch; }
+.suite { padding: clamp(40px, 6vw, 100px) var(--m); border-top: 14px solid var(--encre); }
+.suite ol { margin-top: 34px; } .suite li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 6px 30px; padding: 20px 0; border-top: 3px solid var(--encre); font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.35; }
+.suite li strong { font-weight: 900; color: var(--rouge); }
+.appel { background: var(--rouge); color: #fff; padding: clamp(40px, 5vw, 80px) var(--m) clamp(30px, 4vw, 60px); overflow: clip; }
+.appel p { font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 700; max-width: 44ch; } .appel a { display: block; text-decoration: none; font-weight: 900; font-size: 13.4vw; line-height: 1; letter-spacing: -.055em; white-space: nowrap; margin-top: .12em; } .appel a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
+@media (max-width: 760px) { .haut, .image { grid-template-columns: 1fr; } .haut h1 { font-size: 14.6vw; } .suite li { grid-template-columns: 1fr; } .barre .t { display: none; } }
+</style>
+</head>
+<body>
+<aside class="limitless" aria-label="Site de démonstration">
+  <p><strong>Piscines Témoin n’existe pas.</strong> Nous avons fait ce site pour vous montrer notre travail.</p>
+  <a href="../../">Revenir chez Limitless</a>
+  <a href="../specimen/">Voir Spécimen</a>
+</aside>
+<header>
+  <div class="barre"><a class="logo" href="#haut"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M0 0h30v30H0z" fill="#d3211a"/><path d="M7 9h16v12H7z" fill="none" stroke="#fff" stroke-width="4"/></svg>Piscines Témoin</a><span class="t">Construction, rénovation, dépannage</span><a href="tel:+33465712084">04 65 71 20 84</a></div>
+  <div class="haut" id="haut">
+    <h1>Tracez votre bassin. On vous rappelle avant 18 h.</h1>
+    <div class="carte">
+      <svg viewBox="0 0 420 210" role="img" aria-label="Plan du bassin dans le jardin"><path d="M0 0h420v210H0z" fill="#ececec"/><g stroke="#d5d5d5"><path d="M0 35h420M0 70h420M0 105h420M0 140h420M0 175h420M35 0v210M70 0v210M105 0v210M140 0v210M175 0v210M210 0v210M245 0v210M280 0v210M315 0v210M350 0v210M385 0v210"/></g><rect id="bassin" fill="#fff" stroke="#d3211a" stroke-width="7"/><text id="dit" text-anchor="middle" x="210" y="113" font-family="Overpass, Arial" font-weight="900" font-size="25" fill="#1a1a1a"></text></svg>
+      <label>Longueur <input type="range" id="lo" min="5" max="11" step="0.5" value="8"><output id="lod"></output></label>
+      <label>Largeur <input type="range" id="la" min="2.5" max="5.5" step="0.5" value="4"><output id="lad"></output></label>
+      <p class="fort" id="fourchette" aria-live="polite">52 000 à 62 000 €</p><p>TTC, avec un volet, terres évacuées.</p>
+      <a class="bout" href="../../demo/">Envoyer ce tracé</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="image"><div><h2>C’est Julie qui vous appelle.</h2><p>Elle a votre tracé sous les yeux et le planning à côté. Si votre jardin ne va pas, ou si on ne peut pas venir avant l’été, elle vous le dit tout de suite.</p></div><img src="../../assets/photos/terrasse.webp" width="1500" height="1000" alt="Terrasse claire au bord d’un bassin, une maison à baies vitrées derrière." loading="lazy"></section>
+  <section class="suite"><h2>Et après l’appel ?</h2>
+    <ol><li><strong>Cette semaine</strong><span>On passe chez vous. Vingt minutes, un mètre, une photo de l’accès.</span></li><li><strong>Deux jours après</strong><span>Vous recevez le devis et une page à votre nom, avec votre bassin dessiné.</span></li><li><strong>Quand vous voulez</strong><span>Vous dites oui, non, ou pas encore. On ne vous appelle pas tous les matins.</span></li></ol></section>
+  <section class="appel"><p>La pompe s’arrête en plein mois d’août ? Même numéro, samedi compris.</p><a href="tel:+33465712084">04 65 71 20 84</a></section>
+</main>
+<script>
+const $ = (i) => document.getElementById(i), n = (x) => String(x).replace('.', ',');
+function dessiner() {
+  const L = +$('lo').value, l = +$('la').value, S = L * l, e = 35;
+  $('bassin').setAttribute('width', L * e); $('bassin').setAttribute('height', l * e);
+  $('bassin').setAttribute('x', 210 - L * e / 2); $('bassin').setAttribute('y', 105 - l * e / 2);
+  $('dit').textContent = n(L) + '\u00a0×\u00a0' + n(l) + '\u00a0m';
+  $('lod').textContent = n(L) + '\u00a0m'; $('lad').textContent = n(l) + '\u00a0m';
+  const t = (3200 + 110 * S + 6500 + 480 * S + 5900 + 5200 + 105 * S + 270 * (L + l) + 1400) * 1.2;
+  const k = (x) => (x * 1000).toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
+  $('fourchette').textContent = k(Math.floor(t * .92 / 1000)) + ' à ' + k(Math.ceil(t * 1.08 / 1000)) + '\u00a0€';
+}
+['lo', 'la'].forEach((i) => $(i).addEventListener('input', dessiner));
+dessiner();
+</script>
+</body>
+</html>

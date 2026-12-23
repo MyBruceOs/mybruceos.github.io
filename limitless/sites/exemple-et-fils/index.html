@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple &amp; Fils, piscines maçonnées | Site de démonstration Limitless</title>
+<meta name="description" content="Site fictif d’une entreprise familiale de piscines, conçu par Limitless : une enseigne, trois prénoms, la liste des villages.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e2a024">
+<link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../commun.css">
+<style>
+@font-face { font-family: Besley; src: url(../../assets/fonts/besley.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+:root { --ocre: #e2a024; --brique: #6d1a12; --cypres: #1c3a2a; --chaux: #fdf5e3; --m: clamp(18px, 4vw, 70px); }
+body { background: var(--ocre); color: var(--brique); font: 500 1.125rem/1.55 Besley, Georgia, serif; }
+h1, h2, h3 { font-weight: 900; line-height: .98; letter-spacing: -.02em; }
+:focus-visible { outline: 3px solid var(--brique); outline-offset: 3px; }
+.mur { text-align: center; padding: clamp(26px, 3vw, 44px) var(--m) 0; }
+.mur > p { font-weight: 700; font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
+.mur h1 { font-size: clamp(3.4rem, 11.2vw, 13rem); line-height: .86; letter-spacing: -.05em; margin: .1em 0 .14em; white-space: nowrap; }
+.mur h1 span { display: inline; }
+.mur .tel { display: inline-block; margin: 26px 0 0; font-weight: 900; font-size: clamp(1.5rem, 3vw, 2.7rem); text-decoration-thickness: 3px; text-underline-offset: .16em; }
+.facade { margin-top: clamp(20px, 2.4vw, 36px); }
+.facade img { width: 100%; height: clamp(300px, 52vw, 760px); object-fit: cover; object-position: 50% 62%; border: solid var(--brique); border-width: clamp(8px, 1vw, 16px) 0; }
+.parole { background: var(--cypres); color: var(--chaux); padding: clamp(60px, 8vw, 130px) var(--m); }
+.parole h2 { font-size: clamp(2.1rem, 5.6vw, 5.8rem); max-width: 17ch; }
+.famille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px clamp(24px, 4vw, 70px); margin-top: clamp(40px, 5vw, 80px); }
+.famille h3 { font-size: clamp(1.6rem, 2.6vw, 2.5rem); color: var(--ocre); }
+.famille p { margin-top: 8px; max-width: 32ch; }
+.villages { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(30px, 6vw, 110px); padding: clamp(60px, 8vw, 130px) var(--m); align-items: start; }
+.villages h2 { font-size: clamp(2.1rem, 4.4vw, 4.4rem); }
+.villages img { width: 100%; height: auto; margin-top: 34px; }
+.villages ul { font-size: clamp(1.25rem, 2vw, 1.9rem); font-weight: 700; line-height: 1.25; }
+.villages li { display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-bottom: 3px solid var(--brique); }
+.villages li span:last-child { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.prix { background: var(--chaux); padding: clamp(60px, 8vw, 130px) var(--m); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(30px, 6vw, 110px); }
+.prix h2 { font-size: clamp(2.1rem, 4.4vw, 4.4rem); }
+.prix strong { font-weight: 900; } .prix p + p { margin-top: 1em; }
+.prix ul { margin-top: 1.2em; } .prix li { padding: 12px 0 12px 42px; position: relative; }
+.prix li svg { position: absolute; left: 0; top: 15px; width: 26px; height: 24px; }
+.fin { text-align: center; padding: clamp(60px, 8vw, 120px) var(--m); }
+.fin h2 { font-size: clamp(2.3rem, 7vw, 7.4rem); }
+.fin a { display: inline-block; margin-top: 34px; background: var(--brique); color: var(--chaux); font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 2.3rem); text-decoration: none; padding: .55em 1em .6em; }
+.fin a:hover { background: var(--cypres); } .fin p { margin-top: 24px; }
+@media (max-width: 760px) {
+  .mur h1 { font-size: 18.4vw; line-height: .86; } .mur h1 span { display: block; }
+  .famille, .villages, .prix { grid-template-columns: 1fr; } .facade img { height: 84vw; object-position: 66% 60%; }
+}
+</style>
+</head>
+<body>
+<aside class="limitless" aria-label="Site de démonstration">
+  <p><strong>Exemple &amp; Fils n’existe pas.</strong> Nous avons fait ce site pour vous montrer notre travail.</p>
+  <a href="../../">Revenir chez Limitless</a>
+  <a href="../type-84/">Voir Type 84</a>
+</aside>
+<header>
+  <div class="mur">
+    <p>Piscines maçonnées en pays d’Exemple depuis 1987</p>
+    <h1><span>Exemple</span> <span>&amp; Fils</span></h1>
+  </div>
+  <div class="facade"><img src="../../assets/photos/mur-pierre.webp" srcset="../../assets/photos/mur-pierre-m.webp 1000w, ../../assets/photos/mur-pierre.webp 1800w" sizes="(max-width: 700px) 60vw, 100vw" width="1800" height="1200" alt="Piscine bordée d’une plage en bois et d’un mur en pierre, des cyprès derrière." fetchpriority="high"></div>
+  <div class="mur"><a class="tel" href="tel:+33465711987">04 65 71 19 87</a></div>
+</header>
+<main>
+  <section class="parole" style="margin-top:clamp(40px,5vw,80px)">
+    <h2>Ceux qui creusent sont ceux qui reviennent.</h2>
+    <div class="famille">
+      <div><h3>Marcel</h3><p>A monté la première en 1987. Passe encore voir les fonds de fouille, surtout quand on ne lui demande rien.</p></div>
+      <div><h3>Didier</h3><p>Maçon. C’est lui qui vient mesurer, qui signe le devis et qui tient le chantier.</p></div>
+      <div><h3>Inès</h3><p>Filtration et dépannage. Son numéro est sur le couvercle de votre local.</p></div>
+    </div>
+  </section>
+  <section class="villages">
+    <div><h2>Demandez à vos voisins.</h2><p style="margin-top:20px;max-width:34ch">142 bassins, tous à moins de 40 km de l’atelier. On vous donne trois adresses avant de vous donner un prix.</p><img src="../../assets/photos/mur-detail.webp" width="960" height="730" alt="Mur en pierre sèche, parasol et cyprès au bord du bassin." loading="lazy"></div>
+    <ul>
+      <li><span>Saint-Exemple</span><span>31 bassins</span></li><li><span>Villeneuve-l’Essai</span><span>24</span></li><li><span>Châteaumodèle</span><span>22</span></li><li><span>Montbrouillon</span><span>19</span></li><li><span>L’Isle-sur-Maquette</span><span>17</span></li><li><span>Témoin-les-Bains</span><span>16</span></li><li><span>Croquis-du-Rhône</span><span>13</span></li>
+    </ul>
+  </section>
+  <section class="prix">
+    <div><h2>Une 8 × 4 m avec son volet, c’est 56 400 €.</h2></div>
+    <div>
+      <p>TTC, sur un terrain où la pelle passe. <strong>Si on tombe sur du rocher, on vous appelle avant de continuer,</strong> et vous décidez.</p>
+      <ul><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>Bassin maçonné, enduit deux couches</li><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>Volet roulant et local technique</li><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>Terres évacuées, jardin remis droit</li><li><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 13l7 8L24 2" fill="none" stroke="#1c3a2a" stroke-width="5"/></svg>La mise en service, et une visite l’été suivant</li></ul>
+    </div>
+  </section>
+  <section class="fin"><h2>Appelez le soir, on est rentrés.</h2><a href="tel:+33465711987">04 65 71 19 87</a><p>Entre 18 h et 20 h, c’est Didier qui répond.</p></section>
+</main>
+
+</body>
+</html>

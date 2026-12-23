@@ -3,249 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Limitless : le devis qui rassure vos clients piscine</title>
-<meta name="description" content="Limitless construit le site des pisciniers et tout ce qui suit la demande : le tri, le devis, et la page projet qui rassure votre client pendant qu’il compare.">
+<title>Limitless : des sites et un suivi des devis pour les pisciniers</title>
+<meta name="description" content="Limitless crée des sites pour les pisciniers, et le suivi des devis qui va avec. Voyez cinq sites pour le même bassin, essayez la démo, lisez les prix.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#06343b">
+<meta name="theme-color" content="#c9cac6">
 <meta property="og:title" content="Vos clients demandent cinq devis. Lequel les rassure ?">
-<meta property="og:description" content="Le site, le tri des demandes, le devis et la page projet. Pour les pisciniers.">
-<meta property="og:image" content="assets/img/accroche-paysage.webp">
+<meta property="og:description" content="Cinq sites pour le même bassin. Choisissez celui qui vous rassure.">
+<meta property="og:image" content="assets/img/partage.webp">
 <link rel="icon" href="assets/img/icone.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/accueil.css">
-<script>
-// L'eau animée seulement si l'appareil la supporte et si la personne accepte le mouvement.
-(function () {
-  try {
-    var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var gl = !calme && document.createElement('canvas').getContext('webgl2');
-    if (gl) { document.documentElement.classList.add('vive'); var p = gl.getExtension('WEBGL_lose_context'); if (p) p.loseContext(); }
-  } catch (e) {}
-})();
-</script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="evite" href="#contenu">Aller au contenu</a>
-<canvas id="eau" aria-hidden="true"></canvas>
-
-<header class="entete cadre sur-eau">
-  <a class="marque" href="./" aria-current="page">Limitless</a>
-  <nav aria-label="Principale">
-    <a href="demo/">Démo</a>
-    <a href="#tarifs">Tarifs</a>
-    <a href="diagnostic/">Diagnostic</a>
-    <a href="#contact">Rendez-vous</a>
-  </nav>
-</header>
-
 <main id="contenu">
 
-  <section class="temps accroche" data-temps="0">
-    <picture class="decor"><source media="(orientation: portrait)" srcset="assets/img/accroche-portrait.webp"><img src="assets/img/accroche-paysage.webp" alt="" width="1600" height="900" fetchpriority="high"></picture>
-    <div class="scene cadre">
-      <div class="dire">
-        <h1>Vos clients demandent cinq devis. Lequel les rassure ?</h1>
-        <p class="chapo">Nous construisons le site des pisciniers, et tout ce qui amène une demande jusqu’au devis signé.</p>
-        <div class="actions">
-          <a class="bouton" href="demo/">Essayer la démo</a>
-          <a class="bouton second" href="#contact">Prendre rendez-vous</a>
+  <section class="studio" id="studio" aria-label="Cinq sites pour le même bassin">
+    <div class="fonds" aria-hidden="true"><div id="papiers"></div><div class="lumiere"></div></div>
+    <header class="entete cadre">
+      <a class="marque" href="./" aria-current="page">Limitless</a>
+      <nav aria-label="Principale">
+        <a href="demo/">Démo</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="diagnostic/">Diagnostic</a>
+        <a href="#contact">Rendez-vous</a>
+      </nav>
+    </header>
+    <div class="annonce cadre">
+      <h1><span>Vos clients demandent cinq devis.</span> <span>Lequel les rassure ?</span></h1>
+      <div class="suite">
+        <p>Limitless crée des sites pour les pisciniers, et le suivi des devis qui va avec. En voici cinq.</p>
+        <div class="actions"><a class="bouton" href="#contact">Réserver 20 minutes</a></div>
+      </div>
+    </div>
+    <ul class="rang entree" id="rang">
+      <li>
+        <a class="panneau" href="sites/specimen/" aria-label="Spécimen"><span class="vitre"><picture><source media="(max-width: 959px)" srcset="assets/img/site-specimen-tel.webp"><img src="assets/img/site-specimen-large.webp" fetchpriority="high" width="820" height="2358" alt="Page d’accueil de Spécimen : le nom en grandes lettres vertes au-dessus d’une maison de verre et de son bassin."></picture></span></a>
+        <div class="fiche">
+          <h2 tabindex="-1">Il rassure en montrant le travail</h2>
+          <p class="raison">Spécimen, entreprise inventée. Le site est de nous.</p>
+          <p>De grandes photos, les cotes, le nom des matières. Pour un piscinier qui travaille avec des architectes.</p>
+          <p>Son prix pour une 8 × 4 m avec volet : 59 800 € TTC.</p>
+          <div class="actions"><a class="bouton" href="sites/specimen/">Ouvrir ce site</a><button class="lien" type="button" data-suivant>Le suivant</button><button class="lien" type="button" data-cinq>Revoir les cinq</button></div>
         </div>
-      </div>
+      </li>
+      <li>
+        <a class="panneau" href="sites/exemple-et-fils/" aria-label="Exemple &amp; Fils"><span class="vitre"><picture><source media="(max-width: 959px)" srcset="assets/img/site-exemple-et-fils-tel.webp"><img src="assets/img/site-exemple-et-fils-large.webp" width="820" height="2358" alt="Page d’accueil d’Exemple et Fils : une enseigne brique sur fond ocre, un bassin devant un mur en pierre."></picture></span></a>
+        <div class="fiche">
+          <h2 tabindex="-1">Il rassure avec des prénoms</h2>
+          <p class="raison">Exemple &amp; Fils, entreprise inventée. Le site est de nous.</p>
+          <p>On sait qui creuse, qui signe et qui revient. Pour une entreprise familiale que le canton connaît déjà.</p>
+          <p>Son prix pour une 8 × 4 m avec volet : 56 400 € TTC.</p>
+          <div class="actions"><a class="bouton" href="sites/exemple-et-fils/">Ouvrir ce site</a><button class="lien" type="button" data-suivant>Le suivant</button><button class="lien" type="button" data-cinq>Revoir les cinq</button></div>
+        </div>
+      </li>
+      <li>
+        <a class="panneau" href="sites/type-84/" aria-label="Type 84"><span class="vitre"><picture><source media="(max-width: 959px)" srcset="assets/img/site-type-84-tel.webp"><img loading="lazy" src="assets/img/site-type-84-large.webp" width="820" height="2066" alt="Page d’accueil de Type 84 : un 8 et un 4 bleus immenses, un bassin vu du dessus entre les deux."></picture></span></a>
+        <div class="fiche">
+          <h2 tabindex="-1">Il rassure avec un prix</h2>
+          <p class="raison">Type 84, entreprise inventée. Le site est de nous.</p>
+          <p>Le client coche, le total change, et c’est celui du devis. Pour une entreprise qui construit toujours le même bassin.</p>
+          <p>Son prix pour une 8 × 4 m avec volet : 54 900 € TTC.</p>
+          <div class="actions"><a class="bouton" href="sites/type-84/">Ouvrir ce site</a><button class="lien" type="button" data-suivant>Le suivant</button><button class="lien" type="button" data-cinq>Revoir les cinq</button></div>
+        </div>
+      </li>
+      <li>
+        <a class="panneau" href="sites/echantillon/" aria-label="Échantillon"><span class="vitre"><picture><source media="(max-width: 959px)" srcset="assets/img/site-echantillon-tel.webp"><img loading="lazy" src="assets/img/site-echantillon-large.webp" width="820" height="2358" alt="Page d’accueil d’Échantillon : un patio la nuit, le bassin éclairé, un curseur pour la lumière."></picture></span></a>
+        <div class="fiche">
+          <h2 tabindex="-1">Il rassure parce qu’on s’y voit déjà</h2>
+          <p class="raison">Échantillon, entreprise inventée. Le site est de nous.</p>
+          <p>On règle la lumière du bassin avec le doigt. Pour un piscinier qui vend des soirées avant de vendre du béton.</p>
+          <p>Son prix pour une 8 × 4 m avec volet : 58 700 € TTC.</p>
+          <div class="actions"><a class="bouton" href="sites/echantillon/">Ouvrir ce site</a><button class="lien" type="button" data-suivant>Le suivant</button><button class="lien" type="button" data-cinq>Revoir les cinq</button></div>
+        </div>
+      </li>
+      <li>
+        <a class="panneau" href="sites/temoin/" aria-label="Piscines Témoin"><span class="vitre"><picture><source media="(max-width: 959px)" srcset="assets/img/site-temoin-tel.webp"><img loading="lazy" src="assets/img/site-temoin-large.webp" width="820" height="1631" alt="Page d’accueil de Piscines Témoin : un grand titre blanc sur rouge et un plan de bassin à régler."></picture></span></a>
+        <div class="fiche">
+          <h2 tabindex="-1">Il rassure en répondant vite</h2>
+          <p class="raison">Piscines Témoin, entreprise inventée. Le site est de nous.</p>
+          <p>On trace, on a une fourchette, on sait qui rappelle. Pour une entreprise qui fait aussi la rénovation et le dépannage.</p>
+          <p>Son prix pour une 8 × 4 m avec volet : 57 216 € TTC.</p>
+          <div class="actions"><a class="bouton" href="sites/temoin/">Ouvrir ce site</a><button class="lien" type="button" data-suivant>Le suivant</button><button class="lien" type="button" data-cinq>Revoir les cinq</button></div>
+        </div>
+      </li>
+    </ul>
+    <div class="legende cadre"><p>Le même bassin, à 5 000 € près. Les cinq entreprises sont inventées, les cinq sites sont faits par nous. Choisissez-en un.</p></div>
+    <p class="lecteur" role="status" id="annonce-choix"></p>
+  </section>
+
+  <section class="constat">
+    <div class="cadre">
+      <h2 id="constat">Vous avez déjà un préféré, et vous n’avez lu aucun devis</h2>
+      <p class="chapo">Votre client fait pareil, le soir, sur son téléphone. Une photo, un prénom, un prix affiché, et il a déjà un avis avant de comparer les lignes. Votre site doit montrer ce qui rassure chez vous.</p>
     </div>
   </section>
 
-  <section class="temps comparer" data-temps="1">
-    <picture class="decor"><source media="(orientation: portrait)" srcset="assets/img/comparer-portrait.webp"><img loading="lazy" src="assets/img/comparer-paysage.webp" alt="" width="1600" height="900"></picture>
-    <div class="scene cadre">
-      <div class="dire">
-        <h2>Sur la table de la cuisine, ils se ressemblent tous.</h2>
-        <p class="chapo">Votre client n’est pas du métier. Il lit des lignes techniques, ne sait pas les départager, et finit par comparer la seule chose qu’il comprend : le total.</p>
-      </div>
+  <section class="fabrique" id="fabrique">
+    <div class="cadre">
+      <h2>Comment on fait le vôtre</h2>
+      <div class="montage" id="montage" aria-hidden="true"><div class="piece"><img class="couche fond" src="assets/img/couche-fond.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche photo" src="assets/img/couche-photo.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche phrase" src="assets/img/couche-phrase.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche enseigne" src="assets/img/couche-enseigne.webp" width="960" height="1212" alt="" loading="lazy"><img class="couche tel" src="assets/img/couche-tel.webp" width="960" height="1212" alt="" loading="lazy"></div></div>
+      <ol id="pas">
+        <li><h3>Une heure ensemble</h3><p>Vous racontez vos derniers devis, ceux qui ont signé et les autres. On cherche ce qui a fait pencher la balance, et on l’écrit avec vos mots.</p></li>
+        <li><h3>Vos photos et votre tarif</h3><p>Envoyez-les dans l’état où ils sont, même depuis le chantier. Le tri, c’est notre travail.</p></li>
+        <li><h3>Le dessin</h3><p>Une enseigne, une couleur, une écriture. Votre site ne doit pas pouvoir être celui du voisin.</p></li>
+        <li><h3>L’essai et la mise en ligne</h3><p>Vous jouez le client, on corrige ce qui ne vous ressemble pas. Puis on ouvre avant la saison, ou à une date fixée en octobre.</p></li>
+      </ol>
     </div>
   </section>
 
-  <section class="temps projet" data-temps="2" id="page-projet">
-    <picture class="decor"><source media="(orientation: portrait)" srcset="assets/img/projet-portrait.webp"><img loading="lazy" src="assets/img/projet-paysage.webp" alt="" width="1600" height="900"></picture>
-    <div class="scene cadre">
+  <section class="page-client" id="page-projet">
+    <div class="cadre">
+      <figure class="telephone"><div class="ecran" tabindex="0" role="group" aria-label="Exemple de page projet, à faire défiler"><img src="assets/img/ecran-projet.webp" width="760" height="5412" alt="Page projet de Piscines Témoin sur un téléphone : le bassin dessiné à ses cotes, trois chantiers, les démarches en mairie." loading="lazy"></div></figure>
       <div class="dire">
-        <h2>Le vôtre répond à ses questions.</h2>
-        <p class="chapo">Avec votre devis, il reçoit sa page projet. Elle reste en ligne jusqu’à sa décision.</p>
+        <h2>Avec le devis, votre client reçoit une page à son nom</h2>
+        <p class="chapo">Elle répond aux questions qu’un devis laisse ouvertes, y compris pour la personne qui n’était pas à la visite.</p>
         <dl class="questions">
           <div><dt>À quoi ça ressemblera ?</dt><dd>Son bassin, dessiné à ses cotes.</dd></div>
           <div><dt>Vous en avez fait près d’ici ?</dt><dd>Vos chantiers voisins, avec l’accord des propriétaires.</dd></div>
           <div><dt>Et la mairie ?</dt><dd>Les démarches, étape par étape.</dd></div>
           <div><dt>Et s’il y a un souci dans cinq ans ?</dt><dd>Vos garanties, votre réseau, votre numéro.</dd></div>
         </dl>
-        <div class="actions"><a class="bouton" href="demo/#rassurer">Ouvrir une page projet</a></div>
+        <a class="bouton" href="demo/#rassurer">Ouvrir une page projet</a>
       </div>
     </div>
   </section>
 
-  <section class="temps horizon" data-temps="3">
-    <picture class="decor"><source media="(orientation: portrait)" srcset="assets/img/horizon-portrait.webp"><img loading="lazy" src="assets/img/horizon-paysage.webp" alt="" width="1600" height="900"></picture>
-    <div class="scene cadre">
-      <div class="dire">
-        <h2>Vous construisez des piscines.<br>Le reste, c’est nous.</h2>
-        <p class="chapo">Chaque demande reçoit une réponse. Chaque devis est suivi jusqu’au oui ou au non.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="technique sur-pierre" id="le-reste">
+  <section class="outil" id="suivi">
     <div class="cadre">
-      <div class="intro">
-        <h2>Une belle eau, c’est d’abord un bon local technique.</h2>
-        <p class="chapo">Vos devis aussi. Votre client voit une page claire. Derrière, ça tourne sans vous.</p>
+      <h2>Les demandes avancent pendant que vous êtes sur un chantier</h2>
+      <p class="chapo">Site, fiche Google, salon : elles arrivent toutes au même endroit, et chacune reçoit une réponse, même en juillet.</p>
+      <div class="ecrans">
+        <figure>
+          <div class="fenetre"><img src="assets/img/ecran-tri.webp" width="900" height="1040" alt="Une demande de piscine marquée « À rappeler aujourd’hui », avec trois raisons, puis trois autres demandes." loading="lazy"></div>
+          <figcaption><h3>Vous savez qui rappeler en premier</h3><p>L’accès, le délai, le budget : la demande est classée, et vous voyez pourquoi.</p></figcaption>
+        </figure>
+        <figure>
+          <div class="fenetre"><img src="assets/img/ecran-devis.webp" width="900" height="934" alt="Le devis préparé ligne par ligne, avec des prix modifiables et le total." loading="lazy"></div>
+          <figcaption><h3>Le devis est prêt à relire</h3><p>Avec vos lignes et vos prix. Il part quand vous le décidez, puis les relances suivent toutes seules.</p></figcaption>
+        </figure>
       </div>
-      <div class="coupe">
-        <svg id="coupe" viewBox="0 0 1200 500" role="img" aria-label="Coupe d’une piscine et de son local technique : skimmer, préfiltre, filtre, refoulement et coffret.">
-          <defs>
-            <linearGradient id="g-eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa9a8"/><stop offset="1" stop-color="#12666d"/></linearGradient>
-            <pattern id="terre" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 7h7" stroke="#b7c0b3" stroke-width="2"/></pattern>
-          </defs>
-          <rect y="120" width="1200" height="380" fill="#cfd6cb"/><rect y="120" width="1200" height="380" fill="url(#terre)"/>
-          <rect y="108" width="1200" height="12" fill="#7f9f4e"/>
-          <!-- Le bassin -->
-          <path d="M36 104H664V404H380L230 300H36Z" fill="#f7faf7"/>
-          <path d="M56 134H644V384H388L238 280H56Z" fill="url(#g-eau)"/>
-          <path d="M56 134H644" stroke="#e9f7f5" stroke-width="3"/>
-          <path d="M18 100H74V116H18ZM626 100H706V116H626Z" fill="#fff" stroke="#93aaa9"/>
-          <!-- Le local technique -->
-          <path d="M790 92H1176V420H790Z" fill="#fff"/><path d="M806 108H1160V404H806Z" fill="#eef2ec"/>
-          <path d="M782 84H1184V96H782Z" fill="#93aaa9"/>
-          <!-- Les tuyaux -->
-          <g class="tuyaux" fill="none" stroke="#93aaa9" stroke-width="12" stroke-linejoin="round">
-            <path data-tuyau="skimmer" d="M682 172V356H838"/>
-            <path data-tuyau="prefiltre" d="M900 356H940V214H972"/>
-            <path data-tuyau="filtre" d="M1040 214H1070V440H730V330"/>
-            <path data-tuyau="refoulement" d="M730 330V268H640"/>
-            <path data-tuyau="coffret" d="M1118 208V376H900" stroke-width="5"/>
-          </g>
-          <g class="flux" fill="none" stroke="#12666d" stroke-width="5" stroke-linecap="round">
-            <path data-flux="skimmer" d="M682 172V356H838"/>
-            <path data-flux="prefiltre" d="M900 356H940V214H972"/>
-            <path data-flux="filtre" d="M1040 214H1070V440H730V330"/>
-            <path data-flux="refoulement" d="M730 330V268H640"/>
-            <path data-flux="coffret" d="M1118 208V376H900"/>
-          </g>
-          <!-- Les appareils -->
-          <g data-organe="skimmer"><path class="corps" d="M644 122H708V176H656V152H644Z"/><path d="M644 130V148" stroke="#08323a" stroke-width="5"/></g>
-          <g data-organe="prefiltre"><circle class="corps" cx="858" cy="350" r="31"/><rect class="corps" x="878" y="332" width="44" height="42" rx="5"/><path d="M842 340H874M842 350H874M842 360H874M850 332V370M858 330V371M866 332V370" stroke="#08323a" stroke-width="2.5"/></g>
-          <g data-organe="filtre"><path class="corps" d="M966 262C966 226 984 200 1006 200S1046 226 1046 262V340C1046 366 1030 384 1006 384S966 366 966 340Z"/><path d="M972 296H1040M972 312H1040M974 328H1038" stroke="#08323a" stroke-width="3" stroke-dasharray="4 7"/><rect class="corps" x="990" y="184" width="32" height="20" rx="3"/></g>
-          <g data-organe="refoulement"><circle class="corps" cx="640" cy="268" r="17"/><circle cx="640" cy="268" r="6" fill="#08323a"/><path class="jet" d="M618 268C580 262 560 280 520 270M616 258C584 244 566 254 536 242M616 278C590 292 566 294 540 304" fill="none" stroke="#dff4f1" stroke-width="4" stroke-linecap="round"/></g>
-          <g data-organe="coffret"><rect class="corps" x="1084" y="134" width="66" height="78" rx="4"/><path d="M1096 150H1138M1096 164H1138" stroke="#08323a" stroke-width="3"/><circle cx="1102" cy="190" r="5" fill="#08323a"/><circle cx="1118" cy="190" r="5" fill="#08323a"/><circle cx="1134" cy="190" r="5" fill="#08323a"/></g>
-        </svg>
-      </div>
-      <ol class="circuit" id="circuit">
-        <li data-pour="skimmer"><h3><button type="button" aria-pressed="true">Le skimmer</button></h3><p><strong>Les demandes entrent.</strong> Site, fiche Google, salon : elles arrivent au même endroit, et chacune reçoit une réponse, même en pleine saison.</p></li>
-        <li data-pour="prefiltre"><h3><button type="button" aria-pressed="false">Le préfiltre</button></h3><p><strong>Le tri se fait.</strong> Accès au terrain, délai, budget : vous savez qui rappeler en premier, et pourquoi.</p></li>
-        <li data-pour="filtre"><h3><button type="button" aria-pressed="false">Le filtre</button></h3><p><strong>Le devis se prépare.</strong> Avec vos lignes et vos prix. Vous relisez, vous corrigez, vous envoyez.</p></li>
-        <li data-pour="refoulement"><h3><button type="button" aria-pressed="false">Le refoulement</button></h3><p><strong>Le client revient.</strong> Sa page projet reste ouverte. S’il hésite, il reçoit une réponse utile, au bon moment.</p></li>
-        <li data-pour="coffret"><h3><button type="button" aria-pressed="false">Le coffret</button></h3><p><strong>Le chantier s’enclenche.</strong> Planning, stock, factures, reliés à votre façon de travailler. C’est notre sur-mesure.</p></li>
-      </ol>
+      <a class="bouton" href="demo/">Essayer la démo</a>
     </div>
   </section>
 
-  <section class="essai" id="essai" aria-labelledby="essai-titre">
-    <div class="pelouse" id="pelouse"></div>
+  <section class="tarifs" id="tarifs">
     <div class="cadre">
-      <div class="consigne">
-        <h2 id="essai-titre">Tracez un bassin.</h2>
-        <p>C’est le premier geste de votre client. Tirez les coins du tracé, envoyez, et regardez la demande arriver dans une entreprise.</p>
-        <p class="cotes" id="cotes" aria-live="polite">8 × 4 m, soit 32 m²</p>
-        <a class="bouton" id="envoyer-trace" href="demo/#recevoir">Envoyer cette demande</a>
+      <div class="tete">
+        <h2>Les prix</h2>
+        <p>Limitless démarre et n’a pas encore de piscinier à vous montrer. Les cinq premiers ont ce tarif fondateur, en échange d’un témoignage et de leurs chiffres avant et après.</p>
       </div>
+      <div class="offres">
+        <article class="offre">
+          <h3>La Vitrine</h3>
+          <p class="prix">1 500 € <small>puis 49 €/mois, ou 189 €/mois sur 12 mois</small></p>
+          <div><ul><li>Un site dessiné pour vous, autour de vos chantiers</li><li>Référencement local et fiche Google</li></ul><a class="bouton second" href="#contact">Parler de La Vitrine</a></div>
+        </article>
+        <article class="offre centrale">
+          <h3>Le Système</h3>
+          <p class="prix">2 900 € <small>puis 99 €/mois, ou 349 €/mois sur 12 mois</small></p>
+          <div><ul><li>Tout ce que contient La Vitrine</li><li>Le tracé du bassin par vos clients</li><li>Les demandes triées selon vos critères</li><li>Le devis préparé avec vos prix</li><li>La page projet et les relances</li></ul><a class="bouton" href="#contact">Prendre une des cinq places</a></div>
+        </article>
+        <article class="offre">
+          <h3>Le Sur-mesure</h3>
+          <p class="prix">4 900 € <small>au minimum, sur devis</small></p>
+          <div><ul><li>Une application faite pour votre entreprise : planning, stock, factures</li><li>Reliée au logiciel que vous avez déjà, quand il le permet</li></ul><a class="bouton second" href="#contact">Décrire votre besoin</a></div>
+        </article>
+      </div>
+      <p class="conditions">Prix hors taxes. L’hébergement et la maintenance sont compris dans le mensuel. Au démarrage : 40 % d’acompte, ou le premier mois.</p>
     </div>
   </section>
 
-  <section class="tarifs sur-pierre" id="tarifs">
+  <section class="partir">
     <div class="cadre">
-      <div class="intro">
-        <h2>Trois profondeurs, au tarif fondateur.</h2>
-        <p class="chapo">Limitless démarre. Pas encore de piscinier à vous montrer, donc cinq places à prix fondateur, en échange d’un témoignage et de vos chiffres avant et après.</p>
-      </div>
-    </div>
-    <div class="marches">
-      <article class="marche petit-bain">
-        <p class="fond-a">0,80 m</p>
-        <h3>La Vitrine</h3>
-        <p class="prix"><strong>1 500 €</strong> puis 49 €/mois</p>
-        <p class="petit">ou 189 €/mois sur 12 mois</p>
-        <ul>
-          <li>Un site qui montre vos chantiers</li>
-          <li>Référencement local et fiche Google</li>
-        </ul>
-      </article>
-      <article class="marche moyen-bain">
-        <p class="fond-a">1,40 m</p>
-        <h3>Le Système</h3>
-        <p class="prix"><strong>2 900 €</strong> puis 99 €/mois</p>
-        <p class="petit">ou 349 €/mois sur 12 mois</p>
-        <ul>
-          <li>Tout ce que contient La Vitrine</li>
-          <li>Le tracé du bassin par vos clients</li>
-          <li>Le tri des demandes, avec les raisons</li>
-          <li>Le devis préparé avec vos prix</li>
-          <li>La page projet et le suivi, jusqu’au oui ou au non</li>
-        </ul>
-        <a class="bouton" href="#contact">Prendre une des cinq places</a>
-      </article>
-      <article class="marche grand-bain">
-        <p class="fond-a">2,20 m</p>
-        <h3>Le Sur-mesure</h3>
-        <p class="prix"><strong>dès 4 900 €</strong> sur devis</p>
-        <ul>
-          <li>Une application pour votre façon de travailler</li>
-          <li>Planning, stock, factures</li>
-          <li>Reliée au logiciel que vous avez déjà, quand il le permet</li>
-        </ul>
-      </article>
-    </div>
-    <div class="cadre">
-      <p class="petit doux conditions">Prix hors taxes. L’hébergement et la maintenance sont compris dans le mensuel. Au démarrage : 40 % d’acompte, ou le premier mois.</p>
-      <div class="partir">
-        <h2>Si vous partez, vous emportez tout.</h2>
-        <ul>
-          <li>Le nom de domaine est à vous dès le premier jour.</li>
-          <li>Vos données aussi. Vous les récupérez quand vous voulez.</li>
-          <li>Le site vous appartient une fois payé, ou après la douzième mensualité.</li>
-          <li>Aucune reconduction tacite.</li>
-        </ul>
-      </div>
-      <div class="calcul">
-        <h2>Que valent vos devis restés sans réponse ?</h2>
-        <div>
-          <p>Sept questions, un calcul sur vos chiffres, la formule sous les yeux. Rien n’est enregistré.</p>
-          <a class="bouton" href="diagnostic/">Faire le calcul</a>
-        </div>
-      </div>
+      <h2>Si vous partez, vous emportez tout</h2>
+      <ul>
+        <li>Le nom de domaine est à vous dès le premier jour.</li>
+        <li>Vos données aussi. Vous les récupérez quand vous voulez.</li>
+        <li>Le site vous appartient une fois payé, ou après la douzième mensualité.</li>
+        <li>Aucune reconduction tacite.</li>
+      </ul>
     </div>
   </section>
 
-  <section class="contact" id="contact" data-nuit>
-    <picture class="decor"><source media="(orientation: portrait)" srcset="assets/img/nuit-portrait.webp"><img loading="lazy" src="assets/img/nuit-paysage.webp" alt="" width="1600" height="900"></picture>
-    <div class="cadre grille">
-      <div class="dire">
-        <h2>Parlons de votre dernier client hésitant.</h2>
-        <p class="chapo">Vingt minutes au téléphone. Vous racontez, et on vous montre ce qu’il aurait reçu.</p>
+  <section class="calcul cadre">
+    <div><h2>Est-ce que ça vaut le coup pour vous ?</h2><p>Sept questions sur vos devis de l’année. Si la réponse est non, le calcul vous le dit.</p></div>
+    <a class="bouton second" href="diagnostic/">Faire le calcul</a>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="cadre">
+      <div>
+        <h2 id="titre-contact">Montrez-nous votre site actuel</h2>
+        <p class="chapo">Vingt minutes au téléphone. On le regarde ensemble, avec les yeux d’un client qui hésite. Vous repartez avec ce qu’on changerait, même si on ne travaille pas ensemble.</p>
+        <div class="signature" id="signature" hidden></div>
       </div>
       <form id="formulaire" novalidate></form>
     </div>
-    <footer class="pied cadre">
-      <ul>
-        <li><a href="demo/">Démo</a></li>
-        <li><a href="diagnostic/">Diagnostic</a></li>
-        <li><a href="piscinistes/">Pour les piscinistes</a></li>
-        <li><a href="mentions-legales/">Mentions légales</a></li>
-        <li><a href="confidentialite/">Confidentialité</a></li>
-        <li class="si-vive"><button type="button" id="mouvement" aria-pressed="false">Arrêter le mouvement</button></li>
-      </ul>
-    </footer>
-    <p class="enseigne" aria-hidden="true">Limitless</p>
   </section>
 </main>
-
+<footer class="pied cadre">
+  <ul>
+    <li>Limitless, sites et suivi des devis</li>
+    <li><a href="demo/">Démo</a></li>
+    <li><a href="diagnostic/">Diagnostic</a></li>
+    <li><a href="piscinistes/">Pour les pisciniers</a></li>
+    <li><a href="mentions-legales/">Mentions légales</a></li>
+    <li><a href="confidentialite/">Confidentialité</a></li>
+  </ul>
+</footer>
 <script type="module" src="assets/accueil.js"></script>
 </body>
 </html>

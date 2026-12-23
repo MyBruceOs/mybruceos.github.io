@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échantillon, piscines du soir | Site de démonstration Limitless</title>
+<meta name="description" content="Site fictif d’un constructeur de piscines pensées pour la nuit, conçu par Limitless : on règle la lumière du bassin avec le doigt.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../commun.css">
+<style>
+@font-face { font-family: Glyphe; src: url(../../assets/fonts/faculty-glyphic.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+:root { --nuit: #0e1a2b; --lune: #ece6d8; --lampe: #f3b661; --brume: #a9b4c4; --m: clamp(20px, 5vw, 90px); }
+body { background: var(--nuit); color: var(--lune); font: 400 1.1875rem/1.6 Glyphe, 'Gill Sans', Optima, sans-serif; }
+h1, h2 { font-weight: 400; line-height: 1.02; letter-spacing: -.025em; }
+:focus-visible { outline: 2px solid var(--lampe); outline-offset: 5px; }
+.haut { position: relative; min-height: min(1040px, 100svh); display: flex; flex-direction: column; justify-content: space-between; overflow: clip; --l: .55; }
+.haut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
+.haut .eteint { filter: brightness(.46) saturate(.65) hue-rotate(8deg); }
+.haut .allume { filter: brightness(1.32) saturate(1.2); opacity: var(--l); -webkit-mask-image: radial-gradient(ellipse 62% 46% at 50% 66%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 62% 46% at 50% 66%, #000 30%, transparent 100%); }
+.haut::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0e1a2bd0, #0e1a2b00 42%, #0e1a2b00 62%, #0e1a2bcc); }
+.haut > *:not(img) { position: relative; z-index: 1; }
+.haut .nom { display: flex; justify-content: space-between; padding: 24px var(--m); } .haut .nom a { text-decoration: none; padding-block: 6px; } .haut .nom a:hover { color: var(--lampe); }
+.haut h1 { font-size: clamp(2.9rem, 8.3vw, 9rem); padding: 0 var(--m); max-width: 12ch; margin-bottom: auto; margin-top: clamp(16px, 3vw, 50px); }
+.variateur { display: grid; justify-content: start; grid-template-columns: auto min(420px, 60vw); align-items: center; gap: 10px 28px; padding: 26px var(--m) clamp(28px, 4vw, 54px); }
+.variateur input { appearance: none; width: 100%; height: 48px; background: none; margin: 0; cursor: grab; }
+.variateur input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--lampe) calc(var(--l) * 100%), var(--brume) 0); }
+.variateur input::-moz-range-track { height: 2px; background: var(--brume); }
+.variateur input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -16px; border-radius: 50%; background: var(--lampe); box-shadow: 0 2px 30px 4px rgb(243 182 97 / calc(var(--l) * .8)); }
+.variateur input::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--lampe); }
+.texte { padding: clamp(80px, 12vw, 200px) var(--m); display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; }
+.texte p { grid-column: 4 / 12; font-size: clamp(1.6rem, 3.3vw, 3.4rem); line-height: 1.22; letter-spacing: -.015em; }
+.heures { display: grid; gap: clamp(70px, 9vw, 150px); }
+.heures li { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end; }
+.heures img { width: 100%; height: auto; } .heures div { padding-bottom: 6px; }
+.heures h2 { font-size: clamp(2.6rem, 6vw, 6.4rem); } .heures p { margin-top: 16px; color: #ccd2da; max-width: 34ch; }
+.heures li:nth-child(1) img { grid-column: 1 / 9; } .heures li:nth-child(1) div { grid-column: 9 / 13; padding-right: var(--m); }
+.heures li:nth-child(2) img { grid-column: 6 / 13; order: 2; } .heures li:nth-child(2) div { grid-column: 1 / 6; padding-left: var(--m); }
+.prix { padding: clamp(90px, 12vw, 200px) var(--m); display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px 24px; }
+.prix h2 { grid-column: 1 / 8; font-size: clamp(2.2rem, 4.8vw, 5.2rem); }
+.prix div { grid-column: 8 / 13; } .prix p + p { margin-top: 1em; } .prix p { color: #ccd2da; } .prix p strong { color: var(--lune); font-weight: 400; }
+.venir { background: var(--lampe); color: #251a08; padding: clamp(50px, 7vw, 110px) var(--m); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 30px 60px; }
+.venir h2 { font-size: clamp(2.4rem, 6.2vw, 6.6rem); max-width: 13ch; } .venir a { font-size: 1.4rem; text-underline-offset: .25em; } .venir p { max-width: 30ch; }
+.venir :focus-visible { outline-color: #251a08; }
+@media (max-width: 760px) {
+  .haut { min-height: 92svh; } .haut img { object-position: 38% 72%; } .haut .nom a:nth-child(n+3) { display: none; }
+  .haut h1 { font-size: 15.4vw; }
+  .variateur { grid-template-columns: 1fr; justify-content: stretch; gap: 0; } .texte p, .prix h2, .prix div { grid-column: 1 / -1; }
+  .heures li { display: block; } .heures li div { padding: 22px var(--m) 0 !important; }
+}
+</style>
+</head>
+<body>
+<aside class="limitless" aria-label="Site de démonstration">
+  <p><strong>Échantillon n’existe pas.</strong> Nous avons fait ce site pour vous montrer notre travail.</p>
+  <a href="../../">Revenir chez Limitless</a>
+  <a href="../temoin/">Voir Piscines Témoin</a>
+</aside>
+<header class="haut" id="haut">
+  <img class="eteint" src="../../assets/photos/nuit-patio.webp" srcset="../../assets/photos/nuit-patio-m.webp 1000w, ../../assets/photos/nuit-patio.webp 1800w" sizes="(max-width: 700px) 60vw, 100vw" width="1800" height="1205" alt="Bassin arrondi dans un patio, la nuit, des arcades éclairées au fond." fetchpriority="high">
+  <img class="allume" src="../../assets/photos/nuit-patio.webp" srcset="../../assets/photos/nuit-patio-m.webp 1000w, ../../assets/photos/nuit-patio.webp 1800w" sizes="(max-width: 700px) 60vw, 100vw" width="1800" height="1205" alt="">
+  <nav class="nom" aria-label="Échantillon"><a href="#haut">Échantillon</a><a href="#prix">Ce que ça coûte</a><a href="#venir">Voir un bassin de nuit</a></nav>
+  <h1>Vous vous en servirez surtout le soir.</h1>
+  <div class="variateur"><label for="lumiere">Allumer le bassin</label><input id="lumiere" type="range" min="0" max="100" value="55"></div>
+</header>
+<main>
+  <section class="texte"><p>En semaine, on rentre à dix-neuf heures. Alors nous construisons la piscine en partant de la lumière : où elle tombe, ce qu’elle montre, ce qu’elle laisse tranquille.</p></section>
+  <ul class="heures">
+    <li><img src="../../assets/photos/nuit-palmiers.webp" width="1400" height="933" alt="Bassin au crépuscule, le ciel violet se reflète entre les palmiers." loading="lazy"><div><h2>21 h 40</h2><p>Le ciel éclaire encore. Les projecteurs restent éteints, seules les marches sont soulignées.</p></div></li>
+    <li><img src="../../assets/photos/nuit-mosaique.webp" width="1200" height="1200" alt="Mosaïque bleu nuit sous l’eau, la maison éclairée derrière." loading="lazy"><div><h2>23 h</h2><p>La mosaïque prend le relais. On règle l’eau à un tiers de la puissance, jamais plus.</p></div></li>
+  </ul>
+  <section class="prix" id="prix"><h2>8 × 4 m, volet et lumières compris : 58 700 € TTC</h2>
+    <div><p><strong>On revient un soir.</strong> Un mois après la mise en eau, on passe à la nuit tombée et on refait les réglages avec vous.</p><p><strong>On ne vend pas de couleurs.</strong> Pas de bassin rose ni de mode discothèque. Un blanc chaud, qui baisse.</p></div></section>
+  <section class="venir" id="venir"><h2>Venez en voir un allumé.</h2><p>Le premier jeudi du mois, de 21 h à minuit, dans notre jardin.<br><a href="tel:+33465712140">04 65 71 21 40</a></p></section>
+</main>
+<script>
+const haut = document.getElementById('haut'), lumiere = document.getElementById('lumiere');
+const regler = () => haut.style.setProperty('--l', lumiere.value / 100);
+lumiere.addEventListener('input', regler);
+regler();
+</script>
+</body>
+</html>

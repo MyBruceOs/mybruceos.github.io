@@ -1,0 +1,5 @@
+Photos d'illustration : Unsplash (licence Unsplash, usage commercial permis), identifiants photo-
+maison-verre 1582268611958, villa-blanche 1613490493576, murs-blancs 1523217582562, maison-axe 1602343168117,
+villa-angle 1580587771525, mur-pierre et mur-detail 1576013551627, vue-dessus 1562778612, nuit-patio 1416331108676,
+nuit-palmiers 1551882547, nuit-mosaique 1571896349842, terrasse 1512917774080, maison-bois 1564013799919
+Dans un vrai site client, ce sont les photos de ses chantiers.

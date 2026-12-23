@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spécimen, bassins d’architecte | Site de démonstration Limitless</title>
+<meta name="description" content="Site fictif d’un constructeur de bassins haut de gamme, conçu par Limitless : la photo d’abord, des légendes précises, un devis d’une page.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9eeec">
+<link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../commun.css">
+<style>
+@font-face { font-family: Caslon; src: url(../../assets/fonts/libre-caslon-condensed.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Albert; src: url(../../assets/fonts/albert-sans.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --m: clamp(18px, 3.2vw, 56px); --vert: #1d3630; --gris: #5d6b66; }
+body { background: #fff; color: var(--vert); font: 400 1.0625rem/1.55 Albert, 'Helvetica Neue', sans-serif; }
+h1, h2, .nom { font-family: Caslon, 'Times New Roman', serif; font-weight: 400; line-height: .96; letter-spacing: -.02em; }
+:focus-visible { outline: 2px solid var(--vert); outline-offset: 4px; }
+.haut { position: relative; min-height: min(1000px, 100svh); display: grid; grid-template-rows: auto 1fr; overflow: clip; background: #e9eeec; }
+.haut > img { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% - 14.5vw - 40px); object-fit: cover; object-position: 60% 88%; }
+.haut nav { position: relative; display: flex; justify-content: space-between; padding: 22px var(--m); }
+.haut nav a { text-decoration: none; padding-block: 8px; }
+.haut nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.haut h1 { position: relative; font-size: 25.4vw; line-height: .74; letter-spacing: -.035em; margin: 0 0 0 calc(var(--m) - .035em); padding-top: .03em; white-space: nowrap; mix-blend-mode: multiply; }
+.ouverture { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; padding: clamp(70px, 11vw, 190px) var(--m) clamp(60px, 9vw, 150px); }
+.ouverture h2 { grid-column: 1 / 10; font-size: clamp(2.5rem, 6.4vw, 7rem); }
+.ouverture p { grid-column: 10 / 13; align-self: end; }
+.bassins { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(60px, 9vw, 150px) 24px; padding: 0 var(--m); align-items: end; }
+.bassins li:nth-child(1) { grid-column: 1 / 9; } .bassins li:nth-child(2) { grid-column: 10 / 13; }
+.bassins li:nth-child(3) { grid-column: 2 / 6; } .bassins li:nth-child(4) { grid-column: 7 / 13; }
+.bassins img { width: 100%; height: auto; }
+.cartel { margin-top: 14px; font-size: 1rem; line-height: 1.45; }
+.cartel strong { display: block; font-weight: 500; } .cartel span { display: block; color: var(--gris); }
+.devis { display: grid; grid-template-columns: repeat(12, 1fr); gap: 34px 24px; padding: clamp(90px, 13vw, 220px) var(--m); }
+.devis h2 { grid-column: 1 / 7; font-size: clamp(2.2rem, 4.6vw, 5rem); }
+.devis div { grid-column: 7 / 13; }
+.devis table { width: 100%; border-collapse: collapse; margin-top: 34px; font-variant-numeric: tabular-nums; }
+.devis td { padding: 11px 0; border-top: 1px solid #cfd8d4; } .devis td + td { text-align: right; white-space: nowrap; }
+.devis tr:last-child td { border-top-color: var(--vert); font-weight: 600; }
+.nuancier { display: grid; grid-template-columns: 2fr 1fr 1fr 3fr; height: clamp(190px, 27vw, 430px); }
+.nuancier li { padding: 16px var(--m) 16px 16px; display: flex; align-items: end; line-height: 1.3; font-size: 1rem; }
+.nuancier li:first-child { padding-left: var(--m); }
+.ecrire { padding: clamp(80px, 11vw, 180px) var(--m) 40px; }
+.ecrire h2 { font-size: clamp(2.5rem, 8.4vw, 9rem); max-width: 11ch; }
+.ecrire dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: clamp(50px, 8vw, 130px); }
+.ecrire dt { color: var(--gris); } .ecrire dd a { text-underline-offset: .25em; }
+@media (max-width: 760px) {
+  .haut { min-height: 82svh; } .haut nav a:nth-child(3) { display: none; } .haut h1 { font-size: 25.2vw; margin-left: calc(var(--m) - .03em); padding-top: .1em; }
+  .haut > img { object-position: 74% 100%; height: calc(100% - 17vw - 62px); }
+  .ouverture h2, .ouverture p, .devis h2, .devis div { grid-column: 1 / -1; } .ouverture p { margin-top: 26px; }
+  .bassins li:nth-child(1) { grid-column: 1 / -1; margin-inline: calc(var(--m) * -1); } .bassins li:nth-child(1) .cartel { padding-inline: var(--m); }
+  .bassins li:nth-child(2) { grid-column: 5 / 13; } .bassins li:nth-child(3) { grid-column: 1 / 10; } .bassins li:nth-child(4) { grid-column: 1 / -1; }
+  .nuancier { grid-template-columns: 1fr 1fr; height: auto; } .nuancier li { min-height: 150px; padding: 14px var(--m); }
+  .ecrire dl { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<aside class="limitless" aria-label="Site de démonstration">
+  <p><strong>Spécimen n’existe pas.</strong> Nous avons fait ce site pour vous montrer notre travail.</p>
+  <a href="../../">Revenir chez Limitless</a>
+  <a href="../exemple-et-fils/">Voir Exemple &amp; Fils</a>
+</aside>
+<header class="haut">
+  <img src="../../assets/photos/maison-verre.webp" srcset="../../assets/photos/maison-verre-m.webp 1000w, ../../assets/photos/maison-verre.webp 1800w" sizes="(max-width: 700px) 60vw, 100vw" width="1800" height="1200" alt="Maison basse à grandes baies vitrées, le bassin carrelé de vert au premier plan." fetchpriority="high">
+  <nav aria-label="Spécimen"><a href="#bassins">Bassins</a><a href="#devis">Un devis</a><a href="#matieres">Matières</a><a href="#ecrire">Nous écrire</a></nav>
+  <h1>Spécimen</h1>
+</header>
+<main>
+  <section class="ouverture">
+    <h2>Le bassin se dessine en même temps que la maison.</h2>
+    <p>Nous construisons six piscines par an, avec les architectes qui les ont imaginées.</p>
+  </section>
+  <ul class="bassins" id="bassins">
+    <li><img src="../../assets/photos/villa-blanche.webp" width="1400" height="933" alt="Villa blanche à deux niveaux, longue piscine au fond bleu nuit." loading="lazy"><p class="cartel"><strong>Maison H., 2025</strong><span>14 × 5 m, fond 1,60 m</span><span>Mosaïque de verre, plage en travertin</span></p></li>
+    <li><img src="../../assets/photos/murs-blancs.webp" width="1000" height="1000" alt="Murs blancs d’une maison cubique et son allée." loading="lazy"><p class="cartel"><strong>Maison R., 2024</strong><span>8 × 4 m, fond 1,50 m</span><span>Enduit à la chaux</span></p></li>
+    <li><img src="../../assets/photos/maison-axe.webp" width="1000" height="1366" alt="Bassin dans l’axe d’une maison symétrique, sous un ciel chargé." loading="lazy"><p class="cartel"><strong>Maison T., 2023</strong><span>12 × 4 m, fond 1,40 m</span><span>Margelles en pierre sciée</span></p></li>
+    <li><img src="../../assets/photos/villa-angle.webp" width="1400" height="1050" alt="Villa en béton et brique, bassin en débord sur la pelouse." loading="lazy"><p class="cartel"><strong>Maison L., 2022</strong><span>9 × 4 m, débordement sur un côté</span><span>Béton teinté dans la masse</span></p></li>
+  </ul>
+  <section class="devis" id="devis">
+    <h2>Le devis tient sur une page.</h2>
+    <div>
+      <p>Pour un bassin de 8 × 4 m avec volet immergé, sur un terrain accessible. Chaque ligne correspond à une personne qui vient chez vous.</p>
+      <table><tbody>
+        <tr><td>Études et plans d’exécution</td><td>3 400 €</td></tr>
+        <tr><td>Terrassement</td><td>7 100 €</td></tr>
+        <tr><td>Structure en béton</td><td>25 900 €</td></tr>
+        <tr><td>Volet immergé</td><td>11 200 €</td></tr>
+        <tr><td>Filtration</td><td>6 800 €</td></tr>
+        <tr><td>Pierre et finitions</td><td>5 400 €</td></tr>
+        <tr><td>Total TTC</td><td>59 800 €</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+  <ul class="nuancier" id="matieres" aria-label="Matières">
+    <li style="background:#2c5a50;color:#fff">Mosaïque de verre, vert mousse</li>
+    <li style="background:#c3bcae">Travertin</li>
+    <li style="background:#a3a7a3">Béton brut</li>
+    <li style="background:#dfe4e1">Enduit à la chaux, que la lumière bleuit au fil de la journée</li>
+  </ul>
+  <section class="ecrire" id="ecrire">
+    <h2>Montrez‑nous les plans.</h2>
+    <dl><div><dt>Atelier</dt><dd>12, rue de l’Essai<br>84000 Saint-Exemple</dd></div><div><dt>Téléphone</dt><dd><a href="tel:+33465710012">04 65 71 00 12</a></dd></div><div><dt>Délai actuel</dt><dd>Études en février,<br>chantier en septembre</dd></div><div><dt>Garantie</dt><dd>Attestation décennale jointe au devis</dd></div></dl>
+  </section>
+</main>
+
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { creerTrace, lireBassin, metres, surface } from './trace.js';
-import { lancerBassin, REVETEMENTS } from './bassin.js';
+import { dessinerBassin, REVETEMENTS } from './axono.js';
 import { typo } from './typo.js';
 
 document.documentElement.classList.add('js');
@@ -16,9 +16,9 @@ const ETAPES = [
 
 const e = {
   etape: 0, cote: 'client', bassin: lireBassin(), volet: true, acces: 'oui', quand: 'ete',
-  revetement: 'sable', prix: null, jour: 0, signe: false,
+  revetement: 'sable', ferme: 30, prix: null, jour: 0, signe: false,
 };
-let scene3d = null;
+const PHOTOS = new URL('photos/', import.meta.url);
 
 /* Le devis de l'entreprise inventée */
 function lignes() {
@@ -56,7 +56,7 @@ function tri() {
 const client = [
   () => `
     <h2 tabindex="-1">Où voulez-vous votre piscine ?</h2>
-    <div class="pelouse" id="pelouse"></div>
+    <div class="plan" id="plan"></div>
     <p class="cotes" id="cotes" aria-live="polite"></p>
     <div class="choix">
       ${choix('volet', 'Un volet roulant ?', [['oui', 'Oui'], ['non', 'Non']], e.volet ? 'oui' : 'non')}
@@ -88,25 +88,25 @@ function pageProjet() {
     ? ['Une déclaration préalable suffit.', `Entre 10 et 100 m², une piscine sans abri haut n'a pas besoin de permis de construire. La vôtre fait ${surface(e.bassin)} m².`]
     : ['Pas de démarche, en principe.', `Jusqu'à 10 m², une piscine n'a rien à déclarer hors secteur protégé. La vôtre fait ${surface(e.bassin)} m².`];
   const chantiers = [
-    ['chantier-gris', '11 × 4 m, plage en bois', 'À 6 km de chez vous, livrée en mai'],
-    ['chantier-vert', '7 × 3,5 m, avec volet', 'À 11 km, livrée en juin'],
-    ['chantier-petit', '5 × 3 m, petit jardin', 'À 14 km, livrée en septembre'],
+    ['mur-pierre', '9 × 4 m, plage en bois', 'À 6 km de chez vous, livrée en mai'],
+    ['villa-angle', '8 × 3,5 m, en débord', 'À 11 km, livrée en juin'],
+    ['maison-bois', '10 × 4 m, plage en pierre', 'À 14 km, livrée en septembre'],
   ];
   return `
     <div class="page-projet">
-      <p class="de">Piscines Témoin, pour vous</p>
-      <h2 tabindex="-1">Votre piscine de ${cotes()}</h2>
-      <div class="volume"><canvas id="volume" tabindex="0" role="img" aria-label="Votre bassin de ${cotes()} en volume. Flèches gauche et droite pour tourner autour."></canvas></div>
+      <div><h2 tabindex="-1">Votre piscine de ${cotes()}</h2>
+      <p>Page préparée par Julie pour la famille Modèle</p></div>
+      <div class="volume" id="volume"></div>
       <div class="reglages">
-        <fieldset><legend>Couleur du fond</legend><div class="pastilles">${Object.entries(REVETEMENTS).map(([k, r]) => `
-          <label><input type="radio" name="revetement" value="${k}" ${k === e.revetement ? 'checked' : ''}><i style="background:${r.pastille}"></i><span>${r.nom}</span></label>`).join('')}</div></fieldset>
-        <p class="petit doux">Faites glisser l'image pour tourner autour.</p>
+        <fieldset><legend>Le fond, et la couleur de l'eau</legend><div class="pastilles">${Object.entries(REVETEMENTS).map(([k, r]) => `
+          <label><input type="radio" name="revetement" value="${k}" ${k === e.revetement ? 'checked' : ''}><i style="background:linear-gradient(135deg, ${r.fond} 50%, ${r.pastille} 50%)"></i><span>${r.nom}</span></label>`).join('')}</div></fieldset>
+        ${e.volet ? `<label class="tirer">Tirer le volet <input type="range" id="ferme" min="0" max="100" value="${e.ferme}"></label>` : ''}
       </div>
 
       <h3>Trois chantiers près de chez vous</h3>
       <ul class="chantiers">${chantiers.map(([i, t, d]) => `
-        <li><img src="${new URL(`img/${i}.webp`, import.meta.url)}" alt="" width="720" height="480" loading="lazy"><strong>${t}</strong><span>${d}</span></li>`).join('')}</ul>
-      <p class="petit doux">Images de synthèse. Chez vous : vos photos, avec l'accord des propriétaires.</p>
+        <li><img src="${new URL(`${i}.webp`, PHOTOS)}" alt="" width="720" height="480" loading="lazy"><strong>${t}</strong><span>${d}</span></li>`).join('')}</ul>
+      <p class="petit doux">Photos d'illustration. Chez vous, ce sont vos chantiers, avec l'accord des propriétaires.</p>
 
       <h3>${mairie[0]}</h3>
       <p>${mairie[1]}</p>
@@ -160,7 +160,7 @@ const SUIVI = [
   [3, 'Un message part : comment se passe la mairie.'],
   [6, 'La page est rouverte, un dimanche soir.'],
   [7, 'Appelez-le ce matin : il a relu la page hier soir.', 1],
-  [10, 'Un message part : il peut visiter le chantier de 11 × 4 m.'],
+  [10, 'Un message part : il peut visiter le chantier de 9 × 4 m.'],
   [14, 'Un dernier message lui demande un oui ou un non.'],
 ];
 
@@ -196,8 +196,8 @@ const entreprise = [
 /* Affichage */
 function rendre(focus) {
   const c = $('#client'), en = $('#entreprise');
-  scene3d = null;
-  c.innerHTML = client[e.etape](); en.innerHTML = `<div class="bureau">${entreprise[e.etape]()}</div>`;
+  c.innerHTML = `<p class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M0 0h30v30H0z" fill="#d3211a"/><path d="M7 9h16v12H7z" fill="none" stroke="#fff" stroke-width="4"/></svg>Piscines Témoin</p>${client[e.etape]()}`;
+  en.innerHTML = `<div class="bureau">${entreprise[e.etape]()}</div>`;
   $('#etapes').innerHTML = ETAPES.map((x, i) => `<li><button type="button" data-aller="${i}" ${i === e.etape ? 'aria-current="step"' : ''}>${x.nom}</button></li>`).join('');
   typo(c); typo(en);
   $('#plateau').dataset.actif = e.cote;
@@ -223,18 +223,10 @@ function estimer() {
   $('#fourchette').innerHTML = `Pour un bassin comme celui-ci, comptez <strong>de ${euros(Math.floor(t * .92 / 1000) * 1000)} à ${euros(Math.ceil(t * 1.08 / 1000) * 1000)}</strong>.`;
 }
 function brancherTrace() {
-  creerTrace($('#pelouse'), { bassin: e.bassin, change: (b) => { e.bassin = { ...b }; neuf(); estimer(); } });
+  creerTrace($('#plan'), { bassin: e.bassin, change: (b) => { e.bassin = { ...b }; neuf(); estimer(); } });
 }
 function brancherVolume() {
-  const t = $('#volume');
-  let s = null;
-  try { s = lancerBassin(t, { L: e.bassin.L, l: e.bassin.l, volet: e.volet, revetement: e.revetement }); } catch (x) { s = null; }
-  if (!s) {
-    t.replaceWith(Object.assign(new Image(), { src: new URL('img/chantier-sable.webp', import.meta.url), alt: 'Exemple de bassin de 8 × 4 m' }));
-    $('.reglages').innerHTML = '<p class="petit doux">Un exemple de 8 × 4 m : votre navigateur n\'affiche pas le bassin en volume.</p>';
-    typo($('.reglages'));
-  }
-  scene3d = s;
+  $('#volume').innerHTML = dessinerBassin({ L: e.bassin.L, l: e.bassin.l, volet: e.volet, ferme: e.ferme / 100, revetement: e.revetement });
 }
 function avancer() {
   $('#jour-dit').textContent = `jour ${e.jour}`;
@@ -252,6 +244,7 @@ document.addEventListener('click', (x) => {
 document.addEventListener('input', (x) => {
   const t = x.target;
   if (t.id === 'jour') { e.jour = +t.value; avancer(); }
+  if (t.id === 'ferme') { e.ferme = +t.value; brancherVolume(); }
   if (t.dataset.ligne) {
     if (!e.prix) e.prix = lignes().map((l) => l[1]);
     e.prix[+t.dataset.ligne] = Math.min(999999, +t.value.replace(/\D/g, '') || 0);
@@ -260,7 +253,7 @@ document.addEventListener('input', (x) => {
 });
 document.addEventListener('change', (x) => {
   const t = x.target;
-  if (t.name === 'revetement') { e.revetement = t.value; scene3d && scene3d.regler({ revetement: t.value }); }
+  if (t.name === 'revetement') { e.revetement = t.value; brancherVolume(); }
   if (t.name === 'volet') { e.volet = t.value === 'oui'; neuf(); estimer(); }
   if (t.name === 'acces') { e.acces = t.value; neuf(); estimer(); }
   if (t.name === 'quand') { e.quand = t.value; }

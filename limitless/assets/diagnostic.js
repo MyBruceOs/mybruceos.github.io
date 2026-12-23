@@ -21,10 +21,11 @@ const QUESTIONS = [
 const r = {};
 let i = 0;
 const zone = $('#questions'), niveau = $('#niveau');
-$('#marques').innerHTML = QUESTIONS.map((_, n) => `<li style="bottom:${(n + 1) / 7 * 92}%"></li>`).join('');
+const TEINTES = ['--sauge', '--sauge', '--ciel', '--ciel', '--mauve', '--orange', '--jaune', '--jaune'];
 
 function remplir(n) {
-  niveau.style.height = `${Math.max(4, n / 7 * 92)}%`;
+  niveau.style.height = `${Math.max(4, n / 7 * 94)}%`;
+  niveau.style.setProperty('--teinte', `var(${TEINTES[n]})`);
   niveau.style.setProperty('--part', Math.max(.04, n / 7));
 }
 

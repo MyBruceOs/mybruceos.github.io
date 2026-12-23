@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type 84, une piscine à prix fixe | Site de démonstration Limitless</title>
+<meta name="description" content="Site fictif d’un constructeur qui ne vend qu’une piscine, à prix fixe, conçu par Limitless : le prix se calcule en cochant.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../../assets/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../commun.css">
+<style>
+@font-face { font-family: Epaules; src: url(../../assets/fonts/big-shoulders.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Albert; src: url(../../assets/fonts/albert-sans.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --bleu: #1636c9; --ciel: #dfe8ff; --orange: #ff7a3d; --m: clamp(18px, 3vw, 48px); }
+body { background: #fff; color: var(--bleu); font: 500 1.125rem/1.45 Albert, Arial, sans-serif; }
+h1, h2, .gros { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 900; line-height: .94; letter-spacing: -.01em; }
+:focus-visible { outline: 4px solid var(--orange); outline-offset: 2px; }
+.haut { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--m); font-weight: 700; }
+.haut a { padding-block: 8px; text-underline-offset: .2em; }
+.chiffres { display: grid; grid-template-columns: 1fr minmax(0, 27vw) 1fr; align-items: stretch; height: min(56vw, calc(100svh - 190px)); min-height: 420px; padding-inline: var(--m); overflow: clip; }
+.chiffres b { font-family: Epaules, 'Arial Narrow', sans-serif; font-weight: 900; font-size: min(72vw, 92svh); line-height: .72; display: flex; align-items: center; justify-content: center; letter-spacing: -.02em; }
+.chiffres img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.annonce { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 40px; background: var(--bleu); color: #fff; padding: 22px var(--m) 24px; }
+.annonce h1 { font-size: clamp(2.6rem, 6.1vw, 6.4rem); }
+.annonce p { max-width: 34ch; }
+.options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--ciel); }
+.options > div { padding: clamp(40px, 6vw, 96px) var(--m); }
+.options h2 { font-size: clamp(2.4rem, 5vw, 5.2rem); }
+.options label { display: grid; grid-template-columns: 34px 1fr auto; gap: 16px; align-items: center; min-height: 64px; border-top: 2px solid var(--bleu); font-weight: 600; font-size: 1.2rem; cursor: pointer; }
+.options fieldset { margin-top: 34px; border-bottom: 2px solid var(--bleu); }
+.options input { appearance: none; width: 34px; height: 34px; margin: 0; border: 3px solid var(--bleu); background: #fff; display: grid; place-items: center; cursor: pointer; }
+.options input:checked { background: var(--bleu); }
+.options input:checked::after { content: ''; width: 9px; height: 17px; border: solid #fff; border-width: 0 4px 4px 0; transform: translateY(-2px) rotate(42deg); }
+.total { background: var(--orange); color: #101f6e; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.total .gros { font-size: clamp(5rem, 12.6vw, 14rem); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.03em; }
+.total a { align-self: start; background: #101f6e; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.2rem; padding: 18px 26px; }
+.total a:hover { background: var(--bleu); }
+.semaines { padding: clamp(50px, 7vw, 120px) var(--m); }
+.semaines h2 { font-size: clamp(2.8rem, 9vw, 10rem); }
+.semaines ol { display: grid; grid-template-columns: repeat(9, 1fr); margin-top: clamp(30px, 4vw, 60px); gap: 4px; }
+.semaines li { background: var(--ciel); padding: 14px 14px 18px; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; line-height: 1.25; }
+.semaines .gros { font-size: 3.6rem; }
+.semaines .l2 { grid-column: span 2; } .semaines .l3 { grid-column: span 3; }
+.semaines li:last-child { background: var(--bleu); color: #fff; }
+.non { background: var(--bleu); color: #fff; padding: clamp(50px, 7vw, 110px) var(--m); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 34px 60px; }
+.non h2 { font-size: clamp(2.6rem, 7vw, 7.6rem); }
+.non li { padding: 12px 0; border-top: 2px solid #7f94f0; }
+@media (max-width: 760px) {
+  .chiffres { grid-template-columns: 1fr 38vw 1fr; height: 70vw; min-height: 0; padding-inline: 10px; } .chiffres b { font-size: 56vw; }
+  .options, .non { grid-template-columns: 1fr; } .total .gros { font-size: 25vw; }
+  .semaines ol { grid-template-columns: 1fr; } .semaines li, .semaines .l2, .semaines .l3 { grid-column: auto; min-height: 0; flex-direction: row; justify-content: start; align-items: center; gap: 18px; } .semaines .gros { font-size: 2.6rem; min-width: 74px; }
+}
+</style>
+</head>
+<body>
+<aside class="limitless" aria-label="Site de démonstration">
+  <p><strong>Type 84 n’existe pas.</strong> Nous avons fait ce site pour vous montrer notre travail.</p>
+  <a href="../../">Revenir chez Limitless</a>
+  <a href="../echantillon/">Voir Échantillon</a>
+</aside>
+<header>
+  <div class="haut"><span>Type 84</span><a href="#prix">Calculer le prix</a></div>
+  <div class="chiffres"><b aria-hidden="true">8</b><img src="../../assets/photos/vue-dessus.webp" srcset="../../assets/photos/vue-dessus-m.webp 520w, ../../assets/photos/vue-dessus.webp 1100w" sizes="40vw" width="1100" height="1650" alt="Bassin rectangulaire vu du dessus, entouré d’une plage en bois." fetchpriority="high"><b aria-hidden="true">4</b></div>
+  <div class="annonce"><h1>Une seule piscine.<br>Un seul prix.</h1><p>On construit une 8 × 4 m, toujours la même. À force, on la fait vite, bien, et on sait ce qu’elle coûte.</p></div>
+</header>
+<main>
+  <section class="options" id="prix">
+    <div>
+      <h2>Cochez, c’est chiffré.</h2>
+      <fieldset><legend class="lecteur">Options</legend>
+        <label><input type="checkbox" value="8900" checked><span>Volet roulant</span><span>8 900 €</span></label>
+        <label><input type="checkbox" value="2400"><span>Projecteurs</span><span>2 400 €</span></label>
+        <label><input type="checkbox" value="3700"><span>Pompe à chaleur</span><span>3 700 €</span></label>
+        <label><input type="checkbox" value="2600"><span>Accès étroit, petite pelle</span><span>2 600 €</span></label>
+      </fieldset>
+    </div>
+    <div class="total"><p>Prix posé, terres évacuées, TTC. C’est celui du devis, et celui de la facture.</p><p class="gros" aria-live="polite" id="total">54 900 €</p><a href="#rendez-vous">Réserver ma semaine</a></div>
+  </section>
+  <section class="semaines">
+    <h2>Neuf semaines, écrites au contrat.</h2>
+    <ol><li class="l3"><span class="gros">1 à 3</span>Mairie : on dépose, vous signez</li><li><span class="gros">4</span>On creuse</li><li class="l3"><span class="gros">5 à 7</span>Béton, étanchéité, volet</li><li><span class="gros">8</span>Plage et filtration</li><li><span class="gros">9</span>À l’eau</li></ol>
+  </section>
+  <section class="non" id="rendez-vous"><h2>Vous voulez une forme haricot ? Pas chez nous.</h2>
+    <ul><li>Si 8 × 4 m ne passe pas dans votre jardin, on vous le dit au téléphone.</li><li>En retard d’une semaine, on déduit 500 €.</li><li>Cinq semaines libres avant juin : 04 65 71 84 84.</li></ul></section>
+</main>
+<script>
+const total = document.getElementById('total'), cases = [...document.querySelectorAll('.options input')];
+const calcul = () => { const t = cases.reduce((s, c) => s + (c.checked ? +c.value : 0), 46000); total.textContent = t.toLocaleString('fr-FR').replace(/\s/g, '\u00a0') + '\u00a0€'; };
+cases.forEach((c) => c.addEventListener('change', calcul));
+calcul();
+</script>
+</body>
+</html>

@@ -4,4 +4,6 @@ export const CONTACT = {
   email: '',        // exemple : 'bonjour@votre-domaine.fr'
   telephone: '',    // exemple : '01 23 45 67 89'
   rendezvous: '',   // lien de prise de rendez-vous
+  prenom: '',       // qui répond : affiché à côté du formulaire
+  ville: '',
 };

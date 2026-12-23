@@ -13,7 +13,7 @@ const CHAMPS = `
     <div class="champ"><label for="f-tel">Votre téléphone</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="f-erreur"></div>
     <div class="champ"><label for="f-quand">Quand vous appeler</label><select id="f-quand" name="quand"><option>Tôt le matin</option><option>Entre midi et deux</option><option>En fin de journée</option></select></div>
   </div>
-  <div class="champ"><label for="f-message">Votre dernier client hésitant, en deux mots (facultatif)</label><textarea id="f-message" name="message" rows="3"></textarea></div>
+  <div class="champ"><label for="f-site">L'adresse de votre site, si vous en avez un</label><input id="f-site" name="site" autocomplete="url" inputmode="url"></div>
   <p class="erreur" id="f-erreur" role="alert"></p>
   <button class="bouton" type="submit">Demander un rendez-vous</button>`;
 
@@ -48,7 +48,7 @@ export function monterFormulaire(form, contexte = () => '') {
       v.entreprise.trim() && `Entreprise : ${v.entreprise.trim()}`,
       `Téléphone : ${v.tel.trim()}`,
       `À appeler : ${v.quand.toLowerCase()}`,
-      v.message.trim() && `\nMon dernier client hésitant : ${v.message.trim()}`,
+      v.site.trim() && `Mon site : ${v.site.trim()}`,
       plus && `\n${plus}`,
     ].filter((x) => x === '' || x).join('\n');
     pret(form, texte);
