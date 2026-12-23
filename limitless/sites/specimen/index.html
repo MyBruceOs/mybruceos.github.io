@@ -82,6 +82,7 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
 .soleil input::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: #ffe3b0; box-shadow: 0 0 34px 6px #ffd08a80; } .soleil input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #ffe3b0; }
 .dalles { position: relative; display: flex; height: clamp(420px, 74svh, 860px); }
 .dalles canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; } .matieres.vive canvas { opacity: 1; }
+.js #matieres:not(.proche) .dalles li { background-image: none; }
 .dalles li { position: relative; flex: 1 1 0; min-width: 0; background: var(--f) center bottom / 560px; transition: flex-grow 1.1s var(--doux); }
 .matieres.vive .dalles li { background: none; }
 .dalles p { position: absolute; left: 16px; bottom: 16px; background: var(--nuit); padding: 7px 12px 8px; max-width: calc(100% - 32px); }
@@ -124,9 +125,9 @@ h1, h2, .caslon { font-family: Caslon, 'Times New Roman', serif; font-weight: 40
     <p>Nous construisons six piscines par an, avec les architectes qui les ont imaginées. Nous arrivons avant le permis, quand on peut encore déplacer un mur.</p>
   </section>
   <ul class="bassins" id="bassins">
-    <li><img src="m/maison-t.webp" width="1600" height="1067" alt="Long bassin dans l’axe d’une ouverture percée dans un mur en béton, un arbre derrière." loading="lazy"><div class="bas"><div class="cartel"><h3>Maison T.</h3><strong>Livrée en 2023</strong><span>L’eau vise la porte, la porte vise l’arbre.</span></div><div class="plan" style="--L:12"><svg viewBox="0 0 12 4" aria-hidden="true"><path d="M0 0H12V4H0Z"/><path d="M10.8 0V4M11.2 0V4M11.6 0V4"/></svg><p>12 × 4 m, fond 1,40 m</p></div></div></li>
-    <li><img src="m/maison-r.webp" width="1600" height="1067" alt="Bassin clair dans un patio blanc, l’ombre d’un arbre sur le mur à la chaux." loading="lazy"><div class="bas"><div class="cartel"><h3>Maison R.</h3><strong>Livrée en 2024</strong><span>Un patio, quatre murs à la chaux, un olivier chez le voisin.</span></div><div class="plan" style="--L:8"><svg viewBox="0 0 8 4" aria-hidden="true"><path d="M0 0H8V4H0Z"/><path d="M.4 1.2V2.8M.8 1.2V2.8M1.2 1.2V2.8"/></svg><p>8 × 4 m, fond 1,50 m</p></div></div></li>
-    <li><img src="m/maison-l.webp" width="1600" height="1067" alt="L’eau déborde sur toute la longueur d’un mur en béton teinté, au soleil bas." loading="lazy"><div class="bas"><div class="cartel"><h3>Maison L.</h3><strong>Livrée en 2022</strong><span>L’eau passe par-dessus le bord, on ne l’entend pas de la terrasse.</span></div><div class="plan" style="--L:9"><svg viewBox="0 0 9 4" aria-hidden="true"><path d="M0 0H9V4H0Z"/><path d="M0 4.35H9"/></svg><p>9 × 4 m, débordement sur un côté</p></div></div></li>
+    <li><img src="m/maison-t.webp" width="1600" height="1067" alt="Long bassin dans l’axe d’une ouverture percée dans un mur en béton, un arbre derrière." loading="lazy" fetchpriority="low"><div class="bas"><div class="cartel"><h3>Maison T.</h3><strong>Livrée en 2023</strong><span>L’eau vise la porte, la porte vise l’arbre.</span></div><div class="plan" style="--L:12"><svg viewBox="0 0 12 4" aria-hidden="true"><path d="M0 0H12V4H0Z"/><path d="M10.8 0V4M11.2 0V4M11.6 0V4"/></svg><p>12 × 4 m, fond 1,40 m</p></div></div></li>
+    <li><img src="m/maison-r.webp" width="1600" height="1067" alt="Bassin clair dans un patio blanc, l’ombre d’un arbre sur le mur à la chaux." loading="lazy" fetchpriority="low"><div class="bas"><div class="cartel"><h3>Maison R.</h3><strong>Livrée en 2024</strong><span>Un patio, quatre murs à la chaux, un olivier chez le voisin.</span></div><div class="plan" style="--L:8"><svg viewBox="0 0 8 4" aria-hidden="true"><path d="M0 0H8V4H0Z"/><path d="M.4 1.2V2.8M.8 1.2V2.8M1.2 1.2V2.8"/></svg><p>8 × 4 m, fond 1,50 m</p></div></div></li>
+    <li><img src="m/maison-l.webp" width="1600" height="1067" alt="L’eau déborde sur toute la longueur d’un mur en béton teinté, au soleil bas." loading="lazy" fetchpriority="low"><div class="bas"><div class="cartel"><h3>Maison L.</h3><strong>Livrée en 2022</strong><span>L’eau passe par-dessus le bord, on ne l’entend pas de la terrasse.</span></div><div class="plan" style="--L:9"><svg viewBox="0 0 9 4" aria-hidden="true"><path d="M0 0H9V4H0Z"/><path d="M0 4.35H9"/></svg><p>9 × 4 m, débordement sur un côté</p></div></div></li>
   </ul>
   <section class="devis" id="devis">
     <div class="tete"><h2>Le devis tient sur une page.</h2><p>Pour un bassin de 8 × 4 m avec volet immergé, sur un terrain accessible. Chaque ligne correspond à une personne qui vient chez vous.</p></div>
@@ -172,7 +173,7 @@ var scene;
 haut.addEventListener('pointermove', (e) => { if (e.offsetY > haut.clientHeight * .62) doc.classList.add('touchee'); }, { passive: true });
 haut.addEventListener('pointerdown', () => doc.classList.add('touchee'), { passive: true });
 const mat = document.getElementById('matieres');
-new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); import('./matieres.js').then((m) => m.matieres(mat)); }, { rootMargin: '900px' }).observe(mat);
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); mat.classList.add('proche'); import('./matieres.js').then((m) => m.matieres(mat)); }, { rootMargin: '900px' }).observe(mat);
 </script>
 </body>
 </html>
