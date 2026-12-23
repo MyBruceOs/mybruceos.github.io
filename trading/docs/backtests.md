@@ -2629,6 +2629,19 @@ Dans le sens de la tendance H1, fermeture à 22:00 (R par année, trades) :
 - Gardé jusqu'à 5 jours (creux M1) : +20,1 / +40,7 / +14,2 (296 trades, +0,25 R) ; en M5 et M15, 2026 est légèrement perdant.
 - **Limites :** le gain vient surtout des achats (+0,18 R contre +0,07 R en vente ; ventes −2,4 / −1,9 / +18,0), dans un or longtemps haussier ; tranche de 2 à 3 ATR seule : nulle ; plusieurs dizaines de variantes regardées. À confirmer.
 
+### Confirmation en petite unité de temps après le 50 % (23/12/2026)
+
+Mêmes setups (mouvement ≥ 3 ATR H1). Après le contact du 50 %, attendre un BOS (clôture au-delà du dernier sommet confirmé), stop derrière le repli, 3R, fermeture 22:00 (`conf.py`, images `mtf.py`) :
+
+| Entrée | 2024 | 2025 | 2026 | Pire baisse |
+|---|---|---|---|---|
+| Directe à 50 % | +14,3 (164) | +20,5 (132) | +18,2 (109) | −9,8 R |
+| BOS M1 | −25,1 (205) | +17,7 (161) | +23,3 (146) | |
+| BOS M5 | +18,4 (145) | +26,5 (123) | +10,0 (95) | −11,8 R |
+| BOS M15 | +9,7 (95) | +14,6 (72) | +12,5 (57) | −7,2 R |
+
+Vérifié par trois contrôles indépendants (réécriture complète : 2 704 setups sur 2 704 identiques ; aucune anticipation trouvée). **La confirmation n'est pas prouvée meilleure** : sur les mêmes setups, M5 +0,016 R (90 % : −0,056 à +0,087), M15 −0,048 R. En M5 elle évite 102 setups qui perdaient −81,9 R, mais entre plus tard sur les bons (+0,20 R au lieu de +0,45 R). Seulement 27 trades directs sur 405 touchent 3R ; 133 vont au stop, 245 finissent surtout à la fermeture de 22:00. Frais doublés et 0,50 $ de glissement ensemble : plus rien de sûr. L'ordre des setups déclenchés à la même minute est arbitraire (total de +52 à +62 R selon l'ordre).
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
