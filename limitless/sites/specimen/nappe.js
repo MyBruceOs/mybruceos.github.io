@@ -3,6 +3,7 @@
 const SOMMET = 'attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const FOND = `precision highp float;varying vec2 p;
 uniform sampler2D uA,uB;uniform vec4 uCa,uCb;uniform float uP,uT,uAsp,uV,uDa,uDb,uBas;
+float ca(float x){return x*x;}
 float al(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
 float br(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(al(i),al(i+vec2(1,0)),f.x),mix(al(i+vec2(0,1)),al(i+vec2(1,1)),f.x),f.y);}
 float s2(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}
@@ -11,7 +12,7 @@ float houle(float x,float f){return sin(x*2.6+uT*.55+f)*.60+sin(x*4.9-uT*.7+f*2.
 // bord haut et bord bas de la nappe : elle naît fine, prend du ventre, puis lâche les coins
 vec2 bords(float x){
   float n=s2(0.,.14,uP),v=s2(.07,.76,uP),q=s2(.50,1.,uP),h=s2(.54,.985,uP),amp=(.040+uV*.05)*(1.-q*.7);
-  float ventre=exp(-pow((x-.56*uAsp-.05*sin(uT*.3))/(max(uAsp,.95)*(.22+.34*v)),2.));
+  float ventre=exp(-ca((x-.56*uAsp-.05*sin(uT*.3))/(max(uAsp,.95)*(.22+.34*v))));
   // les côtés remontent un instant avant de tomber, en retard sur le ventre : c'est ce qui fait liquide
   float elan=s2(.05,.24,uP)*(1.-s2(.26,.56,uP)),cote=1.-ventre;
   float milieu=.515+houle(x,0.)*amp-.062*elan*cote;
@@ -40,13 +41,13 @@ void main(){
   vec2 nb=dh<db?normalize(vec2(-ph,1.)):normalize(vec2(pb,-1.));   // vers l'intérieur
   float calme=1.-s2(.40,.985,uP);
   vec2 q=vec2(x*2.1,p.y*5.2),e2=vec2(.12,0.);
-  #define ON(z) (br(z+uT*vec2(.30,.18))*.62+br(z*2.3-uT*vec2(.22,.34)+5.)*.27+br(z*4.9+uT*vec2(.5,-.3)+9.)*.11)
+  #define ON(z) (br(z+uT*vec2(.30,.18))*.72+br(z*2.3-uT*vec2(.22,.34)+5.)*.18)
   float o0=ON(q);vec2 on=vec2(ON(q+e2.xy)-o0,ON(q+e2.yx)-o0)/.12;
   vec2 pousse=vec2(1./uAsp,1.);
   // réfraction : la houle déplace l'image, le bord la comprime
-  vec2 dec=on*pousse*(.050*calme+.004)+nb*pousse*pen*.055;
+  vec2 dec=on*pousse*(.040*calme+.004)-nb*pousse*pen*R*.30;
   vec2 v=p+dec;
-  vec3 r=vec3(ib(v+dec*.018).r,ib(v).g,ib(v-dec*.022).b);
+  vec3 r=vec3(ib(v+dec*.006).r,ib(v).g,ib(v-dec*.007).b);
   // l'eau : dense et sombre quand la nappe est fine, puis de plus en plus claire
   // elle s'éclaircit par le milieu ; les bords restent verts en dernier
   float trou=1.-s2(-.42,0.,length(vec2((x-.56*uAsp)/max(uAsp,.95),(p.y-.54)*.8))-1.12*s2(.26,.90,uP));
@@ -54,14 +55,15 @@ void main(){
   r=r*exp(-vec3(1.05,.66,.70)*dense)+vec3(.010,.030,.026)*(1.-exp(-dense*1.4));
   // reflet du ciel sur la houle, rasant en haut de nappe
   float pente=on.y+on.x*.4,rf=s2(.35,1.5,pente)*.34*(1.-.55*p.y);
-  vec3 ciel=ia(vec2(p.x+on.x*.03,.06+.05*on.y))*vec3(.93,.98,.99);
+  vec3 ciel=texture2D(uA,mi((vec2(p.x+on.x*.03,.05+.03*on.y+uDa)-.5)*uCa.xy+uCa.zw),5.).rgb*vec3(.93,.98,.99);
   r=mix(r,ciel,rf*calme);
   // le bord : l'eau y renvoie la maison qu'on quitte, retournée, avec un trait sombre et un filet de jour
   float f=s2(1.,.90,uP),fr=pow(1.-u,2.6);
   vec3 dos=ia(clamp(p-nb*pousse*(.05+.16*u),vec2(.01),vec2(.99)));
   r=mix(r,dos*vec3(.50,.60,.57),fr*.80*f);
   r*=1.-.62*f*(1.-s2(0.,.10,u));
-  float fil=exp(-pow((u-.17)/.055,2.))*(dh<db?.62:.34)+exp(-pow((u-.50)/.09,2.))*(dh<db?.05:.13);
+  float fil=exp(-ca((u-.17)/.055))*(dh<db?.62:.34)+exp(-ca((u-.50)/.09))*(dh<db?.05:.13);
+  fil*=s2(.004,.016,R);
   r+=vec3(.94,.98,.95)*fil*f*(.55+.45*sin(x*2.3+uT*.4+1.));
   r=mix(r,bas(r),s2(.55,.95,uP));
   c=mix(dehors,r,s2(-px,px,d));
@@ -70,7 +72,7 @@ void main(){
 const image = (src) => new Promise((ok, non) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = non; i.src = src; });
 const borner = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), doux = (x) => { x = borner(x); return x * x * (3 - 2 * x); };
 // en hauteurs d'écran : on regarde une maison, la nappe passe, on regarde la suivante
-const POSE = .4, PASSE = 1.15, ENTRE = .5;
+const POSE = .4, PASSE = 1.15, ENTRE = .5, COURSE = POSE * 2 + PASSE * 2 + ENTRE;
 
 export async function nappe(suite) {
   const cadre = suite.querySelector('.cadre'), toile = suite.querySelector('canvas'), maisons = [...suite.querySelectorAll('li')];
@@ -101,10 +103,11 @@ export async function nappe(suite) {
   }
   await charger();
 
-  let W = 0, H = 0, k = Math.min(devicePixelRatio || 1, 2);
+  let W = 0, H = 0, C = 1, k = 1;   // C : course du défilement en pixels ; k : part de définition gardée quand l'appareil peine
   function taille() {
-    W = cadre.clientWidth; H = cadre.clientHeight; const e = Math.min(k, Math.sqrt(3.4e6 / (W * H)));
-    toile.width = Math.round(W * e); toile.height = Math.round(H * e); gl.viewport(0, 0, toile.width, toile.height); gl.uniform1f(U.uAsp, W / H); gl.uniform1f(U.uBas, W < 760 ? .42 : .52);
+    W = cadre.clientWidth; H = cadre.clientHeight; C = suite.clientHeight - H;
+    const d = Math.min(devicePixelRatio || 1, 2), e = Math.min(d, Math.max(1, d * k), Math.sqrt(3.4e6 / (W * H)));
+    toile.width = Math.round(W * e); toile.height = Math.round(H * e); gl.viewport(0, 0, toile.width, toile.height); gl.uniform1f(U.uAsp, W / H); gl.uniform1f(U.uBas, (W < 760 ? .42 : .52) * maisons[0].clientHeight / H);
   }
   // l'image couvre l'écran avec 9 % de réserve, pour glisser sans montrer son bord
   const couvre = (a) => { const r = W / H, z = 1.09; return r > a ? [1 / z, a / r / z, .5, .5] : [r / a / z, 1 / z, .5, .5]; };
@@ -115,7 +118,7 @@ export async function nappe(suite) {
   const milieu = (n) => n * (PASSE + ENTRE) + (n ? -ENTRE / 2 + POSE : 0);   // là où l'on est posé sur la maison n
 
   let y = null, vite = 0, id = 0, der = 0, vu = false, lent = 0, nb = 0;
-  const lire = () => borner(-suite.getBoundingClientRect().top / H, 0, suite.clientHeight / H - 1);
+  const lire = () => borner(-suite.getBoundingClientRect().top / C) * COURSE;
   function dessiner(t) {
     const [n, p] = etape(y);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx[n]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tx[n + 1]);
@@ -125,10 +128,10 @@ export async function nappe(suite) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // le nom de la maison devient net quand l'eau se calme, et son plan se trace
     maisons.forEach((m, i) => {
-      const a = i < n || i > n + 1 ? 0 : i === n ? 1 - doux((p - .30) / .20) : doux((p - .80) / .18), b = m.lastElementChild;
-      if (m.a === a) return; m.a = a; b.style.opacity = a; b.style.visibility = a ? '' : 'hidden';
+      const a = i < n || i > n + 1 ? 0 : i === n ? 1 - doux((p - .30) / .20) : doux((p - .80) / .18), l = i === n + 1 ? doux((p - .82) / .16) : 1;
+      if (m.a === a && m.l === l) return; m.a = a; m.l = l; const b = m.lastElementChild; b.style.opacity = a;
       b.style.filter = a && a < 1 && i > n ? `blur(${((1 - a) * 12).toFixed(1)}px)` : '';
-      const s = m.querySelector('.plan svg'), l = i === n ? 1 : doux((p - .82) / .18); s.style.clipPath = `inset(-4px ${(1 - l) * 100}% -12px -4px)`;
+      m.querySelector('.plan svg').style.clipPath = l < 1 ? `inset(-4px ${((1 - l) * 100).toFixed(2)}% -12px -4px)` : 'none';
     });
     return p > 0 && p < 1;
   }
@@ -137,14 +140,27 @@ export async function nappe(suite) {
     const dt = Math.min(64, t - der || 16), but = lire(); der = t; if (y === null) y = but;
     const av = y; y += (but - y) * (1 - Math.exp(-dt / 90)); if (Math.abs(but - y) < .0006) y = but; vite += ((y - av) / dt * 1000 - vite) * .12;
     const bouge = dessiner(t);
-    if (bouge && nb++ > 4) { lent = lent * .9 + dt * .1; if (nb > 30 && lent > 25 && k > .8) { k *= .75; nb = 0; lent = 16; taille(); } }
+    if (bouge && nb++ > 4) { lent = lent * .9 + dt * .1; if (nb > 30 && lent > 40 && toile.width > W) { k *= .75; nb = 0; lent = 16; taille(); dessiner(t); } }
     if (bouge || y !== but || Math.abs(vite) > .01) id = requestAnimationFrame(tour);
   }
   const reveil = () => { if (!id && vu) { der = performance.now(); id = requestAnimationFrame(tour); } };
+  // photos arrivées en cours de route : on attend une maison bien posée, ou d'être sorti, pour que l'échange ne se voie pas
+  const pose = () => { const b = suite.getBoundingClientRect(), e = -b.top / maisons[0].clientHeight; return e < POSE || b.bottom < 0 || Math.abs(e % (PASSE + ENTRE + .15) - .1) < .15; };
+  if (!pose()) await new Promise((ok) => { const f = () => { if (pose()) { removeEventListener('scroll', f); ok(); } }; addEventListener('scroll', f, { passive: true }); });
   suite.classList.add('vive'); taille(); y = lire(); dessiner(performance.now());
   const oeil = new IntersectionObserver(([e]) => { vu = e.isIntersecting; if (vu) { y = null; reveil(); } }, { rootMargin: '20%' }); oeil.observe(suite);
   addEventListener('scroll', reveil, { passive: true }); document.addEventListener('visibilitychange', reveil);
-  new ResizeObserver(async () => { if (cadre.clientWidth === W && cadre.clientHeight === H) return; if (debout() !== format) await charger(); taille(); y = null; y = lire(); dessiner(performance.now()); reveil(); }).observe(cadre);
-  toile.addEventListener('webglcontextlost', () => { vu = false; oeil.disconnect(); suite.classList.remove('vive'); maisons.forEach((m) => { m.lastElementChild.removeAttribute('style'); m.querySelector('.plan svg').removeAttribute('style'); }); });
+  const regard = new ResizeObserver(async () => {
+    if (cadre.clientWidth === W && cadre.clientHeight === H) return;
+    const garde = vu && y > 0 && y < COURSE ? y : null; taille();
+    if (garde !== null) scrollTo({ top: scrollY + suite.getBoundingClientRect().top + garde / COURSE * C, behavior: 'instant' });
+    y = lire(); dessiner(performance.now()); reveil();
+    if (debout() !== format) { await charger().catch(() => {}); dessiner(performance.now()); }
+  });
+  regard.observe(cadre);
+  // contexte perdu ou mouvement réduit demandé en route : on rend les trois planches d'origine
+  const quitter = () => { vu = false; oeil.disconnect(); regard.disconnect(); suite.classList.remove('vive'); maisons.forEach((m) => { m.lastElementChild.removeAttribute('style'); m.querySelector('.plan svg').removeAttribute('style'); }); };
+  toile.addEventListener('webglcontextlost', quitter);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { if (e.matches) quitter(); });
   return true;
 }

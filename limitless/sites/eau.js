@@ -34,7 +34,7 @@ void main(){
     c+=vec3(.62,.70,.64)*max(0.,s.y+s.x*.4-.42)*.10*m.r*smoothstep(.02,.2,d);}
   // brume au ras de l'eau, puis le jour qui monte
   float br1=br(vec2(p.x*3.+uT*.03,p.y*9.))*.6+br(vec2(p.x*7.-uT*.05,p.y*20.))*.4;
-  float bande=exp(-pow((uv.y-uHor-.012)/.055,2.));c=mix(c,vec3(.66,.71,.68),bande*br1*.34);
+  float hb=(uv.y-uHor-.012)/.055,bande=exp(-hb*hb);c=mix(c,vec3(.66,.71,.68),bande*br1*.34);
   float j=uEntree;c*=mix(vec3(.30,.37,.42),vec3(1.05,1.03,.99),j);c+=vec3(.05,.032,.0)*smoothstep(.45,1.,p.x)*(1.-p.y)*j;
   gl_FragColor=vec4(c,1.);}`;
 const NUIT = TETE + `
@@ -54,7 +54,7 @@ void main(){
   // le ciel et le jardin entre chien et loup
   float h0=uHor-.035;vec3 bas=vec3(.93,.56,.38),mil=vec3(.60,.38,.50),haut=vec3(.13,.19,.40);
   float y=clamp((h0-uv.y)/h0,0.,1.);vec3 soir=mix(mix(bas,mil,smoothstep(0.,.32,y)),haut,smoothstep(.18,1.,y));
-  soir+=vec3(.10,.045,.0)*exp(-pow((uv.x-.66)/.3,2.))*(1.-y);soir*=.82+.18*br(vec2(uv.x*3.+uT*.01,uv.y*16.));
+  float sx=(uv.x-.66)/.3;soir+=vec3(.10,.045,.0)*exp(-sx*sx)*(1.-y);soir*=.82+.18*br(vec2(uv.x*3.+uT*.01,uv.y*16.));
   vec3 leve=pow(max(c,0.),vec3(.56))*vec3(.74,.70,.84);
   vec3 cj=mix(c,leve,(1.-g*l)*(1.-w*uW*.55)*.92);cj=mix(cj,soir,bleu*(1.-exp(-3.*uJour)));
   if(m.r>.01){float yr=clamp((uv.y-uHor-.09)/.62+s.y*.09,0.,1.);vec3 rf=mix(mix(bas,mil,smoothstep(0.,.3,yr)),haut,smoothstep(.2,1.,yr));cj=mix(cj,cj*.6+rf*.44,m.r*(1.-l*.78));}
