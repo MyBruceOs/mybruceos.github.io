@@ -2496,6 +2496,29 @@ Pour juger l'US100 et le SP500 sur 2024 et 2025, on n'avait que du M5 (3 ans). C
 
 L'approximation M5 ne retrouve pas les mêmes setups (FVG M1, cassure nette M1, pivots M1) : **elle ne permet pas de juger la règle A**. Pour un vrai test des années précédentes, il faut exporter 3 ans de M1 (réglage « Profondeur de l'export M1 » du Bridge à 1 095 jours).
 
+## 4 quinoctogies. Or : la méthode de l'utilisateur (niveau H4, oblique cassée, Fibonacci), premier test à part (23/12/2026)
+
+Le robot or n'est pas touché : c'est une autre stratégie, testée à côté.
+
+**Règles données par l'utilisateur** : supports et résistances H4 ; accumulation, prise du niveau, puis cassure nette d'une oblique (2 points suffisent, au moins 2 bougies clôturées de l'autre côté) ; Fibonacci sur le mouvement de cassure ; entrée autour de 50 % **quand le repli est terminé**, rien s'il est trop profond ; stop derrière le 0 % ; 161,8 = TP1 ; 3R pour les tests (à la main, il vise plutôt les liquidités).
+
+**Choix faits pour coder (à confirmer)** : niveau = pivot H4 du robot, à moins de 0,5 ATR H1 du creux ; repli terminé = clôture M1 au-dessus des 5 derniers plus hauts ; trop profond = plus de 70 % ; accumulation = rectangle M1 de 30 à 120 min avant le creux ; 8:00 – 20:00 Paris, sortie 22:00, sans NFP ; frais 0,35 $ ; un trade à la fois.
+
+Résultats à 3R, en R par année (nombre de trades) ; 2026 jusqu'au 26/11 :
+
+| Version | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| Oblique M1, entrée pile à 50 %, sans accumulation | −55,0 (298) | −27,1 (202) | −9,0 (167) |
+| Oblique M1, repli terminé, sans accumulation | −37,7 (185) | +0,1 (122) | +5,4 (97) |
+| **Oblique M1, repli terminé, avec accumulation** | +1,4 (36) | +8,3 (32) | +0,7 (26) |
+| Oblique M5, repli terminé, avec accumulation | −14,0 (33) | +7,8 (38) | +12,0 (32) |
+| Témoin M1 sans oblique, avec accumulation | +0,3 (74) | −9,9 (81) | +7,8 (80) |
+| Témoin M1 sans niveau H4, avec accumulation | +3,2 (48) | +0,2 (56) | +2,5 (50) |
+
+**Lecture** : attendre la fin du repli et exiger l'accumulation améliorent le résultat ; mais environ 30 trades par an et +0,1 R par trade, c'est trop peu pour conclure (le hasard suffit à l'expliquer), et loin du robot or. M15 : perdant ou nul. Les réglages voisins (rectangle, profondeur) restent entre −0,02 et +0,12 R par trade en M1. Défaut vu : quand la bougie de confirmation est énorme, l'entrée se fait presque à 100 % (16/07/2026).
+
+**Suite** : l'utilisateur trie des setups détectés (oui / non) pour corriger le détecteur avant d'aller plus loin. Code : `mt5/tests/methode_fibo/` (`fibo.cpp`, `run.sh`, `an.py`, `juge.py` ; demande `m1.bin`, les bougies M1 de l'or).
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
