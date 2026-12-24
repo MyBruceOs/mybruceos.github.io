@@ -29,5 +29,11 @@ Statut : **théorie validée par l'utilisateur (« franchement c'est ça », 24/
 - Pas encore exclu : jours de NFP (l'exemple 5, le 07/08/2026, en est un).
 - Exemples jugés le 24/12 : oui pour 1 à 7, non pour 8 et 9. Backtest ensuite : aucun avantage mesurable, voir [backtests.md](backtests.md).
 
+## Test de l'œil (24/12/2026, plan fixé avant les réponses)
+- 40 setups M5 tirés au sort (graine 2412) parmi 290, de juin 2024 à novembre 2026, sans jour CPI / NFP / Fed, sans les 9 exemples déjà vus, espacés d'au moins 4 jours. Page privée : Daily, H4, H1, M15, M5, tout coupé à l'entrée, date cachée, réponses dans l'ordre du temps. Script `oeil.py`.
+- Les résultats sont dans `mt5/tests/methode_fibo/oeil/oeil_resultats.csv` : **à ne pas ouvrir avant la fin des réponses**.
+- Mesure principale : R moyen des oui moins R moyen des non, objectif 161,8 %, première réponse donnée (`v1`), test par permutation. Secondaire : 3R et niveau de session. Les raisons des non servent à trouver des idées, pas à conclure.
+- Limite : avec 40 exemples, seul un gros écart (environ 1 R) est visible. Un résultat positif devra être confirmé sur une nouvelle série.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
