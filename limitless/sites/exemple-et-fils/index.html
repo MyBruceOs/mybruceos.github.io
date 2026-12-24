@@ -85,6 +85,8 @@ h1, h2, h3 { font-weight: 900; line-height: 1.03; letter-spacing: -.03em; }
 .chute .qui .marque { filter: none; visibility: hidden; pointer-events: none; }
 .chute .prix { padding-block: calc(var(--u) * 9.5) calc(var(--u) * 8); row-gap: calc(var(--u) * 6.2); } .chute .prix h2 { font-size: clamp(2.4rem, calc(var(--u) * 6.6), 8rem); } .chute .prix ul { grid-area: 2 / 1 / 3 / -1; width: calc(var(--x) - var(--p) * 1.1 - var(--m)); font-size: clamp(1.25rem, 1.94vw, 2rem); } .chute .rocher { grid-area: 2 / 1 / 3 / -1; align-self: start; margin-left: calc(var(--x) + var(--p) * .2 - var(--m)); }
 .chute .soir { padding-top: calc(var(--u) * 6); } .chute .soir h2 { font-size: clamp(3rem, calc(var(--u) * 9.9), 13rem); } .chute .soir div { margin-top: calc(var(--u) * 2.8); } .chute .appel { font-size: clamp(2rem, calc(var(--u) * 5.2), 6rem); } .chute .suite { margin-top: calc(var(--u) * 1.6); }
+/* pendant qu'on regarde les bassins d'une commune, celle qui n'est pas encore posée s'efface */
+.calque { transition: opacity .35s; } body:has(.communes [aria-pressed="true"]) .calque:has([data-sur="mur"]) { opacity: 0; }
 .chute .muret .posee { opacity: 0; } .chute .muret.pleine .posee { opacity: 1; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .enseigne { min-height: 0; } .enseigne .fronton { flex-direction: column; gap: 0; } .enseigne h1 { font-size: 19.7vw; line-height: .86; margin-top: 18px; } .enseigne h1 span { display: block; }
