@@ -1,6 +1,6 @@
-# Méthode multi-unités de temps (or) : théorie, version 0
+# Méthode multi-unités de temps (or) : théorie, version 1
 
-Statut : **à valider par l'utilisateur** (24/12/2026). Ordre décidé avec l'utilisateur : théorie, puis exemples visuels, puis backtest. Schéma : `mt5/tests/methode_fibo/theorie.py`. Le robot or n'est pas concerné.
+Statut : **théorie validée par l'utilisateur (« franchement c'est ça », 24/12/2026), exemples visuels à juger**. Ordre décidé avec l'utilisateur : théorie, puis exemples visuels, puis backtest. Schéma : `mt5/tests/methode_fibo/theorie.py`. Le robot or n'est pas concerné.
 
 ## Demandé par l'utilisateur
 - Analyse H4 / H1 / M15, prise de position en petite unité de temps, plus d'une opportunité par jour en moyenne.
@@ -12,10 +12,22 @@ Statut : **à valider par l'utilisateur** (24/12/2026). Ordre décidé avec l'ut
 ## Lecture proposée
 1. Tendance H4 / H1. 2. Retour sur une zone : cas A, rebond dans la tendance ; cas B, retour sur un niveau cassé. 3. Micro-tendance contraire en M5 / M1. 4. Cassure de sa ligne + CHoCH. 5. Entrée à 50 % du mouvement du CHoCH, stop derrière le 0 %, TP1 à 161,8 %.
 
-## À fixer (propositions)
-- Tendance : sommets et creux montants (ou descendants) en H1, H4 pas contraire.
-- Zone : au moins un appui parmi trendline H4 / H1, EMA, support ou résistance ; plusieurs appuis = meilleure note, pas une obligation.
-- Déclencheur : cassure de la ligne et CHoCH, tous les deux obligatoires, en M5 puis en M1.
-- Breaker block : bonus noté, pas obligatoire.
-- EMA : période à donner par l'utilisateur.
-- Objectif : 161,8 % puis liquidité H1 / H4 ; garder ou non la nuit : à préciser.
+## Précisions de l'utilisateur (24/12/2026)
+- Un rebond simple sur la trendline H4 / H1 suffit pour prendre position ; il y a souvent une confluence avec un support ou une résistance.
+- **Cas C, le rejet** : vente possible sur une zone de résistance même en tendance haussière longue, quand la micro-tendance haussière est cassée ; puis achat au retour sur la grande trendline. Sur une résistance touchée deux fois : deux ventes, puis achat sur le pullback de la cassure.
+- Entrée à comparer en backtest : pile à 50 %, bougie englobante, rejet avec mèche, morning star / evening star.
+- CHoCH en M1 ou en M5 : à comparer en backtest.
+- **Pas de position gardée la nuit.** Sessions de Londres et de New York.
+- Niveaux de session (Asie, Londres, New York) : sortie ou zone à surveiller ; utilité pour le robot à vérifier.
+
+## Détecteur v2 (`det.py`, exemples `exemples.py`)
+- Zone : pivots de 6 bougies, H4 sur 60 jours ou H1 sur 20 jours, demi-largeur 0,3 ATR H1. **Abandonnée dès qu'une clôture H1 la traverse**, sauf si elle change de rôle (résistance cassée devenue support).
+- Grande trendline : deux creux confirmés de plus en plus hauts, H1 (pivots de 6) ou H4 (pivots de 3), jamais cassée en clôture ; suffit seule si la tendance H1 n'est pas contraire.
+- Tendance H1 : deux derniers sommets et creux confirmés tous montants, ou tous descendants.
+- Micro-tendance M5 d'au moins 1,2 ATR H1 vers la zone (creux = plus bas de la dernière heure, doubles rejets admis), cassée par une clôture au-delà de sa ligne **et** du dernier sommet (CHoCH), puis retour à 50 % ; entrées de 8:00 à 20:00.
+- Du 01/03 au 27/11/2026 : 94 setups en 194 jours (A 32, B 15, C 47), soit environ un tous les deux jours sur l'or, en M5 seulement. Version 1 : 182, mais 65 reposaient sur une zone déjà cassée. Pas d'anticipation : 16 setups sur 16 identiques avec les données coupées à l'entrée.
+- Pas encore exclu : jours de NFP (l'exemple 5, le 07/08/2026, en est un).
+- Aucun résultat de trade calculé à ce stade : l'utilisateur juge les exemples à l'aveugle.
+
+## Encore ouvert
+- EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
