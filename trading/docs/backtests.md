@@ -2642,6 +2642,25 @@ Mêmes setups (mouvement ≥ 3 ATR H1). Après le contact du 50 %, attendre un B
 
 Vérifié par trois contrôles indépendants (réécriture complète : 2 704 setups sur 2 704 identiques ; aucune anticipation trouvée). **La confirmation n'est pas prouvée meilleure** : sur les mêmes setups, M5 +0,016 R (90 % : −0,056 à +0,087), M15 −0,048 R. En M5 elle évite 102 setups qui perdaient −81,9 R, mais entre plus tard sur les bons (+0,20 R au lieu de +0,45 R). Seulement 27 trades directs sur 405 touchent 3R ; 133 vont au stop, 245 finissent surtout à la fermeture de 22:00. Frais doublés et 0,50 $ de glissement ensemble : plus rien de sûr. L'ordre des setups déclenchés à la même minute est arbitraire (total de +52 à +62 R selon l'ordre).
 
+### Méthode multi-unités de temps validée visuellement (24/12/2026)
+Théorie : [methode-multi-tf.md](methode-multi-tf.md). Neuf exemples jugés à l'aveugle par l'utilisateur : oui pour 1 à 7, non pour 8 et 9 (rejets, cas C). Janvier 2024 au 27/11/2026, un trade à la fois, frais 0,35 $, stop 0,50 $ derrière le 0 %, fermeture 22:00.
+
+| M5, 50 % direct, objectif 161,8 | Trades | 2024 | 2025 | 2026 |
+|---|---|---|---|---|
+| Tous | 365 | −19,1 | −34,5 | +3,5 |
+| A, rebond trendline ou zone | 152 | −5,8 | −16,5 | −12,7 |
+| B, niveau cassé | 71 | −3,2 | +2,0 | −0,4 |
+| C, rejet | 156 | −12,2 | −25,2 | +16,5 |
+
+(Chaque ligne est rejouée seule, un trade à la fois : les cas ne s'additionnent pas exactement.)
+
+- Entrées comparées (50 % direct, englobante, mèche, étoile, une des trois), sorties (161,8, 3R, niveau de session) et M1 contre M5 : toutes entre −0,07 et −0,16 R par trade.
+- Annonces : jours CPI / NFP / Fed −0,45 R par trade (46 trades) ; jours sans annonce américaine −9,1 / −11,6 / +4,1. Les éviter aide sans suffire.
+- Cas C contre la tendance H1 : −9,6 / −13,0 / −1,1. Ventes sans tendance (comme 8 et 9) : −3,0 / −6,8 / +11,4, 46 trades.
+- Les 9 exemples (161,8) : oui = −1,0 ; −1,0 ; +2,1 ; −1,0 ; +0,2 ; −1,0 ; +2,1. Non = +0,2 ; +2,1. Trop peu pour juger la sélection à l'œil.
+- **Contrôles indépendants** : 400 trades M5 et 497 M1 rejoués à l'identique, aucune erreur trouvée. Avant frais, 161,8 : −0,11 R par trade ; entrées au hasard (mêmes heures, sens et distances) : environ 0. Le même motif sans zone ni trendline : −0,015 R ; le contexte détecté n'ajoute rien de mesurable (−0,10 R, intervalle −0,25 à +0,07).
+- Conclusion : **les règles codées ne montrent aucun avantage**. Un petit avantage avec 3R ou les niveaux de session n'est pas exclu. Cela ne juge pas les choix faits à l'œil. L'inverse (vendre au lieu d'acheter) ressort positif, mais trouvé après coup, surtout en 2025 et absent du motif sans contexte : à ne pas utiliser.
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |

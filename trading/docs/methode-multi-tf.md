@@ -27,7 +27,7 @@ Statut : **théorie validée par l'utilisateur (« franchement c'est ça », 24/
 - Micro-tendance M5 d'au moins 1,2 ATR H1 vers la zone (creux = plus bas de la dernière heure, doubles rejets admis), cassée par une clôture au-delà de sa ligne **et** du dernier sommet (CHoCH), puis retour à 50 % ; entrées de 8:00 à 20:00.
 - Du 01/03 au 27/11/2026 : 94 setups en 194 jours (A 32, B 15, C 47), soit environ un tous les deux jours sur l'or, en M5 seulement. Version 1 : 182, mais 65 reposaient sur une zone déjà cassée. Pas d'anticipation : 16 setups sur 16 identiques avec les données coupées à l'entrée.
 - Pas encore exclu : jours de NFP (l'exemple 5, le 07/08/2026, en est un).
-- Aucun résultat de trade calculé à ce stade : l'utilisateur juge les exemples à l'aveugle.
+- Exemples jugés le 24/12 : oui pour 1 à 7, non pour 8 et 9. Backtest ensuite : aucun avantage mesurable, voir [backtests.md](backtests.md).
 
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

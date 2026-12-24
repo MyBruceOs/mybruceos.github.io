@@ -1,9 +1,9 @@
 # Détecteur v2 de la méthode multi-unités de temps. Aucun résultat de trade n'est calculé ici.
 # A = rebond dans la tendance H1 (zone ou trendline) ; B = retour sur un niveau cassé ; C = rejet d'une zone sans ou contre la tendance
-import numpy as np, pandas as pd, sys, os
-M=np.fromfile('m1.bin').reshape(-1,5); D0='2026-03-01'
-U=pd.to_datetime(M[:,0],unit='s',utc=True); D=pd.DataFrame(M[:,1:],columns=list('ohlc'),index=U); D=D[D.index>='2025-12-15']; CUT=os.environ.get('CUT'); D=D[D.index<=CUT] if CUT else D; ag=dict(o='first',h='max',l='min',c='last')
-M5=D.resample('5min').agg(ag).dropna(); H1=D.resample('1h').agg(ag).dropna()
+import os, sys, numpy as np, pandas as pd
+M=np.fromfile('m1.bin').reshape(-1,5); D0=os.environ.get('D0','2026-03-01'); D1=os.environ.get('D1','2027-01-01'); TF=int(os.environ.get('TF','5')); q_=5//TF
+U=pd.to_datetime(M[:,0],unit='s',utc=True); D=pd.DataFrame(M[:,1:],columns=list('ohlc'),index=U); D=D[(D.index>=pd.Timestamp(D0,tz='UTC')-pd.Timedelta(days=76))&(D.index<pd.Timestamp(D1,tz='UTC')+pd.Timedelta(days=2))]; CUT=os.environ.get('CUT'); D=D[D.index<=CUT] if CUT else D; ag=dict(o='first',h='max',l='min',c='last')
+M5=D.resample(f'{TF}min').agg(ag).dropna(); H1=D.resample('1h').agg(ag).dropna()
 ny=D.copy(); k=(D.index.tz_convert('America/New_York')+pd.Timedelta(hours=7)).tz_localize(None).floor('4h'); H4=D.groupby(k).agg(ag); H4.index=pd.DatetimeIndex(pd.Series(D.index,index=k).groupby(level=0).min())
 atr=(H1.h-H1.l).rolling(14).mean().values; hE=H1.index+pd.Timedelta(hours=1)
 W=.3 # demi-largeur d'une zone, en ATR H1
@@ -17,19 +17,19 @@ def run(d):
         for p in pivh(hh,n): Z.append((hh[p],1,TT[p],TT[p+n]+pd.Timedelta(hours=dur),age,'H4' if dur==4 else 'H1'))
         for p in pivh(-ll,n): Z.append((ll[p],-1,TT[p],TT[p+n]+pd.Timedelta(hours=dur),age,'H4' if dur==4 else 'H1'))
     Z=pd.DataFrame(Z,columns=['p','s','t','cf','age','tf']); PH,PL,PL4=pivh(h1,6),pivh(-l1,6),pivh(-l4,3); m5p=pivh(h,2); m5a=np.array(m5p); out=[]
-    for j in range(110,len(l)-3):
-        if t[j]<pd.Timestamp(D0,tz='UTC') or l[j]>l[j-12:j].min() or l[j]>min(l[j+1],l[j+2]): continue
-        k1=hE.searchsorted(t[j],'right')-1; A=atr[k1]; s=j-96+int(np.argmax(h[j-96:j])); Hgt=h[s]-l[j]
-        if Hgt<1.2*A or j-s<8 or t[j]-t[s]>pd.Timedelta(hours=8): continue
+    for j in range(110*q_,len(l)-3):
+        if t[j]<pd.Timestamp(D0,tz='UTC') or t[j]>=pd.Timestamp(D1,tz='UTC') or l[j]>l[j-12*q_:j].min() or l[j]>min(l[j+1],l[j+2]): continue
+        k1=hE.searchsorted(t[j],'right')-1; A=atr[k1]; s=j-96*q_+int(np.argmax(h[j-96*q_:j])); Hgt=h[s]-l[j]
+        if Hgt<1.2*A or j-s<8*q_ or t[j]-t[s]>pd.Timedelta(hours=8): continue
         q=m5a[(m5a>s+2)&(m5a<=j-2)]; q=q[(h[q]-l[j])>=.2*Hgt]
         if not len(q): continue
         sl=(h[q]-h[s])/(q-s); p2=int(q[np.argmax(sl)]); b=sl.max(); LH=int(q[-1]); K=None
-        for i in range(j+1,min(j+48,len(l))):
+        for i in range(j+1,min(j+48*q_,len(l))):
             if l[i]<l[j]: break
             if i>=j+2 and c[i]>h[s]+b*(i-s) and c[i]>h[LH]: K=i; break
         if K is None or (c[p2+1:j]>h[s]+b*(np.arange(p2+1,j)-s)).any(): continue
         Hi=h[j+1:K+1].max(); iH=j+1+int(np.argmax(h[j+1:K+1])); m=None
-        for i in range(K+1,min(K+48,len(l))):
+        for i in range(K+1,min(K+48*q_,len(l))):
             e=l[j]+.5*(Hi-l[j])
             if l[i]<=e: m=i; break
             if h[i]>Hi: Hi=h[i]; iH=i
