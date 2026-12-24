@@ -51,7 +51,7 @@ export async function mur({ scene, toile, bulle, dire, annee, boutons }) {
     gl.uniform2f(u('uP'), W, h);
   };
   cadrer();
-  let t0 = calme ? -1e9 : 0, commune = -1, vise = 0, bat = -1, id = 0, vu = false;
+  let t0 = calme ? -1e9 : 0, commune = -1, vise = 0, bat = -1, id = 0, vu = false, fini = false, avant = 0;
   const pose = (t) => { let n = 0, k = 0; chute.fill(0); for (let i = 0; i < N; i++) { const f = (t - depart[i]) / DUREE; if (f >= 1) { E[(i + 1) * 4] = 255; n = i + 1; } else if (f > 0 && k < 14) { const r = 1 - f * f; chute[k * 3] = i + 1; chute[k * 3 + 1] = r * .95; chute[k * 3 + 2] = pente[i] * r; k++; n = i + 1; } } return n; };
   function peint(t) {
     const q = Math.min(devicePixelRatio || 1, 2), w = Math.round(toile.clientWidth * q), h = Math.round(toile.clientHeight * q); if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; gl.viewport(0, 0, w, h); }
@@ -66,7 +66,8 @@ export async function mur({ scene, toile, bulle, dire, annee, boutons }) {
     if (annee && n !== bat) { bat = n; annee.textContent = n ? an(Math.min(N - 1, n - 1)) : 1987; }
     return bouge;
   }
-  const tour = (t) => { id = 0; if (!t0) t0 = t; if (peint(t) && vu) id = requestAnimationFrame(tour); };
+  const tour = (t) => { id = 0; if (!t0) t0 = t; if (!fini && scrollY > 30) t0 -= 2.5 * Math.min(60, t - avant); avant = t;   // le visiteur descend déjà : le montage se presse
+    const b = peint(t); if (!fini && t - t0 >= FIN) { fini = true; scene.dataset.monte = 1; scene.dispatchEvent(new Event('monte')); } if (b && vu) id = requestAnimationFrame(tour); };
   const relance = () => { if (!id && vu) id = requestAnimationFrame(tour); };
   new IntersectionObserver(([e]) => { vu = e.isIntersecting; relance(); }, { threshold: .15 }).observe(toile);
   new ResizeObserver(relance).observe(toile); toile.addEventListener('webglcontextlost', () => { scene.classList.remove('vive'); document.documentElement.classList.remove('js'); });
