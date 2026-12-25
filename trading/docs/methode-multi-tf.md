@@ -217,5 +217,20 @@ Règles de l'utilisateur : le CHoCH crée une imbalance ; le retour à 50 % n'es
 - Premier signal + imbalance + non direct à 3R : +4,1 / +12,2 / +30,6 R en 2024 / 2025 / 2026, baisse maximale 7,1 R, positif dans les deux moitiés. Un tirage au hasard de même taille fait mieux dans 1,4 % des cas, mais plusieurs dizaines de combinaisons ont été essayées et l'effet est nul sur les 6 autres actifs (759 trades, +0,01 R). Meilleure candidate pour l'alerte, pas pour un ordre automatique.
 - La liquidité externe fait mieux que la 1re et la 2e, à peu près comme un 3R fixe.
 
+### Meilleure règle par horaire de la session américaine (25/12/2026)
+Or, tendance 5 jours, premier signal de l'horaire + imbalance + retour non direct (`us.py`, `us2.py`). Heures de Paris, frais déduits.
+
+| Horaire | Trades | 1R : 2024 / 2025 / 2026 | 1R total | 3R total | Baisse 1R / 3R |
+|---|---|---|---|---|---|
+| 14 h 30 - 15 h 30 | 55 | 67 / 57 / 76 % | 65,5 %, +14,0 R | +20,3 R | 4,2 / 12,7 R |
+| 15 h 30 - 16 h 30 | 70 | 67 / 50 / 71 % | 61,4 %, +15,0 R | +23,9 R | 4,0 / 5,4 R |
+| 16 h 30 - 18 h | 65 | 55 / 52 / 56 % | 53,8 %, +3,7 R | +2,2 R | 6,3 / 10,1 R |
+| 18 h - 20 h | 86 | 67 / 47 / 66 % | 58,1 %, +5,9 R | +15,7 R | 6,0 / 14,0 R |
+| 15 h 30 - 20 h | 149 | 61 / 50 / 71 % | 59,1 %, +25,5 R | +46,8 R | 4,4 / 7,1 R |
+| **14 h 30 - 20 h** | 150 | 65 / 51 / 78 % | **63,3 %, +37,9 R** | **+53,2 R** | 3,7 / 8,3 R |
+
+- Début entre 14 h 15 et 15 h 30, fin entre 18 h et 21 h : 58 à 64 % partout, donc pas un réglage isolé. Frais doublés : encore +30 R à 1R et +46 R à 3R. Intervalle du taux à 1R : 56 à 70 %.
+- Réserves : 2025 à 51 % (+1,5 R), aucun effet sur les 6 autres actifs (51 %, -0,03 R), nombreuses combinaisons essayées sur les mêmes données. Règle à figer puis à passer sur l'or d'avant novembre 2023.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

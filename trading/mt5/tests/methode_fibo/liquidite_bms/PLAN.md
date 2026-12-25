@@ -27,3 +27,5 @@ Cinquième passe : liquidité interne -> externe (règles données par l'utilisa
 - interne : le niveau pris n'est pas l'extrême des dernières 24 h.
 - objectifs, au-delà de la fin de la jambe et non encore pris à l'entrée : L1 et L2 = 1er et 2e pivots M5 (6 bougies de chaque côté, 48 h) ; EXT = plus proche extrême Asie / Londres du jour, veille ou semaine précédente. Sortie à 22 h sinon.
 Principal : or, tendance 5 jours, New York, les trois règles ensemble, objectifs 1R, 2R, 3R, L1, L2, EXT. Contrôles : règle absente, deux moitiés, 6 autres actifs.
+
+Sixième passe : la combinaison « premier signal + imbalance + non direct » par fenêtre de la session américaine (heure de New York). Premier signal compté dans chaque fenêtre (a) et dans la journée 9 h 30 - 14 h (b). Mêmes contrôles : années, deux moitiés, 6 autres actifs, tirage au hasard.
