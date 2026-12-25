@@ -232,5 +232,20 @@ Or, tendance 5 jours, premier signal de l'horaire + imbalance + retour non direc
 - Début entre 14 h 15 et 15 h 30, fin entre 18 h et 21 h : 58 à 64 % partout, donc pas un réglage isolé. Frais doublés : encore +30 R à 1R et +46 R à 3R. Intervalle du taux à 1R : 56 à 70 %.
 - Réserves : 2025 à 51 % (+1,5 R), aucun effet sur les 6 autres actifs (51 %, -0,03 R), nombreuses combinaisons essayées sur les mêmes données. Règle à figer puis à passer sur l'or d'avant novembre 2023.
 
+### 1R avec plus de risque ou 3R (25/12/2026)
+Règle or 14 h 30 - 20 h (150 trades, 4,3 par mois). `risque.py` : 10 000 années simulées par tirage de semaines, compte perdu à -10 % du capital de départ, profits retirés toutes les 4 semaines. « Moitié » = gain moyen par trade divisé par deux. Gains bruts, avant partage FTMO.
+
+| Réglage | Historique 3 ans, baisse | Comptes perdus en 12 mois | Gain médian | Moitié : perdus | Moitié : gain |
+|---|---|---|---|---|---|
+| 1R, 1,25 % | +59 %, 4,6 % | 1 % | 17 % | 10 % | 10 % |
+| 1R, 1,5 % | +74 %, 5,5 % | 4 % | 20 % | 16 % | 11 % |
+| 1R, 2 % | +108 %, 7,3 % | 12 % | 27 % | 35 % | 15 % |
+| 1R, 2,5 % | +147 %, 9,0 % | 24 % | 33 % | 52 % | 17 % |
+| 3R, 1,25 % | +89 %, 9,9 % | 16 % | 23 % | 36 % | 13 % |
+| 3R, 1,5 % | +113 %, 11,8 % | 27 % | 27 % | 50 % | 15 % |
+
+- À danger égal, 1R fait mieux que 3R. Plus de signaux ne compense pas : retour non direct sans « premier signal » = 9 par mois, 59 % à 1R, mais +0,13 R par trade au lieu de +0,25 R.
+- Conseil : 1R à 1,5 % ; 2 % seulement après confirmation en direct ; 2,5 % trop près de la limite (4 pertes de suite, déjà vues, font 10 %).
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
