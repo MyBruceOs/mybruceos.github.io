@@ -178,6 +178,7 @@ textarea{min-height:70px;resize:vertical}
 /* ---------- Journal ---------- */
 .tbl-wrap{overflow-x:auto}
 .tbl-wrap table{min-width:760px}
+.tbl-wrap.nw td,.tbl-wrap.nw th{white-space:nowrap}
 td.r-pos{color:var(--bull);font-family:var(--mono)}
 td.r-neg{color:var(--bear);font-family:var(--mono)}
 td.r-zero{color:var(--range);font-family:var(--mono)}

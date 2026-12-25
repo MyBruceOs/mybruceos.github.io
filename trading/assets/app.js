@@ -1,4 +1,5 @@
 /* Desk US · Règle A : suivi en direct (Desk Key), journal des setups, suivi du test et règles.
+   25/12/2026 : compte principal épinglé (compte financé), versements, mois par mois, jour par jour, alerte « deux ordinateurs ».
    1.09 : or (XAUUSD) avec second trade, feu rouge des indices (journal, aujourd'hui, mon compte, suivi).
    1.10 : Desk Key aligne l'exécution sur le graphique (spread) ; règles mises à jour.
    1.16 : FTSE (UK100) ; un actif peut avoir son propre objectif (rules.tpFixe : le FTSE est compté à 2R, les autres à l'objectif choisi).
@@ -103,7 +104,34 @@
   function sinceFor(key) { if (SINCE.key !== key || Date.now() - SINCE.full > 30 * 60 * 1000) { SINCE.key = key; SINCE.setups = 0; SINCE.trades = 0; SINCE.full = Date.now(); } }
   let EVENTS = [];
 
+  /* Compte principal (base : desk_accounts.main) : reste affiché même si un autre ordinateur envoie un autre compte.
+     MAIN = {login, account, positions, meta:{phase,start}, days:[{date,start,bal,eq,min,max}], updated_at} */
+  let MAIN = null, OTHER = null;
+  const VUS = { pont: new Map(), auto: new Map() };   // versions vues : deux versions à la fois = deux ordinateurs
+  const isFunded = () => !!(MAIN && MAIN.meta && MAIN.meta.phase === 'funded');
+  const parisDate = t => { const p = partsIn(TZP, new Date(t * 1000)); return `${p.y}-${pad(p.m)}-${pad(p.d)}`; };
+  async function loadMain() {
+    try {
+      const r = await rpc('desk_account_read', { p_key: LIVE.key });
+      if (!r || !r.login) return;
+      MAIN = r;
+      // première fois sur cet appareil : règles du compte financé (modifiables ensuite dans Réglages)
+      if (isFunded() && store.get('dk.main', '') !== r.login) {
+        Object.assign(PREF.ftmo, { phase: 'funded', target: 0, daily: 5, max: 10, init: 0 });
+        savePref(); store.set('dk.main', r.login); initPrefs();
+      }
+    } catch (e) { /* suivi indisponible : on garde le compte connecté */ }
+  }
+  const vu = (map, k) => { if (k) map.set(k, Date.now()); map.forEach((t, x) => { if (Date.now() - t > 10 * 60 * 1000) map.delete(x); }); return map.size; };
+  // Desk Key en AUTO dans deux versions sur le même actif : deux ordinateurs peuvent placer le même trade
+  function noterAuto(rows) {
+    const t = nyToday().str;
+    rows.forEach(x => { if (x.date === t && x.data && x.data.auto && x.data.v && x.at && Date.now() / 1000 - x.at < 600) vu(VUS.auto, x.profile + '|' + x.data.v); });
+  }
+  const autoDoubles = () => { vu(VUS.auto); const m = {}; VUS.auto.forEach((t, k) => { const [p, v] = k.split('|'); (m[p] = m[p] || []).push(v); }); return [...new Set(Object.values(m).filter(v => v.length > 1).flat())].sort(); };
+
   function liveAge() { const d = LIVE.data; if (!d || !d.updated_at) return Infinity; return (d.now - d.updated_at) + (Date.now() - LIVE.readAt) / 1000; }
+  const liveAgeOf = d => d && d.updated_at ? d.now - d.updated_at : Infinity;
   const liveOn = () => liveAge() < 30;
   const account = () => (LIVE.data && LIVE.data.account) || null;
   // trades clôturés du compte MT5 connecté (Bridge 1.07 et plus) : un ancien compte (démo, challenge raté) ne se mélange pas au compte en cours
@@ -192,7 +220,7 @@
     const row = LIVE.trades.find(t => t.data && String(t.data.id) === String(d[key].id));
     if (!row) return { open: true };
     const t = row.data, risk = t.sl > 0 ? Math.abs(t.pi - t.sl) : 0;
-    return { r: risk > 0 ? (t.px - t.pi) * t.dir / risk : NaN, net: t.net, vol: t.vol, pi: t.pi, px: t.px };
+    return { r: risk > 0 ? (t.px - t.pi) * t.dir / risk : NaN, net: t.net, vol: t.vol, pi: t.pi, px: t.px, acc: t.acc };
   }
   // trades réels du jour : trade 1, plus le second trade de l'or
   function realAll(d) {
@@ -200,7 +228,7 @@
     if (!a && !b) return null;
     if ((a && a.open) || (b && b.open)) return { open: true };
     const xs = [a, b].filter(Boolean);
-    return { r: xs.reduce((x, y) => x + (isFinite(y.r) ? y.r : 0), 0), net: xs.reduce((x, y) => x + (y.net || 0), 0), vol: xs[0].vol, pi: xs[0].pi, px: xs[0].px, n: xs.length, t2: b };
+    return { r: xs.reduce((x, y) => x + (isFinite(y.r) ? y.r : 0), 0), net: xs.reduce((x, y) => x + (y.net || 0), 0), vol: xs[0].vol, pi: xs[0].pi, px: xs[0].px, acc: xs[0].acc, n: xs.length, t2: b };
   }
   // délai entre la cassure (clôture M1) et la touche du 50 %, en minutes
   const delayOf = d => d && d.mss && d.mss.t && d.fill ? Math.round((d.fill - d.mss.t) / 60) : NaN;
@@ -364,7 +392,7 @@
       <div class="grid" style="gap:14px;margin-top:14px">
         <div class="c4"><small class="muted">Perte du jour (max ${PREF.ftmo.daily} % = ${fmtE(F.dailyLimit)})</small>${bar(used, used > 0.7 ? 'var(--bear)' : used > 0.4 ? 'var(--accent)' : 'var(--bull)')}<div style="font-size:13px;margin-top:4px">Utilisé ${fmtE(F.dayLoss)} · il reste <b>${fmtE(F.dayLeft)}</b></div></div>
         <div class="c4"><small class="muted">Perte max (${PREF.ftmo.max} % · plancher ${fmtE(F.floor)})</small>${bar(1 - F.maxLeft / (F.init * PREF.ftmo.max / 100), 'var(--bull)')}</div>
-        <div class="c4"><small class="muted">${F.target > 0 ? `Objectif +${PREF.ftmo.target} %` : 'Compte financé'}</small>${F.target > 0 ? bar(F.progress, 'var(--accent)') + `<div style="font-size:13px;margin-top:4px">Progression <b>${pct(Math.max(0, F.progress))}</b></div>` : ''}</div>
+        <div class="c4"><small class="muted">${F.target > 0 ? `Objectif +${PREF.ftmo.target} %` : 'Compte financé'}</small>${F.target > 0 ? bar(F.progress, 'var(--accent)') + `<div style="font-size:13px;margin-top:4px">Progression <b>${pct(Math.max(0, F.progress))}</b></div>` : (() => { const n = isFunded() ? fundedStats(accTrades().filter(t => isFinite(t.tc)), F.init).next : null; return `<div style="font-size:13px;margin-top:4px">${n ? `Versement possible le <b>${dateFr(n.date)}</b>` : 'Premier versement 14 jours après le premier trade'} · <button class="btn small" data-goto="compte">Suivi complet</button></div>`; })()}</div>
       </div>
       ${pos.length ? `<h3>Positions ouvertes</h3><div class="tbl-wrap"><table style="min-width:560px"><thead><tr><th>Actif</th><th>Sens</th><th>Lots</th><th>Entrée</th><th>SL</th><th>TP</th><th>P&amp;L</th></tr></thead><tbody>${pos.map(p => {
         const pf = profileForSym(p.sym);
@@ -397,13 +425,79 @@
     });
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px">${g}</svg>`;
   }
+  // Résultat du compte financé, versements compris : un retrait fait baisser le solde sans être une perte
+  function fundedStats(trades, init) {
+    const days = (MAIN.days || []).slice().sort((x, y) => (x.date > y.date) - (x.date < y.date)), today = parisDate(Date.now() / 1000);
+    const byDay = new Map(); trades.forEach(t => { const k = parisDate(t.tc), v = byDay.get(k) || { net: 0, n: 0 }; v.net += t.net || 0; v.n++; byDay.set(k, v); });
+    // retrait : baisse du solde que les trades n'expliquent pas (jours terminés seulement, pour ne pas confondre avec un trade pas encore reçu)
+    const outs = []; let prev = init, last = '0000';
+    days.forEach(d => {
+      if (d.date >= today) return;
+      let net = 0; byDay.forEach((v, k) => { if (k > last && k <= d.date) net += v.net; });
+      const gap = num(d.bal) - prev - net;
+      if (gap < -50) outs.push({ date: d.date, usd: -gap });
+      prev = num(d.bal); last = d.date;
+    });
+    const opens = ((LIVE.data && LIVE.data.positions) || []).map(p => num(p.to || p.t)).filter(v => v > 0);
+    const t1 = Math.min(...trades.map(t => t.to || t.tc), ...opens);
+    // premier versement : 14 jours après le premier trade ; ensuite tous les mois
+    let next = null;
+    if (isFinite(t1)) {
+      const [y, m, d] = parisDate(t1).split('-').map(Number), base = new Date(Date.UTC(y, m - 1, d + 14));
+      const ymd = x => x.toISOString().slice(0, 10), der = (jm, k) => new Date(Date.UTC(jm.getUTCFullYear(), jm.getUTCMonth() + k, Math.min(jm.getUTCDate(), new Date(Date.UTC(jm.getUTCFullYear(), jm.getUTCMonth() + k + 1, 0)).getUTCDate())));
+      let k = 0; while (ymd(der(base, k)) < today) k++;
+      next = { date: ymd(der(base, k)), first: k === 0, days: Math.round((Date.parse(ymd(der(base, k))) - Date.parse(today)) / 86400000) };
+    }
+    return { days, byDay, outs, retire: outs.reduce((x, o) => x + o.usd, 0), next, today };
+  }
+  const heatBg = (v, max) => !v ? '' : `background:rgba(${v > 0 ? '63,182,139' : '229,83,75'},${(0.12 + 0.45 * Math.min(1, Math.abs(v) / (max || 1))).toFixed(2)})`;
+  const MOIS = ['Janv.', 'Févr.', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+  const tradeR = t => t.sl > 0 && Math.abs(t.pi - t.sl) > 0 ? (t.px - t.pi) * t.dir / Math.abs(t.pi - t.sl) : NaN;
+  function payoutCard(F, st, kpi) {
+    const a = F.a, gain = a.bal - F.init, j = n => n <= 0 ? 'aujourd\'hui' : n === 1 ? 'demain' : `dans ${n} jours`;
+    return `<div class="card c12"><h2>Prochain versement</h2>
+      <div class="res" style="margin-top:0">
+        ${kpi(st.next ? (st.next.first ? 'Premier versement' : 'Versement') + ' possible' : 'Premier versement possible', st.next ? `${dateFr(st.next.date)} <small>${j(st.next.days)}</small>` : '14 jours après le 1er trade')}
+        ${kpi('Gain sur le compte', gain > 0 ? fmtM(gain) : fmtE(0), cls(Math.max(0, gain)))}
+        ${kpi('Votre part (80 %)', fmtE(Math.max(0, gain) * 0.8))}
+        ${st.outs.length ? kpi('Déjà retiré du compte', fmtE(st.retire)) : ''}
+      </div>
+      <p class="hint">${gain < 0 ? `Il faut d'abord regagner ${fmtE(-gain)} pour revenir au capital de départ. ` : ''}Date calculée : 14 jours après le premier trade, puis tous les mois. FTMO demande de fermer toutes les positions et tous les ordres avant la demande. La date exacte et votre part sont dans votre espace client FTMO.${st.outs.length ? ` Retraits repérés : ${st.outs.map(o => `${dateFr(o.date)} ${fmtE(o.usd)}`).join(' · ')}.` : ''}</p></div>`;
+  }
+  function moisCard(trades, init, linked, rob) {
+    if (!trades.length) return '<div class="card c12"><h2>Mois par mois</h2><p class="muted" style="margin:0">Le tableau se remplira avec le premier trade clôturé sur ce compte.</p></div>';
+    const cols = PROFILES.map(p => ({ id: p.id, name: p.id === 'UK100' ? 'FTSE' : p.id === 'UK100M' ? 'FTSE matin' : p.id === 'XAUUSD' ? 'Or' : p.id })).concat({ id: '_', name: 'Hors Desk Key' });
+    const M = new Map();
+    trades.forEach(t => {
+      const k = parisDate(t.tc).slice(0, 7), s = linked.get(String(t.id)), id = s ? s.profile : '_';
+      if (!M.has(k)) M.set(k, { n: 0, win: 0, net: 0, r: 0, noR: 0, c: {} });
+      const m = M.get(k), r = tradeR(t), c = m.c[id] = m.c[id] || { net: 0, n: 0 };
+      m.n++; if (t.net > 0) m.win++; m.net += t.net || 0; if (isFinite(r)) m.r += r; else m.noR++; c.net += t.net || 0; c.n++;
+    });
+    const rows = [...M.entries()].sort((x, y) => (x[0] < y[0]) - (x[0] > y[0])), used = cols.filter(c => rows.some(([, m]) => m.c[c.id]));
+    const mx = Math.max(...rows.flatMap(([, m]) => Object.values(m.c).map(c => Math.abs(c.net)))), mt = Math.max(...rows.map(([, m]) => Math.abs(m.net)));
+    const noR = rows.reduce((x, [, m]) => x + m.noR, 0);
+    return `<div class="card c12"><h2>Mois par mois</h2><div class="tbl-wrap nw"><table style="min-width:${420 + used.length * 95}px"><thead><tr><th>Mois</th>${used.map(c => `<th>${esc(c.name)}</th>`).join('')}<th>Total</th><th>% du capital</th><th>R</th><th>Trades</th><th>Gagnants</th></tr></thead><tbody>
+      ${rows.map(([k, m]) => `<tr><td>${MOIS[+k.slice(5) - 1]} ${k.slice(0, 4)}</td>${used.map(c => { const x = m.c[c.id]; return `<td class="mono" style="${x ? heatBg(x.net, mx) : ''}">${x ? fmtM(x.net) : '—'}</td>`; }).join('')}<td class="mono" style="${heatBg(m.net, mt)}"><b>${fmtM(m.net)}</b></td><td class="mono">${m.net < 0 ? '−' : '+'}${fmtN(Math.abs(m.net / init * 100), 2)} %</td><td class="mono">${m.noR === m.n ? '—' : fmtR(m.r)}</td><td class="mono">${m.n}</td><td class="mono">${pct(m.win / m.n)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="hint">Gains et pertes nets (frais compris) des trades de ce compte seulement, au mois de leur clôture. Repère du backtest : 7 mois sur 36 finissaient dans le rouge (environ un sur cinq) : un mauvais mois n'est pas un signal d'alarme.${noR ? ` ${noR} trade${noR > 1 ? 's' : ''} sans stop connu : pas compté${noR > 1 ? 's' : ''} dans les R.` : ''}</p></div>`;
+  }
+  function joursCard(F, st) {
+    const lim = F.dailyLimit, rows = st.days.slice().reverse().filter(d => st.byDay.has(d.date) || num(d.min) < num(d.start) - 1 || d.date === st.today).slice(0, 15);
+    if (!rows.length) return '';
+    return `<div class="card c12"><h2>Jour par jour</h2><div class="tbl-wrap nw"><table style="min-width:520px"><thead><tr><th>Jour</th><th>Trades</th><th>Résultat</th><th>Pire moment du jour</th><th>Limite du jour utilisée</th></tr></thead><tbody>
+      ${rows.map(d => { const x = st.byDay.get(d.date) || { net: 0, n: 0 }, out = st.outs.filter(o => o.date === d.date).reduce((q, o) => q + o.usd, 0), w = Math.max(0, num(d.start) - num(d.min) - out), u = lim > 0 ? w / lim : 0;
+        return `<tr><td class="mono">${dateFr(d.date)}</td><td class="mono">${x.n || '—'}</td><td class="mono ${cls(x.net)}">${x.n ? fmtM(x.net) : '—'}${out ? ` <small class="muted">versement ${fmtE(out)}</small>` : ''}</td><td class="mono">${w > 0.5 ? '−' + fmtE(w) : '—'}</td><td style="min-width:140px">${bar(u, u > 0.7 ? 'var(--bear)' : u > 0.4 ? 'var(--accent)' : 'var(--bull)')}<small class="muted">${pct(u)} de ${fmtE(lim)}</small></td></tr>`; }).join('')}</tbody></table></div>
+      <p class="hint">« Pire moment » : équité la plus basse vue pendant la journée, positions ouvertes comprises. C'est elle que FTMO regarde pour la perte du jour (minuit à minuit, heure de Paris).</p></div>`;
+  }
   function renderCompte() {
     const box = $('#compteBody');
     if (!LIVE.key) { box.innerHTML = '<div class="card c12"><p class="muted" style="margin:0">Connectez MT5 (Réglages) pour suivre votre compte. <button class="btn small" data-goto="reglages">Connecter MT5</button></p></div>'; return; }
     const F = ftmoNumbers();
     if (!F) { box.innerHTML = `<div class="card c12"><p class="muted" style="margin:0">En attente des données du robot DeskUS_Bridge… ${esc(LIVE.err)}</p></div>`; return; }
-    const a = F.a, init = F.init, total = a.eq - init, now = Date.now() / 1000;
+    const a = F.a, init = F.init, now = Date.now() / 1000;
     const trades = accTrades().filter(t => isFinite(t.tc)).sort((x, y) => x.tc - y.tc);
+    const fin = isFunded(), st = fin ? fundedStats(trades, init) : null;
+    const total = a.eq - init + (st ? st.retire : 0);
     const linked = takenIds(), rob = robotIds();
     const dkT = trades.filter(t => linked.has(String(t.id))), roT = trades.filter(t => rob.has(String(t.id))), hoT = trades.filter(t => !linked.has(String(t.id)) && !rob.has(String(t.id)));
     const sum = (arr, f) => arr.reduce((x, y) => x + (f(y) || 0), 0);
@@ -412,27 +506,31 @@
     // --- KPIs
     const kpi = (l, v, c = '') => `<div class="kpi"><small>${l}</small><b class="${c}">${v}</b></div>`;
     const pctOf = v => (v >= 0 ? '+' : '−') + fmtN(Math.abs(v / init * 100), 2) + ' %';
-    let html = `<div class="card c12"><h2>Mon compte<span class="spacer"></span><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">${liveOn() ? 'en direct' : 'dernière donnée il y a ' + dur(liveAge() * 1000)}</span></h2>
+    let html = `<div class="card c12"><h2>${fin ? 'Mon compte financé FTMO ' + fmtE(init) : 'Mon compte'}<span class="spacer"></span><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">${liveOn() ? 'en direct' : 'dernière donnée il y a ' + dur(liveAge() * 1000)}</span></h2>
       <div class="res" style="margin-top:0">${kpi('Capital de départ', fmtE(init))}${kpi('Équité', fmtE(a.eq))}${kpi('Total réel', fmtM(total) + ' <small>' + pctOf(total) + '</small>', cls(total))}${kpi('Résultat du jour', fmtM(a.eq - F.dayStart), cls(a.eq - F.dayStart))}</div>
       <h3>D'où vient le total</h3>
       <div class="res" style="margin-top:6px">${kpi('Trades Desk Key (' + dkT.length + ')', fmtM(dkNet), cls(dkNet))}${kpi('Trades hors Desk Key (' + hoT.length + ')', fmtM(hoNet), cls(hoNet))}${roT.length ? kpi('Robot or en test (' + roT.length + ')', fmtM(roNet), cls(roNet)) : ''}${kpi('Flottant', fmtM(a.pl || 0), cls(a.pl))}${Math.abs(other) >= 1 ? kpi('Avant le suivi / ajustements', fmtM(other), cls(other)) : ''}</div>
-      <p class="hint">Total réel = équité − capital de départ : il compte tout (trades Desk Key, trades à la main, frais, swaps). « Avant le suivi » = trades plus anciens que l'historique envoyé par DeskUS_Bridge.${a.login ? ` Seuls les trades du compte n° ${esc(String(a.login))} sont comptés.` : ''}</p></div>`;
+      <p class="hint">Total réel = équité − capital de départ${st && st.retire ? ' + versements déjà retirés' : ''} : il compte tout (trades Desk Key, trades à la main, frais, swaps). « Avant le suivi » = trades plus anciens que l'historique envoyé par DeskUS_Bridge.${a.login ? ` Seuls les trades du compte n° ${esc(String(a.login))} sont comptés.` : ''}</p></div>`;
+    if (fin) html += payoutCard(F, st, kpi);
     // --- objectif et marges, au risque actuel
     const r = R.usd, need = F.target > 0 ? Math.max(0, init + F.target - a.bal) : NaN;
     const wins = r > 0 && isFinite(need) ? Math.ceil(need / (r * PREF.tp)) : NaN, losses = r > 0 ? Math.floor(F.maxLeft / r) : NaN, dayL = r > 0 ? Math.floor(F.dayLeft / r) : NaN;
     html += `<div class="card c12"><h2>Au risque actuel : ${fmtE(r)} par trade <small class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">(${R.src === 'Desk Key' ? 'réglé dans Desk Key' : 'Réglages de l\'appli, en attendant Desk Key 1.06'} · ${fmtN(r / init * 100, 2)} % du capital)</small></h2>
       <div class="res" style="margin-top:0">${F.target > 0 ? kpi('Reste pour l\'objectif', fmtE(need)) + kpi('Gagnants à ' + PREF.tp + 'R nécessaires', isFinite(wins) ? wins : '—') : ''}${kpi('Pertes avant la perte max', isFinite(losses) ? losses : '—', losses <= 6 ? 'bear' : '')}${kpi('Pertes possibles aujourd\'hui', isFinite(dayL) ? Math.max(0, dayL) : '—', dayL < 2 ? 'bear' : '')}</div>
       <p class="hint">Backtest 3 ans (US100, SP500 et or, feu rouge sur les indices) : séries de 8 pertes d'affilée normales sur une année, 11 une année sur 10, 14 au pire une année sur 100 ; pire creux réel −13,6 R. Avec moins de pertes possibles que ça avant la perte max, le compte peut sauter sur une série normale. Les trois actifs peuvent perdre le même jour (pire journée réelle environ −3,5 R) : il faut au moins 3 à 4 pertes possibles sur la journée.</p></div>`;
+    if (fin) html += moisCard(trades, init, linked, rob) + joursCard(F, st);
     // --- courbes : equity réelle contre règle
+    // compte financé : on ne compare qu'à partir de son ouverture, pas avec les setups du challenge
+    const debut = fin && MAIN.meta.start ? zoned(TZP, ...MAIN.meta.start.split('-').map(Number), 0, 0).getTime() / 1000 : 0;
     // la règle telle qu'elle se trade : entrées vues en direct, sauf celles sous feu rouge (pas de trade ces jours-là)
-    const liveAll = SETUPS.filter(s => s.data.live && s.data.etat === 'rempli' && s.data.fini && isFinite(resOf(s.data)) && isFinite(s.data.fill)).sort((x, y) => x.data.fill - y.data.fill);
+    const liveAll = SETUPS.filter(s => s.data.live && s.data.etat === 'rempli' && s.data.fini && isFinite(resOf(s.data)) && isFinite(s.data.fill) && s.data.fill >= debut).sort((x, y) => x.data.fill - y.data.fill);
     const live = liveAll.filter(s => !bloqueRouge(s.data)), redSkip = liveAll.filter(s => bloqueRouge(s.data));
     const starts = [trades.length ? trades[0].to || trades[0].tc : Infinity, live.length ? live[0].data.fill : Infinity];
     const T0 = Math.min(...starts) - 3600;
     if (!isFinite(T0)) { box.innerHTML = html + '<div class="card c12"><h2>Mon equity contre la règle</h2><p class="muted" style="margin:0">Les courbes apparaîtront avec le premier trade clôturé ou la première entrée de la règle vue en direct par Desk Key.</p></div>'; return; }
     const inP = trades.filter(t => t.tc >= T0);
-    let bal0 = a.bal - sum(inP, t => t.net), acc = bal0;
-    const real = [[T0, bal0]]; inP.forEach(t => { acc += t.net; real.push([t.tc, acc]); }); real.push([now, a.eq]);
+    let bal0 = fin ? init : a.bal - sum(inP, t => t.net), acc = bal0;   // financé : résultat cumulé, sans les versements
+    const real = [[T0, bal0]]; inP.forEach(t => { acc += t.net; real.push([t.tc, acc]); }); real.push([now, fin ? acc + (a.pl || 0) : a.eq]);
     let rv = bal0; const rule = [[T0, bal0]]; live.forEach(s => { rv += resOf(s.data) * r; rule.push([s.data.fill, rv]); }); rule.push([now, rv]);
     const notTaken = sum(live.filter(s => !s.data.pris), s => resOf(s.data) * r);
     const takenRule = sum(live.filter(s => s.data.pris), s => resOf(s.data) * r);
@@ -441,7 +539,7 @@
     const takenRuleReal = sum(live.filter(s => s.data.pris), s => { const x = realAll(s.data); const ru = x && !x.open && isFinite(x.r) && Math.abs(x.r) > 0.05 ? Math.abs(x.net / x.r) : r; return resOf(s.data) * ru; });
     const redSkipR = sum(redSkip, s => resOf(s.data) * r);
     const hoP = sum(inP.filter(t => !linked.has(String(t.id)) && !rob.has(String(t.id))), t => t.net), roP = sum(inP.filter(t => rob.has(String(t.id))), t => t.net);
-    const gapReal = a.eq - bal0, gapRule = rv - bal0;
+    const gapReal = fin ? acc + (a.pl || 0) - bal0 : a.eq - bal0, gapRule = rv - bal0;
     html += `<div class="card c12"><h2>Mon equity contre la règle</h2>
       ${timeSvg([{ pts: rule, color: 'var(--accent)', w: 2, dash: '6 4', step: true }, { pts: real, color: 'var(--bull)', w: 2.4, step: true }], v => Math.round(v).toLocaleString('fr-FR'), bal0, box.clientWidth - 36)}
       <p class="hint" style="margin-top:0"><span class="dotc" style="background:var(--bull)"></span>Mon equity réelle &nbsp; <span class="dotc" style="background:var(--accent)"></span>La règle (entrées vues en direct par Desk Key × ${fmtE(r)}, objectif ${tpLabel()}, sans les jours sous feu rouge) · depuis le ${dateFr(new Date(T0 * 1000).toISOString().slice(0, 10))}${redSkip.length ? ` · ${redSkip.length} entrée${redSkip.length > 1 ? 's' : ''} sous feu rouge non comptée${redSkip.length > 1 ? 's' : ''} (${fmtM(redSkipR)} évités)` : ''}</p>
@@ -499,7 +597,7 @@
     const rows = filteredSetups();
     const filled = rows.filter(s => s.data.etat === 'rempli' && s.data.fini);
     const wins = filled.filter(s => resOf(s.data) > 0).length, sumR = filled.reduce((a, s) => a + (resOf(s.data) || 0), 0);
-    const taken = rows.filter(s => s.data.pris), reals = taken.map(s => realAll(s.data)).filter(x => x && !x.open);
+    const taken = rows.filter(s => s.data.pris), reals = taken.map(s => realAll(s.data)).filter(x => x && !x.open && (!isFunded() || String(x.acc) === String(MAIN.login)));
     const realR = reals.reduce((a, x) => a + (isFinite(x.r) ? x.r : 0), 0), realNet = reals.reduce((a, x) => a + (x.net || 0), 0);
     const redDays = rows.filter(s => sousRouge(s.data)).length, traded = filled.filter(s => !bloqueRouge(s.data));
     const tradedR = traded.reduce((a, s) => a + (resOf(s.data) || 0), 0);
@@ -520,7 +618,7 @@
       ${withDur.length ? dKpi('Trade de moins d\'une heure', durShort) + dKpi('Trade de 1 h à 2 h', durMid) + dKpi('Trade de 2 h et plus', durLong) : ''}
       ${redDays ? `<div class="kpi"><small>Jours sous feu rouge</small><b>${redDays}</b></div><div class="kpi"><small>Règle telle que tradée (sans le feu rouge)</small><b class="${cls(tradedR)}">${fmtR(tradedR)}</b></div>` : ''}
       <div class="kpi"><small>Trades pris</small><b>${taken.length}</b></div>
-      <div class="kpi"><small>Résultat réel</small><b class="${cls(realNet)}">${reals.length ? fmtM(realNet) : '—'}</b></div>`;
+      <div class="kpi"><small>Résultat réel${isFunded() ? ' (compte financé)' : ''}</small><b class="${cls(realNet)}">${reals.length ? fmtM(realNet) : '—'}</b></div>`;
     const pname = id => { const p = PROFILES.find(x => x.id === id); return p ? `<span class="dotc" style="background:${pColor(p)}"></span>${esc(p.name)}` : esc(id); };
     const body = rows.map(s => {
       const d = s.data, e = etatOf(d), res = resOf(d), real = realAll(d), key = s.profile + '|' + s.date;
@@ -723,7 +821,7 @@
       setTimeout(() => { ev.target.textContent = 'Copier la clé'; }, 2500);
     }
     if (id === 'mt5Forget' && confirm('Oublier la clé sur cet appareil ? Notez-la avant si vous ne l\'avez pas ailleurs.')) {
-      store.del('td.mt5key'); LIVE.key = ''; LIVE.data = null; LIVE.trades = []; LIVE.err = ''; SETUPS = []; TESTS.clear(); HIST = null; HIST_MERGED = null; renderAll();
+      store.del('td.mt5key'); LIVE.key = ''; MAIN = null; OTHER = null; store.del('dk.main'); LIVE.data = null; LIVE.trades = []; LIVE.err = ''; SETUPS = []; TESTS.clear(); HIST = null; HIST_MERGED = null; renderAll();
     }
   });
   function initPrefs() {
@@ -751,6 +849,10 @@
     if (LIVE.key) {
       if (LIVE.err) out.push(['danger', 'MT5 : ' + esc(LIVE.err)]);
       else if (LIVE.data && LIVE.data.updated_at && liveAge() > 90 && ['pre', 'open', 'entry', 'manage'].includes(ph.phase)) out.push(['warn', `Le robot MT5 n'envoie plus rien depuis ${dur(liveAge() * 1000)} : MT5 est-il ouvert et connecté ?`]);
+      const dbl = autoDoubles(); vu(VUS.pont);
+      if (dbl.length) out.push(['danger', `Desk Key est en AUTO sur deux ordinateurs (versions ${dbl.map(esc).join(' et ')}) : le même trade peut partir deux fois. Gardez AUTO : OUI sur un seul, et AUTO : NON sur l'autre.`]);
+      else if (VUS.pont.size > 1) out.push(['warn', `Deux ordinateurs envoient des données (DeskUS_Bridge ${[...VUS.pont.keys()].sort().map(esc).join(' et ')}). Un seul suffit : retirez DeskUS_Bridge du portable.`]);
+      if (OTHER) out.push(['warn', `MT5 envoie en ce moment un autre compte (n° ${esc(OTHER)}). Le suivi reste sur votre compte ${isFunded() ? 'financé' : 'principal'}, avec sa dernière donnée connue.`]);
       if (['open', 'entry'].includes(ph.phase)) PROFILES.forEach(p => { if (!todaySetup(p)) out.push(['warn', `Desk Key ne tourne pas sur ${esc(p.name)} : aucun setup reçu aujourd'hui.`]); });
       PROFILES.forEach(p => { const t = todaySetup(p), f = t && feuOf(t.data); if (f && f.rouge) out.push(['warn', `${esc(p.name)} sous feu rouge aujourd'hui (10 derniers setups ${fmtR(f.s)}) : ${f.on ? 'pas de trade, la règle est suivie à blanc' : 'feu désactivé dans Desk Key, prudence'}.`]); });
       const F = ftmoNumbers();
@@ -784,6 +886,7 @@
       const r = await rpc('desk_setups_since', { p_key: LIVE.key, p_since: SINCE.setups, p_days: 400 });
       if (first) TESTS.clear();
       const got = (r && r.rows) || [], rows = splitTests(got);
+      noterAuto(rows);
       if (first) SETUPS = rows;
       else if (rows.length) {
         const m = new Map(SETUPS.map(x => [x.profile + '|' + x.date, x]));
@@ -818,6 +921,11 @@
         }
         if (t && t.now) SINCE.trades = t.now;
       }
+      vu(VUS.pont, liveAgeOf(d) < 120 ? d.v : '');
+      const ailleurs = () => MAIN && d.account && String(d.account.login) !== String(MAIN.login);
+      if (!MAIN || force || LIVE.n % 20 === 0 || ailleurs()) await loadMain();
+      OTHER = null;
+      if (ailleurs()) { OTHER = String(d.account.login); d.account = MAIN.account; d.positions = MAIN.positions; d.updated_at = MAIN.updated_at; d.now = MAIN.now; }
       LIVE.data = d;
       if (d.account && d.account.cur && d.account.cur !== CUR) { CUR = d.account.cur; store.set('td.cur', CUR); }
       if (Date.now() - SETUPS_AT > 10000) await loadSetups(); else renderLight();
@@ -828,11 +936,17 @@
   }
 
   /* ================= Rendu ================= */
-  function renderLight() { renderTop(); if (active('jour')) { renderProfiles(); renderFtmo(); } if (active('reglages')) renderMt5Settings(); }
+  let compteVu = '';
+  const signeCompte = () => { const a = account() || {}; return [a.login, a.eq, a.bal, LIVE.trades.length, MAIN && MAIN.days && MAIN.days.length, liveOn()].join('|'); };
+  function majCompte() {
+    const pos = $$('#compteBody .tbl-wrap').map(x => x.scrollLeft); renderCompte(); compteVu = signeCompte();
+    $$('#compteBody .tbl-wrap').forEach((x, i) => { if (pos[i]) x.scrollLeft = pos[i]; });
+  }
+  function renderLight() { if (active('compte') && signeCompte() !== compteVu) majCompte(); renderTop(); if (active('jour')) { renderProfiles(); renderFtmo(); } if (active('reglages')) renderMt5Settings(); }
   function renderAll() {
     renderTop();
     if (active('jour')) { renderSession(); renderProfiles(); renderNews(); renderFtmo(); }
-    if (active('compte')) renderCompte();
+    if (active('compte')) majCompte();
     if (active('journal')) renderJournal();
     if (active('suivi')) renderSuivi();
     if (active('regles')) renderRules();
