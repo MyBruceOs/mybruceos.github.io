@@ -160,7 +160,7 @@
         const c = L[i], a = c.timestamp / 1000, z = a + step, b = [a, c.open, c.high, c.low, c.close];
         if (a >= t1) break;
         const n = [e, tp, sl].filter(v => hit(b, v)).length, cut = a < t0 || z > t1;
-        const full = vue.ft && step > 60 && n && (cut || n > 1 || !inn) ? GR.data.m1(vue.ticker, a, z, c.high, c.low, vue.tick * 1.5, () => vue.redraw()) : null, fine = full && full.filter(x => x[0] >= t0 && x[0] < t1);
+        const full = vue.ft && step > 60 && n && (cut || n > 1 || !inn) ? GR.data.m1(vue.ticker, a, vue.replay ? Math.min(z, vue.replay.t) : z, c.high, c.low, vue.tick * 1.5, () => vue.redraw()) : null, fine = full && full.filter(x => x[0] >= t0 && x[0] < t1);
         for (const x of fine || [b]) { const r = play(x, !fine && cut && n > 0); if (r) return r; }
       }
       const last = L[Math.max(0, i - 1)];
