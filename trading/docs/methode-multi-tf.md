@@ -321,5 +321,33 @@ Règle or 14 h 30 - 20 h (150 trades, 4,3 par mois). `risque.py` : 10 000 année
 - Rythme des retraits FTMO, page officielle lue le 25/12/2026 (ftmo.com/en/faq/how-do-i-withdraw-my-profits) : demande possible « le 14e jour ou n'importe quel jour ensuite, après le premier trade sur le compte », positions et ordres en attente fermés, réponse sous 1 à 2 jours ouvrés, part de 80 % (90 % avec le plan d'évolution). Aucune date mensuelle n'y est imposée ; la page ne détaille pas le délai après un premier retrait, l'utilisateur avait indiqué « puis mensuel » : à regarder dans son espace client.
 - Limites : règles choisies sur ces mêmes 3 ans ; la règle or n'a pas été vérifiée avant 2024.
 
+- Correction : les montants par mois de ce tableau sont environ 5 % trop bas (année comptée 13 mois au lieu de 12,4) ; le classement des plans ne change pas.
+
+### Allocation maximale : quel risque en financé (25/12/2026)
+Demande : un 50k financé, de quoi racheter 2 comptes, objectif 400 000 $ (plafond FTMO). L'arrêt à +10 % est abandonné par l'utilisateur. `alloc.py` à `alloc13.py`, plan dans `PLAN.md` (douzième passe). 4 000 parcours, blocs de 8 semaines, 2 séances sans trader à chaque versement, plan d'évolution FTMO compris.
+
+**Desk Key seul, sans garde-fou du jour (ce qui tourne aujourd'hui), les 2 rachats en réserve**
+
+| Risque | Pire journée | 400k en 6 mois | Net 12 mois | Avec pertes +5 % | Comptes perdus / an | Net 24 mois, ordre réel |
+|---|---|---|---|---|---|---|
+| 1 % | −3,3 % | 93 % | 225 k€ | — | 1,1 | 620 k€ |
+| 1,25 % | −4,2 % | 94 % | 273 k€ | — | 2,4 | 753 k€ |
+| **1,35 %** | −4,5 % | 93 % | 290 k€ | 256 k€ | 3,0 | **811 k€** |
+| 1,5 % | −5,0 % | 93 % | 311 k€ | 240 k€ | 4,0 | 652 k€ |
+| 1,75 % | −5,8 % | 83 % | 203 k€ | — | 10,8 | 528 k€ |
+| 2 % | −6,7 % | 82 % | 223 k€ | — | 11,5 | 540 k€ |
+| 2,5 % | −8,3 % | 56 % | 85 k€ | — | 14,7 | 126 k€ |
+
+- **Monter le risque n'accélère pas les 400 k$** : 93 à 94 % en 6 mois de 1 à 1,5 %, puis ça baisse. Le délai vient surtout des challenges et du premier versement. Au-dessus de 1,5 %, trois pertes le même jour font sauter tous les comptes ensemble.
+- **1,35 % remplace le conseil précédent (1,5 %)** : à 1,5 % la pire journée des 3 ans fait −4,99 %, un peu de glissement suffit à tout perdre.
+- **Rachats** : les garder en réserve (400k en 6 mois 94 %, à sec 0,3 % ; avantage ÷ 2 : 61 %, 6 %) plutôt que tout acheter (91 %, 6 % ; ÷ 2 : 18 % à sec). Les nouveaux 100k sont payés par les versements.
+- **Avec l'or 3R à 1 %**, seulement les jours où Desk Key n'a encore rien ouvert (pire journée −4,49 %) : net 12 mois 301 k€, 24 mois 807 k€, avantage ÷ 2 109 et 293 k€ ; 400k en médiane en 2,9 mois (÷ 2 : 4,9). Par année à 12 mois : 273 / 321 / 358 k€. Apport modeste, 3 à 4 %.
+- **Report de gains** (« Reward Rollover », page officielle ftmo.com/en/faq/how-do-i-withdraw-my-profits, comptes 2-Step : la part est prise d'abord, le net reporté se retire plus tard à 100 %) : reporter jusqu'à +5 % par compte une fois les 400k financés : net 24 mois 971 k€ au lieu de 807, avantage ÷ 2 342 au lieu de 293, comptes perdus 1,2 par an au lieu de 3,4. Ordre réel, toutes les dates de départ : 927 au lieu de 798 k€. Avant les 400k, le report retarde (88 % en 6 mois au lieu de 94 %). À faire confirmer par FTMO : la perte max reste-t-elle comptée sur le capital de départ après un report ?
+- **Garde-fou du jour** (Desk Key 1.19, démo seulement) réglé à 4,2 % : rend 1,75 à 2 % supportable (net 12 mois 329 et 343 k€) mais avec deux fois plus de comptes perdus, et moins bien que 1,35 % dans l'ordre réel. Pas utile pour monter le risque ; utile comme protection.
+- Risque qui change selon le compte (moitié en baisse, plus avec de l'avance, proportionnel à la marge, différent par compte) : aucun gain fiable.
+- **Déroulé réel depuis janvier 2024**, sans report : 308 / 645 / 668 k€, 12 comptes perdus, 4 mois à zéro ou moins sur 35 ; avantage ÷ 2 : 91 / 95 / 244 k€, 23 comptes perdus, 13 mois à zéro ou moins.
+- Limites : règles choisies sur ces mêmes 3 ans, tous les comptes gagnent et perdent ensemble ; la colonne avantage ÷ 2 est le repère prudent.
+- Le simulateur de l'application donne les mêmes résultats par un autre calcul (300 et 803 k€ contre 290 et 783 k€ à 1,35 %, Desk Key seul).
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

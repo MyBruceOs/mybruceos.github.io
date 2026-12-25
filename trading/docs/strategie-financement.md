@@ -2,6 +2,25 @@
 
 *Écrite le 28/11/2026, **chiffres refaits le 02/12/2026 avec le compte à 5 graphiques** (Desk Key 1.17 / 1.18 : US100, SP500, or, FTSE de l'après-midi, FTSE matin × 0,8 ; backtests.md 4 terseptuagies ; avant : Desk Key 1.15, 4 septtricies). Simulations : backtests.md 4 vicies, 4 duovicies, 4 trevicies et ci-dessous. Versements FTMO : le premier 14 jours après le passage en compte financé, puis un par mois ; plan d'évolution FTMO (tous les 4 mois, si +10 % et 2 versements : +25 % de capital et part de 90 %). Les chiffres supposent que la règle garde son avantage ; les colonnes « 50 % » montrent ce qui se passe si elle n'en garde que la moitié.*
 
+## Où j'en suis : un 50k financé, objectif 400 k$ (25/12/2026)
+Ce plan remplace les phases 1 et 2 ci-dessous, écrites pour un départ de zéro. Il se rejoue dans l'onglet Simulateur, carte « Ma situation ».
+
+1. **Risque 1,35 % par trade**, sur le compte financé et en challenge (FTSE matin 1,08 %). La pire journée des 3 ans fait −4,5 % ; à 1,5 % elle fait −5,0 %, juste sur la perte du jour.
+2. **Garder l'argent des 2 rachats (1 080 €) en réserve**, seulement pour remplacer un compte perdu. Les nouveaux challenges 100k sont payés par les versements, le premier dès 14 jours, jusqu'à 50k + 3 × 100k + 50k.
+3. **Une fois les 400 k$ financés**, reporter les premiers gains nets sur chaque compte jusqu'à +5 % (« Reward Rollover » de FTMO, pour les comptes 2-Step), puis tout retirer. À confirmer avec le support FTMO : la perte max reste comptée sur le capital de départ après un report.
+4. Garder **10 000 €** de caisse pour les rachats (dans 95 % des parcours, le creux de caisse reste sous 7 000 €, même avec un avantage réduit de moitié).
+
+| Desk Key seul, 4 000 parcours | Avantage du backtest | Avantage réduit de moitié |
+|---|---|---|
+| 400 k$ financés en 6 mois · 12 mois | 94 % · ≈ 100 % | 66 % · 92 % |
+| Délai médian | 2,8 mois | 4,7 mois |
+| Gain net moyen, 12 · 24 mois | ≈ 310 · 960 k€ | ≈ 110 · 365 k€ |
+| Sans report de gains, 12 · 24 mois | ≈ 300 · 800 k€ | ≈ 115 · 310 k€ |
+| Comptes financés perdus par an | 1,0 | 2,2 |
+| Plus de compte ni d'argent | 0,4 % | 4,5 % |
+
+Détails : methode-multi-tf.md, « Allocation maximale ».
+
 ## Principe
 - Les challenges FTMO sont le moteur : pour quelques centaines d'euros, tu trades jusqu'à 400 k$ de capital. C'est de loin ce qui rapporte le plus par euro risqué.
 - Le compte propre est la deuxième jambe : il est construit avec les versements FTMO, il lisse tes revenus (moins de mois sans rien) et il continue de tourner si FTMO change ses règles.
