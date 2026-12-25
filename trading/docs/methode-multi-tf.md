@@ -35,5 +35,17 @@ Statut : **théorie validée par l'utilisateur (« franchement c'est ça », 24/
 - Mesure principale : R moyen des oui moins R moyen des non, objectif 161,8 %, première réponse donnée (`v1`), test par permutation. Secondaire : 3R et niveau de session. Les raisons des non servent à trouver des idées, pas à conclure.
 - Limite : avec 40 exemples, seul un gros écart (environ 1 R) est visible. Un résultat positif devra être confirmé sur une nouvelle série.
 
+### Résultat (25/12/2026, 40 réponses, `oeil/reponses.csv`, `oeil/analyse.py`)
+| Objectif | 25 oui | 15 non | Écart | Hasard (permutation) |
+|---|---|---|---|---|
+| **161,8 % (mesure principale)** | −0,01 R par trade | −0,50 R par trade | **+0,49 R** (−0,28 à +1,27) | 11 % |
+| 3R | −0,10 | −0,37 | +0,27 | 29 % |
+| Niveau de session | +0,12 | −0,38 | +0,50 | 15 % |
+
+- **Non concluant, mais dans le bon sens** : les refus évitent des pertes (3 gagnants sur 15, −7,5 R), les trades gardés restent à zéro (10 gagnants sur 25, −0,1 R).
+- Piste vue après coup, à ne pas prendre pour un résultat : 9 ventes refusées (« c'est de l'achat ici »), 8 perdantes, −7,3 R ; 6 achats refusés, −0,2 R.
+- Biais signalé par l'utilisateur : le M5 a été jugé comme si c'était du M1. Réponses reçues par copier-coller (enregistrement en ligne en échec) : c'est la réponse finale, pas forcément la première (`v1`).
+- Pour confirmer un écart de 0,5 R il faudrait environ 175 exemples. Proposé à la place : un replay en M1 où l'utilisateur choisit le sens, l'entrée et le stop.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
