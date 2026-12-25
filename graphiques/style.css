@@ -46,10 +46,10 @@ main{flex:1;display:flex;min-height:0}
 #area{flex:1;position:relative;min-width:0;overflow:hidden}
 #grid{position:absolute;inset:0;display:grid}
 .vue{position:relative;min-width:0;min-height:0;overflow:hidden}
-.cv{position:absolute;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cv{position:absolute;inset:0;z-index:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cur-cross .cv *{cursor:crosshair!important}.cur-pointer .cv *{cursor:pointer!important}.cur-grab .cv *{cursor:grab!important}.cur-arrow .cv *,.cur-dot .cv *{cursor:default!important}.cur-dot .cv *{cursor:none!important}
 .cur-eraser .cv *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='%23fff' stroke='%23333' stroke-width='1.6'%3E%3Cpath d='M4 15l9-9 6 6-7 7H8zM9 10l6 6'/%3E%3C/svg%3E") 4 18,pointer!important}
-.legs{position:absolute;left:0;top:0;right:60px;bottom:0;pointer-events:none;overflow:hidden;font-size:12px;font-variant-numeric:tabular-nums}
+.legs{position:absolute;z-index:1;left:0;top:0;right:60px;bottom:0;pointer-events:none;overflow:hidden;font-size:12px;font-variant-numeric:tabular-nums}
 .leg{position:absolute;left:8px;right:0;top:5px;line-height:20px}
 .leg [data-a]{pointer-events:auto;cursor:pointer}
 .ttl b{font-size:14px}.ttl .u{color:var(--muted);margin:0 2px}

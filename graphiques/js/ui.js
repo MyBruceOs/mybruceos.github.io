@@ -133,7 +133,7 @@
         t.txt && one ? stylePop('Taille du texte', 0, `<b>${s.fs}</b>`, () => kit.seg([10, 12, 14, 16, 20, 24, 28, 32, 40].map(n => [n, String(n), n + ' px']), cur('fs'), n => restyle(q => { q.fs = n; }))) : null,
         all('w') && d.k !== 'hl' ? stylePop('Épaisseur', 0, `<span class="px">${kit.stroke('currentColor', s.w, 0)}${show(s.w)}px</span>`, () => kit.widths(cur('w'), w => restyle(q => { q.w = w; }))) : null, all('d') && (all('c') || fibW) && !['brush'].includes(d.k) ? stylePop('Style du trait', 0, `<span class="px">${kit.stroke('currentColor', 2, s.d)}</span>`, () => kit.dashes(cur('d'), v => restyle(q => { q.d = v; }))) : null],
       one ? ib('gear', 'Réglages', () => settingsOf(ids[0])) : null, ib(ds.every(x => x.lock) ? 'lock' : 'unlock', ds.every(x => x.lock) ? 'Déverrouiller' : 'Verrouiller', () => { const l = !ds.every(x => x.lock); draw.change(ids, x => { if (l) x.lock = true; else delete x.lock; }); }, { on: ds.every(x => x.lock) }), ib('trash', 'Supprimer  (Suppr)', () => draw.remove()), ib('more', 'Plus', e => pop(e.currentTarget, menu(drawMenu(ids))))];
-    b.replaceChildren(...parts.flat().filter(Boolean)); settle(b, 'selpos', phone() ? [.5, .02] : [.5, .03]);
+    b.replaceChildren(...parts.flat().filter(Boolean)); settle(b, 'selpos', phone() ? [.5, .86] : [.5, .03]);
   }
   function drawMenu(ids) {
     const one = ids.length === 1, d = db.get(ids[0]); if (!d) return [];
@@ -222,6 +222,7 @@
     a.addEventListener('input', size); a.addEventListener('blur', () => endEdit && endEdit(true)); a.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') endEdit(!fresh); else if (e.key === 'Enter' && !e.shiftKey && !phone()) { e.preventDefault(); endEdit(true); } });
     v.host.append(a); size(); a.focus(); a.select();
   });
+  document.addEventListener('pointerdown', e => { if (endEdit && !e.target.classList.contains('onchart')) endEdit(true); }, true);
   on('edit-end', () => endEdit && endEdit(true)); on('down', () => { close(); if (endEdit) endEdit(true); });
 
   /* ==================== Bandeau du téléphone pendant un tracé ==================== */

@@ -80,7 +80,7 @@
     const long = TF[tf].s >= 3600, step = !long ? 60 : TF[tf].s >= 86400 ? 86400 : 3600;
     const size = long ? LONG : SHORT, base = long ? LONG0 : 0, many = { '1m': 1, '3m': 2, '5m': 3, '15m': 5, '30m': 5, '1h': 1, '2h': 1, '4h': 2 }[tf] || 3;
     const limit = long ? before / 1000 - 5 * 366 * 86400 : Math.floor(Date.now() / 86400000 - HIST_DAYS) * 86400;
-    for (let end = before / 1000, last = end; end > limit;) {
+    for (let end = before / 1000, last = end, empty = 0; end > limit;) {
       const top = Math.floor((end - 1 - base) / size), ids = [];
       for (let i = top; i > top - many && base + (i + 1) * size > limit; i--) ids.unshift(i);
       let bars = (await Promise.all(ids.map(i => chunk(sym, step, i)))).flat().filter(b => b[0] < last && b[0] >= limit);
@@ -88,7 +88,7 @@
       // plus de 6 jours sans bougie (au-delà d'un long week-end férié) : données manquantes, on ne colle pas deux périodes éloignées
       let hole = false;
       for (let i = bars.length - 1, next = last; i >= 0; next = bars[i--][0]) if (next - bars[i][0] > (step === 86400 ? 8 : 6) * 86400) { bars = bars.slice(i + 1); hole = true; break; }
-      if (!bars.length) { if (hole || long) break; end = low; continue; }   // rien sur ces jours-là : on remonte encore
+      if (!bars.length) { if (hole || (long && ++empty > 1)) break; end = low; continue; }   // rien sur ces jours-là : on remonte encore
       const list = group(bars, tf).filter(c => c.timestamp < before);
       if (list.length) return { list, more: !hole && low > limit };
       end = low;

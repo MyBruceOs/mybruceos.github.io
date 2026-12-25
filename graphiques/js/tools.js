@@ -68,7 +68,7 @@
   }
   const ratio = (g, e, a, b, val) => {
     g.line(a, b, { c: e.s.c, w: 1, d: 2 });
-    if (isFinite(val)) { const m = mid(a, b); g.text(val.toFixed(3), m.x, m.y, { c: '#fff', fs: 11, al: 'center', va: 'middle', bg: e.s.c, pad: 3 }); }
+    if (isFinite(val)) { const m = mid(a, b); g.text(e.f.fix(val, 3), m.x, m.y, { c: '#fff', fs: 11, al: 'center', va: 'middle', bg: e.s.c, pad: 3 }); }
   };
   const leg = (a, b) => Math.abs(b.v - a.v);
   const area = (g, e, x, y, X, Y) => { if (e.s.bg) g.rect(x, y, X - x, Y - y, { fill: e.s.fc }); };
@@ -185,6 +185,8 @@
     const box = (str, y, va, bg) => g.text(str, cx, y, { c: '#fff', fs: s.fs, al: 'center', va, bg, pad: 5, gap: 5, keep: true });
     if (s.compact) {
       box(`${f.diff(o.gain, 1)}${o.win != null ? '  ' + money(o.win) : ''}`, yt, yt < a.y ? 'bottom' : 'top', tcol); box(`${qty}  ·  ${f.num(o.rr, 2)}`, a.y, 'middle', GREY); box(`${f.diff(o.dist, 1)}${o.loss != null ? '  ' + money(o.loss) : ''}`, ys, ys < a.y ? 'bottom' : 'top', scol);
+    } else if (g.w < 520) {   // petit écran : l'essentiel
+      box(`Objectif ${f.price(d.g.tp)} (${pct(o.gain)})${o.win != null ? '  ' + money(o.win) : ''}`, yt, yt < a.y ? 'bottom' : 'top', tcol); box(`${qty}  ·  ratio ${f.num(o.rr, 2)}\n${st}`, a.y, 'middle', r.st === 'tp' ? tcol : r.st === 'sl' ? scol : '#5d6270'); box(`Stop ${f.price(d.g.sl)} (${pct(o.dist)})${o.loss != null ? '  ' + money(o.loss) : ''}`, ys, ys < a.y ? 'bottom' : 'top', scol);
     } else {
       box(`Objectif : ${f.price(d.g.tp)}  ·  ${f.diff(o.gain, 1)} (${pct(o.gain)}) ${tk(o.gain)} ticks${o.win != null ? '  ·  gain ' + money(o.win) : ''}`, yt, yt < a.y ? 'bottom' : 'top', tcol);
       box(`${up ? 'Achat' : 'Vente'} à ${f.price(d.p[0].v)}  ·  ${qty}  ·  ratio ${f.num(o.rr, 2)}\n${st}`, a.y, 'middle', r.st === 'tp' ? tcol : r.st === 'sl' ? scol : '#5d6270');

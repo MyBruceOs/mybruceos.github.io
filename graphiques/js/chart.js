@@ -88,7 +88,7 @@
       const c = this.chart, live = t => my === this.n && t === this.turn;
       const getBars = async ({ type, timestamp, callback }) => {
         const t = type === 'init' ? ++this.turn : this.turn;
-        const give = (list, forward) => { callback(list, { forward, backward: false }); this.more = forward; this.spots.clear(); this.tracks = null; if (list.length) { this.say(''); this.reach(); } this.legend(); };
+        const give = (list, forward) => { callback(list, { forward, backward: false }); this.more = forward; this.spots.clear(); this.tracks = null; if (list.length) this.say(''); this.reach(); this.legend(); };
         try {
           if (type === 'backward') return callback([], false);
           if (ft && type === 'forward') { const h = await data.ftHistory(ticker, tf, timestamp); if (live(t)) give(h.list, h.more); return; }
@@ -166,17 +166,18 @@
       const wd = d => { const k = (Math.floor(d / 86400) + 4) % 7; return k !== 0 && k !== 6; }, x = a + srvOffset(a);
       if (s >= 86400) return wd(x + 3600);
       if (!this.hours || this.hoursAt !== FT.barsAt + this.ticker) {
-        const q = new Set(), sq = t => Math.floor((t + srvOffset(t)) % 86400 / 900);
-        (FT.bars[this.ticker] || []).forEach(b => q.add(sq(b[0]))); (FT.bars[this.ticker + '@H1'] || []).forEach(b => { const k = sq(b[0]); if (![0, 1, 2, 3].some(j => q.has(k + j))) for (let j = 0; j < 4; j++) q.add(k + j); });
-        if (q.size < 24) for (let i = 4; i < 96; i++) q.add(i);
+        const q = new Set(), sq = t => Math.floor((t + srvOffset(t)) % 86400 / 300), get = k => FT.bars[this.ticker + k] || [];   // tranches de 5 minutes de la journée du serveur
+        const fill = (list, n) => list.forEach(b => { const k = sq(b[0]); for (let j = 0; j < n; j++) if (q.has(k + j)) return; for (let j = 0; j < n; j++) q.add(k + j); });
+        fill(get('@M5'), 1); fill(get(''), 3); fill(get('@H1'), 12);   // la série la plus fine d'abord
+        if (q.size < 72) for (let i = 12; i < 288; i++) q.add(i);
         this.hours = q; this.hoursAt = FT.barsAt + this.ticker;
       }
-      for (let t = x; t < x + s; t += 900) if (wd(t) && this.hours.has(Math.floor(t % 86400 / 900))) return true;
+      for (let t = Math.floor(x / 300) * 300; t < x + s; t += 300) if (wd(t) && this.hours.has(Math.floor(t % 86400 / 300))) return true;
       return false;
     }
     next(t) {   // début de la bougie qui suivra
       const s = this.step, jump = s >= 86400 ? s + 7200 : s; let c = barStart(t + jump, this.tf, this.ft);
-      for (let k = 0; !this.open(c) && k < 2000; k++) c = barStart(s < 900 ? Math.floor(c / 900) * 900 + 900 : c + jump, this.tf, this.ft);
+      for (let k = 0; !this.open(c) && k < 2000; k++) c = s < 300 ? Math.max(c + s, barStart(Math.floor(c / 300) * 300 + 300, this.tf, this.ft)) : barStart(c + jump, this.tf, this.ft);
       return c;
     }
     slots(n) {
@@ -190,10 +191,11 @@
       const f = L[0].timestamp / 1000, z = L[n - 1].timestamp / 1000;
       if (t < f) { if (!this.ft) return Math.floor((t - f) / s + 1e-6); let v = this.spots.get(t); if (v === undefined) { v = Math.floor(1e-6 - this.traded(t, f)); if (this.spots.size > 5000) this.spots.clear(); this.spots.set(t, v); } return v; }
       if (t >= z) {
-        if (t < z + s) return n - 1;
         let k = Math.max(64, this.fut.length), F = this.slots(k); while (F[F.length - 1] + s <= t && k < 4096) F = this.slots(k *= 2);
+        if (t < F[0]) return t < z + s ? n - 1 : n;
         const e = F[F.length - 1]; if (e + s <= t) return n + F.length - 1 + Math.floor((t - e) / s);
-        let a = 0, b = F.length - 1; while (a < b) { const m = (a + b) >> 1; if (F[m] + s > t) b = m; else a = m + 1; } return n + a;
+        let a = 0, b = F.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (F[m] <= t) a = m; else b = m - 1; }
+        return n + a + (t >= F[a] + s ? 1 : 0);
       }
       let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (L[m].timestamp / 1000 <= t) a = m; else b = m - 1; }
       return t >= L[a].timestamp / 1000 + s ? a + 1 : a;
@@ -205,7 +207,7 @@
       const f = this.first(); if (!this.ft) return f + i * this.step;
       let lo = f + (i * 2 - 1) * this.step - 14 * 86400, hi = f;   // inverse de traded()
       for (let k = 0; k < 45; k++) { const m = (lo + hi) / 2; if (this.traded(m, f) > -i) lo = m; else hi = m; }
-      return Math.round(hi / 60) * 60;
+      return Math.ceil(hi / 60) * 60;
     }
     fidx(t) { const i = this.idx(t), a = this.timeAt(i); return i + Math.max(0, Math.min(.999, (t - a) / this.step)); }   // position à l'intérieur de la bougie (pinceau)
 
@@ -234,10 +236,11 @@
     reach() {
       const g = this.goal, n = this.list().length; if (!g || !n) return;
       if (g.from < this.first() && this.more) { setTimeout(() => { const st = this.chart && this.chart.getChartStore(); if (st && this.goal === g) st._processDataLoad('forward'); }, 20); return; }
-      this.goal = null; const a = Math.max(0, this.idx(g.from)), b = g.to ? this.idx(g.to) : n - 1 + Math.max(2, Math.round((n - a) * .06));
+      this.goal = null; if (g.at) { const i = this.idx(g.at), half = this.w() / this.bs() / 2; setTimeout(() => { if (this.chart) { this.show(i - half + .5, i + half - .5); this.auto(true); } }, 0); return; }
+      const a = Math.max(0, this.idx(g.from)), b = g.to ? this.idx(g.to) : n - 1 + Math.max(2, Math.round((n - a) * .06));
       setTimeout(() => { if (this.chart) { this.show(a, b); this.auto(true); } }, 0);
     }
-    goTo(t) { const half = this.w() / this.bs() / 2 * this.step; this.goal = { from: t - half * 1.5, to: t + half }; this.reach(); }
+    goTo(t) { this.goal = { from: t - this.w() / this.bs() * this.step - (this.step < 86400 ? 172800 : 0), at: t }; this.reach(); }   // au milieu de l'écran, même largeur de bougies
     auto(on) { const a = this.axis(CANDLE); if (on === undefined) return a.getAutoCalcTickFlag(); a.setAutoCalcTickFlag(on); this.chart.layout({ measureWidth: true, update: true, buildYAxisTick: true, forceBuildYAxisTick: true }); emit('scale'); }
     scale(name) { if (name) { keep('scale', name); this.chart.overrideYAxis({ paneId: CANDLE, name }); this.auto(true); } return this.axis(CANDLE).name; }
 
@@ -260,7 +263,7 @@
       const row = c => {
         const t = GR.ind.IND[c.k], me = this.chart.getIndicators({ id: c.id })[0], r = me && me.result[i], dg = t.dg ?? (t.vol ? 2 : this.dg), S0 = GR.ind.cfg(c.id) || c;
         const vals = !r || c.hide ? '' : [...(t.hist && c.h ? [[t.hist, r[t.hist] >= 0 ? S0.h.hu : S0.h.hd]] : []), ...Object.keys(t.l).filter(k => S0.l[k].on).map(k => [k, S0.l[k].c])].map(([k, col]) => Number.isFinite(r[k]) ? `<b style="color:${col}">${f.fix(r[k], dg)}</b>` : '').join(' ');
-        return `<div class="ind${c.hide ? ' off' : ''}" data-ind="${esc(c.id)}"><span class="nm" data-a="set">${esc(GR.ind.title(c))}</span> <button data-a="eye" title="${c.hide ? 'Afficher' : 'Masquer'}">${GR.icon(c.hide ? 'eyeoff' : 'eye')}</button><button data-a="set" title="Réglages">${GR.icon('gear')}</button><button data-a="del" title="Supprimer">${GR.icon('x')}</button> ${vals}</div>`;
+        return `<div class="ind${c.hide ? ' off' : ''}" data-ind="${esc(c.id)}"><span class="nm" data-a="set">${esc(GR.ind.title(S0))}</span> <button data-a="eye" title="${c.hide ? 'Afficher' : 'Masquer'}">${GR.icon(c.hide ? 'eyeoff' : 'eye')}</button><button data-a="set" title="Réglages">${GR.icon('gear')}</button><button data-a="del" title="Supprimer">${GR.icon('x')}</button> ${vals}</div>`;
       };
       const l = GR.ind.list().filter(c => !(GR.ind.IND[c.k].vol && this.ft)), main = l.filter(c => GR.ind.IND[c.k].main);
       const html = `<div class="leg"><div class="ttl"><b data-a="sym">${esc(data.name(this.sym))}</b> <span class="u">${this.tf}</span> <span class="dot ${this.state.cls}" title="${esc(this.state.text)}"></span> ${ohlc}</div>${S.legOff ? '' : main.map(row).join('')}${main.length ? `<button class="fold" data-a="fold" title="${S.legOff ? 'Afficher' : 'Replier'} les indicateurs">${GR.icon(S.legOff ? 'down' : 'up')}${S.legOff ? ' ' + main.length : ''}</button>` : ''}</div>`
