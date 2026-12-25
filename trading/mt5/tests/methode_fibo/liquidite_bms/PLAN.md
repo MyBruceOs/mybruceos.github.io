@@ -20,3 +20,10 @@ Lecture principale annoncée : zone + T5, RR 1, New York. But de l'utilisateur :
 Quatrième passe : filtres sur l'or dans la tendance (T5 >= 0,4, M1), liste fixée avant les résultats.
 Session d'entrée, origine du niveau pris (Asie, Londres, New York, veille), jour, sens, stop / ATR, profondeur de la mèche, vitesse de la cassure, premier signal du jour, tendance forte.
 Choix sur 01/2024 - 06/2025, vérification sur 07/2025 - 11/2026 et sur les 6 autres actifs. Un filtre n'est gardé que s'il améliore le R par trade dans les deux moitiés ET sur les autres actifs.
+
+Cinquième passe : liquidité interne -> externe (règles données par l'utilisateur, écrites avant les résultats).
+- imbalance : FVG M1 d'au moins 0,05 ATR H1 entre l'extrême et la bougie de cassure (cassure = bougie du milieu au plus tard), connue avant l'entrée.
+- retour non direct : entre la fin de la jambe et l'entrée à 50 %, un petit sommet (2 bougies de chaque côté, confirmé) se forme puis est pris.
+- interne : le niveau pris n'est pas l'extrême des dernières 24 h.
+- objectifs, au-delà de la fin de la jambe et non encore pris à l'entrée : L1 et L2 = 1er et 2e pivots M5 (6 bougies de chaque côté, 48 h) ; EXT = plus proche extrême Asie / Londres du jour, veille ou semaine précédente. Sortie à 22 h sinon.
+Principal : or, tendance 5 jours, New York, les trois règles ensemble, objectifs 1R, 2R, 3R, L1, L2, EXT. Contrôles : règle absente, deux moitiés, 6 autres actifs.

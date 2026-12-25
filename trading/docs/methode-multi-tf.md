@@ -202,5 +202,20 @@ Sessions, origine du niveau, jour, sens, stop, mèche, vitesse, rang du signal (
 
 - Positif dans les deux moitiés, mais 23 filtres tirés au hasard font aussi bien ou mieux dans 44 % des cas (première heure) et 85 % (premier signal). Pas d'effet net sur les 6 autres actifs. À suivre en direct, pas à automatiser.
 
+### Liquidité interne vers externe, imbalance, retour non direct (25/12/2026)
+Règles de l'utilisateur : le CHoCH crée une imbalance ; le retour à 50 % n'est pas direct, il forme puis prend un petit sommet ; objectif = 1re, 2e liquidité ou liquidité externe (Asie, Londres, veille, semaine). Or, tendance 5 jours, New York (`ext.py`, `res5.py`, `croise.py`). Total sur 3 ans en R, gagnants entre parenthèses.
+
+| Règle | Trades | 1R | 2R | 3R | 1re liquidité | 2e liquidité | Externe |
+|---|---|---|---|---|---|---|---|
+| New York 15 h 30 - 20 h | 493 | +19,3 (55 %) | +30,1 (42 %) | +41,7 (39 %) | +6,2 (41 %) | -5,4 (36 %) | +17,9 (40 %) |
+| Les 3 règles | 194 | +16,3 (57 %) | +22,5 (46 %) | +30,9 (43 %) | +7,9 (45 %) | +5,4 (39 %) | +27,1 (46 %) |
+| Premier signal du jour | 310 | +39,3 (58 %) | +44,0 (44 %) | +64,6 (41 %) | +33,8 (44 %) | +14,4 (37 %) | +36,4 (42 %) |
+| Premier signal, 15 h 30 - 16 h 30 | 157 | +26,8 (61 %) | +22,3 (43 %) | +34,3 (39 %) | +18,4 (45 %) | +0,7 (35 %) | +19,7 (42 %) |
+| Premier signal + imbalance + non direct | 149 | +25,5 (59 %) | +35,2 (48 %) | +46,8 (47 %) | +29,2 (50 %) | +18,6 (41 %) | +36,6 (48 %) |
+
+- Retour non direct contre direct : +0,10 contre -0,04 R par trade à 1R, +0,21 contre -0,01 R à 3R. Imbalance : peu d'effet seule (déjà présente dans environ 80 % des signaux).
+- Premier signal + imbalance + non direct à 3R : +4,1 / +12,2 / +30,6 R en 2024 / 2025 / 2026, baisse maximale 7,1 R, positif dans les deux moitiés. Un tirage au hasard de même taille fait mieux dans 1,4 % des cas, mais plusieurs dizaines de combinaisons ont été essayées et l'effet est nul sur les 6 autres actifs (759 trades, +0,01 R). Meilleure candidate pour l'alerte, pas pour un ordre automatique.
+- La liquidité externe fait mieux que la 1re et la 2e, à peu près comme un 3R fixe.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
