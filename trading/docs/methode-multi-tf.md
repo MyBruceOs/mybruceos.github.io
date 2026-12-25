@@ -144,5 +144,22 @@ Demande : « uniquement les cassures de zone et la prise de position avec les tr
 - Durée de la trendline (retour, M1, RR 1 ; découpage fait après coup, la moitié des lignes dépassant 1 h 45) : or 42 % à 30 min au plus (55 trades), 47 % à 1 h au plus (116, −0,16 R), 52 % au-delà de 2 h (143, +0,02 R) ; six autres actifs 47 %, 49 % et 51 %. Plus la ligne est courte, moins c'est bon ; la ligne très courte a aussi un stop plus serré, donc des frais plus lourds.
 - Contrôles : 8 coupures des données de l'or, setups identiques. Une première version de la cassure directe utilisait la clôture H1 suivante (futur) : corrigée. Trendlines déjà cassées une première fois (186 sur 2 682) : les retirer ne change rien (or 50,2 %).
 
+## Liquidité prise, cassure, retour à 50 % (25/12/2026)
+Règle tirée de captures SP500 annotées, codée sans contexte puis avec. Plan écrit avant les résultats : `trading/mt5/tests/methode_fibo/liquidite_bms/PLAN.md`.
+1. Sommet ou creux M1 visible (30 min à 12 h) pris par une mèche. 2. Clôture au-delà du dernier creux ou sommet (BMS / CHoCH), en M1 ou M3. 3. Ordre à 50 % de la jambe, stop derrière l'extrême, RR 1.
+2024 au 27/11/2026, session de New York (15 h 30 - 20 h), CPI / NFP / Fed exclus, frais déduits, une position à la fois.
+
+| M1, RR 1 | Trades | Gagnants | Seuil | R par trade | Témoin sans liquidité |
+|---|---|---|---|---|---|
+| SP500 | 718 | 47,8 % | 54 % | -0,12 | 48,6 % |
+| US100 | 834 | 47,6 % | 52 % | -0,09 | 47,6 % |
+| Or | 695 | 50,5 % | 53 % | -0,04 | 48,0 % |
+| 4 autres | 2 529 | 49,7 % | 54 % | -0,08 | 49,1 % |
+
+- M3, Londres, 2R, 3R : pas mieux. Trendline M15 aux touches espacées d'au moins 6 h : SP500 44,5 % (173), or 52,5 % (204). Niveau veille / semaine / mois / Asie : SP500 45,1 % (195), or 49,7 % (183).
+- Seule piste : or, dans le sens de la structure H1, retracement 38-100 % : 59,5 % (121 trades, intervalle 51-68, +0,16 R), 59 / 60 / 60 % en 2024 / 2025 / 2026. Mais une ligne parmi des dizaines, le témoin fait 53,3 % et les 6 autres actifs 49,6 % (816). Rien n'est retenu sans données neuves (or avant fin 2023).
+- Du 31/08 au 17/09/2026, la même mécanique fait 61 % sur le SP500 (18 trades), contre 48 % sur 3 ans : période favorable, échantillon trop court pour juger.
+- Contrôle : données coupées à trois dates sur le SP500, aucun signal manquant ni en trop.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

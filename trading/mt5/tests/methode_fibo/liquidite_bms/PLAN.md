@@ -1,0 +1,11 @@
+# Plan écrit avant les résultats (25/12/2026)
+Règle : sommet/creux M1 (15 barres de chaque côté, âge 30 min à 12 h) pris par une mèche ; dépassement <= 0,5 ATR H1 ;
+clôture au-delà du dernier creux/sommet avant l'extrême (BMS) dans les 2 h ; ordre à 50 % de la jambe, valable 90 min ; stop derrière l'extrême.
+Principal : SP500, entrée 15 h 30 - 20 h (9 h 30 - 14 h New York), M1 et M3, RR 1, annonces exclues, à plat 22 h, frais déduits, une position à la fois.
+Lectures annoncées : sens de la structure H1 (tr), retracement 38-100 % de la jambe des 24 h (rt), Londres, autres actifs, 2R et 3R.
+Témoin : même enchaînement SANS prise de liquidité. Retenu seulement si > seuil sur SP500, positif sur au moins un autre indice US et meilleur que le témoin.
+
+Deuxième passe, écrite après la première (mécanique seule = hasard) et avant ses résultats : contexte de la checklist.
+- ligne : droite M15 par deux sommets/creux (pivots 2 h) espacés d'au moins 6 h, dernière touche à plus de 3 h, jamais cassée en clôture, extrême à <= 0,25 ATR H1.
+- niveau : extrême à <= 0,25 ATR d'un plus haut/bas de la veille, semaine, mois précédents ou d'Asie.
+- premier signal du jour seulement. Même mesure sur le témoin sans liquidité et sur les autres actifs.

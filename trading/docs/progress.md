@@ -16,6 +16,7 @@
 | (ancien) moteur | v11 | — | Séance paramétrable (Londres / New York) ; structure M5 avec exécution M1 (`tf=5`) ; historique M5 sur 3 ans (`src=M5`). Vérifié : redonne les trades de référence. |
 
 ## Fait
+- **Liquidité prise, cassure, retour à 50 % (25/12, [methode-multi-tf.md](methode-multi-tf.md))** : règle relue dans des captures annotées, codée et testée sur 7 actifs. SP500 47,8 % à RR 1 (718 trades, seuil 54 %), rien de retenu. Une piste sur l'or (sens H1 + retracement) à vérifier sur des données d'avant fin 2023.
 - Règle A validée en backtest M1 (US100 : H4, FVG, cassure nette ; SP500 : H4 + Daily, Judas après 9:50 NY). Détails : [regles.md](regles.md), [backtests.md](backtests.md).
 - Desk Key : panneau, touche K, AUTO (désactivé par défaut), suivi du 50 %, annulation 11:00, sortie 13:00, historique jusqu'à 250 séances, protection annonces, money management dans le panneau, notifications (téléphone MT5, Telegram, WhatsApp), expiration de l'ordre côté FTMO.
 - Application : Aujourd'hui, Mon compte, Journal, Suivi du test, Règles, Réglages ; profils lus dans la base (un actif validé apparaît tout seul).
