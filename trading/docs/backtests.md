@@ -2496,6 +2496,171 @@ Pour juger l'US100 et le SP500 sur 2024 et 2025, on n'avait que du M5 (3 ans). C
 
 L'approximation M5 ne retrouve pas les mêmes setups (FVG M1, cassure nette M1, pivots M1) : **elle ne permet pas de juger la règle A**. Pour un vrai test des années précédentes, il faut exporter 3 ans de M1 (réglage « Profondeur de l'export M1 » du Bridge à 1 095 jours).
 
+## 4 quinoctogies. Or : la méthode de l'utilisateur (niveau H4, oblique cassée, Fibonacci), premier test à part (23/12/2026)
+
+Le robot or n'est pas touché : c'est une autre stratégie, testée à côté.
+
+**Règles données par l'utilisateur** : supports et résistances H4 ; accumulation, prise du niveau, puis cassure nette d'une oblique (2 points suffisent, au moins 2 bougies clôturées de l'autre côté) ; Fibonacci sur le mouvement de cassure ; entrée autour de 50 % **quand le repli est terminé**, rien s'il est trop profond ; stop derrière le 0 % ; 161,8 = TP1 ; 3R pour les tests (à la main, il vise plutôt les liquidités).
+
+**Choix faits pour coder (à confirmer)** : niveau = pivot H4 du robot, à moins de 0,5 ATR H1 du creux ; repli terminé = clôture M1 au-dessus des 5 derniers plus hauts ; trop profond = plus de 70 % ; accumulation = rectangle M1 de 30 à 120 min avant le creux ; 8:00 – 20:00 Paris, sortie 22:00, sans NFP ; frais 0,35 $ ; un trade à la fois.
+
+Résultats à 3R, en R par année (nombre de trades) ; 2026 jusqu'au 26/11 :
+
+| Version | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| Oblique M1, entrée pile à 50 %, sans accumulation | −55,0 (298) | −27,1 (202) | −9,0 (167) |
+| Oblique M1, repli terminé, sans accumulation | −37,7 (185) | +0,1 (122) | +5,4 (97) |
+| **Oblique M1, repli terminé, avec accumulation** | +1,4 (36) | +8,3 (32) | +0,7 (26) |
+| Oblique M5, repli terminé, avec accumulation | −14,0 (33) | +7,8 (38) | +12,0 (32) |
+| Témoin M1 sans oblique, avec accumulation | +0,3 (74) | −9,9 (81) | +7,8 (80) |
+| Témoin M1 sans niveau H4, avec accumulation | +3,2 (48) | +0,2 (56) | +2,5 (50) |
+
+**Lecture** : attendre la fin du repli et exiger l'accumulation améliorent le résultat ; mais environ 30 trades par an et +0,1 R par trade, c'est trop peu pour conclure (le hasard suffit à l'expliquer), et loin du robot or. M15 : perdant ou nul. Les réglages voisins (rectangle, profondeur) restent entre −0,02 et +0,12 R par trade en M1. Défaut vu : quand la bougie de confirmation est énorme, l'entrée se fait presque à 100 % (16/07/2026).
+
+**Suite** : l'utilisateur trie des setups détectés (oui / non) pour corriger le détecteur avant d'aller plus loin. Code : `mt5/tests/methode_fibo/` (`fibo.cpp`, `run.sh`, `an.py`, `juge.py` ; demande `m1.bin`, les bougies M1 de l'or).
+
+### Entrée au BOS, après le retracement (demande de l'utilisateur, 23/12/2026)
+
+Règle : 50 % touché, repli de 70 % au plus, entrée à la clôture M1 au-delà du 100 % (BOS), stop derrière l'extrême du repli (0,5 $), moitié à 161,8 puis stop à l'entrée, reste à 261,8 (`ENT=2 SLM=1 NAMD=1`, sortie `pA`). R par année (nombre de trades) :
+
+| Version | 2024 | 2025 | 2026 | Gagnants |
+|---|---|---|---|---|
+| **BOS, stop sous le repli, oblique M1** | +1,9 (16) | +4,4 (18) | +1,8 (13) | 62 % |
+| BOS, stop sous le repli, oblique M5 | −1,7 (16) | +6,0 (27) | +2,1 (18) | 57 % |
+| Retest du 100 % après le BOS, M1 | +1,1 (15) | +7,6 (18) | −0,4 (12) | 58 % |
+| BOS, stop derrière le 0 %, M1 | +1,0 (16) | +2,2 (18) | −1,4 (13) | 66 % |
+| Cassure du petit sommet interne, stop sous le repli, M1 | −1,8 (8) | −7,4 (11) | +1,5 (9) | 29 % |
+| BOS sans accumulation, M1 | −7,3 (99) | −8,0 (63) | +7,5 (51) | 54 % |
+
+**Contrôle indépendant (3 vérifications)** : trades et sorties recalculés sans écart, aucune anticipation. Mais :
+- +0,17 R par trade sur 47 trades : intervalle à 95 % de −0,11 à +0,46 R ; corrigé du nombre de variantes essayées, p = 0,71. Compatible avec la chance. Sans les 3 meilleurs trades, le total tombe de +8,1 à +2,9 R.
+- Le résultat tient à des seuils de taille ajoutés par nous : jambe d'au moins 1 ATR H1 (`LEG`), chute d'au moins 1,5 ATR (`DROP`), clôture de cassure à 0,1 ATR (`NET`). Sans `LEG` ni `DROP` : 207 trades, −0,01 R par trade.
+- Spread compté sur les ventes (prix du fichier supposés en bid) : environ +0,10 R par trade.
+- Retirer l'oblique, le niveau ou l'accumulation ramène la moyenne vers zéro, mais ce n'est qu'un indice ; le témoin sans oblique retire aussi d'autres filtres, donc l'apport de l'oblique n'est pas prouvé.
+- Il faudrait environ 275 nouveaux trades pour confirmer, soit plus de 14 ans à 16 trades par an.
+
+**Suite proposée** : règles figées sur d'autres actifs (US100, SP500, FTSE) ou sur l'or 2018 – 2023, pour avoir plus de trades jamais vus. Pas de robot tant que ce n'est pas confirmé.
+
+### Les niveaux H4 automatiques sont-ils de vrais niveaux clés ? Non (23/12/2026)
+
+Question de l'utilisateur : « est-ce que tu es sûr que tu prends les trades à des bons niveaux clés ? ». Mesure : à chaque touche d'un niveau, le prix fait-il 1 ATR H1 dans le sens du rebond avant 1 ATR dans l'autre sens (sans avantage : 50 %) ?
+
+| Niveaux | Touches | Rebond |
+|---|---|---|
+| Témoin : prix décalés au hasard | 53 409 | 49,4 % |
+| Pivots H4 du robot (3 bougies de chaque côté) | 9 069 | 48,6 % |
+| Au moins 4 pivots au même prix | 2 434 | 49,6 % |
+| Gros pivots H4 (12 bougies), 1re et 2e touche | 319 | 40,8 % (±5,5) |
+| Pivots Daily (2 de chaque côté), 1re et 2e touche | 260 | 41,5 % (±6,1) |
+| Plus haut / bas de la veille, 1re touche | 665 | 46,6 % (±3,8) |
+
+- Environ 49 niveaux actifs à la fois ; un niveau est à moins de 0,5 ATR du prix 59 % du temps : le filtre « niveau » ne trie presque rien.
+- Un gros niveau est plutôt traversé d'au moins 1 ATR à la première arrivée (environ 6 fois sur 10) : compatible avec une prise de liquidité avant un éventuel retour.
+- Méthode Fibonacci (BOS, `pA`) avec gros pivots (`PV=12`, 60 jours), sans accumulation : M1 +0,5 / +2,2 / +5,7 R (59 trades), M5 +0,5 / +2,3 / +9,4 R (53). Mieux que −7,3 / −8,0 / +7,5, mais `PV=20` est négatif : simple piste.
+- Lignes de l'utilisateur (3777,52, 3704,63, 3685,12, 3642,36, 3569,06) : seule 3685 correspond à un pivot H4 connu au 27/11 ; l'historique s'arrête avant décembre, donc comparaison impossible pour les autres.
+
+**Suite** : l'utilisateur trie 17 niveaux H4 numérotés (`h4.py`) pour apprendre sa façon de choisir ; ensuite seulement, nouveau test.
+
+### Et le robot or ? Ses niveaux H4 comptent (23/12/2026)
+
+Mêmes pivots H4 (3 bougies de chaque côté, 60 jours), mais utilisés autrement : repli **dans le sens de la tendance H1**, mèche à moins de 0,25 ATR du niveau, puis CHoCH en M1. Règle complète du robot, 3R, frais déduits :
+
+| Version | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| **Robot (niveau H4 touché)** | +33,9 (88) | +30,6 (73) | +31,2 (61) |
+| Sans filtre de niveau | +1,7 (185) | +19,8 (174) | +27,6 (162) |
+| Seulement hors niveau H4 | −25,0 (102) | −3,4 (112) | −1,6 (113) |
+| Gros niveaux H4 (12 bougies, 180 jours) | +17,4 (27) | +4,0 (15) | +18,3 (31) |
+
+Témoin : 400 tirages avec les niveaux décalés au hasard donnent en moyenne +12,8 R par an (90 % entre +4,3 et +20,8), jamais autant que le robot (+31,9). Au niveau contre hors niveau : +0,43 contre −0,09 R par trade (t = 4,0). Réserve : ce filtre a été choisi sur ces mêmes trois années. Script : `mt5/tests/methode_fibo/robot_niveaux_hasard.py` (à lancer avec la bibliothèque `pullback`, non versée au dépôt).
+
+### Niveaux validés par l'utilisateur (23/12/2026)
+
+Il a validé les 17 niveaux de l'image : pivots H4 avec **6** bougies de chaque côté (le robot : 3), 60 jours. Rouge = plusieurs pivots au même prix (0,6 ATR) ; bleu = un seul, « également, mais j'aurais été plus prudent ». Environ 25 niveaux actifs, contre 49 pour le robot.
+
+**Robot or** : 111 de ses 222 trades sont sur un niveau de ce type, 111 sur un petit niveau seulement (R par année) :
+
+| Trades du robot | 2024 | 2025 | 2026 | Moyenne |
+|---|---|---|---|---|
+| Sur un niveau validé | +8,9 (39) | +11,9 (39) | +4,5 (33) | +0,23 R |
+| Sur un petit niveau | +25,1 (49) | +18,7 (34) | +26,6 (28) | +0,63 R |
+
+Écart non prouvé (t d'environ 1,6). Le robot reste inchangé.
+
+**Méthode Fibonacci sur ces niveaux** (oblique M1, avec accumulation) :
+
+| Entrée | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| BOS, stop sous le repli, moitié à 161,8 | +1,0 | +1,4 | +2,1 (29 trades en tout) |
+| Repli terminé, stop derrière le 0 %, 3R | +1,0 | +11,8 | +4,6 (56 trades en tout) |
+
+Sans accumulation : perdant ou nul. Les bleus font mieux que les rouges (petits échantillons). Trop peu de trades pour conclure.
+
+### Entrer à 50 % sur les niveaux validés (23/12/2026)
+
+**Règles du robot (tendance H1, niveau, CHoCH, MM100), niveaux de l'utilisateur, 3R, stop sous le creux** (R par année, trades) :
+
+| Entrée | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| **Actuelle : clôture au-dessus du dernier plus haut** | +8,9 (39) | +11,9 (39) | +4,5 (33) |
+| Ordre pile à 50 % | −29,1 (83) | −3,4 (72) | +19,5 (68) |
+| 50 % touché puis repli terminé | −10,9 (38) | +5,9 (21) | −1,4 (27) |
+| 50 % touché puis BOS, stop sous le repli | +0,4 (10) | +4,1 (16) | +4,4 (15) |
+
+À 61,8 % ou avec un délai de 3 h : même conclusion. L'ordre à 50 % prend aussi les replis qui continuent de baisser.
+
+**Méthode Fibonacci (oblique M1, accumulation), niveaux de l'utilisateur, pile à 50 %, 3R** : −1,9 / +9,8 / +1,0 (85 trades). Seulement dans le sens de la tendance H1 : +3,5 / +10,9 / +2,6 (41 trades, +0,41 R par trade, t = 1,6) ; mais avec l'oblique en M5 : −2,8 / +17,7 / −3,3 (44). Piste à revoir sur d'autres données, rien de confirmé. Script : `robot_entree50.py`.
+
+### Retour à la base : niveau, tendance H1, retour à 50 % (23/12/2026)
+
+Test simplifié (`base.cpp`) : un creux touche un niveau validé (pivot de 6 bougies de chaque côté, H4 sur 60 jours ou H1 sur 20 jours, à 0,5 ATR H1 près), le prix part d'au moins K ATR H1, puis revient à 50 % : entrée à cours limité, stop 0,50 $ derrière le 0 %, 3R, 8:00-20:00, frais 0,35 $. Ni oblique, ni accumulation.
+
+Dans le sens de la tendance H1, fermeture à 22:00 (R par année, trades) :
+
+| Mouvement (creux M1) | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| ≥ 1 ATR H1 | −58,4 (503) | +39,2 (382) | −2,5 (350) |
+| ≥ 2 ATR H1 | +22,9 (245) | +27,5 (183) | +23,1 (165) |
+| **≥ 3 ATR H1** | **+14,3 (164)** | **+20,5 (132)** | **+18,2 (109)** |
+| ≥ 4 ATR H1 | +17,4 (118) | +9,0 (90) | +13,4 (72) |
+
+- Le détecteur précédent (oblique M1) prenait des mouvements médians de 14 $ (1,6 ATR) ; ici, 37 $ et une dizaine d'heures. Les captures de l'utilisateur montrent environ 16, 49 et 68 $.
+- ≥ 3 ATR : +0,13 R par trade (t = 2,3). Creux M5 : +9,1 / +21,6 / +2,7 ; creux M15 : +5,0 / +15,8 / −4,8. Contre la tendance (M5) : +1,6 / +0,5 / +1,8.
+- Gardé jusqu'à 5 jours (creux M1) : +20,1 / +40,7 / +14,2 (296 trades, +0,25 R) ; en M5 et M15, 2026 est légèrement perdant.
+- **Limites :** le gain vient surtout des achats (+0,18 R contre +0,07 R en vente ; ventes −2,4 / −1,9 / +18,0), dans un or longtemps haussier ; tranche de 2 à 3 ATR seule : nulle ; plusieurs dizaines de variantes regardées. À confirmer.
+
+### Confirmation en petite unité de temps après le 50 % (23/12/2026)
+
+Mêmes setups (mouvement ≥ 3 ATR H1). Après le contact du 50 %, attendre un BOS (clôture au-delà du dernier sommet confirmé), stop derrière le repli, 3R, fermeture 22:00 (`conf.py`, images `mtf.py`) :
+
+| Entrée | 2024 | 2025 | 2026 | Pire baisse |
+|---|---|---|---|---|
+| Directe à 50 % | +14,3 (164) | +20,5 (132) | +18,2 (109) | −9,8 R |
+| BOS M1 | −25,1 (205) | +17,7 (161) | +23,3 (146) | |
+| BOS M5 | +18,4 (145) | +26,5 (123) | +10,0 (95) | −11,8 R |
+| BOS M15 | +9,7 (95) | +14,6 (72) | +12,5 (57) | −7,2 R |
+
+Vérifié par trois contrôles indépendants (réécriture complète : 2 704 setups sur 2 704 identiques ; aucune anticipation trouvée). **La confirmation n'est pas prouvée meilleure** : sur les mêmes setups, M5 +0,016 R (90 % : −0,056 à +0,087), M15 −0,048 R. En M5 elle évite 102 setups qui perdaient −81,9 R, mais entre plus tard sur les bons (+0,20 R au lieu de +0,45 R). Seulement 27 trades directs sur 405 touchent 3R ; 133 vont au stop, 245 finissent surtout à la fermeture de 22:00. Frais doublés et 0,50 $ de glissement ensemble : plus rien de sûr. L'ordre des setups déclenchés à la même minute est arbitraire (total de +52 à +62 R selon l'ordre).
+
+### Méthode multi-unités de temps validée visuellement (24/12/2026)
+Théorie : [methode-multi-tf.md](methode-multi-tf.md). Neuf exemples jugés à l'aveugle par l'utilisateur : oui pour 1 à 7, non pour 8 et 9 (rejets, cas C). Janvier 2024 au 27/11/2026, un trade à la fois, frais 0,35 $, stop 0,50 $ derrière le 0 %, fermeture 22:00.
+
+| M5, 50 % direct, objectif 161,8 | Trades | 2024 | 2025 | 2026 |
+|---|---|---|---|---|
+| Tous | 365 | −19,1 | −34,5 | +3,5 |
+| A, rebond trendline ou zone | 152 | −5,8 | −16,5 | −12,7 |
+| B, niveau cassé | 71 | −3,2 | +2,0 | −0,4 |
+| C, rejet | 156 | −12,2 | −25,2 | +16,5 |
+
+(Chaque ligne est rejouée seule, un trade à la fois : les cas ne s'additionnent pas exactement.)
+
+- Entrées comparées (50 % direct, englobante, mèche, étoile, une des trois), sorties (161,8, 3R, niveau de session) et M1 contre M5 : toutes entre −0,07 et −0,16 R par trade.
+- Annonces : jours CPI / NFP / Fed −0,45 R par trade (46 trades) ; jours sans annonce américaine −9,1 / −11,6 / +4,1. Les éviter aide sans suffire.
+- Cas C contre la tendance H1 : −9,6 / −13,0 / −1,1. Ventes sans tendance (comme 8 et 9) : −3,0 / −6,8 / +11,4, 46 trades.
+- Les 9 exemples (161,8) : oui = −1,0 ; −1,0 ; +2,1 ; −1,0 ; +0,2 ; −1,0 ; +2,1. Non = +0,2 ; +2,1. Trop peu pour juger la sélection à l'œil.
+- **Contrôles indépendants** : 400 trades M5 et 497 M1 rejoués à l'identique, aucune erreur trouvée. Avant frais, 161,8 : −0,11 R par trade ; entrées au hasard (mêmes heures, sens et distances) : environ 0. Le même motif sans zone ni trendline : −0,015 R ; le contexte détecté n'ajoute rien de mesurable (−0,10 R, intervalle −0,25 à +0,07).
+- Conclusion : **les règles codées ne montrent aucun avantage**. Un petit avantage avec 3R ou les niveaux de session n'est pas exclu. Cela ne juge pas les choix faits à l'œil. L'inverse (vendre au lieu d'acheter) ressort positif, mais trouvé après coup, surtout en 2025 et absent du motif sans contexte : à ne pas utiliser.
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |

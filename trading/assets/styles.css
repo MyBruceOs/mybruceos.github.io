@@ -178,6 +178,7 @@ textarea{min-height:70px;resize:vertical}
 /* ---------- Journal ---------- */
 .tbl-wrap{overflow-x:auto}
 .tbl-wrap table{min-width:760px}
+.tbl-wrap.nw td,.tbl-wrap.nw th{white-space:nowrap}
 td.r-pos{color:var(--bull);font-family:var(--mono)}
 td.r-neg{color:var(--bear);font-family:var(--mono)}
 td.r-zero{color:var(--range);font-family:var(--mono)}
@@ -200,6 +201,7 @@ footer{max-width:1400px;margin:0 auto;padding:16px 16px 40px;font-size:12px;colo
 .auto-toggle input{accent-color:var(--accent)}
 code.mono{font-size:12px;background:var(--panel2);padding:1px 5px;border-radius:4px;word-break:break-all}
 input:disabled,select:disabled{opacity:.6}
+@media (max-width:600px){.status{max-width:100%}.pill{white-space:normal;max-width:100%}}
 @media (max-width:600px){.live-q{display:none}}
 @media (max-width:600px){.tl-block{font-size:0;padding:0}}
 
