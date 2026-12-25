@@ -330,13 +330,13 @@ Demande : un 50k financé, de quoi racheter 2 comptes, objectif 400 000 $ (plafo
 
 | Risque | Pire journée | 400k en 6 mois | Net 12 mois | Avec pertes +5 % | Comptes perdus / an | Net 24 mois, ordre réel |
 |---|---|---|---|---|---|---|
-| 1 % | −3,3 % | 93 % | 225 k€ | — | 1,1 | 620 k€ |
-| 1,25 % | −4,2 % | 94 % | 273 k€ | — | 2,4 | 753 k€ |
+| 1 % | −3,3 % | 93 % | 225 k€ | 202 k€ | 1,1 | 620 k€ |
+| 1,25 % | −4,2 % | 94 % | 273 k€ | 243 k€ | 2,4 | 753 k€ |
 | **1,35 %** | −4,5 % | 93 % | 290 k€ | 256 k€ | 3,0 | **811 k€** |
 | 1,5 % | −5,0 % | 93 % | 311 k€ | 240 k€ | 4,0 | 652 k€ |
-| 1,75 % | −5,8 % | 83 % | 203 k€ | — | 10,8 | 528 k€ |
-| 2 % | −6,7 % | 82 % | 223 k€ | — | 11,5 | 540 k€ |
-| 2,5 % | −8,3 % | 56 % | 85 k€ | — | 14,7 | 126 k€ |
+| 1,75 % | −5,8 % | 83 % | 203 k€ | 179 k€ | 10,8 | 528 k€ |
+| 2 % | −6,7 % | 82 % | 223 k€ | 192 k€ | 11,5 | 540 k€ |
+| 2,5 % | −8,3 % | 56 % | 85 k€ | 44 k€ | 14,7 | 126 k€ |
 
 - **Monter le risque n'accélère pas les 400 k$** : 93 à 94 % en 6 mois de 1 à 1,5 %, puis ça baisse. Le délai vient surtout des challenges et du premier versement. Au-dessus de 1,5 %, trois pertes le même jour font sauter tous les comptes ensemble.
 - **1,35 % remplace le conseil précédent (1,5 %)** : à 1,5 % la pire journée des 3 ans fait −4,99 %, un peu de glissement suffit à tout perdre.
