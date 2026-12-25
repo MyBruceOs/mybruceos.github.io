@@ -75,5 +75,34 @@ Janvier 2024 au 27/11/2026, frais 0,35 $, un trade à la fois, R net par trade.
 - Limites : ne juge pas les choix faits à l'œil ; un petit avantage (moins de 0,13 R par trade) n'est pas exclu.
 - **Décision proposée : arrêter de coder cette méthode.** Seule preuve encore utile : l'historique de ses vrais trades manuels sur l'or (5 seulement dans la base au 25/12).
 
+## Premium / discount en H1, RR de 1 (plan écrit le 25/12/2026 avant tout calcul)
+Demande : vendre en premium, acheter en discount (H1), avec les règles déjà données ; d'abord le win rate à RR 1, ensuite la rentabilité.
+- Setups : même détecteur (micro-tendance, CHoCH, 50 %, stop derrière le 0 %), en M1 et M5, avec ou sans zone / trendline (pour mesurer ce que chaque élément ajoute). 8:00-20:00, fermeture 22:00, jours CPI / NFP / Fed exclus.
+- Range H1, définition principale : entre le dernier sommet et le dernier creux H1 confirmés (pivots de 6 bougies), étendu aux extrêmes atteints depuis. Seconde définition : plus haut / plus bas des 120 dernières bougies H1. Équilibre = 50 %.
+- Mesure principale : win rate à RR 1 (or, M1, setups avec zone ou trendline), bon côté contre mauvais côté du 50 %.
+- Recherche du win rate le plus haut : seulement sur l'or 2024-2025. Confirmation : or 2026, puis US100, SP500, DAX, FTSE, EUR/USD, GBP/USD (2024-2026), sans rien changer.
+- Confluences de l'utilisateur comptées une par une : tendance H4, zone, trendline, liquidité prise, bon côté du range H1. Attendu si l'idée est bonne : le win rate monte avec le nombre de confluences.
+- Seuil de rentabilité à RR 1 : 50 % + frais / 2R, soit environ 52 à 54 %.
+
+### Résultat premium / discount H1, RR 1 (25/12/2026, `mt5/tests/methode_fibo/premium_h1/`)
+Janvier 2024 au 27/11/2026, frais compris, setups avec zone ou trendline. Seuil réel : environ 53,5 %.
+
+| Win rate à RR 1 | Bon côté du range H1 | Mauvais côté |
+|---|---|---|
+| Or M1 (mesure principale) | 47,1 % (223 trades, −0,12 R) | 51,4 % (142, −0,03 R) |
+| Or M5 | 43,2 % (192) | 52,2 % (113) |
+| 6 autres actifs M1 | 49,7 % (1 525) | 48,5 % (1 003) |
+| Entrées recodées à l'aveugle 1 | 55,0 % (140, +0,02 R) | 43,8 % (130) |
+| Entrées recodées à l'aveugle 2 | 48,5 % (410, −0,12 R) | 51,4 % (317) |
+
+- Écart or M1 : −4,4 points (−14,7 à +5,6). Les cinq mesures se contredisent : **aucun effet démontré**, ni bon ni mauvais.
+- Par actif, bon côté, M1 : FTSE 53,4 %, EUR/USD 52,4 %, US100 52,2 %, or 47,1 %, GBP/USD 47,0 %, DAX 46,7 %, SP500 44,9 %. L'or n'est pas le meilleur.
+- Le win rate ne monte pas avec le nombre de confluences (or M1 : 51, 52, 47, 46, 42 % pour 0 à 4 confluences).
+- Environ 1 900 combinaisons de 1 à 3 conditions sur l'or 2024-2025 : meilleure 65 %, or le hasard seul donne 65 % en moyenne. Elle tombe à 51 % sur les autres actifs.
+- Entrées très étendues (à l'inverse de la demande) : 59,6 % sur l'or M1, trouvé après coup ; 50 % sur les 6 autres actifs, 48,8 % et 56,2 % avec les entrées recodées. Non confirmé.
+- Avec un RR plus grand, le bon côté reste perdant : 1,5 R −0,12 ; 2 R −0,16 ; 3 R −0,17 R par trade.
+- Contrôles : 180 setups sur 180 identiques avec les données coupées à l'entrée, recalcul indépendant identique.
+- **Décision proposée** : ne plus ajouter de filtre à cette entrée ; essayer plutôt l'idée premium / discount sur la règle or actuelle, qui gagne déjà.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

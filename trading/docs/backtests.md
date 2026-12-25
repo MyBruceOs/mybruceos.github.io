@@ -2664,6 +2664,9 @@ Théorie : [methode-multi-tf.md](methode-multi-tf.md). Neuf exemples jugés à l
 ### Méthode multi-unités de temps v3, objectifs 3-4 R (25/12/2026)
 Règles tirées des 40 réponses de l'utilisateur, plus deux versions recodées à l'aveugle : −0,07, −0,11 et −0,21 R par trade sur 2024-2026, au niveau du hasard, quel que soit l'objectif. Détail : [methode-multi-tf.md](methode-multi-tf.md).
 
+### Méthode manuelle, premium / discount H1 à RR 1 (25/12/2026)
+Or M1 : 47,1 % de gagnants du bon côté, 51,4 % de l'autre, seuil 53,5 % ; six autres actifs 49,7 % contre 48,5 %. Aucun effet démontré. Détail : [methode-multi-tf.md](methode-multi-tf.md).
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
