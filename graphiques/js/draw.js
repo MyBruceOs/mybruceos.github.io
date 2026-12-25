@@ -229,8 +229,13 @@
   function select(ids, add) { const n = new Set(add ? G.sel : []); ids.forEach(id => n.has(id) && add ? n.delete(id) : n.add(id)); if (same([...n], [...G.sel])) return; G.sel = n; emit('sel'); redraw(); }
   const chosen = () => [...G.sel].filter(id => get(id));
   const change = (ids, fn, o) => db.commit(ids.map(id => { const d = copy(db.get(id)); return d ? { id, d: fn(d) === null ? null : d } : null; }).filter(Boolean), o);
-  function remove(ids = chosen()) { change(ids, d => d.lock ? undefined : null); select([]); }
-  function useTool(k) { cancel(true); G.tool = k || ''; if (k) { select([]); G.mes = null; } emit('tool'); redraw(); }
+  const locked = id => S.lockAll || !!(db.get(id) || {}).lock, movable = () => chosen().filter(id => !locked(id)).map(id => [id, copy(db.get(id))]);
+  function remove(ids = chosen()) {   // un dessin verrouillé ne s'efface pas (Suppr, gomme, barre, liste)
+    const fix = ids.filter(id => (db.get(id) || {}).lock); change(ids.filter(id => !fix.includes(id)), () => null);
+    if (fix.length) emit('toast', fix.length > 1 ? fix.length + ' dessins verrouillés : déverrouille-les pour les supprimer.' : 'Dessin verrouillé : déverrouille-le pour le supprimer.');
+  }
+  const reveal = () => { if (S.hideAll) { GR.keep('hideAll', false); emit('modes'); } };   // on ne dessine pas à l'aveugle
+  function useTool(k) { cancel(true); G.tool = k || ''; G.sq45 = false; if (k) { select([]); G.mes = null; if (k !== 'mes' && k !== 'zoom') reveal(); } emit('tool'); redraw(); }
   function cancel(all) {   // Échap, clic droit : annule le tracé en cours ; un tracé libre à plusieurs points est terminé
     if (G.edit) { emit('edit-end'); return true; }
     if (G.drag && G.drag.kind !== 'pan') { G.drag = null; G.live.clear(); redraw(); return true; }
@@ -243,7 +248,7 @@
   const blank = (vue, pane, k) => ({ sym: vue.sym, k, p: [], s: tools.start(k), z: 0, o: Date.now(), ...(pane === CANDLE ? {} : { pn: vue.indOf(pane) }) });
   function place(vue, pane, pt) {   // pose un point ; vrai si le dessin est terminé
     const k = G.tool, t = T[k]; if (!t || !vueOk(vue)) return true;
-    if (t.pos && pane !== CANDLE) return true;
+    if (t.pos && pane !== CANDLE) { emit('toast', 'Une position se pose sur le graphique des prix.'); return true; }
     let D = G.draft;
     if (!D) {
       const d = blank(vue, pane, k); D = { vue, pane, d, i: 1 };
@@ -263,17 +268,17 @@
     const { d, vue, pane } = D, t = T[d.k]; G.draft = null;
     if (d.k === 'mes') { G.mes = { vue, pane, d }; G.tool = ''; emit('tool'); redraw(); return true; }
     if (d.k === 'zoom') return true;
-    if (d.k === 'channel') { const i = d.p.map(p => vue.idx(p.t)), [a, b, c] = d.p, base = i[1] === i[0] ? a.v : a.v + (b.v - a.v) * (i[2] - i[0]) / (i[1] - i[0]); d.p[2] = { t: a.t, v: vue.log(pane) ? c.v * a.v / base : pane === CANDLE ? vue.round(a.v + c.v - base) : a.v + c.v - base }; }
+    if (t.norm) t.norm(d, vue, pane);
     if (!tools.valid(d)) { emit('draft'); redraw(); return true; }
-    const id = 'd:' + uid(); db.commit([{ id, d }]);
-    if (!t.free) { if (!S.stay) G.tool = ''; select([id]); }
-    emit('tool'); emit('draft'); redraw(); if (t.txt) setTimeout(() => emit('edit', { vue, id, fresh: true })); return true;
+    const id = 'd:' + uid(); db.commit([{ id, d }], { join: 't:' + id });
+    if (!t.free) { if (!S.stay) { G.tool = ''; G.sq45 = false; } select([id]); }
+    emit('tool'); emit('draft'); redraw(); if (t.txt) { const go = () => emit('edit', { vue, id, fresh: true }); if (G.byTouch) go(); else setTimeout(go); } return true;   // au doigt : tout de suite, sinon l'iPhone n'ouvre pas son clavier
   }
   let clip = [];
   const copySel = () => { clip = chosen().map(id => copy(db.get(id))); return clip.length; };
   function clone(vue, list, di, dy) {   // copies décalées, sélectionnées
     const now = Date.now(), ch = list.map((d, i) => { const n = d.sym === vue.sym ? shifted(vue, paneOf(vue, d) || CANDLE, d, di, dy) : { ...copy(d), sym: vue.sym }; n.o = now + i; delete n.lock; return { id: 'd:' + uid(), d: n }; });
-    db.commit(ch); select(ch.map(c => c.id));
+    reveal(); db.commit(ch); select(ch.map(c => c.id));
   }
   const order = (ids, front) => change(ids, d => { d.z = front ? 0 : -1; d.o = front ? Date.now() : -Date.now(); });
 
@@ -317,14 +322,14 @@
         select(view(vue, b.pane).filter(it => !it.ghost && env(vue, b.pane, it).P.some(p => p.x >= X[0] && p.x <= X[1] && p.y >= Y[0] && p.y <= Y[1])).map(it => it.id)); return redraw();
       }
       const l = [...G.live].map(([id, d]) => ({ id, d })); G.live.clear();
-      if (M.on && l.length) { db.commit(l); if (M.clone) select(l.map(c => c.id)); } else if (!M.on && M.only) select([M.only]);
+      if (M.on && l.length) { db.commit(l); if (M.clone) select(l.map(c => c.id)); } else if (!M.on && M.toggle) select([M.toggle], true); else if (!M.on && M.only) select([M.only]);
       emit('live'); redraw();
     }
     function grab(h, pane, x, y, o) {   // début d'un déplacement
       const d = db.get(h.id); if (!d) return;
       if (h.h !== undefined) { const k = handles(env(vue, pane, { id: h.id, d, s: tools.style(d) })).find(q => q.k === h.h); G.drag = { kind: 'handle', vue, pane, id: h.id, h: h.h, d0: copy(d), x, y, ox: x - k.x, oy: y - k.y, touch: o.touch }; return; }
       const many = G.sel.has(h.id) && G.sel.size > 1; if (!G.sel.has(h.id)) select([h.id]);
-      G.drag = { kind: 'move', vue, pane, x, y, touch: o.touch, only: many ? h.id : '', from: S.lockAll ? [] : chosen().map(id => [id, copy(db.get(id))]).filter(([, q]) => !q.lock) };
+      G.drag = { kind: 'move', vue, pane, x, y, touch: o.touch, only: many ? h.id : '', toggle: o.toggle ? h.id : '', from: movable() };
     }
     const startFree = (pane, x, y) => { const d = blank(vue, pane, G.tool); G.draft = { vue, pane, d, i: 0, free: true }; moving(x, y, {}); };
     function endFree() { const D = G.draft; G.draft = null; if (D.d.p.length > 1) { D.d.p = thin(D.d.p, vue, D.pane); finish(D); } else redraw(); }
@@ -346,10 +351,11 @@
         return;
       }
       const h = S.hideAll ? null : find(vue, pane, x, y);
-      if (G.cursor === 'eraser') { stop(e); if (h) change([h.id], () => null); return; }
+      if (G.cursor === 'eraser') { stop(e); if (h) remove([h.id]); return; }
+      if (h && !ctrl && locked(h.id)) { G.drag = { kind: 'pan', vue, pane, x, y, soft: h.id }; return; }   // verrouillé : un clic le choisit, un glisser déplace le graphique
       if (h && !h.soft) {
-        stop(e); if (ctrl && h.h === undefined && !G.sel.has(h.id)) { select([h.id], true); G.drag = { kind: 'move', vue, pane, x, y, from: chosen().map(id => [id, copy(db.get(id))]) }; return; }
-        if (S.lockAll && h.h !== undefined) return; return grab(h, pane, x, y, {});
+        stop(e); if (ctrl && h.h === undefined && !G.sel.has(h.id)) { select([h.id], true); G.drag = { kind: 'move', vue, pane, x, y, from: movable() }; return; }
+        return grab(h, pane, x, y, { toggle: ctrl && h.h === undefined });
       }
       if (e.shiftKey) { stop(e); G.tool = 'mes'; place(vue, pane, snap(vue, pane, x, y, { inv: false })); emit('tool'); return; }
       if (ctrl) { stop(e); G.drag = { kind: 'box', vue, pane, x, y }; return; }
@@ -383,7 +389,7 @@
       const h = G.tool ? null : find(vue, a.pane, a.x, a.y); if (h) { stop(e); select([h.id]); emit('open', { vue, id: h.id }); }
     }, true);
     el.addEventListener('contextmenu', e => {
-      e.preventDefault(); if (Date.now() - touchAt < 1500) return; const a = at(e); if (cancel()) return; if (G.tool) return useTool('');
+      e.preventDefault(); if (Date.now() - touchAt < 1500) return; const a = at(e), D = !!G.draft; if (cancel()) { if (D && !S.stay) useTool(''); return; } if (G.tool) return useTool('');
       if (a) menu(a.pane, a.x, a.y, e.clientX, e.clientY);
     });
     function menu(pane, x, y, cx, cy) { const h = find(vue, pane, x, y); if (h && !G.sel.has(h.id)) select([h.id]); emit('menu', { vue, pane, id: h ? h.id : '', x: cx, y: cy, price: pane === CANDLE ? vue.round(vue.vAt(y, pane)) : null }); }
@@ -399,7 +405,7 @@
     const two = e => { const [p, q] = e.touches, r = vue.dom(CANDLE).getBoundingClientRect(); return { l: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY), x: (p.clientX + q.clientX) / 2 - r.left }; };
     const showCross = () => { if (cross) { vue.chart.executeAction('onCrosshairChange', { x: cross.x, y: cross.y, paneId: cross.pane }); vue.crossAt({ x: cross.x, y: cross.y, paneId: cross.pane }); } };
     vue.dropCross = () => { cross = null; vue.chart && vue.chart.executeAction('onCrosshairChange'); };
-    vue.touchPoint = () => { if (!cross || !G.tool) return; place(vue, cross.pane, snap(vue, cross.pane, cross.x, cross.y, { ref: G.draft ? G.draft.d.p[G.draft.i - 1] : null, square: T[G.tool].square })); cross.moved = false; if (!G.tool) vue.dropCross(); };
+    vue.touchPoint = () => { if (!cross || !G.tool) return; G.byTouch = true; try { place(vue, cross.pane, snap(vue, cross.pane, cross.x, cross.y, { ref: G.draft ? G.draft.d.p[G.draft.i - 1] : null, square: T[G.tool].square })); } finally { G.byTouch = false; } cross.moved = false; if (!G.tool) vue.dropCross(); };
     el.addEventListener('touchstart', e => {
       touchAt = Date.now(); clearTimeout(hold); G.shift = false;
       const a = at(e.touches[0]); if (!a) return; GR.setActive(vue); emit('down');
@@ -417,7 +423,7 @@
         if (!cross || cross.pane !== a.pane) cross = null; t0.c = cross ? { ...cross } : null; return;
       }
       const h = S.hideAll ? null : find(vue, a.pane, a.x, a.y, 14); t0.h = h;
-      if (h && G.sel.has(h.id) && (h.h !== undefined || !h.soft) && !S.lockAll) { mine(); t0.own = true; grab(h, a.pane, a.x, a.y, { touch: true }); }
+      if (h && G.sel.has(h.id) && (h.h !== undefined || !h.soft) && !locked(h.id) && G.cursor !== 'eraser') { mine(); t0.own = true; grab(h, a.pane, a.x, a.y, { touch: true }); }
       if (h) hold = setTimeout(() => { if (!t0 || t0.moved) return; t0.held = true; G.drag = null; G.live.clear(); if (navigator.vibrate) navigator.vibrate(15); menu(a.pane, a.x, a.y, t0.cx, t0.cy); }, 550);
     }, { capture: true, passive: false });
     el.addEventListener('touchmove', e => {
@@ -446,8 +452,8 @@
         if (!cross || !cross.moved) cross = { pane: s.pane, x: s.x, y: s.y, moved: false }; showCross(); return vue.touchPoint();
       }
       if (G.drag) { drop(); if (dbl && s.h) emit('open', { vue, id: s.h.id }); else if (quick && s.h && T[(get(s.h.id) || {}).k || 'trend'].txt && G.sel.has(s.h.id)) emit('edit', { vue, id: s.h.id }); return; }
-      if (!quick) return; if (s.h) { select([s.h.id]); if (dbl) emit('open', { vue, id: s.h.id }); } else if (G.cursor !== 'eraser') select([]);
-      if (s.h && G.cursor === 'eraser') change([s.h.id], () => null);
+      if (!quick) return; if (G.cursor === 'eraser') { select([]); if (s.h) remove([s.h.id]); return; }
+      if (s.h) { select([s.h.id]); if (dbl) emit('open', { vue, id: s.h.id }); } else select([]);
     };
     el.addEventListener('touchend', end, { capture: true, passive: false }); el.addEventListener('touchcancel', end, { capture: true, passive: false });
   }
@@ -470,6 +476,6 @@
   });
 
   GR.vues = []; GR.vue = null;
-  GR.draw = { G, T, Pen, FONT, theme, paint, paintBack, hasBack, yTags, xTags, items, view, env, find, snap, bind, select, chosen, change, remove, useTool, cancel, clone, copySel, order, nudge, account, get, redraw, paneOf, okTf,
+  GR.draw = { G, T, Pen, FONT, theme, paint, paintBack, hasBack, yTags, xTags, items, view, env, find, snap, bind, select, chosen, change, remove, reveal, useTool, cancel, clone, copySel, order, nudge, account, get, redraw, paneOf, okTf,
     paste(vue) { if (clip.length) clone(vue, clip, 3, 15); }, clipboard: () => clip.length };
 })();

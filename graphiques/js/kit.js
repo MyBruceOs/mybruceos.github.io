@@ -32,19 +32,20 @@
     e.append(...kids.flat(3).filter(c => c != null && c !== false)); return e;
   }
   const ib = (ic, title, fn, a = {}) => h('button.ib' + (a.cls ? '.' + a.cls : ''), { title, 'aria-label': title, html: icon(ic) + (a.text ? `<span>${GR.esc(a.text)}</span>` : ''), onclick: fn, ...(a.on != null ? { 'aria-pressed': String(!!a.on) } : {}), type: 'button' });
-  const phone = () => matchMedia('(max-width:760px),(max-height:480px)').matches;
+  const phone = () => matchMedia('(max-width:760px),(max-height:480px)').matches, touch = () => matchMedia('(pointer:coarse)').matches;
+  if (window.visualViewport) { const vv = visualViewport, kb = () => document.documentElement.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop))) + 'px'); vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }   // hauteur du clavier du téléphone
 
   let toastT = 0;
   function toast(text, act, fn) { const e = document.querySelector('#toast'); e.replaceChildren(h('span', {}, text), ...(act ? [h('button', { onclick: () => { e.hidden = true; fn(); } }, act)] : [])); e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 4500); }
 
   /* ---------- Menus et bulles : posés près d'un bouton ; en bas de l'écran sur téléphone ---------- */
-  const pops = [];
-  const close = (from = 0) => { while (pops.length > from) { const q = pops.pop(); q.el.remove(); if (q.shade) q.shade.remove(); if (q.onclose) q.onclose(); } };
+  const pops = []; let wins = [];
+  const close = (from = 0) => { if (pops.length <= from) return; while (pops.length > from) { const q = pops.pop(); q.el.remove(); if (q.shade) q.shade.remove(); if (q.onclose) q.onclose(); } const w = wins[wins.length - 1]; if (w && !pops.length && !w.el.contains(document.activeElement)) w.el.focus({ preventScroll: true }); };
   function pop(anchor, body, { side = 'down', cls = '', onclose, sheet = true } = {}) {
     const isEl = anchor instanceof Element, dup = isEl && pops.findIndex(q => q.anchor === anchor); if (isEl && dup > -1) { close(dup); return null; }
     let lvl = 0; pops.forEach((q, i) => { if (isEl && q.el.contains(anchor)) lvl = i + 1; }); close(lvl);
     const el = h('.pop' + (cls ? '.' + cls : ''), {}, body), small = phone() && sheet, q = { el, anchor, onclose };
-    if (small) { q.shade = h('.shade'); document.body.append(q.shade); el.classList.add('sheet'); }
+    if (small) { q.shade = h('.shade', { onclick: () => close(pops.indexOf(q)) }); document.body.append(q.shade); el.classList.add('sheet'); }
     document.body.append(el); pops.push(q);
     if (!small) {
       const r = isEl ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y }, w = el.offsetWidth, H = el.offsetHeight, W = innerWidth, V = innerHeight;
@@ -54,9 +55,11 @@
     }
     return el;
   }
+  let shut1 = false;   // ce toucher vient de fermer un menu : il ne ferme pas aussi la fenêtre dessous
   document.addEventListener('pointerdown', e => {
+    shut1 = false; if (e.target.className === 'shade') return;   // le voile se ferme au relâchement, pour ne rien déclencher dessous
     let k = -1; pops.forEach((q, i) => { if (q.el.contains(e.target)) k = i; });   // garde le menu touché et ceux qui l'ont ouvert
-    const n = pops[k + 1]; if (n && !(n.anchor instanceof Element && n.anchor.contains(e.target))) close(k + 1);
+    const n = pops[k + 1]; if (n && !(n.anchor instanceof Element && n.anchor.contains(e.target))) { close(k + 1); shut1 = true; }
   }, true);
   // items : { icon, label, key, act, on, danger, off, sub } ; '-' = séparateur ; texte = titre
   function menu(items) {
@@ -65,15 +68,18 @@
   }
 
   /* ---------- Fenêtres ---------- */
-  let wins = [];
   function win({ title, tabs, body, foot, wide, onclose, cls = '' }) {
     close(); const main = h('.wbody'), w = { closed: false };
-    const shut = ok => { if (w.closed) return; w.closed = true; close(); back.remove(); wins = wins.filter(x => x !== w); if (onclose) onclose(!!ok); };
+    const shut = ok => { if (w.closed) return; w.closed = true; close(); back.remove(); wins = wins.filter(x => x !== w); const p = wins[wins.length - 1]; if (p) p.el.focus({ preventScroll: true }); if (onclose) onclose(!!ok); };
     const bar = tabs && tabs.length > 1 ? h('.tabs', { role: 'tablist' }, tabs.map((t, i) => h('button', { type: 'button', role: 'tab', onclick: () => go(i) }, t.name))) : null;
     const go = i => { w.tab = i; if (bar) [...bar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j))); main.replaceChildren(...[tabs ? tabs[i].body() : body].flat()); main.scrollTop = 0; };
-    const head = h('.whead', {}, h('b', {}, title), h('span.grow'), ib('x', 'Fermer', () => shut(false)));
-    const box = h('.win' + (wide ? '.wide' : '') + (cls ? '.' + cls : ''), { role: 'dialog', 'aria-label': title }, head, bar, main, foot ? h('.wfoot', {}, foot(shut)) : null), back = h('.modal', { onpointerdown: e => { if (e.target === back) shut(cls !== 'edit'); } }, box);
-    document.body.append(back); Object.assign(w, { shut, go, el: box, main, refresh: () => go(w.tab || 0) }); wins.push(w); go(0);
+    const head = h('.whead', {}, h('b', {}, title), h('span.grow'), ib('x', 'Fermer', () => shut(true)));   // croix ou clic à côté : garde les changements ; « Annuler » et Échap les défont
+    let down = false; const box = h('.win' + (wide ? '.wide' : '') + (cls ? '.' + cls : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: -1 }, head, bar, main, foot ? h('.wfoot', {}, foot(shut)) : null), back = h('.modal', { onpointerdown: e => { down = e.target === back && !shut1; }, onclick: e => { if (e.target === back && down) shut(true); } }, box);
+    document.body.append(back); Object.assign(w, { shut, go, el: box, main, refresh: () => go(w.tab || 0) }); wins.push(w); go(0); box.focus({ preventScroll: true });
+    box.addEventListener('keydown', e => {   // Tab reste dans la fenêtre
+      if (e.key !== 'Tab') return; const l = [...box.querySelectorAll('button,input,select,textarea')].filter(x => !x.disabled && x.offsetParent), a = document.activeElement, z = e.shiftKey ? l[0] : l[l.length - 1]; if (!l.length) return;
+      if (a === z || (a === box && e.shiftKey)) { e.preventDefault(); (e.shiftKey ? l[l.length - 1] : l[0]).focus(); }
+    });
     head.addEventListener('pointerdown', e => {   // déplacement à la souris
       if (e.target.closest('button') || phone()) return; const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; box.style.position = 'fixed'; box.style.margin = 0; head.setPointerCapture(e.pointerId);
       const mv = m => { box.style.left = Math.max(4 - r.width / 2, Math.min(innerWidth - r.width / 2, m.clientX - dx)) + 'px'; box.style.top = Math.max(4, Math.min(innerHeight - 60, m.clientY - dy)) + 'px'; }; mv(e); head.addEventListener('pointermove', mv); head.addEventListener('pointerup', () => head.removeEventListener('pointermove', mv), { once: true });
@@ -104,7 +110,7 @@
   const parse = v => { const n = parseFloat(String(v).replace(/[\s\u202f\u00a0]/g, '').replace(',', '.').replace('−', '-')); return Number.isFinite(n) ? n : NaN; };
   const show = v => String(v).replace('.', ',');
   function num(get, set, { min = -Infinity, max = Infinity, step = 0, w } = {}) {
-    const put = v => { if (Number.isFinite(v) && v >= min && v <= max) { set(v); return true; } return false; }, i = h('input.num', { inputmode: 'decimal', autocomplete: 'off', value: show(get()), style: w ? 'width:' + w + 'px' : null, oninput: () => i.classList.toggle('bad', !put(parse(i.value))), onblur: () => { i.value = show(get()); i.classList.remove('bad'); },
+    const put = v => { return Number.isFinite(v) && v >= min && v <= max && set(v) !== false; }, i = h('input.num', { inputmode: 'decimal', autocomplete: 'off', value: show(get()), style: w ? 'width:' + w + 'px' : null, oninput: () => i.classList.toggle('bad', !put(parse(i.value))), onblur: () => { i.value = show(get()); i.classList.remove('bad'); },
       onkeydown: e => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); const s = step || 1, v = +(parse(i.value) + (e.key === 'ArrowUp' ? s : -s)).toPrecision(12); if (put(v)) i.value = show(v); } }); i.refresh = () => { if (document.activeElement !== i) i.value = show(get()); }; return i;
   }
   const check = (label, get, set) => h('label.ck', {}, h('input', { type: 'checkbox', checked: !!get(), onchange: e => set(e.target.checked) }), h('span', {}, label));
@@ -131,6 +137,6 @@
       return h('.fblk', {}, h('.cap', {}, f.l), h('.lvs', {}, all().map((l, i) => h('.lvl', {}, h('input', { type: 'checkbox', checked: !!l[2], 'aria-label': 'Afficher ' + show(l[0]), onchange: e => up(i, 2, e.target.checked ? 1 : 0) }), num(() => all()[i][0], v => up(i, 0, v), { min: -100, max: 1000, step: .1 }), chip(() => all()[i][1], c => up(i, 1, c), 'Couleur du niveau ' + show(l[0])))))); }
     return h('span');
   }
-  GR.icon = icon; GR.kit = { h, ib, IC, icon, phone, toast, pop, close, pops, menu, win, wins: () => wins, ask, palette, chip, stroke, seg, widths, dashes, gp, sp, parse, show, num, check, select, emojis, field, line, lineCtl, rgba, mix, DN };
+  GR.icon = icon; GR.kit = { h, ib, IC, icon, phone, touch, toast, pop, close, pops, menu, win, wins: () => wins, ask, palette, chip, stroke, seg, widths, dashes, gp, sp, parse, show, num, check, select, emojis, field, line, lineCtl, rgba, mix, DN };
   GR.on('toast', t => toast(t));
 })();

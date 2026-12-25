@@ -88,7 +88,7 @@
     const l = statLines(e, a, b, { pr: dv, pc: dv, tk: dv, ba: dt, du: dt });
     if (e.d.txt) l.push(e.d.txt);
     const below = dv ? !up : true;
-    g.text(l.join('\n'), m.x, below ? Math.max(a.y, b.y) + 8 : Math.min(a.y, b.y) - 8, { c: '#fff', fs: s.fs || 12, al: 'center', va: below ? 'top' : 'bottom', bg: e.d.k === 'mes' ? c : s.lb || c, pad: 7 });
+    g.text(l.join('\n'), m.x, below ? Math.max(a.y, b.y) + 8 : Math.min(a.y, b.y) - 8, { c: s.tc || '#fff', fs: s.fs || 12, b: s.b, it: s.it, al: 'center', va: below ? 'top' : 'bottom', bg: e.d.k === 'mes' ? c : s.lb || c, pad: 7 });
   }
 
   /* ---------- Fibonacci ---------- */
@@ -207,6 +207,8 @@
         d.p[0].v = d.p[1].v = vue.round(v); if (vue.idx(p.t) < vue.idx(d.p[1].t)) d.p[0].t = p.t;
       }
     },
+    // Entrée tapée au clavier : au-delà d'un niveau, objectif et stop suivent du même écart. b : niveaux avant la saisie
+    entry(d, v, b, vue) { const s = d.k === 'long' ? 1 : -1, t = vue.tick; v = vue.round(v); const far = s * (b.tp - v) < t || s * (v - b.sl) < t ? v - b.v : 0; d.g.tp = vue.round(b.tp + far); d.g.sl = vue.round(b.sl + far); d.p[0].v = d.p[1].v = v; },
     place(d, p, vue) {   // un clic : objectif et stop à 20 % de la hauteur visible, largeur 20 % des bougies visibles
       const s = d.k === 'long' ? 1 : -1, pane = 'candle_pane', h = vue.h(pane), r = Math.abs(vue.vAt(0, pane) - vue.vAt(h, pane)) * .2 || vue.tick * 100;
       const e = vue.round(p.v), dist = Math.max(vue.round(r), vue.tick), n = Math.max(5, Math.round(vue.w() / vue.bs() * .2));
@@ -226,7 +228,7 @@
   };
   const SHAPE = { c: BLUE, w: 2, d: 0, bg: true, fc: 'rgba(47,107,255,.2)' }, SHAPEST = [F.line('Bordure'), F.col('Fond', 'fc', 'bg')];
   const PAT = { c: '#7e57c2', w: 2, d: 0, bg: true, fc: 'rgba(126,87,194,.2)' };
-  const FREE = { free: true, n: 1, handles: () => [] };
+  const FREE = { free: true, n: 1, handles: e => e.P.length ? [e.P[0], e.P[e.P.length - 1]].map(p => ({ x: p.x, y: p.y })) : [] };   // repères seulement : tirer dessus déplace tout le tracé
   const T = {
     trend: { name: 'Ligne de tendance', n: 2, key: 'Alt+T', tx: 1, def: { ...LINE, ...TXT, ha: 'center', va: 'top', extL: false, extR: false, arL: false, arR: false, mid: false, pl: false, sx: OFF, sp: 'right' }, st: TRENDST, draw: trend },
     ray: { name: 'Demi-droite', n: 2, tx: 1, like: 'trend', def: { extR: true } },
@@ -244,7 +246,7 @@
     },
     vline: {
       name: 'Ligne verticale', n: 1, key: 'Alt+V', tx: 1, def: { ...LINE, ...TXT, va: 'top', ha: 'left', pl: true }, st: [F.line('Ligne'), F.chk('Étiquette d’heure', 'pl')], allPanes: true,
-      draw(g, e) { const x = e.P[0].x, s = e.s; g.line({ x, y: 0 }, { x, y: e.h }, s); if (e.d.txt && !e.ghost) g.text(e.d.txt, x + (s.ha === 'right' ? -6 : 6), s.va === 'bottom' ? e.h - 6 : s.va === 'middle' ? e.h / 2 : 30, { c: s.tc, fs: s.fs, b: s.b, it: s.it, al: s.ha === 'right' ? 'right' : 'left', va: s.va === 'bottom' ? 'bottom' : s.va === 'middle' ? 'middle' : 'top' }); },
+      draw(g, e) { const x = e.P[0].x, s = e.s; g.line({ x, y: 0 }, { x, y: e.h }, s); if (e.d.txt && !e.ghost) g.text(e.d.txt, x + (s.ha === 'right' ? -6 : s.ha === 'center' ? 0 : 6), s.va === 'bottom' ? e.h - 6 : s.va === 'middle' ? e.h / 2 : 30, { c: s.tc, fs: s.fs, b: s.b, it: s.it, al: s.ha, va: s.va === 'bottom' ? 'bottom' : s.va === 'middle' ? 'middle' : 'top' }); },
       tags: () => [], times: e => e.s.pl || e.sel ? [{ t: e.d.p[0].t, c: e.s.c }] : []
     },
     cross: {
@@ -263,10 +265,16 @@
         if (e.P[2]) { g.line(A, B, s, s.extL, s.extR); if (s.mid.on) g.line(mid(a, A), mid(b, B), s.mid, s.extL, s.extR); }
         lineText(g, e, o < 0 ? A : a, o < 0 ? B : b);
       },
-      handles(e) { const [a, b] = e.P, o = this.off(e); return [{ k: 0, x: a.x, y: a.y }, { k: 1, x: b.x, y: b.y }, ...(e.P[2] ? [{ k: 2, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + o, sq: 1 }] : [])]; },
-      move(d, k, p, vue) {   // déplacer un bout garde la largeur du canal
-        const i = d.p.map(q => vue.idx(q.t)), [a, b, c] = d.p, base = i[1] === i[0] ? a.v : a.v + (b.v - a.v) * (i[2] - i[0]) / (i[1] - i[0]), w = c ? c.v - base : 0;
-        d.p[k] = { t: p.t, v: p.v }; if (k !== 2 && c) d.p[2] = { t: d.p[0].t, v: vue.round(d.p[0].v + w) };
+      handles(e) { const [a, b] = e.P, o = this.off(e); return [{ k: 0, x: a.x, y: a.y }, { k: 1, x: b.x, y: b.y }, ...(e.P[2] ? [{ k: 'A', x: a.x, y: a.y + o }, { k: 'B', x: b.x, y: b.y + o }, { k: 'm', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, sq: 1 }, { k: 'n', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + o, sq: 1 }] : [])]; },
+      // Troisième point ramené au-dessus du premier. gap : écart entre les deux lignes (rapport si l'échelle est logarithmique).
+      gap(d, vue, pane, q = d.p[2]) { const [a, b] = d.p, i = vue.idx(a.t), n = vue.idx(b.t) - i, f = n ? (vue.idx(q.t) - i) / n : 0, log = vue.log(pane), at = log ? a.v * Math.pow(b.v / a.v, f) : a.v + (b.v - a.v) * f; return { log, w: log ? q.v / at : q.v - at, at }; },
+      norm(d, vue, pane, g = this.gap(d, vue, pane)) { const v = g.log ? d.p[0].v * g.w : d.p[0].v + g.w; d.p[2] = { t: d.p[0].t, v: pane === 'candle_pane' ? vue.round(v) : v }; },
+      move(d, k, p, vue) {   // un bout garde la largeur ; un milieu rapproche ou éloigne sa ligne
+        const pane = GR.draw.paneOf(vue, d) || 'candle_pane', R = v => pane === 'candle_pane' ? vue.round(v) : v, g = this.gap(d, vue, pane), [a, b] = d.p, put = (q, v) => { if (vue.idx(q.t) !== vue.idx(p.t)) q.t = p.t; q.v = R(v); };
+        if (k === 'n' || k === 2) return this.norm(d, vue, pane, this.gap(d, vue, pane, p));
+        if (k === 'm') { const h = this.gap(d, vue, pane, p), c = { ...d.p[2] }, mv = v => R(g.log ? v * h.w : v + h.w); a.v = mv(a.v); b.v = mv(b.v); d.p[2] = c; return; }
+        if (k === 'A' || k === 'B') put(k === 'A' ? a : b, g.log ? p.v / g.w : p.v - g.w); else put(d.p[k], p.v);
+        this.norm(d, vue, pane, g);
       }
     },
     pitch: {
@@ -296,20 +304,20 @@
       }
     },
     fibfan: {
-      name: 'Éventail de Fibonacci', n: 2, def: { ...LINE, w: 1, bg: true, bo: .12, px: true, tm: true, lv: [[0, GREY, 1], [.25, '#ff9800', 1], [.382, '#00bcd4', 1], [.5, '#4caf50', 1], [.618, GREEN, 1], [.75, BLUE, 1], [1, GREY, 1]] },
-      st: [F.line('Lignes', '-'), F.lv('Niveaux'), F.chk('Niveaux de prix', 'px'), F.chk('Niveaux de temps', 'tm'), F.chk('Fond', 'bg'), { t: 'range', l: 'Opacité du fond', k: 'bo' }],
+      name: 'Éventail de Fibonacci', n: 2, def: { w: 1, d: 0, one: false, oc: BLUE, bg: true, bo: .12, px: true, tm: true, lv: [[0, GREY, 1], [.25, '#ff9800', 1], [.382, '#00bcd4', 1], [.5, '#4caf50', 1], [.618, GREEN, 1], [.75, BLUE, 1], [1, GREY, 1]] },
+      st: [F.line('Lignes', '-'), F.lv('Niveaux'), F.col('Une seule couleur', 'oc', 'one'), F.chk('Niveaux de prix', 'px'), F.chk('Niveaux de temps', 'tm'), F.chk('Fond', 'bg'), { t: 'range', l: 'Opacité du fond', k: 'bo' }],
       draw(g, e) {
-        const [a, b] = e.P, s = e.s, on = s.lv.filter(l => l[2]).sort((x, y) => x[0] - y[0]);
+        const [a, b] = e.P, s = e.s, on = s.lv.filter(l => l[2]).map(l => [l[0], s.one ? s.oc : l[1]]).sort((x, y) => x[0] - y[0]);
         const fan = at => { let prev = null; on.forEach(l => { const p = at(1 - l[0]); if (s.bg && prev) g.band(a, prev, a, p, alpha(l[1], s.bo), false, true); prev = p; g.line(a, p, { c: l[1], w: s.w, d: s.d }, false, true); g.text(e.f.num(l[0], 3), p.x + (b.x > a.x ? 5 : -5), p.y, { c: l[1], fs: 11, al: b.x > a.x ? 'left' : 'right', va: 'middle' }); }); };
         if (s.px) fan(k => ({ x: b.x, y: a.y + (b.y - a.y) * k })); if (s.tm) fan(k => ({ x: a.x + (b.x - a.x) * k, y: b.y }));
       }
     },
     fibtime: {
-      name: 'Zones de temps Fibonacci', n: 2, def: { ...LINE, w: 1, tl: { on: true, c: GREY, w: 1, d: 1 }, lv: [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89].map((l, i) => [l, i ? BLUE : GREY, 1]) },
-      st: [F.line('Trait de tendance', 'tl.', 'tl.on'), F.line('Lignes', '-'), F.lv('Niveaux')],
+      name: 'Zones de temps Fibonacci', n: 2, def: { w: 1, d: 0, one: false, oc: BLUE, tl: { on: true, c: GREY, w: 1, d: 1 }, lv: [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89].map((l, i) => [l, i ? BLUE : GREY, 1]) },
+      st: [F.line('Trait de tendance', 'tl.', 'tl.on'), F.line('Lignes', '-'), F.lv('Niveaux'), F.col('Une seule couleur', 'oc', 'one')],
       draw(g, e) {
         const [a, b] = e.P, s = e.s; if (s.tl.on) g.line(a, b, s.tl);
-        s.lv.forEach(l => { if (!l[2]) return; const x = a.x + (b.x - a.x) * l[0]; if (x < -40 || x > e.w + 40) return; g.line({ x, y: 0 }, { x, y: e.h }, { c: l[1], w: s.w, d: s.d }); g.text(e.f.num(l[0], 3), x + 4, e.h - 6, { c: l[1], fs: 11, al: 'left', va: 'bottom' }); });
+        s.lv.forEach(l => { if (!l[2]) return; l = [l[0], s.one ? s.oc : l[1]]; const x = a.x + (b.x - a.x) * l[0]; if (x < -40 || x > e.w + 40) return; g.line({ x, y: 0 }, { x, y: e.h }, { c: l[1], w: s.w, d: s.d }); g.text(e.f.num(l[0], 3), x + 4, e.h - 6, { c: l[1], fs: 11, al: 'left', va: 'bottom' }); });
       }
     },
     abcd: {
@@ -341,7 +349,7 @@
     ell5: { name: 'Elliott, impulsion (12345)', n: 6, def: { ...LINE, c: '#3d85c6' }, st: [F.line('Lignes')], draw(g, e) { zig(g, e.P, e.s); names(g, e, '012345'); } },
     ell3: { name: 'Elliott, correction (ABC)', n: 4, def: { ...LINE, c: '#3d85c6' }, st: [F.line('Lignes')], draw(g, e) { zig(g, e.P, e.s); names(g, e, '0ABC'); } },
     long: posTool('Position achat', ''), short: posTool('Position vente', ''),
-    prange: { name: 'Écart de prix', n: 2, tx: 1, def: { c: BLUE, w: 1, bg: true, fc: 'rgba(47,107,255,.15)', lb: BLUE, fs: 12 }, st: [F.line('Lignes', '~'), F.col('Fond', 'fc', 'bg'), F.col('Fond du texte', 'lb'), F.num('Taille du texte', 'fs', { min: 8, max: 40 })], handles: rectHandles, move: rectMove, draw(g, e) { range(g, e, true, false); } },
+    prange: { name: 'Écart de prix', n: 2, tx: 1, def: { c: BLUE, w: 1, bg: true, fc: 'rgba(47,107,255,.15)', lb: BLUE, tc: '#ffffff', fs: 12, b: false, it: false }, st: [F.line('Lignes', '~'), F.col('Fond', 'fc', 'bg'), F.col('Fond du texte', 'lb')], handles: rectHandles, move: rectMove, draw(g, e) { range(g, e, true, false); } },
     drange: { name: 'Écart de dates', n: 2, like: 'prange', tx: 1, draw(g, e) { range(g, e, false, true); } },
     dprange: { name: 'Écart de dates et de prix', n: 2, like: 'prange', tx: 1, draw(g, e) { range(g, e, true, true); } },
     rect: {
@@ -353,8 +361,8 @@
         if (e.d.txt) g.text(e.d.txt, s.ha === 'left' ? b.x + 6 : s.ha === 'right' ? b.X - 6 : (b.x + b.X) / 2, s.va === 'top' ? b.y : s.va === 'bottom' ? b.Y : (b.y + b.Y) / 2, { c: s.tc, fs: s.fs, b: s.b, it: s.it, al: s.ha, va: s.va, gap: s.va === 'middle' ? 0 : 5 });
       }
     },
-    circle: { name: 'Cercle', n: 2, tx: 1, def: { ...SHAPE, ...TXT, ha: 'center', va: 'middle' }, st: SHAPEST, draw(g, e) { const [a, b] = e.P, r = Math.hypot(b.x - a.x, b.y - a.y), s = e.s; g.oval(a.x, a.y, r, r, { ...s, fill: s.bg ? s.fc : null }); if (e.d.txt) g.text(e.d.txt, a.x, a.y, { c: s.tc, fs: s.fs, b: s.b, it: s.it, al: 'center', va: 'middle' }); } },
-    ellipse: { name: 'Ellipse', n: 2, tx: 1, square: true, def: { ...SHAPE, ...TXT, ha: 'center', va: 'middle' }, st: SHAPEST, handles: rectHandles, move: rectMove, draw(g, e) { const b = boxOf(e.P), s = e.s, x = (b.x + b.X) / 2, y = (b.y + b.Y) / 2; g.oval(x, y, (b.X - b.x) / 2, (b.Y - b.y) / 2, { ...s, fill: s.bg ? s.fc : null }); if (e.d.txt) g.text(e.d.txt, x, y, { c: s.tc, fs: s.fs, b: s.b, it: s.it, al: 'center', va: 'middle' }); } },
+    circle: { name: 'Cercle', n: 2, tx: 1, def: { ...SHAPE, ...TXT }, st: SHAPEST, draw(g, e) { const [a, b] = e.P, r = Math.hypot(b.x - a.x, b.y - a.y), s = e.s; g.oval(a.x, a.y, r, r, { ...s, fill: s.bg ? s.fc : null }); if (e.d.txt) g.text(e.d.txt, a.x, a.y, { c: s.tc, fs: s.fs, b: s.b, it: s.it, al: 'center', va: 'middle' }); } },
+    ellipse: { name: 'Ellipse', n: 2, tx: 1, square: true, def: { ...SHAPE, ...TXT }, st: SHAPEST, handles: rectHandles, move: rectMove, draw(g, e) { const b = boxOf(e.P), s = e.s, x = (b.x + b.X) / 2, y = (b.y + b.Y) / 2; g.oval(x, y, (b.X - b.x) / 2, (b.Y - b.y) / 2, { ...s, fill: s.bg ? s.fc : null }); if (e.d.txt) g.text(e.d.txt, x, y, { c: s.tc, fs: s.fs, b: s.b, it: s.it, al: 'center', va: 'middle' }); } },
     arrow: { name: 'Flèche', n: 2, tx: 1, like: 'trend', def: { arR: true } },
     tri: { name: 'Triangle', n: 3, def: SHAPE, st: SHAPEST, draw(g, e) { const s = e.s; if (e.P.length < 3) return zig(g, e.P, s); g.poly(e.P, { ...s, fill: s.bg ? s.fc : null }); } },
     path: {

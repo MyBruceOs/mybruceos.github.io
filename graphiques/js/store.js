@@ -60,7 +60,11 @@ window.GR = {};
     const step = changes.map(c => ({ id: c.id, a: copy(get(c.id)), b: copy(c.d) })).filter(c => !same(c.a, c.b));
     if (!step.length) return;
     step.forEach(c => put(c.id, c.b));
-    if (o.undo !== false) { undo.push(step); if (undo.length > 200) undo.shift(); redo.length = 0; }
+    const z = undo[undo.length - 1];
+    if (o.join && z && z.join === o.join) {   // suite du même geste (curseur d'opacité, texte tapé) : une seule étape d'annulation
+      step.forEach(c => { const q = z.find(x => x.id === c.id); if (q) q.b = c.b; else z.push(c); }); redo.length = 0;
+      if (z.every(c => same(c.a, c.b))) undo.pop();
+    } else if (o.undo !== false) { step.join = o.join; undo.push(step); if (undo.length > 200) undo.shift(); redo.length = 0; }
     changed(step.map(c => c.id));
   }
   function back(from, to, a, b) {
