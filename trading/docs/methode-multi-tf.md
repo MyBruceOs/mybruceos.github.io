@@ -285,5 +285,41 @@ Règle or 14 h 30 - 20 h (150 trades, 4,3 par mois). `risque.py` : 10 000 année
 - La chute avec Desk Key à 1,25 % vient de deux journées, 24/04/2024 et 16/03/2026, où les deux systèmes perdent ensemble (plus de 5 % dans la journée, toutes les pertes du jour additionnées).
 - L'or de la nouvelle règle et l'or de Desk Key tradent le même jour 36 fois sur 150.
 
+### Fréquence, les deux ors, rentabilité en financé (25/12/2026)
+`rentab.py`, `rentab2.py`, `deux_or.py`, `rentab3.py`, `final.py`, `final_img.py`. Compte 50k déjà financé, un seul à la fois, racheté quand il saute (345 €, remboursé au premier retrait), 12 mois, part 80 %.
+
+**Fréquence** (2024 / 2025 / 2026, trades par mois) : Desk Key 24,2 / 17,9 / 21,7 (moyenne 21,3, de 9 à 30) ; avec la nouvelle règle or 26,9 / 22,6 / 25,6 (moyenne 25,0, de 11 à 33). Avec les deux : 27 % des jours sans trade, 10 % avec 3 trades ou plus, 45 % de gagnants, 12 pertes de suite au pire, 4 mois perdants sur 35, 78 jours au pire pour regagner une baisse.
+
+**Les deux stratégies or**
+
+| | Trades / mois | Gagnants (2024 / 2025 / 2026 / total) | R (2024 / 2025 / 2026 / total) | Baisse max |
+|---|---|---|---|---|
+| Or de Desk Key (3R, second trade) | 6,7 | 43 / 55 / 57 / 51 % | 9 / 46 / 46 / 101 | 17,0 R |
+| Nouvelle règle, 1R | 4,3 | 65 / 51 / 78 / 63 % | 10 / 2 / 26 / 38 | 3,7 R |
+| Nouvelle règle, 3R | 4,3 | 50 / 44 / 47 / 47 % | 14 / 17 / 22 / 53 | 8,3 R |
+| Les deux, nouvelle à 3R, sans doubler | 10,4 | 45 / 51 / 54 / 50 % | 21 / 66 / 66 / 153 | 11,7 R |
+
+- Jours communs : 36 sur les 150 de la nouvelle règle (194 jours pour l'or de Desk Key). Même sens 32 fois, sens opposé 4 fois. 17 fois l'entrée est à la même minute : c'est le même trade.
+- **Ne pas doubler** : nouvelle règle ignorée si un trade or de Desk Key est déjà ouvert ou part à la même minute. Restent 131 trades et +51,9 R sur +53,2 R. Règle de prudence ajoutée après avoir vu les résultats.
+- Corrélation des gains par semaine 0,12, par mois 0,01 : combinables.
+
+**Argent net par mois** (3 ans | 2024 / 2025 / 2026 | avantage ÷ 2 | comptes perdus par an), garde-fou du jour 4,8 % strict, retrait 14 jours après le premier trade puis mensuel, challenge à 1,5 % :
+
+| Plan | 3 ans | Par année | Avantage ÷ 2 | Perdus / an |
+|---|---|---|---|---|
+| Desk Key 1,25 % | 2 926 € | 2 693 / 2 638 / 3 577 | 1 484 € | 0,7 |
+| Desk Key 1,5 % | 3 308 € | 2 985 / 3 083 / 4 022 | 1 620 € | 1,0 |
+| Desk Key 1,25 % + or 3R 1 % | 3 291 € | 2 924 / 3 091 / 4 040 | 1 646 € | 0,6 |
+| **Desk Key 1,5 % + or 3R 1 %** | **3 657 €** | 3 201 / 3 552 / 4 449 | 1 776 € | 1,0 |
+| Desk Key 1,5 % + or 3R 1,5 % | 3 811 € | 3 290 / 3 756 / 4 623 | 1 826 € | 1,1 |
+| Desk Key 1,5 % + or 1R 1,5 % | 3 615 € | 3 032 / 3 188 / 4 877 | 1 750 € | 1,0 |
+| Desk Key 2 % + or 3R 2 % | 4 322 € | 3 463 / 4 526 / 5 420 | 2 014 € | 2,0 |
+
+- Sans garde-fou : Desk Key 1,5 % seule 3 443 €, avec or 3R 1 % 3 518 €. L'ajout de l'or n'a presque plus d'effet.
+- **Arrêt à +10 %** (Desk Key 1,5 % + or 3R 1 %) : retrait demandé tout de suite 3 437 € (−6 %) ; en attendant la date du mois 2 670 € (−27 %) ; sans arrêt 3 657 €. Arrêt à +15 % avec retrait immédiat : 3 638 €.
+- Risque en challenge, même plan en financé : 1 % 3 551 €, 1,5 % 3 657 €, 2 % 3 712 €. Un challenge raté coûte 345 €, un mois de retard bien plus. Réussite du premier coup (12 mois, garde-fou) : 1 % 93 % en 1,6 mois ; 1,5 % 81 % en 1,1 mois ; 2 % + or 2 % 70 % en 0,8 mois.
+- Rythme des retraits FTMO : la FAQ, lue par un moteur de recherche seulement, dit « 14e jour après le premier trade ou n'importe quel jour ensuite » ; l'utilisateur avait indiqué 14 jours puis mensuel. À confirmer dans l'espace client.
+- Limites : règles choisies sur ces mêmes 3 ans ; la règle or n'a pas été vérifiée avant 2024.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
