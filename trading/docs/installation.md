@@ -210,7 +210,49 @@ Deux programmes sur le même compte : le **robot or** (pullback de tendance, aut
 
 **À surveiller pendant la démo** : environ 6 trades par mois pour le robot et 7 pour l'or de Desk Key, autour de 49 % et 51 % de gagnants. Comparer les prix d'entrée réels avec ceux du rejeu : c'est le glissement, que le backtest compte à 0,35 $ par trade, spread compris.
 
-## 14. En cas de problème
+## 14. Les deux stratégies sur l'or (Desk Key 1.20)
+
+Desk Key 1.20 = la 1.18 avec un **sixième graphique**, « Or 3R ». Les cinq autres profils prennent les mêmes trades qu'avant. Règle : regles.md, « Or 3R ».
+
+**À faire d'abord sur un compte de démonstration**, puis sur le compte financé.
+
+1. **Copier et compiler** : télécharger `DeskUS_Key_1.20.mq5`, le mettre dans **MQL5 → Experts**, l'ouvrir dans MetaEditor (F4), puis F7. Il faut **0 erreur**. Il porte un autre nom : la 1.18 reste en place.
+2. **Remplacer la 1.18 sur chaque graphique** : retirer l'ancienne (clic droit → Liste des experts → Supprimer), puis glisser la 1.20. Jamais les deux versions en même temps sur le même compte : elles prendraient le même trade deux fois. Les **deux graphiques d'or doivent être en 1.20**, sinon ils ne se voient pas.
+3. **Ouvrir le sixième graphique** : Fichier → Nouveau graphique → **XAUUSD**, unité de temps **M1**. Garder le premier graphique d'or.
+4. **Paramètres d'entrée** :
+
+| Graphique (M1) | Profil | Calcul du lot | Risque par trade | Coefficient | Risque réel | Garde-fou du jour |
+|---|---|---|---|---|---|---|
+| US100.cash | US100 | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
+| US500.cash | SP500 | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
+| UK100.cash (après-midi) | FTSE 100 | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
+| UK100.cash (matin) | FTSE matin | Pourcentage du solde | 1,35 | 0 (= 0,8) | **1,08 %** | 4,6 |
+| XAUUSD | Or | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
+| XAUUSD (second) | **Or 3R** | Pourcentage du solde | 1,35 | 0 (= 0,74) | **1 %** | 4,6 |
+
+- **Saisir 1,35 partout, même sur le FTSE matin et l'Or 3R.** Le risque est commun à tous les graphiques : une valeur différente sur l'un change aussi les autres. C'est le coefficient qui réduit.
+- **Coefficient 0** = celui du profil. Pour mettre le FTSE matin à 1,35 % aussi, écrire 1 sur ce graphique.
+- **Garde-fou du jour** : coupé par défaut (0). À 4,6, un trade qui pourrait faire dépasser 4,6 % de perte sur la journée est réduit ou refusé.
+- Laisser « Règles du compte » sur non et « Objectif en R » sur 0.
+- **En démo : « Envoyer les setups à l'application » = non**, pour ne pas mélanger la démo avec le journal du compte financé.
+5. **Vérifier les panneaux** : « OR 3R » sur le sixième graphique, ligne Risque « × 0,74 sur ce graphique ».
+6. **AUTO** est coupé au démarrage, graphique par graphique. Sans AUTO, K arme le trade ou le prend dans les 3 minutes après le retour à 50 %.
+
+**Un seul trade d'or à la fois**
+
+| Situation | Ce qui se passe |
+|---|---|
+| Les deux partent à la même minute | L'or existant passe, l'Or 3R laisse |
+| L'or existant est déjà en position | L'Or 3R ne prend pas son trade |
+| L'Or 3R est déjà en position | L'or existant attend ; son ordre est posé après la fermeture, si l'heure le permet |
+| L'un des deux est fermé | L'autre peut trader |
+| Un trade d'or pris à la main est ouvert | L'Or 3R ne prend rien |
+
+Ce verrou marche dans **un seul MT5**. Avec deux ordinateurs sur le même compte, garder Algo Trading allumé sur un seul.
+
+**L'Or 3R ne trade pas** les jours de CPI, de NFP et de Fed. Les dates sont dans le robot jusqu'en mars 2027 ; ensuite il lit le calendrier de MT5, et une date peut s'ajouter dans « Or 3R : jours sans trade à ajouter ». Il sort à 22:00 Paris, à 18:45 les jours fériés américains.
+
+## 15. En cas de problème
 
 | Problème | À vérifier |
 |---|---|
@@ -225,5 +267,7 @@ Deux programmes sur le même compte : le **robot or** (pullback de tendance, aut
 | Robot or : « garde-fou du jour : plus de place aujourd'hui » | La perte du jour et les stops ouverts atteignent la limite : nouveau départ demain à minuit |
 | Robot or : « une position du compte n'a pas de stop » | Une position manuelle sans stop bloque les nouveaux trades : lui mettre un stop, ou la fermer |
 | Robot or : « historique incomplet » | Saisir « Capital de départ » dans les paramètres du robot et de Desk Key |
+| Or 3R : « l'or de Desk Key est en position (un seul trade d'or à la fois) » | Normal : un seul trade d'or à la fois (section 14) |
+| Le risque a changé tout seul sur tous les graphiques | Un graphique a une autre valeur dans « Risque par trade » ou « Calcul du lot » : mettre la même sur les six (section 14) |
 | Erreurs à la compilation | Capture d'écran de l'onglet Erreurs de MetaEditor, à m'envoyer |
 | Autre | Boîte à outils (Ctrl+T) → onglets **Experts** et **Journal** : capture d'écran |

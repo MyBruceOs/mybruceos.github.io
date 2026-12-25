@@ -1,0 +1,11 @@
+# Rules, fixed before any P&L (implementation: det.cpp). Written for buys; sells are the exact mirror.
+Candles H1/H4/D from M1 on New York time + 7 h (day starts 17:00 NY); only closed candles. ATR = mean true range of 14 closed candles.
+1. Bias: per timeframe, close-based swing pivots (H1 k=3; H4, D k=2, confirmed k candles later). State turns up when a candle CLOSES above last confirmed swing-high close, down on a close below last swing-low close. Buy only if at least 2 of D/H4/H1 are up, at CHoCH and still at fill.
+2. Location: limit price in the lower 50 % of the high-low range of the last 60 H4 candles + the running one.
+3. Zones (H1 kept 14 days, H4 56 days): swing low, from wick low to its lowest close (width 0.15-0.6 ATR of its timeframe), valid until a close of its timeframe below it; broken swing high (close above) = support by role reversal, valid until a close back below; rising trendline through the last confirmed swing low and one of 5 earlier ones, never closed below, +-0.15 ATR H1.
+4. Arrival: M1 micro-downtrend. X = low of last 180 min (made <=60 min ago); S = high of the 180 min before X; at least 2 confirmed M1 swing highs (k=3) between, descending; X takes out at least one M1 swing low (sell-side liquidity); S-X >= 0.5 ATR H1; S above zone; X inside zone or at most 0.25 ATR H1 below (wick sweep allowed).
+5. Trigger: first bullish M1 close above last swing high before X + 0.1 ATR(60) M1 (CHoCH; it is above the micro-trendline by construction). One setup per X. CHoCH and fill 08:00-20:00 Paris, no CPI/NFP/Fed day.
+6. Entry: limit at 50 % of X -> highest high since X (updated each closed minute), valid 60 min. Stop = X - 0.50 $. Risk between 1.00 $ and 1.0 ATR H1, otherwise no trade.
+7. PRIMARY EXIT: nearest intact liquidity at >= 3R (H1/H4 swing highs, session highs Asia 0-8 / London 8-14 / NY 14-22 Paris, daily highs, up to 60 days, not yet traded through, including running session/day high), 4R if none. Flat 22:00 Paris. One trade at a time. Cost 0.35 $.
+Other exits on the primary's own trades: 161.8 % and 261.8 % of X->top measured from X, 3R, 4R.
+Single primary: k M1 = 3, location <= 0.50. Counts (no P&L) were viewed for k 3/5, location 0.5/0.62/1.0, and H4-mandatory bias versus 2-of-3; 6 charts viewed.

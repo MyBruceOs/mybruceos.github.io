@@ -286,6 +286,18 @@ Le graphique MT5 et le backtest utilisent le prix **Bid**. Or un **achat limite 
 - Au **remplissage du second trade**, Desk Key **remonte le stop du trade 1** au stop du second trade. Le second trade est annulé si le trade 1 se ferme avant, ou à 12:00 NY. Les deux positions sont fermées à 13:00 NY.
 - Même risque en argent que le trade 1 (lot recalculé sur son propre stop).
 
+### Or 3R, second graphique de l'or — Desk Key 1.20
+- **Profil** « Or 3R » (`XAUUSD3`, numéro magique 7711300), sur un second graphique M1 XAUUSD, en plus de l'or existant.
+- **Tendance H1** : régression sur les 120 dernières bougies H1, force d'au moins 0,4 ; achats si elle monte, ventes si elle baisse.
+- **Prise de liquidité** : un sommet (ou un creux) M1 de 8 bougies de chaque côté, vieux de 15 minutes à 12 heures, est dépassé pour la première fois. Puis **cassure de structure M1** dans l'autre sens, dans les 180 bougies.
+- **Entrée au marché au retour à 50 %** de la jambe, dans les 150 bougies, entre 8:30 et 14:00 NY (14:30 – 20:00 Paris). Stop 0,50 $ derrière l'extrême, objectif **3R**, sortie 22:00 Paris.
+- **Le premier retour de la journée compte seul** : sans déséquilibre d'au moins 5 % de l'ATR H1, ou sans retour en deux temps, pas de trade ce jour-là. Frais d'au plus 15 % du risque.
+- **Pas de trade** les jours de CPI, de NFP et de décision de la Fed. **Fériés américains** : entrées jusqu'à 18:00 Paris, sortie à 18:45 (cela évite de garder la nuit une position ouverte sur un marché fermé plus tôt ; coût 1 R en 3 ans).
+- **Risque × 0,74** par défaut : 1 % quand les autres sont à 1,35 %.
+- **Un seul trade d'or à la fois** : à la même minute, l'or existant est prioritaire ; un ordre en attente de l'or existant est retiré tant que l'Or 3R est en position, puis reposé.
+- **Garde-fou du jour seul** (`InpGardeJour`, coupé par défaut) : réduit ou refuse un trade quand les pertes du jour plus les stops ouverts dépasseraient la limite.
+- **Backtest 2024 – 2026, frais déduits, règle seule** : 150 trades, 47 % de gagnants, +52,2 R (+12,3 / +17,8 / +22,1), pire baisse −8,2 R, 6 pertes d'affilée au plus. Avec le verrou, 131 trades restent : +47,9 R. L'or existant perd 1,8 R sur la même période.
+
 ### Notifications
 Desk Key prévient à chaque étape importante, une seule fois par jour et par événement (même si MT5 redémarre) :
 - **SETUP PRÊT** : sens, prix limite, SL, TP, lot, risque, heure de départ, mode AUTO ou manuel, protection annonces ;
