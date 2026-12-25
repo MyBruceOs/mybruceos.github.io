@@ -43,7 +43,7 @@
         priceMark: {
           high: { show: k.hl, color: txt }, low: { show: k.hl, color: txt },
           last: { upColor: k.up, downColor: k.dn, noChangeColor: k.up, line: { show: k.line, style: 'dashed', dashedValue: [2, 3] }, text: { family: font, size: 11 },
-            extendTexts: k.count ? [{ show: true, position: 'below_price', updateInterval: 1000, style: 'fill', size: 11, family: font, weight: 'normal', color: '#fff', backgroundColor: null, borderColor: 'transparent', borderStyle: 'solid', borderSize: 0, borderDashedValue: [2, 2], borderRadius: 2, paddingLeft: 4, paddingRight: 4, paddingTop: 2, paddingBottom: 3 }] : [] }
+            extendTexts: [{ show: k.count, position: 'below_price', updateInterval: 1000, style: 'fill', size: 11, family: font, weight: 'normal', color: '#fff', backgroundColor: null, borderColor: 'transparent', borderStyle: 'solid', borderSize: 0, borderDashedValue: [2, 2], borderRadius: 2, paddingLeft: 4, paddingRight: 4, paddingTop: 2, paddingBottom: 3 }] }
         },
         tooltip: { showRule: 'none' }
       },
@@ -66,7 +66,7 @@
       const my = ++this.n, sym = this.sym, tf = this.tf = TF[this.tf] ? this.tf : '5m', ft = this.ft = data.isFt(sym), ticker = this.ticker = data.ticker(sym);
       if (this.stop) this.stop(); if (this.chart) klinecharts.dispose(this.box);
       this.step = TF[tf].s; this.dg = data.digits(sym); this.tick = 1 / 10 ** this.dg; this.tz = this.step < 86400 ? 'Europe/Paris' : ft ? 'Asia/Riyadh' : 'UTC';   // séance FTMO : minuit serveur = 21 h ou 22 h UTC, donc même date à UTC+3
-      Object.assign(this, { chart: null, stop: null, waiting: null, feed: null, more: false, items: null, tracks: null, fut: [], futFrom: 0, panes: [], cross: null, deskSig: '', f: formats(this.dg, this.tick) }); this.spots.clear(); this.zooms = [];
+      Object.assign(this, { chart: null, stop: null, waiting: null, feed: null, more: false, items: null, tracks: null, fut: [], futFrom: 0, panes: [], cross: null, deskSig: '', f: formats(this.dg, this.tick) }); this.spots.clear(); this.zooms = []; this.fails = 0;
       this.say(''); this.status('', 'Chargement…');
       const c = this.chart = klinecharts.init(this.box, { locale: 'en-US', timezone: this.tz, hotkey: { enabled: false }, layout: { barSpaceLimit: { min: .5, max: 100 }, yAxis: { gap: { top: .12, bottom: .08 } } },
         thousandsSeparator: { sign: NB, format: v => { const s = String(v); return /^-?\d+(\.\d+)?%?$/.test(s) ? (s[0] === '-' ? '−' : '') + group(s.replace(/[-%]/g, '')) + (s.endsWith('%') ? NB + '%' : '') : s; } } });
@@ -88,7 +88,7 @@
       const c = this.chart, live = t => my === this.n && t === this.turn;
       const getBars = async ({ type, timestamp, callback }) => {
         const t = type === 'init' ? ++this.turn : this.turn;
-        const give = (list, forward) => { callback(list, { forward, backward: false }); this.more = forward; this.spots.clear(); this.tracks = null; if (list.length) this.say(''); this.reach(); this.legend(); };
+        const give = (list, forward) => { callback(list, { forward, backward: false }); this.more = forward; this.fails = 0; this.spots.clear(); this.tracks = null; if (list.length) this.say(''); this.reach(); this.legend(); };
         try {
           if (type === 'backward') return callback([], false);
           if (ft && type === 'forward') { const h = await data.ftHistory(ticker, tf, timestamp); if (live(t)) give(h.list, h.more); return; }
@@ -104,7 +104,7 @@
           }
         } catch (e) {
           if (!live(t)) return;
-          if (type === 'forward') { setTimeout(() => { if (live(t)) { callback([], { forward: true, backward: false }); this.reach(); } }, 3000); return; }
+          if (type === 'forward') { setTimeout(() => { if (live(t)) { callback([], { forward: true, backward: false }); this.reach(); } }, Math.min(60000, 3000 * 2 ** this.fails++)); return; }
           setTimeout(() => { if (live(t)) getBars({ type, timestamp, callback }); }, 5000);
           this.status('late', 'Source injoignable'); this.say('Impossible de charger les prix (' + e.message + '). Nouvel essai…');
         }
@@ -113,7 +113,13 @@
         getBars,
         subscribeBar: ({ callback }) => {
           if (my !== this.n || this.feed) return;
-          this.feed = { sym: ticker, tf, list: () => c.getDataList(), push: b => { if (my === this.n) { callback(b); this.legend(); } }, reload: () => { if (my === this.n) c.resetData(); }, status: (a, b) => { if (my === this.n) this.status(a, b); } };
+          this.feed = { sym: ticker, tf, list: () => c.getDataList(), push: b => { if (my === this.n) { callback(b); this.legend(); } }, forget: () => GR.ind.forget(c.getDataList()),
+            reload: hole => {   // garde l'endroit regardé si on est remonté dans le passé
+              if (my !== this.n || (hole && GR.since(this.redo || 0) < 30000)) return false;
+              const a = this.iAt(0), b = this.iAt(this.w()); if (!this.goal && b < c.getDataList().length - 1) this.goal = { from: this.timeAt(a + .5), to: this.timeAt(b - .5) };
+              this.redo = Date.now(); c.resetData(); return true;
+            },
+             status: (a, b) => { if (my === this.n) this.status(a, b); } };
           if (!ft) this.stop = data.bnStream(this.feed);
         },
         unsubscribeBar: () => { if (this.stop) this.stop(); this.stop = null; this.feed = null; }
@@ -122,9 +128,12 @@
     quote(fresh) {   // prix FTMO reçu
       if (!this.ft) return;
       if (this.waiting) this.waiting(); else if (this.feed) data.ftUpdate(this.feed, fresh);
-      const a = FT.age, ago = a < 120 ? Math.max(0, Math.round(a)) + ' s' : a < 7200 ? Math.round(a / 60) + ' min' : Math.round(a / 3600) + ' h';
+      this.pulse(); GR.desk.draw(this);
+    }
+    pulse() {   // âge du dernier prix, revu chaque seconde même si plus rien n'arrive
+      if (!this.ft || !S.key || !FT.readAt || FT.error) return;
+      const a = data.age(), ago = a < 120 ? Math.max(0, Math.round(a)) + ' s' : a < 7200 ? Math.round(a / 60) + ' min' : Math.round(a / 3600) + ' h';
       if (a > 90) this.status('late', 'MT5 ne répond plus depuis ' + ago); else this.status(a > 10 ? 'late' : 'live', 'FTMO · reçu il y a ' + ago);
-      GR.desk.draw(this);
     }
     setSym(sym) { if (sym === this.sym) return; GR.draw.cancel(true); GR.draw.select([]); this.sym = sym; if (this === GR.vue) keep('sym', sym); this.goal = null; this.build(); }
     setTf(tf, goal) { if (!TF[tf] || (tf === this.tf && !goal)) return; const same = tf === this.tf; GR.draw.cancel(true); this.tf = tf; if (this === GR.vue) keep('tf', tf); this.goal = goal || null; if (same) this.reach(); else this.build(); }
@@ -234,8 +243,10 @@
     reset() { const c = this.chart; this.goal = null; c.setBarSpace(8); c.scrollToRealTime(); this.auto(true); }
     /* goal : { from, to } en secondes. Charge l'historique jusque-là, puis cadre. */
     reach() {
-      const g = this.goal, n = this.list().length; if (!g || !n) return;
-      if (g.from < this.first() && this.more) { setTimeout(() => { const st = this.chart && this.chart.getChartStore(); if (st && this.goal === g) st._processDataLoad('forward'); }, 20); return; }
+      const g = this.goal, n = this.list().length, k = GR.ind.need(this); if (!n) return;
+      const far = g && g.from < this.first();
+      if (this.more && (far || (k && n < k + this.w() / this.bs()))) setTimeout(() => { const st = this.chart && this.chart.getChartStore(); if (st) st._processDataLoad('forward'); }, 20);
+      if (!g || (far && this.more)) return;
       this.goal = null; if (g.at) { const i = this.idx(g.at), half = this.w() / this.bs() / 2; setTimeout(() => { if (this.chart) { this.show(i - half + .5, i + half - .5); this.auto(true); } }, 0); return; }
       const a = Math.max(0, this.idx(g.from)), b = g.to ? this.idx(g.to) : n - 1 + Math.max(2, Math.round((n - a) * .06));
       setTimeout(() => { if (this.chart) { this.show(a, b); this.auto(true); } }, 0);
@@ -249,7 +260,7 @@
     tickText(ts, tpl) { return tpl === 'YYYY' ? part(this.tz, { year: 'numeric' }, ts) : tpl === 'YYYY-MM' ? part(this.tz, { month: 'short' }, ts) : tpl === 'MM-DD' || tpl === 'YYYY-MM-DD' ? part(this.tz, { day: 'numeric' }, ts) : part(this.tz, { hour: '2-digit', minute: '2-digit' }, ts); }
     countdown(bar) {
       const L = this.list(); if (!bar || !L.length || bar !== L[L.length - 1]) return '';
-      const s = Math.floor(bar.timestamp / 1000 + this.step - GR.db.now() / 1000), p = v => String(v).padStart(2, '0'); if (s <= 0 || (this.ft && FT.age > 90)) return '';
+      const s = Math.floor(bar.timestamp / 1000 + this.step - GR.db.now() / 1000), p = v => String(v).padStart(2, '0'); if (s <= 0 || (this.ft && data.age() > 90)) return '';
       return s >= 86400 ? Math.floor(s / 86400) + ' j ' + p(Math.floor(s % 86400 / 3600)) + ' h' : (s >= 3600 ? p(Math.floor(s / 3600)) + ':' : '') + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
     }
     crossAt(c) { this.cross = c && c.x != null && c.paneId ? { x: c.x, y: c.y, pane: c.paneId } : null; this.legend(); emit('cross', this); }
@@ -285,6 +296,8 @@
   GR.setActive = vue => { if (GR.vue === vue) return; GR.vue = vue; keep('sym', vue.sym); keep('tf', vue.tf); emit('view', vue); };
   on('quotes', fresh => GR.vues.forEach(v => v.quote(fresh)));
   on('quotes-error', m => GR.vues.forEach(v => { if (v.ft) v.status('late', 'Erreur : ' + m); }));
+  setInterval(() => GR.vues.forEach(v => v.pulse()), 1000);
+  on('key', () => { data.reset(); GR.desk.reset(); GR.db.reset(); GR.vues.forEach(v => v.build()); });
   on('rows', ids => { if (ids.includes('s:look') || ids.includes('s:type') || ids.includes('s:theme')) { GR.applyTheme(); GR.vues.forEach(v => { v.theme(); v.legend(); }); } });
   GR.applyTheme = () => { document.documentElement.dataset.theme = conf('theme', 'dark') === 'light' ? 'light' : 'dark'; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = light() ? '#ffffff' : '#161a21'; };
   GR.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

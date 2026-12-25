@@ -28,29 +28,35 @@ window.GR = {};
   };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+  const since = t => Math.abs(Date.now() - t);   // durée écoulée ; reste juste si l'horloge de l'ordinateur est reculée
+
   // Réglages propres à cet appareil
   const S = {
     sym: ls.get('gr.sym', 'ft:US100.cash'), tf: ls.get('gr.tf', '5m'), desk: ls.get('gr.desk', true),
-    key: ls.get('gr.key', '') || ls.get('td.mt5key', ''),
+    key: ls.get('gr.key', '') || (ls.get('gr.nokey', false) ? '' : ls.get('td.mt5key', '')),   // sans clé ici : celle de la page Trading, sauf si elle a été retirée
     magnet: ls.get('gr.magnet', 0), stay: ls.get('gr.stay', false), lockAll: ls.get('gr.lockAll', false), hideAll: ls.get('gr.hideAll', false)
   };
   const keep = (k, v) => { S[k] = v; ls.set('gr.' + k, v); };
+  const setKey = k => { ls.set('gr.nokey', !k); keep('key', k); emit('key'); };
 
   /* ---------- Lignes ---------- */
   const P = 'gr.r.', rows = new Map();   // id -> { d: données ou null, u: heure, p: 1 = pas encore confirmé }
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(P)) { const r = ls.get(k); if (r && typeof r.u === 'number') rows.set(k.slice(P.length), r); } } } catch (e) { /* stockage indisponible */ }
-  let offset = ls.get('gr.off', 0), full = false;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(P)) { const r = ls.get(k); if (r && typeof r.u === 'number') { if (r.p === 2) r.p = 1; rows.set(k.slice(P.length), r); } } } } catch (e) { /* stockage indisponible */ }
+  let offset = ls.get('gr.off', 0), full = false, warned = false;
   const now = () => Date.now() + offset;
   const get = id => { const r = rows.get(id); return r && r.d ? r.d : null; };
   function write(id, r) {
     rows.set(id, r);
     if (!r.d && !r.p) { rows.delete(id); ls.del(P + id); return; }
-    if (!ls.set(P + id, r) && !full) { full = true; emit('toast', 'Mémoire du navigateur pleine : les derniers dessins ne sont gardés que dans la base.'); }
+    if (ls.set(P + id, r)) return;
+    ls.del('gr.cur');   // ligne non gardée : tout sera relu dans la base à la prochaine ouverture
+    if (!full) { full = true; emit('toast', 'Mémoire du navigateur pleine : les derniers dessins ne sont gardés que dans la base.'); }
   }
   function put(id, d) {
     const r = rows.get(id);
     if (same(r ? r.d : null, d)) return false;
     write(id, { d: copy(d), u: Math.max(r ? r.u + 1 : 1, Math.round(now())), p: 1 });
+    if (d == null) rows.forEach((x, i) => { if (x.p === 2) write(i, { ...x, p: 1 }); });   // une place libérée : les dessins refusés repartent
     return true;
   }
 
@@ -84,20 +90,27 @@ window.GR = {};
   /* ---------- Synchronisation ---------- */
   const SB_URL = 'https://xakrdapoxthvvqpyjuji.supabase.co';
   const SB_KEY = 'sb_publishable_Hzn2bTrae-TflG_HCzLVWg_QYF4l0ec';   // clé publique par conception
-  async function rpc(name, body, o) {
-    const r = await fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify(body), ...o });
-    const d = await r.json();
+  // Une connexion morte ne rend aucune erreur : au bout de « ms », la demande est abandonnée
+  async function ask(url, o = {}, ms = 10000) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(url, { ...o, signal: c.signal }); return [r, await r.json()]; }
+    catch (e) { throw new Error(c.signal.aborted ? 'pas de réponse' : e.name === 'TypeError' ? 'pas de connexion' : e.message); }
+    finally { clearTimeout(t); }
+  }
+  async function rpc(name, body, o, ms) {
+    const [r, d] = await ask(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify(body), ...o }, ms);
     if (!r.ok) throw new Error(/unknown key/.test(d.message) ? 'clé MT5 inconnue' : d.message || 'HTTP ' + r.status);
     return d;
   }
-  let cur = ls.get('gr.cur', 0), busy = false, timer = 0, last = 0;
+  let cur = ls.get('gr.cur', 0), at = ls.get('gr.space', ''), busy = false, timer = 0, last = 0, best = ls.get('gr.off', null) == null ? Infinity : 300;
   const sync = { state: 'local', error: '' };
   const dirty = () => [...rows].filter(([, r]) => r.p === 1);
   function space() {   // autre clé = autre espace : tout est relu et renvoyé
     const h = S.key ? hash('espace' + S.key) : '';
-    if (ls.get('gr.space', '') === h) return;
+    if (at !== h) { at = h; cur = 0; }
+    if (ls.get('gr.space', '') === h) return;   // déjà fait par un autre onglet
     ls.set('gr.space', h); cur = 0; ls.set('gr.cur', 0);
-    if (h) rows.forEach((r, id) => { if (r.d && !r.p) write(id, { ...r, p: 1 }); });
+    if (h) rows.forEach((r, id) => { if (r.d && r.p !== 1) write(id, { ...r, p: 1 }); });
   }
   function soon() { clearTimeout(timer); timer = setTimeout(run, 300); }
   function adopt(id, d, u) {   // ligne venue de la base ; une déplacée en ce moment garde sa position jusqu'au relâchement
@@ -111,17 +124,19 @@ window.GR = {};
     if (busy) return soon();
     if (!S.key) { sync.state = 'local'; return; }
     space(); busy = true; last = Date.now();
-    let more = false;
+    let more = false; const key = S.key;
     try {
       const items = dirty().slice(0, 80).map(([id, r]) => ({ id, u: r.u, data: r.d })), t0 = Date.now();
-      const r = await rpc('desk_charts_sync', { p_key: S.key, p_since: cur, p_items: items.length ? items : null });
-      const o = Math.round(r.now - (t0 + Date.now()) / 2);
-      if (Math.abs(o - offset) > 300) { offset = o; ls.set('gr.off', o); }
+      const r = await rpc('desk_charts_sync', { p_key: key, p_since: cur, p_items: items.length ? items : null }, null, 15000);
+      if (key !== S.key) { more = true; return; }   // clé changée pendant la lecture : réponse de l'autre espace, ignorée
+      // heure de la base : la réponse la plus rapide donne la mesure la plus juste ; refaite si l'horloge a sauté
+      const half = Math.abs(Date.now() - t0) / 2, o = Math.round(r.now - t0 - half);
+      if (half < best || Math.abs(o - offset) > half + best) { offset = o; best = half; ls.set('gr.off', o); }
       const ids = [], sent = new Map(items.map(i => [i.id, i.u]));
       (r.acks || []).forEach(a => {
         const mine = rows.get(a.id);
         if (!mine) return;
-        if (a.err) { if (mine.u === sent.get(a.id)) write(a.id, { ...mine, p: 2 }); emit('toast', a.err === 'nombre' ? 'Limite de 5 000 dessins atteinte : les nouveaux restent sur cet appareil.' : 'Un dessin trop lourd reste sur cet appareil.'); return; }
+        if (a.err) { if (mine.u === sent.get(a.id)) write(a.id, { ...mine, p: 2 }); if (!warned) { warned = true; emit('toast', a.err === 'nombre' ? 'Limite de 5 000 dessins atteinte : les nouveaux restent sur cet appareil.' : 'Un dessin trop lourd reste sur cet appareil.'); } return; }
         if (mine.u === sent.get(a.id)) { if (adopt(a.id, a.data, a.u)) ids.push(a.id); }
         else if (mine.u <= a.u) write(a.id, { ...mine, u: a.u + 1 });   // modifié pendant l'envoi : repart au prochain tour
       });
@@ -129,14 +144,14 @@ window.GR = {};
         const mine = rows.get(x.id);
         if (!sent.has(x.id) && (!mine || x.u > mine.u) && adopt(x.id, x.data, x.u)) ids.push(x.id);
       });
-      cur = r.cur; ls.set('gr.cur', cur);
+      cur = r.cur; if (!full) ls.set('gr.cur', cur);
       more = r.more || dirty().length > 0;
       sync.state = 'ok'; sync.error = '';
       if (ids.length) emit('rows', ids);
     } catch (e) { sync.state = 'erreur'; sync.error = e.message; }
     finally { busy = false; emit('sync', sync); if (more) soon(); }
   }
-  setInterval(() => { if (!document.hidden && Date.now() - last > 4500) run(); }, 1000);
+  setInterval(() => { if (!document.hidden && since(last) > 4500) run(); }, 1000);
   addEventListener('focus', () => run());
   addEventListener('online', () => run());
   addEventListener('pagehide', () => {
@@ -145,6 +160,7 @@ window.GR = {};
   });
   // autre onglet du même navigateur
   addEventListener('storage', e => {
+    if (e.key === 'gr.key') { const k = ls.get('gr.key', ''); if (k !== S.key) { S.key = k; emit('key'); } return; }   // clé changée là-bas : elle change ici aussi
     if (!e.key || !e.key.startsWith(P)) return;
     const id = e.key.slice(P.length);
     let r = null; try { r = JSON.parse(e.newValue); } catch (x) { return; }
@@ -185,7 +201,7 @@ window.GR = {};
     if (ids.length) changed(ids);
   }
 
-  Object.assign(GR, { $: s => document.querySelector(s), ls, on, emit, same, copy, hash, uid, S, keep, rpc, sync, conf, setConf,
+  Object.assign(GR, { $: s => document.querySelector(s), ls, on, emit, same, copy, hash, uid, S, keep, setKey, since, ask, rpc, sync, conf, setConf,
     db: { rows, get, commit, convert, sync: run, now,
       undo: () => back(undo, redo, 'a', 'b'), redo: () => back(redo, undo, 'b', 'a'), canUndo: () => undo.length > 0, canRedo: () => redo.length > 0,
       reset() { space(); run(); } } });

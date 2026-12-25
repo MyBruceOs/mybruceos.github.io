@@ -59,7 +59,7 @@
     emit('desk', vue);
   }
   async function poll() {
-    if (!S.desk || !S.key || DK.busy || Date.now() - DK.at < 10000 || (document.hidden && Date.now() - DK.at < 60000)) return;
+    if (!S.desk || !S.key || DK.busy || GR.since(DK.at) < 10000 || (document.hidden && GR.since(DK.at) < 60000)) return;
     DK.busy = true; DK.at = Date.now();
     const key = S.key;
     try {

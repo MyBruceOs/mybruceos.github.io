@@ -27,13 +27,13 @@
       n: 'SAR', full: 'SAR parabolique', main: true, p: [['a', 'Départ', .02], ['s', 'Pas', .02], ['x', 'Maximum', .2]], l: { v: ['Points', L('#4c8dff', 2)] }, dots: true,
       step: (i, D, R, p) => {
         if (!i) return { v: NaN };
-        const b = D[i], q = D[i - 1], r = R[i - 1];
-        if (i === 1) { const up = b.close > q.close; return { up, ep: up ? b.high : b.low, af: p.a, v: up ? q.low : q.high }; }
-        let { up, ep, af } = r, v = r.v + af * (ep - r.v);
-        const o = D[i - 2]; v = up ? Math.min(v, q.low, o.low) : Math.max(v, q.high, o.high);
+        const b = D[i], q = D[i - 1], o = D[i - 2] || q;
+        let { up, ep, af, v } = R[i - 1];
+        if (i === 1) { up = b.close > q.close; ep = up ? b.high : b.low; af = p.a; v = up ? q.low : q.high; }
+        v += af * (ep - v);   // le retournement se juge avant de borner par les 2 bougies précédentes, comme ta.sar
         if (up ? b.low < v : b.high > v) { up = !up; v = up ? Math.min(ep, b.low) : Math.max(ep, b.high); ep = up ? b.high : b.low; af = p.a; }
-        else if (up ? b.high > ep : b.low < ep) { ep = up ? b.high : b.low; af = Math.min(p.x, af + p.s); }
-        return { up, ep, af, v };
+        else if (i > 1 && (up ? b.high > ep : b.low < ep)) { ep = up ? b.high : b.low; af = Math.min(p.x, af + p.s); }
+        return { up, ep, af, v: up ? Math.min(v, q.low, o.low) : Math.max(v, q.high, o.high) };
       }
     },
     rsi: {
@@ -97,11 +97,12 @@
   /* ---------- Calcul et dessin dans la bibliothèque ---------- */
   const live = new Map();   // aperçu pendant le réglage : id -> configuration
   const cfg = id => live.get(id) || list().find(c => c.id === id);
-  const cache = new WeakMap();   // une série de bougies -> { clé: résultats }
+  const cache = new WeakMap();   // une série de bougies -> { indicateur: { clé, résultats } }
   function calc(D, id) {
     const c = cfg(id); if (!c) return [];
     const key = c.k + JSON.stringify(c.p); let m = cache.get(D); if (!m) cache.set(D, m = {});
-    const R = m[key] || (m[key] = []); R.length = Math.max(0, Math.min(R.length, D.length) - 8);
+    if (!m[id] || m[id].key !== key) m[id] = { key, R: [] };
+    const R = m[id].R; R.length = Math.max(0, Math.min(R.length, D.length) - 8);
     for (let i = R.length; i < D.length; i++) R.push(IND[c.k].step(i, D, R, c.p));
     return R;
   }
@@ -144,7 +145,7 @@
   function apply(vue) {
     const chart = vue.chart, want = list().filter(c => !(IND[c.k].vol && vue.ft)); if (!chart) return;
     const have = new Map(chart.getIndicators().filter(i => i.name !== 'grback').map(i => [i.id, i]));
-    have.forEach((i, id) => { if (!want.some(c => c.id === id)) { if (!IND[i.name.slice(1)].main) vue.dropPane(i.paneId); chart.removeIndicator({ id }); } });
+    have.forEach((i, id) => { if (!want.some(c => c.id === id)) { if (!IND[i.name.slice(1)].main) vue.dropPane(i.paneId); chart.removeIndicator({ id }); const m = cache.get(chart.getDataList()); if (m) delete m[id]; } });
     want.forEach(c0 => {
       const c = cfg(c0.id), t = IND[c.k], pane = t.main ? 'candle_pane' : 'p_' + c.id, sig = JSON.stringify([c.p, c.hide]), vis = !c.hide;
       const dg = t.dg ?? (t.vol ? 0 : vue.dg);
@@ -152,8 +153,11 @@
       else if (have.get(c.id).extendData !== sig) chart.overrideIndicator({ id: c.id, visible: vis, extendData: sig, calcParams: [sig] });
     });
     // les lignes masquées ou changées de couleur ne demandent qu'un nouveau dessin
-    vue.paint(); vue.legend();
+    vue.paint(); vue.legend(); vue.reach();
   }
+  // Nombre de bougies à charger pour que les moyennes longues soient justes dès le premier affichage
+  const SLOW = { ema: 5, macd: 5, rsi: 10, atr: 10 };
+  const need = vue => Math.min(6000, Math.max(0, ...list().filter(c => !c.hide && !(IND[c.k].vol && vue.ft)).map(c => Math.max(0, ...Object.values(c.p).filter(v => typeof v === 'number')) * (SLOW[c.k] || 1))));
   GR.on('rows', ids => { if (ids.includes('s:inds')) { GR.vues.forEach(apply); emit('inds'); } });
-  GR.ind = { IND, list, add, change, remove, save, apply, title, make, live, cfg, SRC };
+  GR.ind = { need, forget: D => cache.delete(D), IND, list, add, change, remove, save, apply, title, make, live, cfg, SRC };
 })();

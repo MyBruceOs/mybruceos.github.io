@@ -2,7 +2,7 @@
    Une seule lecture par seconde, quel que soit le nombre de graphiques. */
 (() => {
   'use strict';
-  const { S, ls, emit, rpc } = GR;
+  const { S, ls, emit, rpc, since } = GR;
   const BN_REST = 'https://data-api.binance.vision/api/v3/klines', BN_WS = 'wss://data-stream.binance.vision/ws/';
 
   // src : série envoyée par le pont, d'où l'unité est tirée ou construite
@@ -65,14 +65,14 @@
   const HIST_DAYS = 30, SHORT = 2 * 86400, LONG = 9 * WEEK, LONG0 = MON - 43200;   // tranches longues : coupées le dimanche midi, jamais dans une semaine
   const cache = new Map();
   let gen = 0;   // change à chaque tranche reçue
-  function chunk(sym, step, i) {
+  function chunk(sym, step, i, newer = 0) {   // newer : une lecture plus ancienne que cette heure est refaite
     const k = sym + step + ':' + i, c = cache.get(k), nowS = Date.now() / 1000;
     const from = step === 60 ? i * SHORT : LONG0 + i * LONG, to = from + (step === 60 ? SHORT : LONG);
-    if (c && (c.at > to * 1000 + 3 * 864e5 || Date.now() - c.at < 36e5)) return c.p;
-    const p = (step === 60 ? rpc('desk_hist_read', { p_key: S.key, p_sym: sym, p_from: from, p_before: to }).then(r => r.flat())
-      : rpc('desk_hist_agg', { p_key: S.key, p_sym: sym, p_step: step, p_from: from, p_before: to }))
+    if (c && c.at >= newer && (c.at > to * 1000 + 3 * 864e5 || since(c.at) < 36e5)) return c.p;
+    const p = (step === 60 ? rpc('desk_hist_read', { p_key: S.key, p_sym: sym, p_from: from, p_before: to }, null, 20000).then(r => r.flat())
+      : rpc('desk_hist_agg', { p_key: S.key, p_sym: sym, p_step: step, p_from: from, p_before: to }, null, 20000))
       .then(l => { const by = new Map(); l.forEach(b => by.set(b[0], b)); const bars = [...by.values()].sort((a, b) => a[0] - b[0]); const e = cache.get(k); if (e && e.p === p) e.bars = bars; gen++; return bars; });
-    cache.set(k, { at: from > nowS ? 0 : Date.now(), p, bars: null });
+    cache.set(k, { at: from > nowS ? 0 : Date.now(), p, bars: c ? c.bars : null });
     p.catch(() => setTimeout(() => { if ((cache.get(k) || {}).p === p) cache.delete(k); }, 2500));   // pas de rafale de demandes si la base ne répond pas
     return p;
   }
@@ -95,17 +95,27 @@
     }
     return { list: [], more: false };
   }
-  // Bougies 1 minute entre deux dates, si on les a (null = en cours de chargement ou absentes).
-  function m1(sym, from, to, ready) {
-    const live = FT.bars[sym + '@M1'] || [], l0 = live.length ? live[0][0] : Infinity;
-    if (from >= l0) return live.filter(b => b[0] >= from && b[0] < to);
-    if (!S.key || from < Date.now() / 1000 - (HIST_DAYS + 1) * 86400) return null;
-    let out = [], wait = false;
-    for (let i = Math.floor((from - 86400) / SHORT); i * SHORT < Math.min(to, l0); i++) {
-      const c = cache.get(sym + 60 + ':' + i);
-      if (c && c.bars) out = out.concat(c.bars.filter(b => b[0] >= from && b[0] < to && b[0] < l0)); else { wait = true; chunk(sym, 60, i).then(ready, () => {}); }
+  // Bougies 1 minute d'une bougie [from, to[, contrôlées : elles doivent redonner son plus haut et son plus bas.
+  // null = en cours de chargement, absentes ou incomplètes.
+  function m1(sym, from, to, hi, lo, eps, ready) {
+    const live = FT.bars[sym + '@M1'] || [], l0 = live.length ? live[0][0] : Infinity, old = [];
+    let out = live.filter(b => b[0] >= from && b[0] < to), wait = false;
+    if (from < l0) {
+      if (!S.key || from < Date.now() / 1000 - (HIST_DAYS + 1) * 86400) return null;
+      const end = Math.min(to, l0); let hist = [];
+      for (let i = Math.floor((from - 86400) / SHORT); i * SHORT < end; i++) {
+        const c = cache.get(sym + 60 + ':' + i);
+        if (!c || !c.bars) { wait = true; chunk(sym, 60, i).then(ready, () => {}); continue; }
+        hist = hist.concat(c.bars.filter(b => b[0] >= from && b[0] < end));
+        if (since(c.at) > 3e5 && c.at < ((i + 1) * SHORT + 4 * 86400) * 1000) old.push(i);
+      }
+      out = hist.concat(out);
     }
-    return wait ? null : out.concat(live.filter(b => b[0] < to));
+    if (wait) return null;
+    let h = -Infinity, l = Infinity; for (const b of out) { h = Math.max(h, b[2]); l = Math.min(l, b[3]); }
+    if (out.length && h >= hi - eps && l <= lo + eps) return out;
+    old.forEach(i => chunk(sym, 60, i, Date.now() - 3e5).then(ready, () => {}));   // page ouverte depuis longtemps : la tranche a grandi dans la base
+    return null;
   }
 
   // Ajoute le dernier prix reçu à la bougie en cours.
@@ -117,9 +127,18 @@
     list.push({ timestamp: ts, open: q.bid, high: q.bid, low: q.bid, close: q.bid });
   }
 
+  const age = () => FT.age + since(FT.readAt) / 1000;   // secondes depuis le dernier envoi de MT5
+  function quoteM1() {   // le prix du moment complète aussi les bougies 1 minute gardées en mémoire
+    for (const s in FT.quotes) {
+      const q = FT.quotes[s], l = FT.bars[s + '@M1']; if (!l || !l.length || !(q.bid > 0) || !q.t) continue;
+      const t = Math.floor(q.t / 60) * 60, z = l[l.length - 1];
+      if (t > z[0]) l.push([t, q.bid, q.bid, q.bid, q.bid]); else if (t === z[0]) { z[2] = Math.max(z[2], q.bid); z[3] = Math.min(z[3], q.bid); z[4] = q.bid; }
+    }
+  }
+
   let always = () => false;   // vrai si des alertes doivent être surveillées page cachée
   async function ftPoll() {
-    if (!S.key || FT.busy || (document.hidden && !always() && Date.now() - FT.readAt < 20000)) return;
+    if (!S.key || FT.busy || (document.hidden && !always() && since(FT.readAt) < 20000)) return;
     FT.busy = true;
     try {
       // les bougies ne sont retéléchargées que lorsqu'elles changent (quota de transfert)
@@ -131,65 +150,74 @@
       if (d.account) FT.account = d.account;
       const fresh = !!d.bars;
       if (fresh) { FT.bars = d.bars; FT.barsAt = d.bars_updated_at; ls.set('gr.quotes', FT.quotes); if (FT.account) ls.set('gr.account', FT.account); }
+      quoteM1();
       emit('quotes', fresh);
     } catch (e) { FT.error = e.message; emit('quotes-error', e.message); }
     finally { FT.busy = false; }
   }
   setInterval(ftPoll, 1000);   // une lecture par seconde (pont MT5 : InpSeconds = 1)
 
-  // Prix FTMO reçu : met à jour le graphique abonné. feed : { sym, tf, list(), push(c), reload() }
+  /* Met d'accord les bougies affichées avec une liste sûre : corrige sur place, recharge s'il en manque une.
+     Rend les bougies à ajouter à droite, ou null si le graphique se recharge.
+     feed : { sym, tf, list(), push(c), reload(trou), forget(), status() } */
+  function mend(feed, next) {
+    const shown = feed.list(); let i = shown.length - 1, deep = false;
+    if (!next.length || i < 0) return [];
+    const last = shown[i].timestamp, first = shown[0].timestamp;
+    if (next[0].timestamp > last) { feed.reload(); return null; }   // longue veille : trou entre les deux séries
+    for (let j = next.length - 1; j >= 0; j--) {
+      const c = next[j]; if (c.timestamp > last) continue; if (c.timestamp < first) break;
+      while (shown[i].timestamp > c.timestamp) i--;
+      const s = shown[i];
+      if (s.timestamp !== c.timestamp) { if (feed.reload(true)) return null; continue; }   // bougie arrivée en retard
+      if (s.open !== c.open || s.high !== c.high || s.low !== c.low || s.close !== c.close) { if (i < shown.length - 6) deep = true; Object.assign(s, c); }
+    }
+    if (deep) feed.forget();   // une bougie ancienne a changé : indicateurs recalculés en entier
+    return next.filter(c => c.timestamp >= last);
+  }
+  // Prix FTMO reçu : met à jour le graphique abonné.
   function ftUpdate(feed, fresh) {
     const { sym, tf } = feed, shown = feed.list();
     if (!shown.length) return;
-    const lastShown = shown[shown.length - 1].timestamp;
-    let next;
-    if (fresh) {
-      next = ftCandles(sym, tf);
-      if (next.length && next[0].timestamp > lastShown) return feed.reload();   // longue veille : trou entre les deux séries, on recharge tout
-      // corrige sur place les bougies récentes déjà affichées
-      const by = new Map(next.map(c => [c.timestamp, c]));
-      for (let i = Math.max(0, shown.length - 5); i < shown.length; i++) { const c = by.get(shown[i].timestamp); if (c) Object.assign(shown[i], c); }
-      next = next.filter(c => c.timestamp >= lastShown);
-      if (!next.length) next = [{ ...shown[shown.length - 1] }];
-    } else next = [{ ...shown[shown.length - 1] }];
+    let next = fresh ? mend(feed, ftCandles(sym, tf)) : [];
+    if (!next) return;
+    if (!next.length) next = [{ ...shown[shown.length - 1] }];
     applyQuote(next, FT.quotes[sym], tf);
     next.forEach(c => feed.push(c));
   }
 
   /* ---------- Direct (Binance) ---------- */
   const bn = k => ({ timestamp: +k[0], open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] });
-  async function bnHistory(sym, tf, end) {
-    const r = await fetch(`${BN_REST}?symbol=${sym}&interval=${tf}&limit=1000` + (end ? '&endTime=' + (end - 1) : ''));
+  async function bnHistory(sym, tf, end, n = 1000) {
+    const [r, d] = await GR.ask(`${BN_REST}?symbol=${sym}&interval=${tf}&limit=${n}` + (end ? '&endTime=' + (end - 1) : ''));
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    return (await r.json()).map(bn);
+    return d.map(bn);
   }
-  // Flux continu ; après une coupure, rattrape les bougies manquées avant de reprendre. Rend la fonction d'arrêt.
+  // Flux continu ; après une coupure ou un silence, rattrape les bougies manquées. Rend la fonction d'arrêt.
   function bnStream(feed) {
     const { sym, tf } = feed;
-    let ws = null, timer = 0, off = false;
+    let ws = null, timer = 0, off = false, heard = 0;
+    const read = async n => { const list = await bnHistory(sym, tf, 0, n); if (off) return; const l = mend(feed, list); if (l) l.forEach(feed.push); };
+    const cut = () => { clearTimeout(timer); if (ws) { ws.onopen = ws.onclose = ws.onmessage = null; ws.close(); ws = null; } };
     const open = () => {
-      ws = new WebSocket(BN_WS + sym.toLowerCase() + '@kline_' + tf);
+      heard = Date.now(); ws = new WebSocket(BN_WS + sym.toLowerCase() + '@kline_' + tf);
+      ws.onopen = () => { heard = Date.now(); feed.status('live', 'En direct'); read(3).catch(() => {}); };   // la bougie a pu changer pendant la connexion
       ws.onmessage = ev => {
-        const k = JSON.parse(ev.data).k; if (!k || off) return;
+        const k = JSON.parse(ev.data).k; if (!k || off) return; heard = Date.now();
         feed.push({ timestamp: k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v }); feed.status('live', 'En direct');
       };
-      ws.onclose = () => { if (off) return; feed.status('late', 'Flux coupé, reconnexion…'); timer = setTimeout(resume, 2000); };
+      ws.onclose = () => { if (off) return; ws = null; feed.status('late', 'Flux coupé, reconnexion…'); timer = setTimeout(resume, 2000); };
     };
     const resume = async () => {
-      try {
-        const list = await bnHistory(sym, tf);
-        if (off) return;
-        const shown = feed.list(), last = shown.length ? shown[shown.length - 1].timestamp : 0;
-        if (list.length && list[0].timestamp > last) return feed.reload();
-        list.filter(x => x.timestamp >= last).forEach(feed.push);
-        open();
-      } catch (e) { if (!off) timer = setTimeout(resume, 5000); }
+      try { await read(1000); if (!off) open(); }
+      catch (e) { if (!off) { feed.status('late', 'Flux coupé : ' + e.message); timer = setTimeout(resume, 5000); } }
     };
+    const watch = setInterval(() => { if (ws && since(heard) > 30000) { cut(); feed.status('late', 'Rien reçu depuis 30 s, reconnexion…'); resume(); } }, 3000);
     open();
-    return () => { off = true; clearTimeout(timer); if (ws) { ws.onclose = ws.onmessage = null; ws.close(); } };
+    return () => { off = true; clearInterval(watch); cut(); };
   }
 
-  GR.data = { TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
+  GR.data = { TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, age, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
     watchAlways(fn) { always = fn; },
     symbols: () => [...new Set([...Object.keys(NAMES).slice(0, 2), ...Object.keys(FT.quotes)])].map(s => 'ft:' + s).concat(DIRECT.map(d => 'bn:' + d[0])),
     digits: sym => isFt(sym) ? (FT.quotes[ticker(sym)] || {}).dg ?? 2 : (DIRECT.find(d => d[0] === ticker(sym)) || [])[2] ?? 2,
