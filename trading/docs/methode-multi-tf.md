@@ -247,5 +247,25 @@ Règle or 14 h 30 - 20 h (150 trades, 4,3 par mois). `risque.py` : 10 000 année
 - À danger égal, 1R fait mieux que 3R. Plus de signaux ne compense pas : retour non direct sans « premier signal » = 9 par mois, 59 % à 1R, mais +0,13 R par trade au lieu de +0,25 R.
 - Conseil : 1R à 1,5 % ; 2 % seulement après confirmation en direct ; 2,5 % trop près de la limite (4 pertes de suite, déjà vues, font 10 %).
 
+### Réussite du challenge FTMO, année par année et mois par mois (25/12/2026)
+`challenge.py`, `challenge_img.py` : deux phases (+10 %, +5 %), perte max 10 %, perte du jour 5 %, 4 jours de trading, 10 000 challenges par case, semaines tirées dans l'année indiquée, horizon 24 mois. Règle or figée (14 h 30 - 20 h). Desk Key = 4 graphiques, FTSE matin × 0,8.
+
+| Plan | 2024 | 2025 | 2026 | 3 ans | Avantage ÷ 2 | Fini en 3 mois | Durée médiane |
+|---|---|---|---|---|---|---|---|
+| Or 1R à 1,5 % | 94 % | 24 % | 100 % | 96 % | 71 % | 2 % | 8,7 mois |
+| Or 1R à 2 % | 96 % | 33 % | 100 % | 94 % | 76 % | 9 % | 6,2 mois |
+| Or 1R à 2,5 % | 94 % | 35 % | 99 % | 89 % | 74 % | 16 % | 4,9 mois |
+| Or 2R à 1,25 % | 86 % | 91 % | 95 % | 91 % | 66 % | 3 % | 8,3 mois |
+| Or 3R à 1,25 % | 84 % | 91 % | 91 % | 88 % | 68 % | 8 % | 7,1 mois |
+| Desk Key à 1 % | 89 % | 99 % | 90 % | 92 % | 81 % | 78 % | 1,7 mois |
+| Desk Key 1,25 % puis 1 % | 85 % | 98 % | 86 % | 89 % | 76 % | 81 % | 1,5 mois |
+| Or 1R 1,5 % + Desk Key 1 % | 90 % | 93 % | 94 % | 93 % | 80 % | 84 % | 1,5 mois |
+
+- Le 1R de l'or a la meilleure moyenne mais échoue si l'année ressemble à 2025 (à 1,5 % : 46 % de comptes perdus, 30 % pas finis en 24 mois). Le 2R à 1,25 % est le plus régulier. Ceci corrige le conseil précédent (« 1R à 1,5 % »), fondé sur les 3 ans mélangés.
+- L'or seul est trop lent pour un challenge (4,3 trades par mois). Desk Key fait l'essentiel ; l'or ajoute peu de réussite (écart de 1 point) et un peu de vitesse.
+- Départs réels au 1er de chaque mois : Desk Key à 1 %, 31 réussis, 2 perdus (sept. 2024, avr. 2026), 2 en cours ; avec l'or 1R à 1,5 %, 35 réussis sur 35. Les départs voisins partagent les mêmes trades : ce ne sont pas 35 preuves indépendantes.
+- Tirages par blocs de 2 ou 4 semaines : résultats identiques à 1 ou 2 points près (4 points de mieux pour les deux ensemble).
+- Réserve : les règles ont été choisies sur ces mêmes 3 ans ; la colonne « avantage ÷ 2 » est la plus prudente.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
