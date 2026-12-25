@@ -135,6 +135,7 @@
     ctx.restore();
   }
   function paint(ctx, vue, pane) {
+    if (pane === CANDLE) GR.ind.front(ctx, vue);
     try {
       const v = view(vue, pane); v.forEach(it => { if ((it.d.z || 0) >= 0 || G.sel.has(it.id)) paintOne(ctx, vue, pane, it); });
       const D = G.draft; if (D && D.d.sym === vue.sym && D.pane === pane) paintOne(ctx, vue, pane, { id: '', d: D.d, s: tools.style(D.d), temp: true });
@@ -372,7 +373,7 @@
     el.addEventListener('mousemove', e => {
       if (Date.now() - touchAt < 900 || G.drag || (G.draft && G.draft.vue === vue)) return;
       const a = at(e), h = a && !G.tool && !S.hideAll && !e.buttons ? find(vue, a.pane, a.x, a.y) : null, id = h && !h.soft ? h.id : '';
-      vue.cursor(!a ? '' : G.tool ? 'cross' : h && h.h !== undefined ? 'grab' : id ? 'pointer' : G.cursor);
+      vue.cursor(!a ? '' : G.tool ? 'cross' : h && h.h !== undefined ? 'grab' : id || (a.pane === CANDLE && GR.desk.hit(vue, a.x, a.y)) ? 'pointer' : G.cursor);
       if (id !== G.hov) { G.hov = id; redraw(); }
     });
     el.addEventListener('mouseleave', () => { if (Date.now() - touchAt > 1500 && vue.cross) vue.crossAt(null); if (G.hov) { G.hov = ''; redraw(); } });
