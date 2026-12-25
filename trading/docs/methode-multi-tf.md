@@ -175,5 +175,17 @@ Détecteur réglé uniquement sur le nombre de trades du journal retrouvés (9 s
 - La piste or ci-dessus (59,5 %, 121 trades) tombe à 53,8 % (275) avec ce détecteur : abandonnée. Or dans la tendance : 55,1 %, +0,05 R, trop faible pour être retenu.
 - SP500 du 31/08 au 17/09/2026 : 59,5 % (42 signaux) sans aucun tri. Sur 3 ans, 8 % des fenêtres de 18 jours font 60 % ou plus, 27 % font 40 % ou moins.
 
+### Or dans la tendance : 1R, 2R, 3R par année (25/12/2026)
+Même règle, sans zone (`or_tend.py`). Total en R, frais déduits, 2026 arrêté au 27 novembre.
+
+| Objectif | 2024 | 2025 | 2026 | 3 ans | R par trade | Baisse maximale |
+|---|---|---|---|---|---|---|
+| 1R | +9,3 | +1,2 | +8,8 | +19,3 (493 trades) | +0,04 | 15,2 R |
+| 2R | -2,2 | +10,3 | +22,0 | +30,1 (441) | +0,07 | 17,1 R |
+| 3R | +1,9 | +6,6 | +33,2 | +41,7 (429) | +0,10 | 21,7 R |
+
+- Novembre 2026 fait à lui seul la moitié du gain à 3R (+21,7 R). 16 mois négatifs sur 35. Intervalle du gain par trade à 3R : -0,06 à +0,25, donc le hasard n'est pas exclu.
+- Trop de baisse pour un compte FTMO à 1,25 % (limite 10 %, soit 8 R). La règle or de Desk Key reste très au-dessus (+0,43 R par trade).
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
