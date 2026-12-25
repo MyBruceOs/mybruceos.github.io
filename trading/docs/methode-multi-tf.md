@@ -104,5 +104,16 @@ Janvier 2024 au 27/11/2026, frais compris, setups avec zone ou trendline. Seuil 
 - Contrôles : 180 setups sur 180 identiques avec les données coupées à l'entrée, recalcul indépendant identique.
 - **Décision proposée** : ne plus ajouter de filtre à cette entrée ; essayer plutôt l'idée premium / discount sur la règle or actuelle, qui gagne déjà.
 
+### Zone ET trendline ensemble, RR 1 (25/12/2026, demande de l'utilisateur, `premium_h1/zt.py`)
+| M1, win rate à RR 1 | Zone + trendline | + bon côté du H1 | Zone seule | Trendline seule | Ni l'une ni l'autre |
+|---|---|---|---|---|---|
+| Or | 45 % (40) | 47 % (36) | 48 % (248) | 57 % (89) | 50 % (1 102) |
+| 6 autres actifs | 50 % (264) | 52 % (223) | 50 % (1 766) | 48 % (597) | 49 % (6 669) |
+
+- 7 actifs ensemble : M1 49 % (304 trades, −0,09 R), M5 44 % (252, −0,18 R). À 2 R : −0,02 et −0,22 R ; à 3 R : −0,13 et −0,32 R.
+- Bon côté du H1 et tendance H4 en plus : 54 % (106 trades, −0,02 R) en M1, mais 40 % (77) en M5.
+- US100 M1 67 % (36 trades, +0,31 R), M5 58 % (31) ; mais SP500 38 % et 27 %. Meilleur de sept actifs sur 36 trades : le hasard suffit (environ une chance sur cinq).
+- Conclusion : la double confluence rend les trades 7 fois plus rares sans les rendre meilleurs.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
