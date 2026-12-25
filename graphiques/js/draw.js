@@ -75,6 +75,7 @@
     // al : left, center, right ; va : top (sous le point), middle, bottom (au-dessus) ; gap : écart au point
     text(str, x, y, o) {
       const m = this.size(str, o), p = o.pad || 0, g = o.gap || 0, X = o.al === 'center' ? -m.w / 2 : o.al === 'right' ? -m.w : 0, Y = o.va === 'middle' ? -m.h / 2 : o.va === 'bottom' ? -m.h - g : g;
+      if (o.keep && x + X + m.w > 2 && x + X < this.w - 2) x = Math.max(2 - X, Math.min(this.w - 2 - m.w - X, x));   // étiquette gardée entière à l'écran
       if (this.q) {
         const r = -(o.rot || 0), dx = this.q.x - x, dy = this.q.y - y, u = dx * Math.cos(r) - dy * Math.sin(r), v = dx * Math.sin(r) + dy * Math.cos(r), t = o.hit ? this.q.tol / 2 : 0;
         if (u >= X - t && u <= X + m.w + t && v >= Y - t && v <= Y + m.h + t) this.touch(true); return;

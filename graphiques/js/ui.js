@@ -74,7 +74,7 @@
   }
   function bottom() {
     const v = vue(), b = $('#bot'), sc = v.scale(), mode = (n, k, t) => h('button.tb', { 'aria-pressed': String(sc === k), title: t, onclick: () => v.scale(sc === k ? 'normal' : k) }, n);
-    b.replaceChildren(...RANGES.map(r => h('button.tb', { title: r[1], onclick: () => range(r) }, r[0])), h('i.sep'), ib('calendar', 'Aller à une date  (' + ALT + 'G)', gotoDialog), h('span.grow'), h('span#clock.mut'), h('i.sep'), mode('%', 'percentage', 'Échelle en pourcentage'), mode('log', 'logarithm', 'Échelle logarithmique'), h('button.tb#auto', { 'aria-pressed': String(v.auto()), title: 'Échelle ajustée aux prix visibles', onclick: () => v.auto(!v.auto()) }, 'auto')); clock();
+    b.replaceChildren(...RANGES.map(r => h('button.tb', { title: r[1], onclick: () => range(r) }, r[0])), h('i.sep'), ib('calendar', 'Aller à une date  (' + ALT + 'G)', gotoDialog), h('span.grow'), h('span.mut', { id: 'clock' }), h('i.sep'), mode('%', 'percentage', 'Échelle en pourcentage'), mode('log', 'logarithm', 'Échelle logarithmique'), h('button.tb', { id: 'auto', 'aria-pressed': String(v.auto()), title: 'Échelle ajustée aux prix visibles', onclick: () => v.auto(!v.auto()) }, 'auto')); clock();
   }
   function clock() { const e = $('#clock'); if (e) { const d = db.now(); e.textContent = GR.part('Europe/Paris', { hour: '2-digit', minute: '2-digit', second: '2-digit' }, d) + ' (Paris)'; } const a = $('#auto'); if (a && vue().chart) a.setAttribute('aria-pressed', String(vue().auto())); const l = $('#last'); if (l && vue().chart) l.hidden = vue().list().length === 0 || vue().chart.getVisibleRange().to >= vue().list().length; }
 

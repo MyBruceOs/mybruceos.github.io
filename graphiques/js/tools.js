@@ -182,7 +182,7 @@
     const f = e.f, pct = v => f.pct(v / d.p[0].v * 100, 2), tk = v => f.int(Math.round(v / f.tick)), cur = (d.a && d.a.cur) || '', money = v => f.money(v) + (cur ? ' ' + cur : ''), cx = a.x + w / 2, tcol = alpha(s.tc, 1), scol = alpha(s.sc, 1);
     const qty = o.q == null ? 'quantité indisponible' : o.small ? 'risque trop petit pour ' + f.num(d.a.vmin || d.a.vstep, 2) + ' lot' : f.num(o.q, d.a.vstep ? 2 : 4) + (d.a.vstep ? ' lot' + (o.q >= 2 ? 's' : '') : ' unités') + (o.levCap ? ' (levier max)' : o.maxCap ? ' (max courtier)' : '');
     const R = v => (up ? 1 : -1) * (v - d.p[0].v) / o.dist, st = { no: 'Entrée non touchée', open: r.live ? 'En cours ' + f.sgn(R(r.v || 0), 2) + ' R' : 'Non terminé ' + f.sgn(R(r.v || 0), 2) + ' R', tp: 'Objectif touché +' + f.num(o.rr, 2) + ' R', sl: 'Stop touché −1 R' }[r.st] + (r.est ? ' (estimé)' : '');
-    const box = (str, y, va, bg) => g.text(str, cx, y, { c: '#fff', fs: s.fs, al: 'center', va, bg, pad: 5, gap: 5 });
+    const box = (str, y, va, bg) => g.text(str, cx, y, { c: '#fff', fs: s.fs, al: 'center', va, bg, pad: 5, gap: 5, keep: true });
     if (s.compact) {
       box(`${f.diff(o.gain, 1)}${o.win != null ? '  ' + money(o.win) : ''}`, yt, yt < a.y ? 'bottom' : 'top', tcol); box(`${qty}  ·  ${f.num(o.rr, 2)}`, a.y, 'middle', GREY); box(`${f.diff(o.dist, 1)}${o.loss != null ? '  ' + money(o.loss) : ''}`, ys, ys < a.y ? 'bottom' : 'top', scol);
     } else {
