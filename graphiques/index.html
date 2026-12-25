@@ -12,6 +12,7 @@
   <select id="sym" aria-label="Actif"></select>
   <div id="tfs" class="group"></div>
   <div id="inds" class="group"></div>
+  <button id="desk" title="Afficher ou masquer les positions de Desk Key">Desk Key</button>
   <span class="grow"></span>
   <span id="price"></span>
   <span id="status" class="status"></span>
@@ -28,7 +29,7 @@
     <label>Périodes des moyennes mobiles simples (MA)<input id="ma" placeholder="100"></label>
     <label>Clé MT5 (la même que dans Desk US)<input id="key" type="password" autocomplete="off"></label>
     <p>La clé reste dans ce navigateur. Si Desk US est déjà connecté sur cet appareil, elle est reprise automatiquement.</p>
-    <menu><button value="cancel">Fermer</button><button value="ok" class="primary">Enregistrer</button></menu>
+    <menu><button type="button" onclick="this.closest('dialog').close('cancel')">Fermer</button><button value="ok" class="primary">Enregistrer</button></menu>
   </form>
 </dialog>
 <script src="vendor/klinecharts.min.js"></script>
