@@ -137,6 +137,31 @@
     return [...hours.values()].flat().sort((x, y) => x[0] - y[0]);
   }
 
+  /* Bougies 1 minute ou 1 heure terminées de [a, b[, lues sans attendre : { list: [[heure, o, h, l, c]], wait }.
+     Ce qui manque est demandé ; l'événement « bars » prévient quand c'est arrivé. FTMO, et Binance en 1 heure seulement. */
+  const asked = new WeakSet(), told = p => { if (asked.has(p)) return; asked.add(p); p.then(() => GR.emit('bars'), () => setTimeout(() => GR.emit('bars'), 5000)); };
+  const BH = 1000 * 3600, bh = new Map();
+  function bars(ft, sym, step, a, b) {
+    const by = new Map(), put = x => { if (x[0] >= a && x[0] + step <= b) by.set(x[0], x); }; let wait = false;
+    if (!ft) {
+      const end = Math.floor(b / 3600) * 3600e3;   // début de l'heure en cours : tout ce qui précède est fini
+      for (let i = Math.floor(a / BH); i * BH < b; i++) {
+        const k = sym + i; let c = bh.get(k);
+        if (!c || (c.at < Math.min(end, (i + 1) * BH * 1000) && !c.busy)) {
+          const at = Date.now(), old = c && c.list; bh.set(k, c = { at, busy: true, list: old }); const me = c;
+          c.p = bnHistory(sym, '1h', (i + 1) * BH * 1000, 1000, i * BH * 1000 || 1).then(l => { me.list = l.map(z => [z.timestamp / 1000, z.open, z.high, z.low, z.close]); me.busy = false; gen++; }, e => { setTimeout(() => { if (bh.get(k) === me) { if (old) { me.busy = false; me.at = 0; } else bh.delete(k); } }, 4000); throw e; });
+        }
+        if (c.busy) told(c.p); if (c.list) c.list.forEach(put); else wait = true;
+      }
+    } else if (S.key) {
+      const m = step === 60, live = FT.bars[sym + (m ? '@M1' : '@H1')] || [], l0 = live.length ? live[0][0] : Infinity, size = m ? SHORT : LONG, base = m ? 0 : LONG0;
+      if (m) a = Math.max(a, (Math.floor(Date.now() / 86400000) - HIST_DAYS) * 86400);
+      if (a < l0) for (let i = Math.floor((a - (m ? 86400 : 0) - base) / size); base + i * size < Math.min(b, l0); i++) { const p = chunk(sym, step, i), c = cache.get(sym + step + ':' + i); told(p); if (c && c.bars) c.bars.forEach(put); else wait = true; }
+      live.forEach(put);
+    } else wait = true;
+    return { list: [...by.values()].sort((x, y) => x[0] - y[0]), wait };
+  }
+
   // Ajoute le dernier prix reçu à la bougie en cours.
   function applyQuote(list, q, tf) {
     if (!q || !list.length || !(q.bid > 0) || !q.t) return;
@@ -250,9 +275,9 @@
     mini.onmessage = ev => { const d = JSON.parse(ev.data).data; if (!d || !d.s) return; miniAt = Date.now(); BN.quotes[d.s] = { p: +d.c, o: +d.o, t: d.E / 1000 }; emit('bn-quotes', d.s); };
   }, 1000);
 
-  GR.data = { BN, fine, HIST_DAYS, TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, age, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
+  GR.data = { BN, fine, bars, HIST_DAYS, TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, age, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
     watchAlways(fn) { always = fn; },
     symbols: () => [...new Set([...Object.keys(NAMES).slice(0, 2), ...Object.keys(FT.quotes)])].map(s => 'ft:' + s).concat(DIRECT.map(d => 'bn:' + d[0])),
     digits: sym => isFt(sym) ? (FT.quotes[ticker(sym)] || {}).dg ?? 2 : (DIRECT.find(d => d[0] === ticker(sym)) || [])[2] ?? 2,
-    reset() { FT.barsAt = 0; cache.clear(); } };
+    reset() { FT.barsAt = 0; cache.clear(); bh.clear(); } };
 })();
