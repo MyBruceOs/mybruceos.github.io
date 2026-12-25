@@ -141,6 +141,7 @@ Demande : « uniquement les cassures de zone et la prise de position avec les tr
 - Les vraies zones cassées ne font pas mieux que les mêmes zones décalées au hasard de 1,5 ATR.
 - Trendline + CHoCH M5 sur l'or : positif chaque année et à chaque objectif (+0,17 R à 1,5 R et à 3 R), mais les zones décalées donnent la même chose (+0,14 et +0,23 R) et les six autres actifs −0,03 et −0,05 R. Non retenu.
 - Cassure directe à 3 R sur US100, SP500 et DAX : +0,32 / +0,19 / +0,30 R sur 84 à 107 trades chacun, trouvé après coup, intervalles qui touchent zéro. Non retenu.
+- Durée de la trendline (retour, M1, RR 1 ; découpage fait après coup, la moitié des lignes dépassant 1 h 45) : or 42 % à 30 min au plus (55 trades), 47 % à 1 h au plus (116, −0,16 R), 52 % au-delà de 2 h (143, +0,02 R) ; six autres actifs 47 %, 49 % et 51 %. Plus la ligne est courte, moins c'est bon ; la ligne très courte a aussi un stop plus serré, donc des frais plus lourds.
 - Contrôles : 8 coupures des données de l'or, setups identiques. Une première version de la cassure directe utilisait la clôture H1 suivante (futur) : corrigée. Trendlines déjà cassées une première fois (186 sur 2 682) : les retirer ne change rien (or 50,2 %).
 
 ## Encore ouvert
