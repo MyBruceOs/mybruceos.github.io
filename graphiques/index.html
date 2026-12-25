@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Graphiques</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <select id="sym" aria-label="Actif"></select>
+  <div id="tfs" class="group"></div>
+  <div id="inds" class="group"></div>
+  <button id="desk" title="Afficher ou masquer les positions de Desk Key">Desk Key</button>
+  <span class="grow"></span>
+  <span id="price"></span>
+  <span id="status" class="status"></span>
+  <button id="cfg" title="Réglages">⚙</button>
+</header>
+<main>
+  <nav id="tools" aria-label="Outils de dessin"></nav>
+  <div id="wrap"><div id="chart"></div><div id="msg" hidden></div></div>
+</main>
+<dialog id="dlg">
+  <form method="dialog">
+    <h2>Réglages</h2>
+    <label>Périodes des moyennes mobiles exponentielles (EMA)<input id="ema" placeholder="20, 50, 200"></label>
+    <label>Périodes des moyennes mobiles simples (MA)<input id="ma" placeholder="100"></label>
+    <label>Clé MT5 (la même que dans Desk US)<input id="key" type="password" autocomplete="off"></label>
+    <p>La clé reste dans ce navigateur. Si Desk US est déjà connecté sur cet appareil, elle est reprise automatiquement.</p>
+    <menu><button type="button" onclick="this.closest('dialog').close('cancel')">Fermer</button><button value="ok" class="primary">Enregistrer</button></menu>
+  </form>
+</dialog>
+<script src="vendor/klinecharts.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

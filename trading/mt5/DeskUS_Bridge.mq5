@@ -5,7 +5,7 @@
 //|  Le robot ne passe AUCUN ordre : il lit et il envoie, c'est tout.|
 //+------------------------------------------------------------------+
 #property copyright   "Desk US"
-#property version     "1.08"
+#property version     "1.12"
 #property description "Pont MT5 -> Desk US. Lecture seule : aucun ordre n'est passé."
 
 //--- paramètres (onglet « Entrées »)
@@ -23,9 +23,10 @@ input bool   InpHistSuivis  = false;  // Exporter aussi les symboles suivis (US1
 input int    InpHistDaysM5  = 1095;   // Profondeur de l'export M5 (jours)
 input bool   InpHistRestart = false;  // Recommencer l'export depuis le début
 input string InpHistUrl     = "https://xakrdapoxthvvqpyjuji.supabase.co/rest/v1/rpc/desk_hist_push"; // Adresse de l'export
+input int    InpChartDays   = 30;     // Page Graphiques : jours de bougies M1 gardés à jour (0 = désactivé)
 input bool   InpDstUs       = true;   // Le serveur change d'heure avec New York (FTMO : oui)
 
-#define EA_VERSION "1.08"
+#define EA_VERSION "1.12"
 
 string   g_syms[];
 string   g_hsyms[];   // symboles exportés (suivis + export seul)
@@ -36,6 +37,9 @@ datetime g_lastTrades  = 0;     // dernier envoi des trades clôturés
 datetime g_lastInit    = 0;     // dernier calcul du capital initial
 datetime g_lastSend    = 0;
 bool     g_histDone    = false;
+datetime g_chartNext   = 0;   // historique de la page Graphiques : prochain envoi possible
+int      g_chartFail   = 0;
+datetime g_chartDay[];        // dernier envoi de la journée en cours, par symbole
 int      g_histSent    = 0;
 int      g_histFail    = 0;
 string   g_histStatus  = "";
@@ -284,12 +288,14 @@ string RatesJson(string sym, ENUM_TIMEFRAMES tf, int count)
 string BarsJson()
   {
    string s = "{";
+   int n = ArraySize(g_syms), nb = n <= 6 ? 288 : 96;
    for(int k = 0; k < ArraySize(g_syms); k++)
      {
       string sym = g_syms[k];
       if(k > 0) s += ",";
-      s += Q(sym) + ":" + RatesJson(sym, PERIOD_M15, 288);
-      s += "," + Q(sym + "@M5") + ":" + RatesJson(sym, PERIOD_M5, 288);
+      s += Q(sym) + ":" + RatesJson(sym, PERIOD_M15, nb);
+      s += "," + Q(sym + "@M1") + ":" + RatesJson(sym, PERIOD_M1, n <= 3 ? 720 : n <= 5 ? 360 : 120);   // 12 h, 6 h ou 2 h selon le nombre de symboles (envoi limité à 400 Ko), pour la page Graphiques
+      s += "," + Q(sym + "@M5") + ":" + RatesJson(sym, PERIOD_M5, nb);
       s += "," + Q(sym + "@H1") + ":" + RatesJson(sym, PERIOD_H1, 240);
       s += "," + Q(sym + "@D1") + ":" + RatesJson(sym, PERIOD_D1, 120);
      }
@@ -477,11 +483,11 @@ void Send(bool force)
    string resp;
    int code = Post(body, resp);
    g_lastSend = now;
+   if(withBars) g_lastBars = now;   // même refusées, les bougies attendent une minute : les prix continuent de passer
    if(code >= 200 && code < 300)
      {
       g_okCount++;
       g_lastError = "";
-      if(withBars) g_lastBars = now;
       if(withTrades) g_lastTrades = now;
      }
    else
@@ -598,6 +604,50 @@ void HistStep()
   }
 
 //+------------------------------------------------------------------+
+//| Bougies M1 de la page Graphiques : les derniers jours de chaque  |
+//| symbole suivi, un paquet par journée serveur. Les journées       |
+//| finies sont envoyées une fois, celle en cours toutes les heures. |
+//| Renvoie true si le cycle est utilisé.                            |
+//+------------------------------------------------------------------+
+bool ChartStep()
+  {
+   int n = ArraySize(g_syms);
+   if(InpChartDays <= 0 || TimeLocal() < g_chartNext) return false;
+   if(ArraySize(g_chartDay) != n) { ArrayResize(g_chartDay, n); for(int i = 0; i < n; i++) g_chartDay[i] = 0; }
+   long today = (long)TimeTradeServer() / 86400;
+   for(int k = 0; k < n; k++)
+     {
+      string gv = "DeskUS_C_" + g_syms[k];
+      long day = GlobalVariableCheck(gv) ? (long)GlobalVariableGet(gv) : 0;   // première journée pas encore envoyée en entier
+      if(day < today - InpChartDays) day = today - InpChartDays;
+      if(day > today) day = today;
+      if(day == today && TimeLocal() - g_chartDay[k] < 3600) continue;
+      MqlRates r[];
+      ArraySetAsSeries(r, false);
+      int got = CopyRates(g_syms[k], PERIOD_M1, (datetime)(day * 86400), (datetime)(day * 86400 + 86399), r);
+      if(got < 0 && g_chartFail < 40) { g_chartFail++; return true; }   // historique en cours de chargement par MT5 : on réessaie
+      if(got > 0)
+        {
+         int dg = (int)SymbolInfoInteger(g_syms[k], SYMBOL_DIGITS);
+         string body = "{\"p_key\":" + Q(InpKey) + ",\"p_sym\":" + Q(g_syms[k]) + ",\"p_tf\":\"M1\",\"p_bars\":" + RatesArray(r, got, dg) + "}";
+         string resp;
+         int code = PostTo(InpHistUrl, body, resp, 5000);
+         if(code < 200 || code >= 300)
+           {
+            Print("Desk US : bougies M1 de ", g_syms[k], " non envoyées (", code, " ", StringSubstr(resp, 0, 120), "), nouvel essai dans une minute");
+            g_chartNext = TimeLocal() + 60;
+            return true;
+           }
+        }
+      g_chartFail = 0;
+      if(day < today) GlobalVariableSet(gv, (double)(day + 1));
+      else { GlobalVariableSet(gv, (double)today); g_chartDay[k] = TimeLocal(); }
+      return true;   // un seul paquet par cycle pour ne pas ralentir le direct
+     }
+   return false;
+  }
+
+//+------------------------------------------------------------------+
 //| Cycle de vie                                                     |
 //+------------------------------------------------------------------+
 // partage la clé avec Desk Key (fichier commun à tous les terminaux de ce PC)
@@ -705,7 +755,7 @@ void OnDeinit(const int reason)
 void OnTimer()
   {
    Send(false);
-   HistStep();
+   if(!ChartStep()) HistStep();
    ShowStatus();
   }
 
