@@ -308,7 +308,7 @@
   const dates = () => { const v = GR.pilot; if (v && v.chart) GR.vues.forEach(o => { if (o !== v) o.follow(v); }); };
   on('range', v => { if (S.link.date && GR.vues.length > 1 && v === GR.pilot) soon(dates); });
   addEventListener('keydown', () => { GR.pilot = GR.vue; }, true); addEventListener('pointerdown', e => { if (!(e.target instanceof Element && e.target.closest('.vue'))) GR.pilot = GR.vue; }, true);
-  const addAlert = () => alerts.add(vue());
+  const addAlert = () => alerts.add(GR.vues.find(v => v.cross) || vue());   // le graphique survolé, sinon l'actif
 
   /* ==================== Légende ==================== */
   function wire(v) {

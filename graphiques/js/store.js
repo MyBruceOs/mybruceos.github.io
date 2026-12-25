@@ -121,15 +121,17 @@ window.GR = {};
     write(id, { d: diff ? d : mine.d, u, p: 0 });
     return diff;
   }
+  const asked = [];   // ceux qui attendent une lecture commencée après leur demande
+  const fresh = () => !S.key ? Promise.resolve(true) : new Promise(f => { asked.push(f); run(); });
   async function run() {
     if (busy) return soon();
-    if (!S.key) { sync.state = 'local'; return; }
+    if (!S.key) { sync.state = 'local'; asked.splice(0).forEach(f => f(true)); return; }
     space(); busy = true; last = Date.now();
-    let more = false; const key = S.key;
+    let more = false, rest = false; const key = S.key, mine = asked.splice(0);
     try {
       const items = dirty().slice(0, 80).map(([id, r]) => ({ id, u: r.u, data: r.d })), t0 = Date.now();
       const r = await rpc('desk_charts_sync', { p_key: key, p_since: cur, p_items: items.length ? items : null }, null, 15000);
-      if (key !== S.key) { more = true; return; }   // clé changée pendant la lecture : réponse de l'autre espace, ignorée
+      if (key !== S.key) { more = rest = true; return; }   // clé changée pendant la lecture : réponse de l'autre espace, ignorée
       // heure de la base : la réponse la plus rapide donne la mesure la plus juste ; refaite si l'horloge a sauté
       const half = Math.abs(Date.now() - t0) / 2, o = Math.round(r.now - t0 - half);
       if (half < best || Math.abs(o - offset) > half + best) { offset = o; best = half; ls.set('gr.off', o); }
@@ -146,11 +148,11 @@ window.GR = {};
         if (!sent.has(x.id) && (!mine || x.u > mine.u) && adopt(x.id, x.data, x.u)) ids.push(x.id);
       });
       cur = r.cur; if (!full) ls.set('gr.cur', cur);
-      more = r.more || dirty().length > 0;
+      rest = r.more; more = rest || dirty().length > 0;
       sync.state = 'ok'; sync.error = '';
       if (ids.length) emit('rows', ids);
     } catch (e) { sync.state = 'erreur'; sync.error = e.message; }
-    finally { busy = false; emit('sync', sync); if (more) soon(); }
+    finally { busy = false; emit('sync', sync); if (rest) asked.unshift(...mine); else mine.forEach(f => f(sync.state === 'ok')); if (more) soon(); }
   }
   setInterval(() => { if (since(last) > (document.hidden ? 60000 : 4500)) run(); }, 1000);
   addEventListener('focus', () => run());
@@ -203,7 +205,7 @@ window.GR = {};
   }
 
   Object.assign(GR, { $: s => document.querySelector(s), ls, on, emit, same, copy, hash, uid, S, keep, setKey, since, ask, rpc, sync, conf, setConf,
-    db: { rows, get, commit, convert, sync: run, now,
+    db: { rows, get, commit, convert, sync: run, fresh, now,
       undo: () => back(undo, redo, 'a', 'b'), redo: () => back(redo, undo, 'b', 'a'), canUndo: () => undo.length > 0, canRedo: () => redo.length > 0,
       reset() { space(); run(); } } });
 })();

@@ -87,7 +87,7 @@
     loader(my, sym, ticker, tf, ft) {
       const c = this.chart, live = t => my === this.n && t === this.turn;
       const getBars = async ({ type, timestamp, callback }) => {
-        const t = type === 'init' ? ++this.turn : this.turn;
+        const t = type === 'init' ? ++this.turn : this.turn; if (type === 'init') { this.host.classList.toggle('wait', !!this.replay); if (this.replay) this.say('Chargement…'); }   // la suite du marché reste cachée jusqu'aux bougies de la relecture
         const give = (list, forward) => { callback(list, { forward, backward: false }); this.more = forward; this.fails = 0; this.spots.clear(); this.tracks = null; if (list.length) this.say(''); this.reach(); this.legend(); };
         try {
           if (type === 'backward') return callback([], false);
@@ -248,6 +248,9 @@
     edge() { const l = this.lead(), i = Math.round(l); return this.timeAt(i) + (l - i + .5) * this.step; }   // heure au bord droit
     follow(v) {   // même date au bord droit que l'autre graphique ; même largeur aussi si l'unité est la même
       if (!this.chart || !this.list().length || !v.list().length) return; const t = v.edge();
+      const past = v.lead() - v.list().length + .5; if (past >= 0 && v.ft === this.ft) {   // l'autre montre la dernière bougie : ici aussi, avec la même marge
+        this.goal = null; this.leadTo(this.list().length - .5 + Math.min(past * v.bs() / v.w(), .5) * this.w() / this.bs()); return;
+      }
       if (v.tf === this.tf) { const b = Math.max(.5, Math.min(100, this.w() / (v.w() / v.bs()))); if (Math.abs(b - this.bs()) > .01) this.chart.setBarSpace(b); }
       this.goal = { from: t - this.w() / this.bs() * this.step, lead: t }; this.reach();
     }

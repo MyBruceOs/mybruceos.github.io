@@ -51,6 +51,8 @@ main{flex:1;display:flex;min-height:0}
 #rep{flex:none;display:flex;align-items:center;gap:6px;height:42px;padding:0 8px;background:var(--panel);border-top:1px solid var(--line);white-space:nowrap}
 #rep .when{font-variant-numeric:tabular-nums;padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis}#rep .txt{padding:0 6px}#rep select{height:30px}
 .veil{position:absolute;top:0;bottom:0;z-index:2;pointer-events:none;background:var(--bg);opacity:.72;border-left:2px solid var(--accent)}
+.vue.wait .cv,.vue.wait .ohlc,.vue.wait .ind,.vue.wait .bell{visibility:hidden}
+#toast span{white-space:pre-line}
 .picking .cv,.picking .cv *{cursor:col-resize!important}
 .bell{position:absolute;z-index:2;width:26px;height:22px;display:grid;place-items:center;background:#ff9800;color:#fff;border-radius:4px;cursor:ns-resize;touch-action:none}.bell svg{width:16px;height:16px;stroke-width:2}
 .vue{position:relative;min-width:0;min-height:0;overflow:hidden}

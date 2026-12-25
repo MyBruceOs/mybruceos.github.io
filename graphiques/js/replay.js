@@ -35,12 +35,14 @@
     return { list, more: l.more };
   }
   function ready(v) {
-    if (!v.replay || !v.tape) return; v.tape.ready = true; if (R.fresh.delete(v) && v.list().length) v.leadTo(v.list().length + .25 * v.w() / v.bs());   // de la place à droite pour la suite
+    if (!v.replay || !v.tape) return; v.tape.ready = true; v.host.classList.remove('wait'); if (R.fresh.delete(v) && v.list().length) v.leadTo(v.list().length + .25 * v.w() / v.bs());   // de la place à droite pour la suite
     sync(v); fill(v); paint();
   }
+  const none = v => !v.list().length && v.ft && v.step < 3600 && R.t < minute() - data.HIST_DAYS * 86400;   // unité sans bougies à cette date
   const rate = v => R.speed * v.step / 60, atNow = v => v.tape.to >= minute();   // minutes de marché par seconde ; tout est chargé jusqu'au présent
   async function fill(v) {   // garde quelques secondes d'avance
-    const p = v.tape; if (!p || !p.ready || p.busy || atNow(v) || p.buf.length - p.i > Math.max(600, v.step / 40, rate(v) * 4) || GR.since(p.fail || 0) < 2000) return;
+    const p = v.tape; if (p && p.ready && none(v)) { p.to = Math.max(p.to, R.t); return; }
+    if (!p || !p.ready || p.busy || atNow(v) || p.buf.length - p.i > Math.max(600, v.step / 40, rate(v) * 4) || GR.since(p.fail || 0) < 2000) return;
     p.busy = true; const span = (v.step >= 86400 ? 14 : v.step >= 3600 ? 6 : 2) * 86400;
     try { const r = await read(v, p.to, Math.ceil((p.to + span) / 3600) * 3600); if (v.tape !== p) return; p.buf = p.buf.slice(p.i).concat(r.bars); p.i = 0; p.to = r.to; }
     catch (e) { p.fail = Date.now(); if (v.tape === p) v.status('late', 'Relecture : ' + e.message); return; }
@@ -59,12 +61,16 @@
   function move(j) {   // joue jusqu'à la bougie fine de rang j comprise
     const x = GR.vue.tape.buf[j]; R.t = Math.max(R.t, x[0] + x[5]); GR.vues.forEach(sync); label();
   }
+  function stuck(v) {   // pas de bougies ici : ne pas sauter des semaines plus loin
+    const x = v.tape.buf[v.tape.i]; if (!v.tape.ready || !(none(v) || (x && x[0] - R.t > 6 * 86400))) return false;
+    R.play = R.step = R.wait = false; paint(); toast('Pas de bougies ' + v.tf + ' à cette date : choisis 1h ou plus.'); return true;
+  }
   function empty(v) {   // plus rien d'avance : en chargement, ou arrivé au présent
     const p = v.tape; if (p && p.ready && !p.busy && atNow(v)) { stop(); toast('La relecture a rejoint le présent : retour au direct.'); return; }
     if (!R.wait) { R.wait = true; label(); } fill(v);
   }
   function candle() {   // jusqu'à la fin de la bougie affichée ; si elle est finie, la suivante
-    const v = GR.vue, p = v.tape; if (!p || !p.ready || p.i >= p.buf.length) { R.step = true; return empty(v); }
+    const v = GR.vue, p = v.tape; if (p && stuck(v)) return; if (!p || !p.ready || p.i >= p.buf.length) { R.step = true; return empty(v); }
     const s = startOf(v, p.buf[p.i][0]); let j = p.i; while (j + 1 < p.buf.length && startOf(v, p.buf[j + 1][0]) === s) j++;
     if (j === p.buf.length - 1 && !atNow(v)) { R.step = true; return empty(v); }   // la fin de la bougie n'est pas encore chargée
     R.step = R.wait = false; move(j);
@@ -73,12 +79,12 @@
   setInterval(() => {
     const n = performance.now(), dt = Math.min(.25, (n - last) / 1000); last = n; if (!R.on) return;
     if (R.step) return candle(); if (!R.play) return;
-    const v = GR.vue, p = v.tape; if (!p || !p.ready || p.i >= p.buf.length) return empty(v);
+    const v = GR.vue, p = v.tape; if (p && stuck(v)) return; if (!p || !p.ready || p.i >= p.buf.length) return empty(v);
     if (R.wait) { R.wait = false; label(); }
     acc += dt * rate(v); let j = p.i - 1; while (j + 1 < p.buf.length && p.buf[j + 1][5] / 60 <= acc + 1e-9) acc -= p.buf[++j][5] / 60;
     if (j >= p.i) move(j);
   }, 50);
-  const play = (v = !R.play) => { R.play = v; R.step = false; acc = 0; paint(); };
+  const play = (v = !R.play) => { R.play = v; R.step = R.wait = false; acc = 0; paint(); };
 
   /* ---------- Entrer, sortir ---------- */
   R.fresh = new Set();
@@ -89,7 +95,7 @@
     draw.cancel(true); draw.useTool(''); Object.assign(R, { on: true, pick: false, play: false, wait: false, step: false, t }); each(true); emit('replay'); paint();
   }
   function stop(quiet) { const was = R.on; Object.assign(R, { on: false, pick: false, play: false, wait: false, step: false }); R.fresh.clear(); veil(null); if (was) { if (quiet === true) GR.vues.forEach(v => { v.replay = v.tape = null; }); else each(false); } emit('replay'); paint(); }
-  function choose(on = !R.pick) { R.pick = on; R.play = false; if (on) { draw.useTool(''); draw.select([]); } else veil(null); emit('replay'); paint(); }
+  function choose(on = !R.pick) { R.pick = on; R.play = R.step = R.wait = false; if (on) { draw.useTool(''); draw.select([]); } else veil(null); emit('replay'); paint(); }
   const toggle = () => R.on || R.pick ? stop() : choose(true);
 
   /* ---------- Choix du départ sur le graphique ---------- */
@@ -102,7 +108,7 @@
     let d = null;
     v.host.addEventListener('pointermove', e => { if (!R.pick || e.pointerType === 'touch') return; const i = barAt(v, e); if (i < 0) return veil(null); veil(v, Math.max(0, Math.min(v.w(), v.xi(i + .5)))); }, true);
     v.host.addEventListener('pointerleave', () => { if (R.pick) veil(null); });
-    v.host.addEventListener('pointerdown', e => { d = R.pick ? { x: e.clientX, y: e.clientY, n: e.isPrimary } : null; }, true);
+    v.host.addEventListener('pointerdown', e => { d = R.pick && !e.target.closest('.leg [data-a], .bell') ? { x: e.clientX, y: e.clientY, n: e.isPrimary } : null; }, true);
     v.host.addEventListener('pointerup', e => {
       if (!R.pick || !d || !d.n || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || e.button > 0) return; const i = barAt(v, e); if (i < 0) return;
       const L = v.list(), t = i + 1 < L.length ? L[i + 1].timestamp / 1000 : Math.min(R.on ? R.t : Infinity, v.next(L[i].timestamp / 1000));
