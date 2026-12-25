@@ -9,3 +9,10 @@ Deuxième passe, écrite après la première (mécanique seule = hasard) et avan
 - ligne : droite M15 par deux sommets/creux (pivots 2 h) espacés d'au moins 6 h, dernière touche à plus de 3 h, jamais cassée en clôture, extrême à <= 0,25 ATR H1.
 - niveau : extrême à <= 0,25 ATR d'un plus haut/bas de la veille, semaine, mois précédents ou d'Asie.
 - premier signal du jour seulement. Même mesure sur le témoin sans liquidité et sur les autres actifs.
+
+Troisième passe (sans trendline), écrite avant ses résultats.
+1. Réglage du détecteur choisi UNIQUEMENT sur le nombre de trades du journal retrouvés, jamais sur le gain ; ces trois semaines sont ensuite retirées de la mesure.
+2. tendance : régression sur les clôtures H1, pente dans le sens du trade et R2 >= 0,4 (« presque en trendline »), sur 5 jours (T5) et 2 jours (T2).
+3. repli : les 4 h avant l'extrême vont contre le trade, régression M5, R2 >= 0,5.
+4. zone : extrême à <= 0,25 ATR H4 d'un pivot H4 (6 bougies de chaque côté, 60 jours) ou <= 0,25 ATR H1 d'un pivot H1 (6 bougies, 20 jours).
+Lecture principale annoncée : zone + T5, RR 1, New York. But de l'utilisateur : plus de 60 %. Comparaisons : hors zone, contre tendance, sans liquidité, 7 actifs.

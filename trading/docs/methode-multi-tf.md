@@ -161,5 +161,19 @@ Règle tirée de captures SP500 annotées, codée sans contexte puis avec. Plan 
 - Du 31/08 au 17/09/2026, la même mécanique fait 61 % sur le SP500 (18 trades), contre 48 % sur 3 ans : période favorable, échantillon trop court pour juger.
 - Contrôle : données coupées à trois dates sur le SP500, aucun signal manquant ni en trop.
 
+### Sans trendline : prix en tendance et zones H4 / H1 (25/12/2026)
+Détecteur réglé uniquement sur le nombre de trades du journal retrouvés (9 sur 16 au lieu de 5), ces trois semaines retirées de la mesure. Tendance = régression des clôtures H1 sur 5 jours, R2 >= 0,4. New York, M1, RR 1, frais déduits.
+
+| Gagnants (trades) | Tout | Zone H4 / H1 | Dans la tendance | Contre | Zone + tendance | Seuil |
+|---|---|---|---|---|---|---|
+| SP500 | 46,7 % (1 621) | 46,3 % (1 157) | 48,0 % (535) | 44,5 % (539) | 47,9 % (332) | 54 % |
+| US100 | 48,1 % (1 883) | 47,2 % (1 320) | 51,3 % (602) | 44,8 % (674) | 49,3 % (381) | 52 % |
+| Or | 51,1 % (1 432) | 49,3 % (1 005) | 55,1 % (481) | 50,6 % (516) | 51,4 % (288) | 53 % |
+| 7 actifs | 48,9 % (10 144) | 48,6 % (7 580) | 51,3 % (3 367) | 47,1 % (3 446) | 50,3 % (2 246) | 54 % |
+
+- La tendance aide sur les 7 actifs réunis (+4 points face au contre-tendance), pas assez pour payer les frais. La zone n'aide pas. 60 % jamais atteint, ni en M3, ni à Londres.
+- La piste or ci-dessus (59,5 %, 121 trades) tombe à 53,8 % (275) avec ce détecteur : abandonnée. Or dans la tendance : 55,1 %, +0,05 R, trop faible pour être retenu.
+- SP500 du 31/08 au 17/09/2026 : 59,5 % (42 signaux) sans aucun tri. Sur 3 ans, 8 % des fenêtres de 18 jours font 60 % ou plus, 27 % font 40 % ou moins.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
