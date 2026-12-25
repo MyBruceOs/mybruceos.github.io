@@ -5,7 +5,7 @@
 //|  Le robot ne passe AUCUN ordre : il lit et il envoie, c'est tout.|
 //+------------------------------------------------------------------+
 #property copyright   "Desk US"
-#property version     "1.10"
+#property version     "1.11"
 #property description "Pont MT5 -> Desk US. Lecture seule : aucun ordre n'est passé."
 
 //--- paramètres (onglet « Entrées »)
@@ -25,7 +25,7 @@ input bool   InpHistRestart = false;  // Recommencer l'export depuis le début
 input string InpHistUrl     = "https://xakrdapoxthvvqpyjuji.supabase.co/rest/v1/rpc/desk_hist_push"; // Adresse de l'export
 input bool   InpDstUs       = true;   // Le serveur change d'heure avec New York (FTMO : oui)
 
-#define EA_VERSION "1.10"
+#define EA_VERSION "1.11"
 
 string   g_syms[];
 string   g_hsyms[];   // symboles exportés (suivis + export seul)
@@ -284,13 +284,14 @@ string RatesJson(string sym, ENUM_TIMEFRAMES tf, int count)
 string BarsJson()
   {
    string s = "{";
+   int n = ArraySize(g_syms), nb = n <= 6 ? 288 : 96;
    for(int k = 0; k < ArraySize(g_syms); k++)
      {
       string sym = g_syms[k];
       if(k > 0) s += ",";
-      s += Q(sym) + ":" + RatesJson(sym, PERIOD_M15, 288);
-      s += "," + Q(sym + "@M1") + ":" + RatesJson(sym, PERIOD_M1, ArraySize(g_syms) <= 3 ? 720 : 360);   // 12 h (6 h à partir de 4 symboles : envoi limité à 400 Ko), pour la page Graphiques
-      s += "," + Q(sym + "@M5") + ":" + RatesJson(sym, PERIOD_M5, 288);
+      s += Q(sym) + ":" + RatesJson(sym, PERIOD_M15, nb);
+      s += "," + Q(sym + "@M1") + ":" + RatesJson(sym, PERIOD_M1, n <= 3 ? 720 : n <= 5 ? 360 : 120);   // 12 h, 6 h ou 2 h selon le nombre de symboles (envoi limité à 400 Ko), pour la page Graphiques
+      s += "," + Q(sym + "@M5") + ":" + RatesJson(sym, PERIOD_M5, nb);
       s += "," + Q(sym + "@H1") + ":" + RatesJson(sym, PERIOD_H1, 240);
       s += "," + Q(sym + "@D1") + ":" + RatesJson(sym, PERIOD_D1, 120);
      }
@@ -478,11 +479,11 @@ void Send(bool force)
    string resp;
    int code = Post(body, resp);
    g_lastSend = now;
+   if(withBars) g_lastBars = now;   // même refusées, les bougies attendent une minute : les prix continuent de passer
    if(code >= 200 && code < 300)
      {
       g_okCount++;
       g_lastError = "";
-      if(withBars) g_lastBars = now;
       if(withTrades) g_lastTrades = now;
      }
    else

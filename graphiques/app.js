@@ -81,7 +81,8 @@
     const last = list[list.length - 1], step = TF[tf].s, t0 = last.timestamp / 1000;
     if (q.t < t0) return;
     if (q.t < t0 + step) { last.close = q.bid; last.high = Math.max(last.high, q.bid); last.low = Math.min(last.low, q.bid); return; }
-    const ts = (t0 + Math.floor((q.t - t0) / step) * step) * 1000;
+    const o = srvOffset(q.t);
+    const ts = (step >= 14400 ? Math.floor((q.t + o) / step) * step - o : t0 + Math.floor((q.t - t0) / step) * step) * 1000;
     list.push({ timestamp: ts, open: q.bid, high: q.bid, low: q.bid, close: q.bid });
   }
 
@@ -121,6 +122,7 @@
     let next;
     if (fresh) {
       next = ftCandles(sym, tf);
+      if (next.length && next[0].timestamp > lastShown) return chart.resetData();   // longue veille : trou entre les deux séries, on recharge tout
       // corrige sur place les bougies récentes déjà affichées
       const by = new Map(next.map(c => [c.timestamp, c]));
       for (let i = Math.max(0, shown.length - 5); i < shown.length; i++) { const c = by.get(shown[i].timestamp); if (c) Object.assign(shown[i], c); }
@@ -140,6 +142,17 @@
   }
   let ws = null, wsTimer = 0;
   function bnStop() { clearTimeout(wsTimer); if (ws) { ws.onclose = null; ws.close(); ws = null; } }
+  // Reprise après une coupure : rattrape les bougies manquées avant de rouvrir le flux.
+  async function bnResume(sym, tf, push, c) {
+    try {
+      const list = await bnHistory(sym, tf);
+      if (c !== chart) return;
+      const shown = c.getDataList(), last = shown.length ? shown[shown.length - 1].timestamp : 0;
+      if (list.length && list[0].timestamp > last) return c.resetData();
+      list.filter(x => x.timestamp >= last).forEach(push);
+      bnStream(sym, tf, push);
+    } catch (e) { if (c === chart) wsTimer = setTimeout(() => bnResume(sym, tf, push, c), 5000); }
+  }
   function bnStream(sym, tf, push) {
     bnStop();
     ws = new WebSocket(BN_WS + sym.toLowerCase() + '@kline_' + tf);
@@ -148,11 +161,10 @@
       const c = { timestamp: k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v };
       push(c); showPrice(c.close, 2); status('live', 'En direct');
     };
-    ws.onclose = () => { status('late', 'Flux coupé, reconnexion…'); wsTimer = setTimeout(() => bnStream(sym, tf, push), 2000); };
+    ws.onclose = () => { status('late', 'Flux coupé, reconnexion…'); const c = chart; wsTimer = setTimeout(() => bnResume(sym, tf, push, c), 2000); };
   }
 
   /* ---------- Dessins ---------- */
-  const C = '#4c8dff';
   klinecharts.registerOverlay({
     name: 'zone', totalStep: 3, needDefaultPointFigure: true, needDefaultXAxisFigure: true, needDefaultYAxisFigure: true,
     createPointFigures: ({ coordinates: p }) => p.length < 2 ? [] : [{
@@ -172,7 +184,7 @@
       for (const [l, color] of LEVELS) {
         const y = p[0].y + (p[1].y - p[0].y) * l;
         figs.push({ type: 'line', attrs: { coordinates: [{ x, y }, { x: bounding.width, y }] }, styles: { color } });
-        figs.push({ type: 'text', ignoreEvent: true, attrs: { x: x + 4, y: y - 2, text: `${(l * 100).toLocaleString('fr-FR')} %  ${(a + (b - a) * l).toFixed(dg)}`, baseline: 'bottom' }, styles: { color, backgroundColor: 'transparent', size: 11 } });
+        figs.push({ type: 'text', ignoreEvent: true, attrs: { x: Math.max(x, 0) + 4, y: y - 2, text: `${(l * 100).toLocaleString('fr-FR')} %  ${(a + (b - a) * l).toFixed(dg)}`, baseline: 'bottom' }, styles: { color, backgroundColor: 'transparent', size: 11 } });
       }
       return figs;
     }
@@ -191,18 +203,76 @@
     ['del', 'Effacer le dessin sélectionné', I('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>')],
     ['clear', 'Tout effacer sur cet actif', I('<path d="M6 6l12 12M18 6L6 18"/>')]
   ];
-  let chart = null, selected = null, pending = null;
+  let chart = null, selected = null, pending = null, restored = false, muted = false;
   const drawKey = () => 'gr.draw.' + S.sym;
+
+  // Un point plus ancien que la première bougie chargée est placé par la bibliothèque à l'heure d'horloge :
+  // le week-end compterait comme des bougies et une oblique changerait de prix. On le replace donc selon
+  // le temps réellement coté (bougies H1, puis jours ouvrés). Les dates d'origine restent dans la sauvegarde.
+  const firstBar = () => { const l = chart.getDataList(); return l.length ? l[0].timestamp / 1000 : 0; };
+  function weekdayTime(a, b) {   // secondes cotées entre a et b : 23 h par jour, hors samedi et dimanche (heure du serveur)
+    let s = 0;
+    for (let t = a; t < b;) {
+      const o = srvOffset(t), day = Math.floor((t + o) / 86400), end = Math.min(b, (day + 1) * 86400 - o), wd = (day + 4) % 7;
+      if (wd !== 0 && wd !== 6) s += (end - t) * 23 / 24;
+      t = Math.max(end, t + 1);
+    }
+    return s;
+  }
+  function tradedTime(a, first) {
+    const h = FT.bars[ticker() + '@H1'] || [], h0 = h.length ? h[0][0] : first;
+    let s = a < h0 ? weekdayTime(a, Math.min(h0, first)) : 0;
+    for (const x of h) if (x[0] < first && x[0] + 3600 > a) s += Math.min(x[0] + 3600, first) - Math.max(x[0], a);
+    return s * (TF[S.tf].s >= 14400 ? 24 / 23 : 1);   // une journée de 23 h fait 6 bougies H4 et 1 bougie D1
+  }
+  function toShown(ts) {
+    const f = firstBar(), t = ts / 1000;
+    return !isFt() || !f || !(t < f) ? ts : Math.round(f - tradedTime(t, f)) * 1000;
+  }
+  function toReal(ts) {   // inverse de toShown, pour un dessin déplacé
+    const f = firstBar(), t = ts / 1000;
+    if (!isFt() || !f || !(t < f)) return ts;
+    let lo = f - (f - t) * 2 - 14 * 86400, hi = f;
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (tradedTime(m, f) > f - t) lo = m; else hi = m; }
+    return Math.round(hi) * 1000;
+  }
   function save() {
+    if (!restored || muted) return;
     const list = chart.getOverlays({ groupId: 'user' }).filter(o => o.id !== pending)
-      .map(o => ({ name: o.name, points: o.points.map(p => ({ timestamp: p.timestamp, value: p.value })) }));
+      .map(o => ({ name: o.name, points: o.points.map((p, i) => {
+        const k = o.extendData && o.extendData[i];
+        return { timestamp: k && k.shown === p.timestamp ? k.real : toReal(p.timestamp), value: p.value };
+      }) }));
     store.set(drawKey(), list);
+  }
+  // Redessine depuis la sauvegarde, une fois les bougies chargées ou si un autre onglet l'a modifiée.
+  function restore() {
+    muted = true; selected = null;
+    chart.getOverlays({ groupId: 'user' }).filter(o => o.id !== pending).forEach(o => chart.removeOverlay({ id: o.id }));
+    store.get(drawKey(), []).forEach(o => {
+      const map = o.points.map(p => ({ real: p.timestamp, shown: toShown(p.timestamp) }));
+      chart.createOverlay({ ...overlayOpts(o.name, o.points.map((p, i) => ({ timestamp: map[i].shown, value: p.value }))), extendData: map });
+    });
+    restored = true;
+    setTimeout(() => { muted = false; });
+  }
+  window.addEventListener('storage', e => { if (e.key === drawKey() && restored) restore(); });
+  // Point posé sur l'axe des prix (sans date) ou des heures (sans prix).
+  function finishDraw(id) {
+    const o = chart.getOverlays({ id })[0];
+    if (!o) return;
+    const l = chart.getDataList(), last = l[l.length - 1].timestamp;
+    if (o.name !== 'verticalStraightLine' && o.points.some(p => !Number.isFinite(p.value))) { chart.removeOverlay({ id }); return; }
+    if (o.points.some(p => !Number.isFinite(p.timestamp))) chart.overrideOverlay({ id, points: o.points.map(p => Number.isFinite(p.timestamp) ? p : { timestamp: last, value: p.value }) });
+    save();
   }
   function pressTool(name) { document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === name)); }
   function overlayOpts(name, points) {
     return {
       name, points, groupId: 'user', mode: 'weak_magnet',
-      onDrawEnd: () => { pending = null; pressTool(''); setTimeout(save); },
+      onDrawEnd: e => { const c = chart, id = e.overlay.id; pending = null; pressTool(''); setTimeout(() => { if (c === chart) finishDraw(id); }); },
+      // clic droit : annule un tracé en cours, n'efface jamais un dessin terminé
+      onRightClick: e => { if (e.overlay.id === pending) { cancelPending(); pressTool(''); } e.preventDefault(); },
       onPressedMoveEnd: () => { setTimeout(save); },
       onSelected: e => { selected = e.overlay.id; },
       onDeselected: () => { selected = null; },
@@ -212,8 +282,9 @@
   function cancelPending() { if (pending) { const id = pending; pending = null; chart.removeOverlay({ id }); } }
   function useTool(name) {
     if (name === 'del') { if (selected) chart.removeOverlay({ id: selected }); selected = null; return; }
-    if (name === 'clear') { if (confirm('Effacer tous les dessins de cet actif ?')) { cancelPending(); chart.removeOverlay({ groupId: 'user' }); save(); } return; }
-    cancelPending(); pressTool(name);
+    if (name === 'clear') { if (confirm('Effacer tous les dessins de cet actif ?')) { cancelPending(); pressTool(''); chart.removeOverlay({ groupId: 'user' }); save(); } return; }
+    cancelPending(); pressTool(restored ? name : '');
+    if (!restored) return;   // pas de tracé tant que les bougies ne sont pas là
     if (name) pending = chart.createOverlay(overlayOpts(name));
   }
 
@@ -244,12 +315,16 @@
     const red = !!(d.feu && d.feu.c === 'rouge' && d.feu.on !== false);         // feu rouge : Desk Key ne prend pas, affiché avec un point rouge
     const ref = TP_REF[d.profile] || (d.tp[String(d.tpR)] ? String(d.tpR) : '3');
     const s2 = d.s2 && d.s2.etat === 'rempli' ? d.s2 : null;
-    const add = (o, r, done) => out.push({ ...o, red, run: !done, label: o.name + ' · ' + (o.wait ? 'ordre en attente' : done ? fmtR(r) : 'en cours') + (o.real ? ' · pris' : ''), color: o.wait || !done ? '#e4a24a' : r > 0 ? '#26a69a' : r < 0 ? '#ef5350' : '#d6dae1' });
-    if (d.etat === 'rempli' && d.fill) {
+    const filled = d.fill && (d.etat === 'rempli' || (d.etat === 'pret' && d.mode === 'lr'));   // FTSE matin : entrée au marché, « pret » reste affiché 3 min
+    const open = d.fin > Date.now() / 1000;                                      // après la fin des entrées, un ordre n'existe plus
+    const waiting = placed => red ? 'non pris' : placed ? 'ordre en attente' : 'setup prêt, sans ordre';
+    const add = (o, r, done) => out.push({ ...o, red, run: !done, label: o.name + ' · ' + (o.wait || (done ? fmtR(r) : 'en cours')) + (o.real ? ' · pris' : ''), color: o.wait || !done ? '#e4a24a' : r > 0 ? '#26a69a' : r < 0 ? '#ef5350' : '#d6dae1' });
+    if (filled) {
       const end = s2 ? x.t1 || x[ref] : x[ref], r = s2 ? +s2.t1 : +(d.res || {})[ref], done = !!(end || d.fini) && isFinite(r);
       add({ name: side, t: d.fill, end: done ? end || d.fin : 0, e: d.entry, sl: d.sl, tp: d.tp[ref], real: !!d.pris }, r, done);
-    } else if (d.etat === 'pret' && !d.fini) add({ name: side, t: d.mss.t, end: 0, e: d.entry, sl: d.sl, tp: d.tp[ref], wait: true }, 0, false);
+    } else if (d.etat === 'pret' && !d.fini && (open || d.pris)) add({ name: side, t: d.mss.t, end: 0, e: d.entry, sl: d.sl, tp: d.tp[ref], real: !!d.pris, wait: !d.pris && waiting(d.ordre) }, 0, false);
     if (s2) add({ name: side + ' 2', t: s2.fill, end: s2.fini ? x.s2 || d.fin : 0, e: s2.e, sl: s2.sl, tp: s2.tp, real: !!d.pris2 }, +s2.r, !!s2.fini);
+    else if (d.s2 && d.s2.etat === 'pret' && d.s2.e && !d.fini && (open || d.pris2)) add({ name: side + ' 2', t: d.s2.t0, end: 0, e: d.s2.e, sl: d.s2.sl, tp: d.s2.tp, real: !!d.pris2, wait: !d.pris2 && waiting(d.ordre2) }, 0, false);
     return out;
   }
   function deskButton(n, red) {
@@ -288,8 +363,9 @@
       if (key !== S.key) return;
       (d.rows || []).forEach(x => DK.rows.set(x.profile + x.date, { ...x.data, profile: x.profile }));
       DK.since = d.now || 0;
+      if (DK.err) { DK.err = false; DK.sig = '-'; }
       deskDraw();
-    } catch (e) { $('#desk').textContent = 'Desk Key · erreur'; }
+    } catch (e) { DK.err = true; $('#desk').textContent = 'Desk Key · erreur'; }
     finally { DK.busy = false; }
   }
 
@@ -303,7 +379,7 @@
   function build() {
     if (chart) { klinecharts.dispose('chart'); chart = null; }
     DK.sig = ''; deskButton(0);
-    bnStop(); FT.push = null; FT.waiting = null; selected = pending = null; pressTool('');
+    bnStop(); FT.push = null; FT.waiting = null; selected = pending = null; restored = muted = false; pressTool('');
     if (isFt() && !FT_TFS.includes(S.tf)) S.tf = '5m';
     const sym = ticker(), tf = S.tf, ft = isFt();
     const dg = ft ? (FT.quotes[sym]?.dg ?? 2) : (DIRECT.find(d => d[0] === sym)?.[2] ?? 2);
@@ -317,32 +393,45 @@
       candle: { bar: { upColor: '#26a69a', downColor: '#ef5350', upBorderColor: '#26a69a', downBorderColor: '#ef5350', upWickColor: '#26a69a', downWickColor: '#ef5350' },
         tooltip: { title: { template: '{ticker} · {period}' } } }
     });
+    // bougies D1 de FTMO : elles commencent à minuit serveur (23 h la veille à Paris), on affiche la date de séance
+    if (ft && tf === '1d') {
+      const utc = new Intl.DateTimeFormat('en', { timeZone: 'UTC', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      c.setFormatter({ formatDate: ({ timestamp, template }) => klinecharts.utils.formatDate(utc, timestamp + srvOffset(timestamp / 1000) * 1000, template) });
+    }
     c.setSymbol({ ticker: NAMES[sym] || sym, pricePrecision: dg, volumePrecision: 2 });
     c.setPeriod(TF[tf].p);
     c.setDataLoader({
-      getBars: async ({ type, timestamp, callback }) => {
+      getBars: async function getBars({ type, timestamp, callback }) {
         try {
           if (ft) {
             if (type !== 'init') return callback([], false);
             const load = () => {
               const list = ftCandles(sym, tf);
               if (!list.length) return false;
-              applyQuote(list, FT.quotes[sym], tf); callback(list, false); message(''); return true;
+              applyQuote(list, FT.quotes[sym], tf); callback(list, false); message(''); restore(); return true;
             };
             if (!S.key) { callback([], false); status('late', 'MT5 non connecté'); message('Ouvre les réglages (⚙) et colle ta clé MT5 pour voir tes prix FTMO.'); return; }
             if (!load()) {
-              message(FT.readAt ? tf === '1m' ? 'Pas de bougies 1 minute : installe le pont MT5 1.09 et vérifie que ce symbole est dans « InpSymbols ».' : 'Pas encore de bougies pour cet actif : ajoute son symbole dans « InpSymbols » du pont MT5.' : 'En attente de MT5…');
-              FT.waiting = () => { if (c === chart && load()) FT.waiting = null; };
+              message(FT.readAt ? tf === '1m' ? 'Pas de bougies 1 minute : installe le pont MT5 1.11 et vérifie que ce symbole est dans « InpSymbols ».' : 'Pas encore de bougies pour cet actif : ajoute son symbole dans « InpSymbols » du pont MT5.' : 'En attente de MT5…');
+              FT.waiting = () => {
+                if (c !== chart) return;
+                if ((FT.quotes[sym]?.dg ?? dg) !== dg) return build();   // nombre de décimales connu au premier prix reçu
+                if (load()) FT.waiting = null;
+              };
             }
           } else {
+            if (type === 'backward') return callback([], false);
             const list = await bnHistory(sym, tf, type === 'forward' ? timestamp : 0);
             if (c !== chart) return;
-            if (type === 'init') callback(list, { forward: list.length === 1000, backward: false });
-            else callback(list, type === 'forward' ? list.length === 1000 : false);
+            callback(list, { forward: list.length === 1000, backward: false });
+            if (type === 'init') { message(''); restore(); }
           }
         } catch (e) {
           if (c !== chart) return;
-          callback([], false); status('late', 'Source injoignable'); message('Impossible de charger les prix (' + e.message + ').');
+          // on réessaie : plus tôt dans l'historique, ou le chargement initial
+          if (type === 'forward') { setTimeout(() => { if (c === chart) callback([], { forward: true, backward: false }); }, 3000); return; }
+          setTimeout(() => { if (c === chart) getBars({ type, timestamp, callback }); }, 5000);
+          status('late', 'Source injoignable'); message('Impossible de charger les prix (' + e.message + '). Nouvel essai…');
         }
       },
       subscribeBar: ({ callback }) => {
@@ -352,7 +441,6 @@
       unsubscribeBar: () => { if (!ft) bnStop(); else FT.push = null; }
     });
     indicators();
-    store.get(drawKey(), []).forEach(o => c.createOverlay(overlayOpts(o.name, o.points)));
     if (ft) ftPoll();
   }
 
