@@ -373,7 +373,7 @@
       if (!M || M.vue !== vue) return;
       const p = pos(e, M.pane);
       if (M.kind === 'pan') { G.drag = null; if (Math.hypot(p.x - M.x, p.y - M.y) < 4) select(M.soft ? [M.soft] : []); return; }
-      if (M.zoom) { const b = G.box; G.box = null; G.drag = null; useTool(''); if (b && Math.abs(b.x1 - b.x0) > 8) vue.show(vue.iAt(Math.min(b.x0, b.x1)), vue.iAt(Math.max(b.x0, b.x1))); return redraw(); }
+      if (M.zoom) { const b = G.box; G.box = null; G.drag = null; useTool(''); if (b && Math.abs(b.x1 - b.x0) > 8) vue.zoomTo(vue.iAt(Math.min(b.x0, b.x1)), vue.iAt(Math.max(b.x0, b.x1))); return redraw(); }
       drop();
     });
     el.addEventListener('dblclick', e => {
