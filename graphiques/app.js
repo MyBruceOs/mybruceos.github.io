@@ -518,5 +518,5 @@
 
   fillSymbols();
   build();
-  setInterval(() => { if (isFt()) ftPoll(); }, 3000); // rythme du pont MT5
+  setInterval(() => { if (isFt()) ftPoll(); }, 1000); // une lecture par seconde (pont MT5 : InpSeconds = 1)
 })();
