@@ -32,6 +32,7 @@
     ema: store.get('gr.ema', [20, 50, 200]),
     ma: store.get('gr.ma', [100]),
     on: store.get('gr.on', { EMA: true, MA: false }),
+    desk: store.get('gr.desk', true),
     key: store.get('gr.key', '') || store.get('td.mt5key', '')
   };
 
@@ -101,6 +102,7 @@
       fillSymbols();
       if (FT.waiting) FT.waiting(); else if (isFt()) ftUpdate(fresh);
       if (isFt()) {
+        deskPoll();
         const q = FT.quotes[ticker()];
         showPrice(q ? q.bid : NaN, q ? q.dg : 2);
         if (FT.age > 90) status('late', 'MT5 ne répond plus depuis ' + ago(FT.age));
@@ -192,14 +194,14 @@
   let chart = null, selected = null, pending = null;
   const drawKey = () => 'gr.draw.' + S.sym;
   function save() {
-    const list = chart.getOverlays().filter(o => o.id !== pending)
+    const list = chart.getOverlays({ groupId: 'user' }).filter(o => o.id !== pending)
       .map(o => ({ name: o.name, points: o.points.map(p => ({ timestamp: p.timestamp, value: p.value })) }));
     store.set(drawKey(), list);
   }
   function pressTool(name) { document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === name)); }
   function overlayOpts(name, points) {
     return {
-      name, points, mode: 'weak_magnet',
+      name, points, groupId: 'user', mode: 'weak_magnet',
       onDrawEnd: () => { pending = null; pressTool(''); setTimeout(save); },
       onPressedMoveEnd: () => { setTimeout(save); },
       onSelected: e => { selected = e.overlay.id; },
@@ -210,9 +212,82 @@
   function cancelPending() { if (pending) { const id = pending; pending = null; chart.removeOverlay({ id }); } }
   function useTool(name) {
     if (name === 'del') { if (selected) chart.removeOverlay({ id: selected }); selected = null; return; }
-    if (name === 'clear') { if (confirm('Effacer tous les dessins de cet actif ?')) { cancelPending(); chart.removeOverlay(); save(); } return; }
+    if (name === 'clear') { if (confirm('Effacer tous les dessins de cet actif ?')) { cancelPending(); chart.removeOverlay({ groupId: 'user' }); save(); } return; }
     cancelPending(); pressTool(name);
     if (name) pending = chart.createOverlay(overlayOpts(name));
+  }
+
+  /* ---------- Desk Key en lecture seule ----------
+     Positions calculées par Desk Key (MT5) et lues dans la base : rien n'est envoyé ni modifié. */
+  const DK = { rows: new Map(), since: 0, at: 0, busy: false, sig: '' };
+  const TP_REF = { UK100: '2', UK100M: 'liq' };   // objectif propre au profil, 3R pour les autres
+  const fmtR = r => (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' R';
+
+  klinecharts.registerOverlay({
+    name: 'deskpos', totalStep: 4, needDefaultPointFigure: false, needDefaultXAxisFigure: false, needDefaultYAxisFigure: false,
+    createPointFigures: ({ coordinates: p, overlay }) => {
+      if (p.length < 3) return [];
+      const d = overlay.extendData, x = p[0].x, w = Math.max(10, p[1].x - x), e = p[0].y, sl = p[1].y, tp = p[2].y;
+      const box = (y, rgb) => ({ type: 'rect', ignoreEvent: true, attrs: { x, y: Math.min(e, y), width: w, height: Math.abs(y - e) },
+        styles: { style: 'stroke_fill', color: `rgba(${rgb},${d.wait ? .07 : .18})`, borderColor: `rgba(${rgb},.6)`, borderStyle: d.wait ? 'dashed' : 'solid' } });
+      return [box(tp, '38,166,154'), box(sl, '239,83,80'),
+        { type: 'line', ignoreEvent: true, attrs: { coordinates: [{ x, y: e }, { x: x + w, y: e }] }, styles: { color: '#d6dae1' } },
+        { type: 'text', ignoreEvent: true, attrs: { x, y: Math.min(sl, tp) - 3, text: d.label, baseline: 'bottom' }, styles: { color: d.color, backgroundColor: 'rgba(15,17,21,.75)', size: 11 } }];
+    }
+  });
+
+  // Une ligne de la base -> 0, 1 ou 2 positions (second trade de l'or).
+  function deskTrades(d) {
+    const out = [], x = d.out || {}, side = d.dir > 0 ? 'Achat' : 'Vente';
+    if (d.profile === 'XAUPB' || !d.entry || !d.tp) return out;                 // robot or en test : à part
+    if (d.feu && d.feu.c === 'rouge' && d.feu.on !== false) return out;         // feu rouge : Desk Key ne prend pas
+    const ref = TP_REF[d.profile] || (d.tp[String(d.tpR)] ? String(d.tpR) : '3');
+    const s2 = d.s2 && d.s2.etat === 'rempli' ? d.s2 : null;
+    const add = (o, r, done) => out.push({ ...o, run: !done, label: o.name + ' · ' + (o.wait ? 'ordre en attente' : done ? fmtR(r) : 'en cours') + (o.real ? ' · pris' : ''), color: o.wait || !done ? '#e4a24a' : r > 0 ? '#26a69a' : r < 0 ? '#ef5350' : '#d6dae1' });
+    if (d.etat === 'rempli' && d.fill) {
+      const end = s2 ? x.t1 || x[ref] : x[ref], r = s2 ? +s2.t1 : +(d.res || {})[ref], done = !!(end || d.fini) && isFinite(r);
+      add({ name: side, t: d.fill, end: done ? end || d.fin : 0, e: d.entry, sl: d.sl, tp: d.tp[ref], real: !!d.pris }, r, done);
+    } else if (d.etat === 'pret' && !d.fini) add({ name: side, t: d.mss.t, end: 0, e: d.entry, sl: d.sl, tp: d.tp[ref], wait: true }, 0, false);
+    if (s2) add({ name: side + ' 2', t: s2.fill, end: s2.fini ? x.s2 || d.fin : 0, e: s2.e, sl: s2.sl, tp: s2.tp, real: !!d.pris2 }, +s2.r, !!s2.fini);
+    return out;
+  }
+  function deskButton(n) {
+    const b = $('#desk');
+    b.hidden = !isFt(); b.setAttribute('aria-pressed', S.desk); b.textContent = 'Desk Key' + (S.desk && n ? ' · ' + n : '');
+  }
+  function deskDraw() {
+    if (!chart || !isFt()) return;
+    const bars = chart.getDataList();
+    if (!bars.length) return;
+    const first = bars[0].timestamp / 1000, last = bars[bars.length - 1].timestamp / 1000 + TF[S.tf].s - 1;
+    const list = !S.desk ? [] : [...DK.rows.values()].filter(d => d.sym === ticker()).flatMap(deskTrades)
+      .map(o => ({ ...o, end: o.end || last })).filter(o => o.end >= first && o.t <= last);
+    const sig = JSON.stringify(list);
+    if (sig === DK.sig) return;
+    DK.sig = sig;
+    chart.removeOverlay({ groupId: 'desk' });
+    list.forEach(o => {
+      const a = Math.max(o.t, first) * 1000, b = Math.min(o.end, last) * 1000;
+      chart.createOverlay({ name: 'deskpos', groupId: 'desk', lock: true, zLevel: -1, extendData: { label: o.label, color: o.color, wait: !!o.wait },
+        points: [{ timestamp: a, value: o.e }, { timestamp: b, value: o.sl }, { timestamp: b, value: o.tp }] });
+    });
+    deskButton(list.length);
+  }
+  async function deskPoll() {
+    deskDraw();
+    if (!S.desk || !S.key || DK.busy || Date.now() - DK.at < 10000) return;
+    DK.busy = true; DK.at = Date.now();
+    const key = S.key;
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/rpc/desk_setups_since', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ p_key: key, p_since: DK.since, p_days: 200 }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (key !== S.key) return;
+      (d.rows || []).forEach(x => DK.rows.set(x.profile + x.date, { ...x.data, profile: x.profile }));
+      DK.since = d.now || 0;
+      deskDraw();
+    } catch (e) { $('#desk').textContent = 'Desk Key · erreur'; }
+    finally { DK.busy = false; }
   }
 
   /* ---------- Graphique ---------- */
@@ -224,6 +299,7 @@
   }
   function build() {
     if (chart) { klinecharts.dispose('chart'); chart = null; }
+    DK.sig = ''; deskButton(0);
     bnStop(); FT.push = null; FT.waiting = null; selected = pending = null; pressTool('');
     if (isFt() && !FT_TFS.includes(S.tf)) S.tf = '5m';
     const sym = ticker(), tf = S.tf, ft = isFt();
@@ -294,6 +370,7 @@
   $('#tfs').onclick = e => { const tf = e.target.dataset.tf; if (tf && tf !== S.tf) { S.tf = tf; store.set('gr.tf', tf); build(); } };
   $('#inds').innerHTML = ['EMA', 'MA'].map(n => `<button data-i="${n}" aria-pressed="${!!S.on[n]}">${n}</button>`).join('');
   $('#inds').onclick = e => { const n = e.target.dataset.i; if (!n) return; S.on[n] = !S.on[n]; e.target.setAttribute('aria-pressed', S.on[n]); store.set('gr.on', S.on); indicators(); };
+  $('#desk').onclick = () => { S.desk = !S.desk; store.set('gr.desk', S.desk); DK.sig = '-'; deskButton(0); deskDraw(); deskPoll(); };
   $('#tools').innerHTML = TOOLS.map(([t, label, icon]) => `<button data-t="${t}" title="${label}" aria-label="${label}">${icon}</button>`).join('');
   $('#tools').onclick = e => { const b = e.target.closest('button'); if (b) useTool(b.dataset.t); };
   document.addEventListener('keydown', e => {
@@ -307,7 +384,7 @@
     const nums = v => v.split(/[^0-9]+/).map(Number).filter(n => n > 0 && n <= 1000).slice(0, 4);
     S.ema = nums($('#ema').value); S.ma = nums($('#ma').value); S.key = $('#key').value.trim();
     store.set('gr.ema', S.ema); store.set('gr.ma', S.ma); store.set('gr.key', S.key);
-    FT.barsAt = 0; build();
+    FT.barsAt = 0; DK.rows.clear(); DK.since = 0; DK.at = 0; build();
   };
   new ResizeObserver(() => chart && chart.resize()).observe($('#wrap'));
 
