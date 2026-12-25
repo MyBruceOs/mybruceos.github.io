@@ -115,5 +115,33 @@ Janvier 2024 au 27/11/2026, frais compris, setups avec zone ou trendline. Seuil 
 - US100 M1 67 % (36 trades, +0,31 R), M5 58 % (31) ; mais SP500 38 % et 27 %. Meilleur de sept actifs sur 36 trades : le hasard suffit (environ une chance sur cinq).
 - Conclusion : la double confluence rend les trades 7 fois plus rares sans les rendre meilleurs.
 
+## Cassure de zone + trendline courte (plan écrit le 25/12/2026 avant tout calcul)
+Demande : « uniquement les cassures de zone et la prise de position avec les trendlines courtes, pas les trendlines longues ». Aucun autre filtre.
+- Zone : pivots de 6 bougies, H4 (60 jours) ou H1 (20 jours), demi-largeur 0,3 ATR H1. Cassée par une clôture H1 au-delà.
+- **Retour (principal)** : après la cassure, le prix s'éloigne d'au moins 1 ATR puis revient sur la zone dans les 5 jours, sans clôture H1 de l'autre côté. Trois retours au plus.
+- Trendline courte : ligne du repli, du dernier sommet (8 h au plus) par les sommets suivants, en M1 ou M5.
+- Entrée principale : ouverture qui suit la clôture au-delà de la trendline courte. Secondaires : même chose avec CHoCH ; CHoCH puis retour à 50 %. Stop 0,50 $ derrière le creux.
+- **Cassure directe (secondaire)** : première clôture M5 au-delà de la zone, trendline courte aussi cassée, stop derrière le dernier creux M5.
+- 8:00-20:00, fermeture 22:00, sans jours CPI / NFP / Fed, un trade à la fois, frais compris. RR 1 d'abord, puis 1,5 / 2 / 3.
+- Mesure principale : or, M1, retour, entrée à la cassure de la trendline courte, RR 1. Puis les 6 autres actifs sans rien changer. Témoin : les mêmes zones décalées de 1,5 ATR.
+
+### Résultat cassure de zone + trendline courte (25/12/2026, `mt5/tests/methode_fibo/cassure_zone/`)
+2024 au 27/11/2026, frais compris. Seuil à RR 1 : 52 à 54 %.
+
+| Win rate à RR 1 | Or | Or, zones décalées | 6 autres actifs |
+|---|---|---|---|
+| **Retour, trendline courte M1 (principal)** | **50,2 %** (327, −0,06 R) | 54,2 % (310) | 49,9 % (2 198, −0,09 R) |
+| Retour, trendline courte M5 | 50,6 % (265) | 53,1 % | 50,0 % (1 635) |
+| Retour, trendline + CHoCH M5 | 56,1 % (196, +0,10 R) | 53,8 % | 50,5 % (1 058) |
+| Retour, CHoCH puis 50 % M1 | 50,2 % (265) | 51,7 % | 49,7 % (1 853) |
+| Retour, CHoCH puis 50 % M5 | 55,1 % (136) | 55,3 % | 47,6 % (906) |
+| Cassure directe + trendline courte M5 | 52,6 % (116) | 51,6 % | 49,3 % (613) |
+
+- Principal sur l'or à 1,5 / 2 / 3 R : −0,02 / −0,01 / +0,04 R par trade ; six autres actifs : −0,09 / −0,08 / −0,10 R.
+- Les vraies zones cassées ne font pas mieux que les mêmes zones décalées au hasard de 1,5 ATR.
+- Trendline + CHoCH M5 sur l'or : positif chaque année et à chaque objectif (+0,17 R à 1,5 R et à 3 R), mais les zones décalées donnent la même chose (+0,14 et +0,23 R) et les six autres actifs −0,03 et −0,05 R. Non retenu.
+- Cassure directe à 3 R sur US100, SP500 et DAX : +0,32 / +0,19 / +0,30 R sur 84 à 107 trades chacun, trouvé après coup, intervalles qui touchent zéro. Non retenu.
+- Contrôles : 8 coupures des données de l'or, setups identiques. Une première version de la cassure directe utilisait la clôture H1 suivante (futur) : corrigée. Trendlines déjà cassées une première fois (186 sur 2 682) : les retirer ne change rien (or 50,2 %).
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
