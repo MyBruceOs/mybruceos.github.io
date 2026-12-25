@@ -16,3 +16,7 @@ Troisième passe (sans trendline), écrite avant ses résultats.
 3. repli : les 4 h avant l'extrême vont contre le trade, régression M5, R2 >= 0,5.
 4. zone : extrême à <= 0,25 ATR H4 d'un pivot H4 (6 bougies de chaque côté, 60 jours) ou <= 0,25 ATR H1 d'un pivot H1 (6 bougies, 20 jours).
 Lecture principale annoncée : zone + T5, RR 1, New York. But de l'utilisateur : plus de 60 %. Comparaisons : hors zone, contre tendance, sans liquidité, 7 actifs.
+
+Quatrième passe : filtres sur l'or dans la tendance (T5 >= 0,4, M1), liste fixée avant les résultats.
+Session d'entrée, origine du niveau pris (Asie, Londres, New York, veille), jour, sens, stop / ATR, profondeur de la mèche, vitesse de la cassure, premier signal du jour, tendance forte.
+Choix sur 01/2024 - 06/2025, vérification sur 07/2025 - 11/2026 et sur les 6 autres actifs. Un filtre n'est gardé que s'il améliore le R par trade dans les deux moitiés ET sur les autres actifs.

@@ -187,5 +187,20 @@ Même règle, sans zone (`or_tend.py`). Total en R, frais déduits, 2026 arrêt�
 - Novembre 2026 fait à lui seul la moitié du gain à 3R (+21,7 R). 16 mois négatifs sur 35. Intervalle du gain par trade à 3R : -0,06 à +0,25, donc le hasard n'est pas exclu.
 - Trop de baisse pour un compte FTMO à 1,25 % (limite 10 %, soit 8 R). La règle or de Desk Key reste très au-dessus (+0,43 R par trade).
 
+### Filtres sur l'or dans la tendance (25/12/2026)
+Sessions, origine du niveau, jour, sens, stop, mèche, vitesse, rang du signal (`filtres.py`, `filtres2.py`). Choix sur 01/2024 - 06/2025, vérification sur 07/2025 - 11/2026.
+
+| Or, dans la tendance | Trades | Gagnants à 1R | 1R | 2R | 3R | Baisse maximale à 3R |
+|---|---|---|---|---|---|---|
+| Asie 0 h - 8 h | 811 | 47,8 % | -94,5 R | | +5,7 R | |
+| Londres 8 h - 12 h | 433 | 49,2 % | -38,2 R | | -30,4 R | |
+| 12 h - 15 h 30 | 502 | 48,8 % | -47,9 R | | -60,5 R | |
+| New York 15 h 30 - 20 h | 493 | 54,8 % | +19,3 R | +30,1 R | +41,7 R | 21,7 R |
+| New York 15 h 30 - 16 h 30 | 173 | 59,0 % | +23,4 R | +18,3 R | +27,3 R | 9,3 R |
+| Premier signal du jour, New York | 310 | 58,4 % | +39,3 R | +44,0 R | +64,6 R | 12,4 R |
+| Premier signal, 15 h 30 - 16 h 30 | 157 | 60,5 % | +26,8 R | +22,3 R | +34,3 R | 8,2 R |
+
+- Positif dans les deux moitiés, mais 23 filtres tirés au hasard font aussi bien ou mieux dans 44 % des cas (première heure) et 85 % (premier signal). Pas d'effet net sur les 6 autres actifs. À suivre en direct, pas à automatiser.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
