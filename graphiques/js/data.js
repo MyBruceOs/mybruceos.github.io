@@ -44,7 +44,7 @@
   }
 
   /* ---------- FTMO ---------- */
-  const FT = { bars: {}, barsAt: 0, quotes: ls.get('gr.quotes', {}), account: ls.get('gr.account', null), readAt: 0, age: Infinity, busy: false, error: '' };
+  const FT = { bars: {}, barsAt: 0, quotes: ls.get('gr.quotes', {}), account: ls.get('gr.account', null), readAt: 0, age: Infinity, busy: false, error: '', m1End: {} };
   const group = (list, tf) => {   // [t, o, h, l, c] -> bougies de l'unité
     const out = [];
     for (const b of list) {
@@ -118,6 +118,25 @@
     return null;
   }
 
+  /* Bougies terminées de [a, b[ pour la relecture : [heure, o, h, l, c, durée]. Une heure est donnée minute par minute
+     quand ses bougies M1 sont complètes ; sinon en un bloc (« gros »), seulement pour les unités d'une heure et plus. */
+  async function fine(sym, a, b, gros) {
+    const t1 = Math.min(b, Math.floor(GR.db.now() / 60000) * 60); if (!(t1 > a)) return [];
+    const get = async (step, src, size, base, back, from) => {
+      const ids = []; for (let i = Math.floor((from - back - base) / size); base + i * size < t1; i++) ids.push(i);
+      const by = new Map(); (await Promise.all(ids.map(i => chunk(sym, step, i)))).flat().concat(FT.bars[sym + src] || []).forEach(x => { if (x[0] >= from && x[0] + step <= t1) by.set(x[0], x); });
+      return by;
+    };
+    const lim = (Math.floor(Date.now() / 86400000) - HIST_DAYS - 1) * 86400, h0 = Math.ceil(a / 3600) * 3600;
+    const [M, H] = await Promise.all([t1 > lim ? get(60, '@M1', SHORT, 0, 86400, Math.max(a, lim)) : new Map(), gros ? get(3600, '@H1', LONG, LONG0, 0, h0) : new Map()]);
+    const hours = new Map(); M.forEach(x => { const h = Math.floor(x[0] / 3600) * 3600; if (!hours.has(h)) hours.set(h, []); hours.get(h).push([x[0], x[1], x[2], x[3], x[4], 60]); });
+    H.forEach((x, h) => {
+      const l = hours.get(h); let hi = -Infinity, lo = Infinity; if (l) l.forEach(y => { hi = Math.max(hi, y[2]); lo = Math.min(lo, y[3]); });
+      const e = Math.abs(x[4]) * 2e-5; if (!l || hi < x[2] - e || lo > x[3] + e) hours.set(h, [[x[0], x[1], x[2], x[3], x[4], 3600]]);
+    });
+    return [...hours.values()].flat().sort((x, y) => x[0] - y[0]);
+  }
+
   // Ajoute le dernier prix reçu à la bougie en cours.
   function applyQuote(list, q, tf) {
     if (!q || !list.length || !(q.bid > 0) || !q.t) return;
@@ -136,20 +155,21 @@
     }
   }
 
-  let always = () => false;   // vrai si des alertes doivent être surveillées page cachée
+  let always = () => false, barsRead = 0;   // vrai si des alertes doivent être surveillées page cachée
   async function ftPoll() {
     if (!S.key || FT.busy || (document.hidden && !always() && since(FT.readAt) < 20000)) return;
     FT.busy = true;
     try {
       // les bougies ne sont retéléchargées que lorsqu'elles changent (quota de transfert)
-      const key = S.key, d = await rpc('desk_read', { p_key: key, p_trades: false, p_bars_after: FT.barsAt });
+      const key = S.key, d = await rpc('desk_read', { p_key: key, p_trades: false, p_bars_after: document.hidden && since(barsRead) < 60000 ? 4e9 : FT.barsAt });   // page cachée : bougies une fois par minute au plus
       if (key !== S.key) return;
       FT.readAt = Date.now(); FT.error = '';
       FT.age = d.updated_at ? d.now - d.updated_at : Infinity;
       FT.quotes = d.quotes || {};
       if (d.account) FT.account = d.account;
       const fresh = !!d.bars;
-      if (fresh) { FT.bars = d.bars; FT.barsAt = d.bars_updated_at; ls.set('gr.quotes', FT.quotes); if (FT.account) ls.set('gr.account', FT.account); }
+      if (fresh) { barsRead = Date.now(); FT.bars = d.bars; FT.m1End = {}; for (const s in FT.quotes) { const l = d.bars[s + '@M1']; if (l && l.length) FT.m1End[s] = l[l.length - 1][0]; }   // la dernière bougie 1 minute n'est pas finie
+        FT.barsAt = d.bars_updated_at; ls.set('gr.quotes', FT.quotes); if (FT.account) ls.set('gr.account', FT.account); }
       quoteM1();
       emit('quotes', fresh);
     } catch (e) { FT.error = e.message; emit('quotes-error', e.message); }
@@ -188,8 +208,8 @@
 
   /* ---------- Direct (Binance) ---------- */
   const bn = k => ({ timestamp: +k[0], open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] });
-  async function bnHistory(sym, tf, end, n = 1000) {
-    const [r, d] = await GR.ask(`${BN_REST}?symbol=${sym}&interval=${tf}&limit=${n}` + (end ? '&endTime=' + (end - 1) : ''));
+  async function bnHistory(sym, tf, end, n = 1000, start = 0) {
+    const [r, d] = await GR.ask(`${BN_REST}?symbol=${sym}&interval=${tf}&limit=${n}` + (end ? '&endTime=' + (end - 1) : '') + (start ? '&startTime=' + start : ''));
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return d.map(bn);
   }
@@ -217,7 +237,20 @@
     return () => { off = true; clearInterval(watch); cut(); };
   }
 
-  GR.data = { TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, age, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
+  /* Prix de la liste d'actifs et des alertes « Direct » : un seul flux, ouvert seulement si quelqu'un en a besoin.
+     quotes[symbole] = { p: prix, o: prix 24 h plus tôt, t: heure } */
+  const BN = { quotes: {}, wants: [] };
+  let mini = null, miniKey = '', miniAt = 0, miniTry = 0;
+  setInterval(() => {
+    const l = [...new Set(BN.wants.flatMap(f => f()))].sort(), key = l.join();
+    if (mini && (key !== miniKey || since(miniAt) > 30000)) { mini.onclose = mini.onmessage = null; mini.close(); mini = null; miniTry = 0; }
+    if (!key || mini || since(miniTry) < 5000) return;
+    miniKey = key; miniTry = miniAt = Date.now(); mini = new WebSocket(BN_WS.replace('/ws/', '/stream?streams=') + l.map(s => s.toLowerCase() + '@miniTicker').join('/'));
+    mini.onclose = () => { mini = null; };
+    mini.onmessage = ev => { const d = JSON.parse(ev.data).data; if (!d || !d.s) return; miniAt = Date.now(); BN.quotes[d.s] = { p: +d.c, o: +d.o, t: d.E / 1000 }; emit('bn-quotes', d.s); };
+  }, 1000);
+
+  GR.data = { BN, fine, HIST_DAYS, TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, age, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
     watchAlways(fn) { always = fn; },
     symbols: () => [...new Set([...Object.keys(NAMES).slice(0, 2), ...Object.keys(FT.quotes)])].map(s => 'ft:' + s).concat(DIRECT.map(d => 'bn:' + d[0])),
     digits: sym => isFt(sym) ? (FT.quotes[ticker(sym)] || {}).dg ?? 2 : (DIRECT.find(d => d[0] === ticker(sym)) || [])[2] ?? 2,

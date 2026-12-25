@@ -57,7 +57,7 @@
   class Vue {
     constructor(host, sym, tf) {
       host.classList.add('vue'); host.innerHTML = '<div class="cv"></div><div class="legs"></div><div class="msg" hidden></div>';
-      Object.assign(this, { host, box: host.querySelector('.cv'), legs: host.querySelector('.legs'), msg: host.querySelector('.msg'), sym, tf, n: 0, turn: 0, panes: [], state: { cls: '', text: '' }, cross: null, goal: null, spots: new Map() });
+      Object.assign(this, { host, box: host.querySelector('.cv'), legs: host.querySelector('.legs'), msg: host.querySelector('.msg'), sym, tf, n: 0, turn: 0, panes: [], state: { cls: '', text: '' }, cross: null, twin: null, goal: null, replay: GR.replay.on ? GR.replay.state : null, spots: new Map(), off: new AbortController() });
       GR.vues.push(this); if (!GR.vue) GR.vue = this;
       GR.draw.bind(this); this.build();
     }
@@ -77,7 +77,7 @@
       c.setOffsetRightDistance(this.box.clientWidth < 600 ? 40 : 90);
       if (S.scale && S.scale !== 'normal') c.overrideYAxis({ paneId: CANDLE, name: S.scale });
       c.createIndicator({ name: 'grback', id: 'grback', paneId: CANDLE }, true); this.addPane(CANDLE);
-      c.subscribeAction('onCrosshairChange', x => this.crossAt(x));
+      c.subscribeAction('onCrosshairChange', x => this.crossAt(x)); c.subscribeAction('onVisibleRangeChange', () => emit('range', this));
       c.subscribeAction('onPaneDrag', () => { this.panes.forEach(p => { if (p !== CANDLE) ls.set('gr.h.' + p.slice(2), Math.round(this.size(p, 'main').height)); }); this.legend(); });
       c.setSymbol({ ticker: data.name(sym), pricePrecision: this.dg, volumePrecision: 2 }); c.setPeriod(TF[tf].p);
       c.setDataLoader(this.loader(my, sym, ticker, tf, ft));
@@ -91,6 +91,11 @@
         const give = (list, forward) => { callback(list, { forward, backward: false }); this.more = forward; this.fails = 0; this.spots.clear(); this.tracks = null; if (list.length) this.say(''); this.reach(); this.legend(); };
         try {
           if (type === 'backward') return callback([], false);
+          if (type === 'init' && this.replay) {   // relecture : rien après l'heure jouée
+            const l = await GR.replay.start(this); if (!live(t)) return;
+            if (l.list.length) give(l.list, l.more); else { callback([], false); this.say('Pas de bougies ' + tf + ' à cette date.' + (ft && this.step < 3600 ? ' Sous une heure, l’historique FTMO remonte à 30 jours : choisis 1h ou plus.' : '')); }
+            GR.desk.draw(this); GR.replay.ready(this); return;
+          }
           if (ft && type === 'forward') { const h = await data.ftHistory(ticker, tf, timestamp); if (live(t)) give(h.list, h.more); return; }
           if (ft) {
             if (!S.key) { callback([], false); this.status('late', 'MT5 non connecté'); this.say('Ouvre les réglages (⚙) et colle ta clé MT5 pour voir tes prix FTMO.'); return; }
@@ -120,23 +125,24 @@
               this.redo = Date.now(); c.resetData(); return true;
             },
              status: (a, b) => { if (my === this.n) this.status(a, b); } };
-          if (!ft) this.stop = data.bnStream(this.feed);
+          if (!ft && !this.replay) this.stop = data.bnStream(this.feed);
         },
         unsubscribeBar: () => { if (this.stop) this.stop(); this.stop = null; this.feed = null; }
       };
     }
     quote(fresh) {   // prix FTMO reçu
-      if (!this.ft) return;
+      if (!this.ft || this.replay) return;
       if (this.waiting) this.waiting(); else if (this.feed) data.ftUpdate(this.feed, fresh);
       this.pulse(); GR.desk.draw(this);
     }
     pulse() {   // âge du dernier prix, revu chaque seconde même si plus rien n'arrive
-      if (!this.ft || !S.key || !FT.readAt || FT.error) return;
+      if (!this.ft || this.replay || !S.key || !FT.readAt || FT.error) return;
       const a = data.age(), ago = a < 120 ? Math.max(0, Math.round(a)) + ' s' : a < 7200 ? Math.round(a / 60) + ' min' : Math.round(a / 3600) + ' h';
       if (a > 90) this.status('late', 'MT5 ne répond plus depuis ' + ago); else this.status(a > 10 ? 'late' : 'live', 'FTMO · reçu il y a ' + ago);
     }
-    setSym(sym) { if (sym === this.sym) return; GR.draw.cancel(true); GR.draw.select([]); this.sym = sym; if (this === GR.vue) keep('sym', sym); this.goal = null; this.build(); }
-    setTf(tf, goal) { if (!TF[tf] || (tf === this.tf && !goal)) return; const same = tf === this.tf; GR.draw.cancel(true); this.tf = tf; if (this === GR.vue) keep('tf', tf); this.goal = goal || null; if (same) this.reach(); else this.build(); }
+    others(k, fn) { if (S.link[k]) GR.vues.forEach(v => { if (v !== this) fn(v); }); }   // graphiques liés
+    setSym(sym, alone) { if (!alone) this.others('sym', v => v.setSym(sym, true)); if (sym === this.sym) return; GR.draw.cancel(true); GR.draw.select([]); this.sym = sym; if (this === GR.vue) keep('sym', sym); this.goal = null; this.build(); }
+    setTf(tf, goal, alone) { if (!TF[tf]) return; if (!alone) this.others('tf', v => v.setTf(tf, null, true)); if (tf === this.tf && !goal) return; const same = tf === this.tf; GR.draw.cancel(true); this.tf = tf; if (this === GR.vue) keep('tf', tf); this.goal = goal || null; if (same) this.reach(); else this.build(); }
     theme() { const c = this.chart; if (!c) return; const type = conf('type', 'candle'); this.closeOnly = type === 'line' || type === 'area'; c.setStyles(light() ? 'light' : 'dark'); c.setStyles(styles(type)); this.paint(); }
     say(t) { this.msg.hidden = !t; this.msg.textContent = t; }
     status(cls, text) { if (this.state.cls === cls && this.state.text === text) return; this.state = { cls, text }; emit('status', this); this.legend(); }
@@ -160,6 +166,7 @@
     crosshair() { const show = !(GR.draw.G.cursor === 'arrow' && !GR.draw.G.tool); if (this.chart && this.crossShown !== show) { this.crossShown = show; this.chart.setStyles({ crosshair: { show } }); } }
 
     /* ---------- Temps et rang des bougies ---------- */
+    clock() { return this.replay ? this.replay.t : GR.db.now() / 1000; }   // maintenant, ou l'heure jouée
     list() { return this.chart ? this.chart.getDataList() : []; }
     first() { const l = this.list(); return l.length ? l[0].timestamp / 1000 : 0; }
     // Secondes cotées entre a et b : 23 h par jour, hors samedi et dimanche (heure du serveur)
@@ -237,6 +244,13 @@
       c.setBarSpace(Math.max(.5, Math.min(100, this.w() / Math.max(3, b - a + 1))));
       c.scrollByDistance((c.getChartStore().getLastBarRightSideDiffBarCount() - (b - n + 1.5)) * this.bs());
     }
+    leadTo(l) { const d = this.chart.getChartStore().getLastBarRightSideDiffBarCount(); this.chart.scrollByDistance((d - (l - this.list().length + .5)) * this.bs()); }   // rang au bord droit
+    edge() { const l = this.lead(), i = Math.round(l); return this.timeAt(i) + (l - i + .5) * this.step; }   // heure au bord droit
+    follow(v) {   // même date au bord droit que l'autre graphique ; même largeur aussi si l'unité est la même
+      if (!this.chart || !this.list().length || !v.list().length) return; const t = v.edge();
+      if (v.tf === this.tf) { const b = Math.max(.5, Math.min(100, this.w() / (v.w() / v.bs()))); if (Math.abs(b - this.bs()) > .01) this.chart.setBarSpace(b); }
+      this.goal = { from: t - this.w() / this.bs() * this.step, lead: t }; this.reach();
+    }
     zoomTo(a, b) { const r = [this.iAt(0), this.iAt(this.w())]; (this.zooms = this.zooms || []).push(r); this.show(a, b); }
     unzoom() { const r = (this.zooms || []).pop(); if (r) this.show(r[0] + .5, r[1] - .5); }
     latest() { this.goal = null; this.chart.scrollToRealTime(250); }
@@ -247,7 +261,7 @@
       const far = g && g.from < this.first();
       if (this.more && (far || (k && n < k + this.w() / this.bs()))) setTimeout(() => { const st = this.chart && this.chart.getChartStore(); if (st) st._processDataLoad('forward'); }, 20);
       if (!g || (far && this.more)) return;
-      this.goal = null; if (g.at) { const i = this.idx(g.at), half = this.w() / this.bs() / 2; setTimeout(() => { if (this.chart) { this.show(i - half + .5, i + half - .5); this.auto(true); } }, 0); return; }
+      this.goal = null; if (g.lead) { this.leadTo(this.fidx(g.lead) - .5); return; } if (g.at) { const i = this.idx(g.at), half = this.w() / this.bs() / 2; setTimeout(() => { if (this.chart) { this.show(i - half + .5, i + half - .5); this.auto(true); } }, 0); return; }
       const a = Math.max(0, this.idx(g.from)), b = g.to ? this.idx(g.to) : n - 1 + Math.max(2, Math.round((n - a) * .06));
       setTimeout(() => { if (this.chart) { this.show(a, b); this.auto(true); } }, 0);
     }
@@ -259,7 +273,7 @@
     when(t) { const d = t * 1000, day = part(this.tz, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' }, d).replace(/ (\d\d)$/, " '$1"); return this.step >= 86400 ? day : day + '  ' + part(this.tz, { hour: '2-digit', minute: '2-digit' }, d); }
     tickText(ts, tpl) { return tpl === 'YYYY' ? part(this.tz, { year: 'numeric' }, ts) : tpl === 'YYYY-MM' ? part(this.tz, { month: 'short' }, ts) : tpl === 'MM-DD' || tpl === 'YYYY-MM-DD' ? part(this.tz, { day: 'numeric' }, ts) : part(this.tz, { hour: '2-digit', minute: '2-digit' }, ts); }
     countdown(bar) {
-      const L = this.list(); if (!bar || !L.length || bar !== L[L.length - 1]) return '';
+      const L = this.list(); if (this.replay || !bar || !L.length || bar !== L[L.length - 1]) return '';
       const s = Math.floor(bar.timestamp / 1000 + this.step - GR.db.now() / 1000), p = v => String(v).padStart(2, '0'); if (s <= 0 || (this.ft && data.age() > 90)) return '';
       return s >= 86400 ? Math.floor(s / 86400) + ' j ' + p(Math.floor(s % 86400 / 3600)) + ' h' : (s >= 3600 ? p(Math.floor(s / 3600)) + ':' : '') + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
     }
@@ -268,7 +282,7 @@
     /* ---------- Légende ---------- */
     legend() { if (this.legWait) return; this.legWait = true; requestAnimationFrame(() => { this.legWait = false; if (this.chart) this.drawLegend(); }); }
     drawLegend() {
-      const L = this.list(), n = L.length, f = this.f, esc = GR.esc, i = !n ? -1 : this.cross && this.cross.pane !== 'x_axis_pane' ? Math.max(0, Math.min(n - 1, Math.round(this.iAt(this.cross.x)))) : n - 1, b = L[i], q = L[i - 1];
+      const L = this.list(), n = L.length, f = this.f, esc = GR.esc, i = !n ? -1 : this.twin ? Math.max(0, Math.min(n - 1, this.idx(this.twin.t))) : this.cross && this.cross.pane !== 'x_axis_pane' ? Math.max(0, Math.min(n - 1, Math.round(this.iAt(this.cross.x)))) : n - 1, b = L[i], q = L[i - 1];
       const up = b && b.close >= (this.closeOnly && q ? q.close : b.open), ch = b && q ? b.close - q.close : 0;
       const ohlc = !b ? '' : `<span class="ohlc ${up ? 'up' : 'dn'}">${[['O', b.open], ['H', b.high], ['B', b.low], ['C', b.close]].map(([k, v]) => `<i>${k}</i>${f.price(v)}`).join(' ')} <span>${f.sgn(ch, this.dg)} (${f.sgn(q ? ch / q.close * 100 : 0, 2)}${NB}%)</span></span>`;
       const row = c => {
@@ -287,17 +301,17 @@
       const img = new Image(), th = GR.draw.theme(), L = this.list(), b = L[L.length - 1]; img.src = this.chart.getConvertPictureUrl(true, 'png', th.bg); await img.decode();
       const r = img.width / this.box.clientWidth, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = img.width; c.height = img.height + 34 * r; x.fillStyle = th.bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 34 * r);
       x.scale(r, r); x.fillStyle = th.fg; x.textBaseline = 'middle'; x.font = '600 14px ' + GR.draw.FONT; const t = data.name(this.sym) + ' · ' + this.tf; x.fillText(t, 10, 18); const w = x.measureText(t).width; x.font = '12px ' + GR.draw.FONT;
-      if (b) x.fillText(`O ${this.f.price(b.open)}  H ${this.f.price(b.high)}  B ${this.f.price(b.low)}  C ${this.f.price(b.close)}    ${part('Europe/Paris', { dateStyle: 'medium', timeStyle: 'short' }, Date.now())}`, 22 + w, 18);
+      if (b) x.fillText(`O ${this.f.price(b.open)}  H ${this.f.price(b.high)}  B ${this.f.price(b.low)}  C ${this.f.price(b.close)}    ${part('Europe/Paris', { dateStyle: 'medium', timeStyle: 'short' }, this.clock() * 1000)}`, 22 + w, 18);
       return new Promise(res => c.toBlob(res, 'image/png'));
     }
-    destroy() { this.n++; if (this.stop) this.stop(); klinecharts.dispose(this.box); this.chart = null; GR.vues.splice(GR.vues.indexOf(this), 1); this.host.remove(); }
+    destroy() { this.n++; this.off.abort(); if (this.stop) this.stop(); klinecharts.dispose(this.box); this.chart = null; GR.vues.splice(GR.vues.indexOf(this), 1); this.host.remove(); }
   }
 
-  GR.setActive = vue => { if (GR.vue === vue) return; GR.vue = vue; keep('sym', vue.sym); keep('tf', vue.tf); emit('view', vue); };
+  GR.setActive = vue => { GR.pilot = vue; if (GR.vue === vue) return; GR.vue = vue; keep('sym', vue.sym); keep('tf', vue.tf); emit('view', vue); };
   on('quotes', fresh => GR.vues.forEach(v => v.quote(fresh)));
   on('quotes-error', m => GR.vues.forEach(v => { if (v.ft) v.status('late', 'Erreur : ' + m); }));
   setInterval(() => GR.vues.forEach(v => v.pulse()), 1000);
-  on('key', () => { data.reset(); GR.desk.reset(); GR.db.reset(); GR.vues.forEach(v => v.build()); });
+  on('key', () => { if (GR.replay.on) GR.replay.stop(true); data.reset(); GR.desk.reset(); GR.db.reset(); GR.vues.forEach(v => v.build()); });
   on('rows', ids => { if (ids.includes('s:look') || ids.includes('s:type') || ids.includes('s:theme')) { GR.applyTheme(); GR.vues.forEach(v => { v.theme(); v.legend(); }); } });
   GR.applyTheme = () => { document.documentElement.dataset.theme = conf('theme', 'dark') === 'light' ? 'light' : 'dark'; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = light() ? '#ffffff' : '#161a21'; };
   GR.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

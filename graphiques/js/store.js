@@ -34,7 +34,8 @@ window.GR = {};
   const S = {
     sym: ls.get('gr.sym', 'ft:US100.cash'), tf: ls.get('gr.tf', '5m'), desk: ls.get('gr.desk', true),
     key: ls.get('gr.key', '') || (ls.get('gr.nokey', false) ? '' : ls.get('td.mt5key', '')),   // sans clé ici : celle de la page Trading, sauf si elle a été retirée
-    magnet: ls.get('gr.magnet', 0), stay: ls.get('gr.stay', false), lockAll: ls.get('gr.lockAll', false), hideAll: ls.get('gr.hideAll', false)
+    magnet: ls.get('gr.magnet', 0), stay: ls.get('gr.stay', false), lockAll: ls.get('gr.lockAll', false), hideAll: ls.get('gr.hideAll', false),
+    grid: ls.get('gr.grid', '1'), link: { sym: false, tf: false, cross: true, date: false, ...ls.get('gr.link', null) }   // plusieurs graphiques : disposition et liaisons
   };
   const keep = (k, v) => { S[k] = v; ls.set('gr.' + k, v); };
   const setKey = k => { ls.set('gr.nokey', !k); keep('key', k); emit('key'); };
@@ -151,7 +152,7 @@ window.GR = {};
     } catch (e) { sync.state = 'erreur'; sync.error = e.message; }
     finally { busy = false; emit('sync', sync); if (more) soon(); }
   }
-  setInterval(() => { if (!document.hidden && since(last) > 4500) run(); }, 1000);
+  setInterval(() => { if (since(last) > (document.hidden ? 60000 : 4500)) run(); }, 1000);
   addEventListener('focus', () => run());
   addEventListener('online', () => run());
   addEventListener('pagehide', () => {

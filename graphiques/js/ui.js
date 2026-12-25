@@ -1,7 +1,7 @@
 /* Graphiques : barres, fenêtres de réglages, raccourcis et version téléphone. */
 (() => {
   'use strict';
-  const { $, S, keep, conf, setConf, copy, db, on, emit, data, tools, draw, ind, desk, esc, kit, icon, Vue } = GR;
+  const { $, S, ls, keep, conf, setConf, copy, db, on, emit, data, tools, draw, ind, desk, esc, kit, icon, Vue, replay, alerts, watch } = GR;
   const { h, ib, pop, menu, win, close, toast, field, line, num, check, select, chip, phone, touch, gp, sp, parse, show } = kit, { G, T } = draw, { TF } = data;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform), CTRL = mac ? '⌘' : 'Ctrl+', ALT = mac ? '⌥' : 'Alt+', vue = () => GR.vue;
   const tgl = (k, v = !S[k]) => { keep(k, v); emit('modes'); };
@@ -31,16 +31,17 @@
       : [...[...new Set([...f, v.tf])].sort((a, b) => TF[a].s - TF[b].s).map(k => h('button.tb.tf', { title: TF[k].n, 'aria-pressed': String(k === v.tf), onclick: () => v.setTf(k) }, k)), h('button.tb.nar', { title: 'Toutes les unités', 'aria-label': 'Toutes les unités', html: icon('down'), onclick: e => tfMenu(e.currentTarget) })];
     const sy = GR.sync.state, syncT = sy === 'ok' ? 'Dessins synchronisés' : sy === 'erreur' ? 'Synchronisation en attente : ' + GR.sync.error : 'Dessins gardés sur cet appareil (clé MT5 absente)';
     const dkB = v.ft ? h('button.tb.dk', { 'aria-pressed': String(!!S.desk), title: 'Afficher ou masquer les positions de Desk Key (lecture seule)' + (v.deskRed ? ' (🔴 : non prises, feu rouge)' : ''), onclick: () => desk.toggle() }, ph ? 'DK' : dk.err ? 'Desk Key · erreur' : 'Desk Key' + (S.desk && v.deskN ? ' · ' + v.deskN : '') + (S.desk && v.deskRed ? ' + ' + v.deskRed + ' 🔴' : '')) : null;
-    const typeB = ib(cur, 'Type de graphique', e => typeMenu(e.currentTarget)), indB = ib('inds', 'Indicateurs  ( / )', indDialog, { text: ph ? '' : 'Indicateurs' });
+    const typeB = ib(cur, 'Type de graphique', e => typeMenu(e.currentTarget)), indB = ib('inds', 'Indicateurs  ( / )', indDialog, { text: ph || innerWidth < 1250 ? '' : 'Indicateurs' }), alB = ib('alarm', 'Créer une alerte  (' + ALT + 'A)', () => addAlert(), { text: innerWidth < 1450 ? '' : 'Alerte' }), rpB = ib('replay', 'Relecture du marché', () => replay.toggle(), { on: replay.on || replay.state.pick, text: innerWidth < 1450 ? '' : 'Relecture' });
     const un = ib('undo', 'Annuler  (' + CTRL + 'Z)', () => db.undo()), re = ib('redo', 'Rétablir  (' + CTRL + 'Y)', () => db.redo()); un.disabled = !db.canUndo(); re.disabled = !db.canRedo();
     const sep = () => h('i.sep');
-    bar.replaceChildren(...[h('button.tb.sym', { title: 'Changer d’actif', onclick: () => symDialog('') }, ph ? null : h('i', { html: icon('search') }), h('b', {}, ph ? data.name(v.sym).replace(/ \(.*/, '') : data.name(v.sym))), sep(), ...tfs, sep(), typeB, indB, dkB, sep(), un, re, h('span.grow'),
-      ...(ph ? [ib('more', 'Plus', e => moreMenu(e.currentTarget))] : [h('span.sync.' + (sy === 'ok' ? 'ok' : sy === 'erreur' ? 'ko' : 'lo'), { title: syncT, html: icon('cloud') }), ib('layers', 'Liste des dessins', () => panel(), { on: S.panel }), ...(mid ? [ib('more', 'Plus', e => moreMenu(e.currentTarget))] : [ib(conf('theme', 'dark') === 'light' ? 'moon' : 'sun', 'Thème clair / sombre', setTheme), ib('camera', 'Capture d’écran', e => pop(e.currentTarget, menu([{ icon: 'camera', label: 'Télécharger l’image', act: () => photo() }, { icon: 'copy', label: 'Copier l’image', act: () => photo(true) }]))), ib('full', 'Plein écran', fullscreen), ib('gear', 'Réglages', () => settings())])])].filter(Boolean));
+    bar.replaceChildren(...[h('button.tb.sym', { title: 'Changer d’actif', onclick: () => symDialog('') }, ph ? null : h('i', { html: icon('search') }), h('b', {}, ph ? data.name(v.sym).replace(/ \(.*/, '') : data.name(v.sym))), sep(), ...tfs, sep(), typeB, indB, ph ? null : alB, ph ? null : rpB, dkB, sep(), un, re, h('span.grow'),
+      ...(ph ? [ib('more', 'Plus', e => moreMenu(e.currentTarget))] : [h('span.sync.' + (sy === 'ok' ? 'ok' : sy === 'erreur' ? 'ko' : 'lo'), { title: syncT, html: icon('cloud') }), ib('g' + lay(), 'Plusieurs graphiques', e => gridMenu(e.currentTarget), { on: GR.vues.length > 1 }), ...(mid ? [ib('more', 'Plus', e => moreMenu(e.currentTarget))] : [ib(conf('theme', 'dark') === 'light' ? 'moon' : 'sun', 'Thème clair / sombre', setTheme), ib('camera', 'Capture d’écran', e => pop(e.currentTarget, menu([{ icon: 'camera', label: 'Télécharger l’image', act: () => photo() }, { icon: 'copy', label: 'Copier l’image', act: () => photo(true) }]))), ib('full', 'Plein écran', fullscreen), ib('gear', 'Réglages', () => settings())])])].filter(Boolean));
   }
   function moreMenu(b) {
     const v = vue();
-    pop(b, menu(['Période affichée', { icon: 'calendar', label: 'Période…', sub: () => RANGES.map(r => ({ label: r[1], act: () => range(r) })), act: () => {} }, { icon: 'calendar', label: 'Aller à une date', act: gotoDialog }, '-', { icon: 'refresh', label: 'Échelle automatique', on: v.auto() || undefined, act: () => v.auto(!v.auto()) }, { label: 'Échelle logarithmique', on: v.scale() === 'logarithm' || undefined, act: () => v.scale(v.scale() === 'logarithm' ? 'normal' : 'logarithm') }, { label: 'Échelle en pourcentage', on: v.scale() === 'percentage' || undefined, act: () => v.scale(v.scale() === 'percentage' ? 'normal' : 'percentage') }, '-', draw.clipboard() ? { icon: 'copy', label: 'Coller le dessin copié', act: () => draw.paste(v) } : null,
-      { icon: 'layers', label: 'Liste des dessins', act: () => panel(true) }, { icon: conf('theme', 'dark') === 'light' ? 'moon' : 'sun', label: conf('theme', 'dark') === 'light' ? 'Thème sombre' : 'Thème clair', act: setTheme }, { icon: 'camera', label: 'Capture d’écran', act: () => photo() }, { icon: 'full', label: 'Plein écran', act: fullscreen }, { icon: 'gear', label: 'Réglages', act: () => settings() }]));
+    const ph = phone(), top = ph ? [{ icon: 'watch', label: 'Liste d’actifs', act: () => panel('watch', true) }, { icon: 'alarm', label: 'Alertes', act: () => panel('alerts', true) }, { icon: 'replay', label: replay.on ? 'Quitter la relecture' : 'Relecture du marché', act: () => replay.toggle() }, { icon: 'g' + lay(), label: 'Plusieurs graphiques', sub: gridItems, act() {} }] : [];
+    pop(b, menu([...top, 'Période affichée', { icon: 'calendar', label: 'Période…', sub: () => RANGES.map(r => ({ label: r[1], act: () => range(r) })), act: () => {} }, { icon: 'calendar', label: 'Aller à une date', act: gotoDialog }, '-', { icon: 'refresh', label: 'Échelle automatique', on: v.auto() || undefined, act: () => v.auto(!v.auto()) }, { label: 'Échelle logarithmique', on: v.scale() === 'logarithm' || undefined, act: () => v.scale(v.scale() === 'logarithm' ? 'normal' : 'logarithm') }, { label: 'Échelle en pourcentage', on: v.scale() === 'percentage' || undefined, act: () => v.scale(v.scale() === 'percentage' ? 'normal' : 'percentage') }, '-', draw.clipboard() ? { icon: 'copy', label: 'Coller le dessin copié', act: () => draw.paste(v) } : null,
+      { icon: 'layers', label: 'Liste des dessins', act: () => panel('objs', true) }, { icon: conf('theme', 'dark') === 'light' ? 'moon' : 'sun', label: conf('theme', 'dark') === 'light' ? 'Thème sombre' : 'Thème clair', act: setTheme }, { icon: 'camera', label: 'Capture d’écran', act: () => photo() }, { icon: 'full', label: 'Plein écran', act: fullscreen }, { icon: 'gear', label: 'Réglages', act: () => settings() }]));
   }
 
   /* ==================== Recherche d'actif, unité au clavier, date ==================== */
@@ -61,7 +62,7 @@
   }
   const local = t => { const d = new Date(t * 1000), p = v => String(v).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
   function gotoDialog() {
-    const v = vue(), i = h('input', { type: 'datetime-local', value: local(v.cross ? v.timeAt(v.iAt(v.cross.x)) : db.now() / 1000), 'aria-label': 'Date' });
+    const v = vue(), i = h('input', { type: 'datetime-local', value: local(v.cross ? v.timeAt(v.iAt(v.cross.x)) : v.clock()), 'aria-label': 'Date' });
     win({ title: 'Aller à une date', body: h('label.fl', {}, 'Date et heure', i), foot: s => [h('span.grow'), h('button.btn', { onclick: () => s() }, 'Annuler'), h('button.btn.pri', { onclick: () => { const t = Date.parse(i.value) / 1000; s(true); if (t) v.goTo(t); } }, 'Aller')] }); i.focus();
   }
 
@@ -69,14 +70,14 @@
   // [clé, nom, jours, unité] : la plus petite unité qui garde des bougies lisibles
   const RANGES = [['1J', '1 jour', 1], ['5J', '5 jours', 7], ['1M', '1 mois', 30.5], ['3M', '3 mois', 91.5], ['6M', '6 mois', 183], ['1A', '1 an', 365], ['3A', '3 ans', 1096]];
   function range([, , days]) {
-    const v = vue(), now = db.now() / 1000, max = v.w() / 2.2, ft = v.ft; let from = now - days * 86400; if (days === 1 && ft) { const L = v.list(), z = L.length ? L[L.length - 1].timestamp / 1000 : now; from = data.barStart(z, '1d', true); }
+    const v = vue(), now = v.clock(), max = v.w() / 2.2, ft = v.ft; let from = now - days * 86400; if (days === 1 && ft) { const L = v.list(), z = L.length ? L[L.length - 1].timestamp / 1000 : now; from = data.barStart(z, '1d', true); }
     const n = k => days * (ft ? 23 / 24 * (days > 3 ? 5 / 7 : 1) : 1) * 86400 / TF[k].s, k = Object.keys(TF).find(x => n(x) <= max && !(ft && days > 29 && TF[x].s < 3600)) || '1w'; v.setTf(k, { from });
   }
   function bottom() {
     const v = vue(), b = $('#bot'), sc = v.scale(), mode = (n, k, t) => h('button.tb', { 'aria-pressed': String(sc === k), title: t, onclick: () => v.scale(sc === k ? 'normal' : k) }, n);
     b.replaceChildren(...RANGES.map(r => h('button.tb', { title: r[1], onclick: () => range(r) }, r[0])), h('i.sep'), ib('calendar', 'Aller à une date  (' + ALT + 'G)', gotoDialog), h('span.grow'), h('span.mut', { id: 'clock' }), h('i.sep'), mode('%', 'percentage', 'Échelle en pourcentage'), mode('log', 'logarithm', 'Échelle logarithmique'), h('button.tb', { id: 'auto', 'aria-pressed': String(v.auto()), title: 'Échelle ajustée aux prix visibles', onclick: () => v.auto(!v.auto()) }, 'auto')); clock();
   }
-  function clock() { const e = $('#clock'); if (e) { const d = db.now(); e.textContent = GR.part('Europe/Paris', { hour: '2-digit', minute: '2-digit', second: '2-digit' }, d) + ' (Paris)'; } const a = $('#auto'); if (a && vue().chart) a.setAttribute('aria-pressed', String(vue().auto())); const l = $('#last'); if (l && vue().chart) l.hidden = vue().list().length === 0 || vue().chart.getVisibleRange().to >= vue().list().length; }
+  function clock() { const e = $('#clock'); if (e) { const d = db.now(); e.textContent = GR.part('Europe/Paris', { hour: '2-digit', minute: '2-digit', second: '2-digit' }, d) + ' (Paris)'; } const a = $('#auto'); if (a && vue().chart) a.setAttribute('aria-pressed', String(vue().auto())); const l = $('#last'); if (l && vue().chart) l.hidden = vue().list().length === 0 || vue().chart.getVisibleRange().to >= vue().list().length; if (l && !l.hidden) { const a = $('#area'), o = vue().host; l.style.right = a.clientWidth - o.offsetLeft - o.offsetWidth + 76 + 'px'; l.style.bottom = a.clientHeight - o.offsetTop - o.offsetHeight + 34 + 'px'; } }
 
   /* ==================== Barre des outils ==================== */
   const lastOf = {}; GR.tools.GROUPS.forEach(([g, , l]) => { const s = GR.ls.get('gr.last.' + g, l[0]); lastOf[g] = l.includes(s) ? s : l[0]; });
@@ -133,12 +134,12 @@
       t.pos ? [col('tc', 'bucket', 'Couleur de l’objectif'), col('sc', 'bucket', 'Couleur du stop')] : [all('c') && !t.txt ? col('c', 'pencil', 'Couleur') : null, all('oc') ? col('oc', 'pencil', 'Une seule couleur') : null, all('fc') ? col('fc', 'bucket', 'Fond') : null, t.txt || d.k === 'plabel' || (one && d.txt) ? col('tc', 'tt', 'Couleur du texte') : null,
         t.txt && one ? stylePop('Taille du texte', 0, `<b>${s.fs}</b>`, () => kit.seg([10, 12, 14, 16, 20, 24, 28, 32, 40].map(n => [n, String(n), n + ' px']), cur('fs'), n => restyle(q => { q.fs = n; }))) : null,
         all('w') && d.k !== 'hl' ? stylePop('Épaisseur', 0, `<span class="px">${kit.stroke('currentColor', s.w, 0)}${show(s.w)}px</span>`, () => kit.widths(cur('w'), w => restyle(q => { q.w = w; }))) : null, all('d') && (all('c') || fibW) && !['brush'].includes(d.k) ? stylePop('Style du trait', 0, `<span class="px">${kit.stroke('currentColor', 2, s.d)}</span>`, () => kit.dashes(cur('d'), v => restyle(q => { q.d = v; }))) : null],
-      one ? ib('gear', 'Réglages', () => settingsOf(ids[0])) : null, ib(ds.every(x => x.lock) ? 'lock' : 'unlock', ds.every(x => x.lock) ? 'Déverrouiller' : 'Verrouiller', () => { const l = !ds.every(x => x.lock); draw.change(ids, x => { if (l) x.lock = true; else delete x.lock; }); }, { on: ds.every(x => x.lock) }), ib('trash', 'Supprimer  (Suppr)', () => draw.remove()), ib('more', 'Plus', e => pop(e.currentTarget, menu(drawMenu(ids))))];
+      one && alerts.canRef(d) ? ib('alarm', 'Alerte sur cette ligne', () => alerts.addLine(vue(), ids[0])) : null, one ? ib('gear', 'Réglages', () => settingsOf(ids[0])) : null, ib(ds.every(x => x.lock) ? 'lock' : 'unlock', ds.every(x => x.lock) ? 'Déverrouiller' : 'Verrouiller', () => { const l = !ds.every(x => x.lock); draw.change(ids, x => { if (l) x.lock = true; else delete x.lock; }); }, { on: ds.every(x => x.lock) }), ib('trash', 'Supprimer  (Suppr)', () => draw.remove()), ib('more', 'Plus', e => pop(e.currentTarget, menu(drawMenu(ids))))];
     b.replaceChildren(...parts.flat().filter(Boolean)); settle(b, 'selpos', phone() ? [.5, .86] : [.5, .03]);
   }
   function drawMenu(ids) {
     const one = ids.length === 1, d = db.get(ids[0]); if (!d) return [];
-    return [one ? { icon: 'gear', label: 'Réglages…', act: () => settingsOf(ids[0]) } : null, one && T[d.k].txt ? { icon: 'tt', label: 'Modifier le texte', act: () => emit('edit', { vue: vue(), id: ids[0] }) } : null, '-', { icon: 'front', label: 'Mettre au premier plan', act: () => draw.order(ids, true) }, { icon: 'back', label: 'Mettre à l’arrière-plan', act: () => draw.order(ids, false) }, one ? { icon: 'eye', label: 'Visibilité par unité…', act: () => settingsOf(ids[0], 'Visibilité') } : null, '-',
+    return [one ? { icon: 'gear', label: 'Réglages…', act: () => settingsOf(ids[0]) } : null, one && T[d.k].txt ? { icon: 'tt', label: 'Modifier le texte', act: () => emit('edit', { vue: vue(), id: ids[0] }) } : null, one && alerts.canRef(d) ? { icon: 'alarm', label: 'Alerte sur cette ligne…', act: () => alerts.addLine(vue(), ids[0]) } : null, '-', { icon: 'front', label: 'Mettre au premier plan', act: () => draw.order(ids, true) }, { icon: 'back', label: 'Mettre à l’arrière-plan', act: () => draw.order(ids, false) }, one ? { icon: 'eye', label: 'Visibilité par unité…', act: () => settingsOf(ids[0], 'Visibilité') } : null, '-',
       { icon: 'copy', label: 'Cloner', act: () => draw.clone(vue(), ids.map(id => db.get(id)), 3, 15) }, { icon: 'copy', label: 'Copier', key: CTRL + 'C', act: () => { draw.copySel(); toast('Dessin copié.'); } }, '-', { icon: d.lock ? 'unlock' : 'lock', label: d.lock ? 'Déverrouiller' : 'Verrouiller', act: () => draw.change(ids, x => { if (d.lock) delete x.lock; else x.lock = true; }) }, { icon: 'eyeoff', label: 'Masquer', act: () => { draw.change(ids, x => { x.hide = true; }); draw.select([]); toast('Dessin masqué : il reste dans la liste des dessins.', 'Annuler', () => db.undo()); } }, { icon: 'trash', label: 'Supprimer', key: 'Suppr', danger: true, act: () => draw.remove(ids) }].filter(Boolean);
   }
   function tplMenu(id, live) {   // modèles nommés et réglages d'origine
@@ -195,14 +196,21 @@
   }
   function dropInd(id) { const l = ind.list().filter(c => c.id !== id), ch = [{ id: 's:inds', d: { v: copy(l) } }]; db.rows.forEach((r, k) => { if (r.d && k[0] === 'd' && r.d.pn === id) ch.push({ id: k, d: null }); }); db.commit(ch); }
 
-  /* ==================== Liste des dessins ==================== */
-  function panel(open = !S.panel) { keep('panel', open); objects(); topbar(); }
-  function objects() {
-    const p = $('#side'); p.hidden = !S.panel; if (p.hidden) return;
-    const v = vue(), l = mine().sort((a, b) => (b.d.z || 0) - (a.d.z || 0) || (b.d.o || 0) - (a.d.o || 0)), top = p.querySelector('.plist') ? p.querySelector('.plist').scrollTop : 0;
-    const row = ({ id, d }) => h('.obj' + (G.sel.has(id) ? '.on' : '') + (d.hide ? '.off' : ''), {}, h('button.nm', { type: 'button', onclick: e => { draw.select([id], e.ctrlKey || e.metaKey); if (phone()) panel(false); }, ondblclick: () => settingsOf(id) }, h('span', { html: icon(d.k) }), h('span', {}, d.txt ? d.txt.split('\n')[0].slice(0, 30) : T[d.k].name)),
+  /* ==================== Panneau de droite : actifs, alertes, dessins ==================== */
+  const TABS = [['watch', 'Actifs', 'watch', 'Liste d’actifs'], ['alerts', 'Alertes', 'alarm', 'Alertes'], ['objs', 'Dessins', 'layers', 'Liste des dessins']];
+  function panel(tab = 'objs', open = !(S.panel && S.tab === tab)) { keep('tab', tab); keep('panel', open); side(); rail(); }
+  function rail() { $('#rail').replaceChildren(...TABS.map(([k, , ic, t]) => { const n = k === 'alerts' ? alerts.count() : 0, b = ib(ic, t, () => panel(k), { on: S.panel && S.tab === k }); if (n) b.append(h('i.cnt', {}, String(n))); return b; })); }
+  const objects = () => { if (S.tab === 'objs') side(); }, bells = () => { if (S.tab === 'alerts') side(); rail(); }, assets = () => { if (S.tab === 'watch') side(); };
+  function side() {
+    const p = $('#side'); p.hidden = !S.panel; if (p.hidden) return; const old = p.querySelector('.plist'), top = old && p.dataset.tab === S.tab ? old.scrollTop : 0; p.dataset.tab = S.tab;
+    const body = S.tab === 'watch' ? watch.list(s => { vue().setSym(s); if (phone()) panel('watch', false); }) : S.tab === 'alerts' ? alerts.list() : objs();
+    p.replaceChildren(h('.whead', {}, h('.tabs', { role: 'tablist' }, TABS.map(([k, n]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === k), onclick: () => panel(k, true) }, n))), h('span.grow'), ib('x', 'Fermer', () => panel(S.tab, false))), h('.plist', {}, body)); p.querySelector('.plist').scrollTop = top;
+  }
+  function objs() {
+    const v = vue(), l = mine().sort((a, b) => (b.d.z || 0) - (a.d.z || 0) || (b.d.o || 0) - (a.d.o || 0));
+    const row = ({ id, d }) => h('.obj' + (G.sel.has(id) ? '.on' : '') + (d.hide ? '.off' : ''), {}, h('button.nm', { type: 'button', onclick: e => { draw.select([id], e.ctrlKey || e.metaKey); if (phone()) panel('objs', false); }, ondblclick: () => settingsOf(id) }, h('span', { html: icon(d.k) }), h('span', {}, d.txt ? d.txt.split('\n')[0].slice(0, 30) : T[d.k].name)),
       ib(d.hide ? 'eyeoff' : 'eye', d.hide ? 'Afficher' : 'Masquer', () => draw.change([id], x => { if (x.hide) delete x.hide; else x.hide = true; })), ib(d.lock ? 'lock' : 'unlock', d.lock ? 'Déverrouiller' : 'Verrouiller', () => draw.change([id], x => { if (x.lock) delete x.lock; else x.lock = true; })), ib('trash', 'Supprimer', () => { draw.remove([id]); if (!d.lock) toast('Dessin supprimé.', 'Annuler', () => db.undo()); }));
-    p.replaceChildren(h('.whead', {}, h('b', {}, 'Dessins · ' + data.name(v.sym)), h('span.grow'), ib('x', 'Fermer', () => panel(false))), h('.plist', {}, l.length ? l.map(row) : h('p.mut', {}, 'Aucun dessin sur cet actif.'))); p.querySelector('.plist').scrollTop = top;
+    return [h('.cap', {}, data.name(v.sym)), ...(l.length ? l.map(row) : [h('p.mut', {}, 'Aucun dessin sur cet actif.')])];
   }
 
   /* ==================== Réglages et aide ==================== */
@@ -213,7 +221,7 @@
       { name: 'Connexion', body: () => [h('label.fl', {}, 'Clé MT5 (la même que dans Desk US)', key), h('p.mut', {}, 'La clé reste dans ce navigateur. Elle donne accès à tes prix FTMO et synchronise tes dessins entre tes appareils.'), h('p', {}, sy.state === 'ok' ? '✓ Dessins et réglages synchronisés.' : sy.state === 'erreur' ? 'Synchronisation en attente : ' + sy.error : 'Synchronisation arrêtée : ajoute ta clé.'), h('button.btn.pri', { type: 'button', onclick: () => { save(); w.shut(true); } }, 'Enregistrer')] }, { name: 'Raccourcis', body: help }];
     const w = win({ title: 'Réglages', tabs }); if (tab) w.go(tab); key.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); w.shut(true); } });
   }
-  const help = () => { const A = ALT, C = CTRL, M = mac ? '⇧' : 'Maj+'; return [['Dessiner', [...Object.values(T).filter(t => t.key).map(t => [keyName(t.key), t.name]), [M + 'clic', 'Mesurer'], [M.replace('+', ''), 'Angle à 45°, déplacement droit'], [C.replace('+', ''), 'Aimant inversé pendant le tracé'], ['Échap ou clic droit', 'Annuler le tracé']]], ['Dessins choisis', [['Double-clic', 'Réglages'], [C + 'glisser', 'Copier'], [C + 'clic', 'Sélection multiple'], [C + 'C, ' + C + 'V', 'Copier, coller'], [C + 'Z, ' + C + 'Y', 'Annuler, rétablir'], ['Suppr', 'Supprimer'], ['Flèches', 'Déplacer d’une bougie ou d’un tick'], [C + A + 'H', 'Masquer tous les dessins']]], ['Graphique', [['Lettres', 'Chercher un actif'], ['Chiffres', 'Changer d’unité'], ['/', 'Indicateurs'], ['Molette', 'Zoomer'], [C + 'molette', 'Zoomer sur le pointeur'], ['← →', 'Défiler'], [C + '↑ ↓', 'Zoomer'], [A + 'R', 'Vue d’origine'], [A + 'G', 'Aller à une date'], [A + 'S', 'Capture d’écran']]]].flatMap(([t, l]) => [h('.cap', {}, t), h('.keys', {}, l.map(([k, n]) => [h('kbd', {}, k), h('span', {}, n)]))]); };
+  const help = () => { const A = ALT, C = CTRL, M = mac ? '⇧' : 'Maj+'; return [['Dessiner', [...Object.values(T).filter(t => t.key).map(t => [keyName(t.key), t.name]), [M + 'clic', 'Mesurer'], [M.replace('+', ''), 'Angle à 45°, déplacement droit'], [C.replace('+', ''), 'Aimant inversé pendant le tracé'], ['Échap ou clic droit', 'Annuler le tracé']]], ['Dessins choisis', [['Double-clic', 'Réglages'], [C + 'glisser', 'Copier'], [C + 'clic', 'Sélection multiple'], [C + 'C, ' + C + 'V', 'Copier, coller'], [C + 'Z, ' + C + 'Y', 'Annuler, rétablir'], ['Suppr', 'Supprimer'], ['Flèches', 'Déplacer d’une bougie ou d’un tick'], [C + A + 'H', 'Masquer tous les dessins']]], ['Graphique', [['Lettres', 'Chercher un actif'], ['Chiffres', 'Changer d’unité'], ['/', 'Indicateurs'], ['Molette', 'Zoomer'], [C + 'molette', 'Zoomer sur le pointeur'], ['← →', 'Défiler'], [C + '↑ ↓', 'Zoomer'], [A + 'R', 'Vue d’origine'], [A + 'G', 'Aller à une date'], [A + 'S', 'Capture d’écran'], [A + 'A', 'Créer une alerte']]], ['Relecture', [[M + '↓', 'Lecture, pause'], [M + '→', 'Bougie suivante'], ['Échap', 'Annuler le choix du départ']]]].flatMap(([t, l]) => [h('.cap', {}, t), h('.keys', {}, l.map(([k, n]) => [h('kbd', {}, k), h('span', {}, n)]))]); };
 
   /* ==================== Texte tapé directement sur le graphique ==================== */
   let endEdit = null;
@@ -243,7 +251,7 @@
     if (id) return pop({ x, y }, menu(drawMenu(draw.chosen())));
     const n = mine().length, nI = ind.list().length, f = v.f;
     pop({ x, y }, menu([{ icon: 'refresh', label: 'Vue d’origine', key: ALT + 'R', act: () => v.reset() }, '-', price != null ? { icon: 'copy', label: 'Copier le prix ' + f.price(price), act: () => navigator.clipboard && navigator.clipboard.writeText(String(price)).then(() => toast('Prix copié.'), () => {}) } : null, { icon: 'copy', label: 'Coller', key: CTRL + 'V', off: !draw.clipboard(), act: () => draw.paste(v) },
-      ...(price != null ? ['-', { icon: 'hline', label: 'Ligne horizontale à ' + f.price(price), act: () => addAt(v, 'hline', price, x) }, { icon: 'long', label: 'Position achat ici', act: () => addAt(v, 'long', price, x) }, { icon: 'short', label: 'Position vente ici', act: () => addAt(v, 'short', price, x) }] : []), '-', { icon: 'layers', label: 'Liste des dessins…', act: () => panel(true) }, { icon: S.hideAll ? 'eye' : 'eyeoff', label: S.hideAll ? 'Afficher les dessins' : 'Masquer les dessins', act: () => tgl('hideAll') }, { icon: 'trash', label: 'Supprimer les dessins (' + n + ')', off: !n, act: () => wipe(1, 0) }, { icon: 'trash', label: 'Supprimer les indicateurs (' + nI + ')', off: !nI, act: () => wipe(0, 1) }, '-', { icon: 'gear', label: 'Réglages…', act: () => settings() }]));
+      ...(price != null ? ['-', { icon: 'alarm', label: 'Alerte à ' + f.price(price) + '…', key: ALT + 'A', act: () => alerts.add(v, price) }, { icon: 'hline', label: 'Ligne horizontale à ' + f.price(price), act: () => addAt(v, 'hline', price, x) }, { icon: 'long', label: 'Position achat ici', act: () => addAt(v, 'long', price, x) }, { icon: 'short', label: 'Position vente ici', act: () => addAt(v, 'short', price, x) }] : []), '-', { icon: 'layers', label: 'Liste des dessins…', act: () => panel('objs', true) }, { icon: S.hideAll ? 'eye' : 'eyeoff', label: S.hideAll ? 'Afficher les dessins' : 'Masquer les dessins', act: () => tgl('hideAll') }, { icon: 'trash', label: 'Supprimer les dessins (' + n + ')', off: !n, act: () => wipe(1, 0) }, { icon: 'trash', label: 'Supprimer les indicateurs (' + nI + ')', off: !nI, act: () => wipe(0, 1) }, '-', { icon: 'gear', label: 'Réglages…', act: () => settings() }]));
   });
   function addAt(v, k, price, x) { const r = v.dom('candle_pane').getBoundingClientRect(), t = v.timeAt(v.iAt(x - r.left)), d = { sym: v.sym, k, s: tools.start(k), z: 0, o: Date.now(), p: [{ t, v: price }] }; if (T[k].place) T[k].place(d, { t, v: price }, v); if (!tools.valid(d)) return; const id = 'd:' + GR.uid(); draw.reveal(); db.commit([{ id, d }]); draw.select([id]); }
   on('open', ({ id }) => { if (T[(db.get(id) || {}).k || 'trend'].txt) emit('edit', { vue: vue(), id }); else settingsOf(id); });
@@ -252,7 +260,7 @@
   addEventListener('keydown', e => {
     const a = document.activeElement, typing = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable), v = vue(), m = e.ctrlKey || e.metaKey, code = e.code, key = e.key; if (key === 'Shift') G.shift = true;
     if (key === 'Escape') {
-      if (kit.pops.length) return close(kit.pops.length - 1); const w = kit.wins(); if (w.length) return w[w.length - 1].shut(false); if (typing) return a.blur(); const D = !!G.draft; if (draw.cancel()) { if (D && !S.stay) draw.useTool(''); return; } if (G.tool) return draw.useTool(''); if (G.sel.size) return draw.select([]); if (document.body.classList.contains('zen')) document.body.classList.remove('zen'); return;
+      if (kit.pops.length) return close(kit.pops.length - 1); const w = kit.wins(); if (w.length) return w[w.length - 1].shut(false); if (typing) return a.blur(); if (replay.state.pick) return replay.on ? replay.choose(false) : replay.stop(); const D = !!G.draft; if (draw.cancel()) { if (D && !S.stay) draw.useTool(''); return; } if (G.tool) return draw.useTool(''); if (G.sel.size) return draw.select([]); if (document.body.classList.contains('zen')) document.body.classList.remove('zen'); return;
     }
     if (typing || kit.wins().length || e.isComposing) return; const go = fn => { e.preventDefault(); close(); fn(); };
     if (m && e.altKey && code === 'KeyH') return go(() => tgl('hideAll'));
@@ -263,9 +271,10 @@
     }
     if (e.altKey) {
       if (key === 'AltGraph') return; const t = { KeyT: 'trend', KeyH: 'hline', KeyJ: 'hray', KeyV: 'vline', KeyC: 'cross', KeyF: 'fib' }[code]; if (t && !e.shiftKey) return go(() => { const g = tools.GROUPS.find(x => x[2].includes(t)); pick(t, g[0]); });
-      if (code === 'KeyR') return go(() => e.shiftKey ? pick('rect', 'shapes') : v.reset()); if (code === 'KeyG') return go(gotoDialog); if (code === 'KeyS') return go(() => photo()); return;
+      if (code === 'KeyR') return go(() => e.shiftKey ? pick('rect', 'shapes') : v.reset()); if (code === 'KeyA') return go(() => addAlert()); if (code === 'KeyG') return go(gotoDialog); if (code === 'KeyS') return go(() => photo()); return;
     }
     if (key === 'Delete' || key === 'Backspace') { if (G.sel.size) go(() => draw.remove()); return; }
+    if (replay.on && e.shiftKey && !G.sel.size && (key === 'ArrowRight' || key === 'ArrowDown')) return go(() => { if (key === 'ArrowDown') replay.play(); else { replay.state.play = false; replay.candle(); replay.paint(); } });
     if (key.startsWith('Arrow')) { const dx = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0, dy = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0, k = e.shiftKey ? 10 : 1; if (G.sel.size) return go(() => draw.nudge(dx * k, dy * k)); if (dx) return go(() => v.chart.scrollByDistance(-dx * v.bs() * (e.shiftKey ? 10 : 3))); return; }
     if (key === '/') return go(indDialog); if (key === '?') return go(() => settings(2));
     const dg = /^(?:Digit|Numpad)(\d)$/.exec(code); if (dg && (!e.shiftKey || /\d/.test(key))) return go(() => tfDialog(dg[1]));
@@ -273,8 +282,37 @@
   });
   addEventListener('keyup', e => { if (e.key === 'Shift') G.shift = false; });
 
+  /* ==================== Plusieurs graphiques ==================== */
+  const LAY = { 1: 'Un graphique', '2h': 'Deux côte à côte', '2v': 'Deux l’un sous l’autre', 4: 'Quatre graphiques' }, LINK = [['sym', 'Actif'], ['tf', 'Unité de temps'], ['cross', 'Croix'], ['date', 'Dates affichées']];
+  function lay() { const g = String(S.grid); return !LAY[g] ? '1' : phone() && g !== '1' ? '2v' : g; }   // téléphone : un graphique, ou deux l'un sous l'autre
+  const link = k => { S.link = { ...S.link, [k]: !S.link[k] }; ls.set('gr.link', S.link); const v = vue(); if (S.link[k]) { if (k === 'sym') v.setSym(v.sym); if (k === 'tf') v.setTf(v.tf); if (k === 'date') GR.vues.forEach(o => o !== v && o.follow(v)); } else if (k === 'cross') GR.vues.forEach(o => { o.twin = null; o.redraw(); }); };
+  const gridItems = () => [...Object.entries(LAY).sort(([a], [b]) => parseInt(a) - parseInt(b)).filter(([k]) => !phone() || k === '1' || k === '2v').map(([k, n]) => ({ icon: 'g' + k, label: n, on: lay() === k || undefined, act: () => setGrid(k) })), 'Lier les graphiques', ...LINK.map(([k, n]) => ({ icon: 'link', label: n, on: S.link[k] || undefined, act: () => link(k) }))];
+  const gridMenu = b => pop(b, menu(['Disposition', ...gridItems()]));
+  function setGrid(k) { keep('grid', k); layout(); }
+  function keepCells() { const c = ls.get('gr.cells', []); GR.vues.forEach((v, i) => { c[i] = { sym: v.sym, tf: v.tf }; }); ls.set('gr.cells', c); ls.set('gr.act', GR.vues.indexOf(GR.vue)); }
+  const mark = () => GR.vues.forEach(v => v.host.classList.toggle('act', GR.vues.length > 1 && v === GR.vue));
+  function layout(act) {   // le graphique actif reste ; les autres reviennent avec leur actif et leur unité
+    const box = $('#grid'), g = lay(), n = parseInt(g, 10), first = !GR.vues.length; emit('down'); draw.cancel(true); G.mes = null; if (!first) keepCells(); const c = ls.get('gr.cells', []);
+    if (GR.vues.length > n) { const out = []; while (GR.vues.length > n) { const v = [...GR.vues].reverse().find(x => x !== GR.vue); out.unshift({ sym: v.sym, tf: v.tf }); v.destroy(); } ls.set('gr.cells', [...GR.vues.map(v => ({ sym: v.sym, tf: v.tf })), ...out, ...c.slice(n + out.length)]); }
+    box.className = 'g' + g; const a = Math.max(0, Math.min(n - 1, act || 0));
+    while (GR.vues.length < n) {
+      const i = GR.vues.length, w = first ? { sym: S.sym, tf: S.tf } : { sym: GR.vue.sym, tf: GR.vue.tf }, used = [w.tf, ...GR.vues.map(v => v.tf)], q = first && i === a ? w : c[i] || { sym: w.sym, tf: ['1h', '15m', '4h', '5m', '1d'].find(k => !used.includes(k)) };
+      wire(new Vue(box.appendChild(h('div')), S.link.sym ? w.sym : q.sym, S.link.tf ? w.tf : q.tf));
+    }
+    if (first) { GR.vue = GR.vues[a]; GR.pilot = GR.vue; } mark(); if (!first) { crosses(); emit('view', GR.vue); }
+  }
+  // Croix et dates liées. Seul le graphique manié entraîne les autres
+  let src = null, wait1 = 0; const turn = new Set(), soon = fn => { turn.add(fn); if (!wait1) wait1 = requestAnimationFrame(() => { wait1 = 0; const l = [...turn]; turn.clear(); l.forEach(f => f()); }); };
+  const twins = () => { const c = src && src.chart && src.cross, t = c && src.timeAt(src.iAt(c.x)); GR.vues.forEach(o => { const was = o.twin; o.twin = c && o !== src ? { t, v: o.sym === src.sym && c.pane === 'candle_pane' ? src.vAt(c.y) : null } : null; if (o.chart && (o.twin || was)) { o.redraw(); o.legend(); } }); };
+  on('cross', v => { if (GR.vues.length < 2) return; if (v.cross && S.link.cross) src = v; else if (v !== src) return; else if (!v.cross) src = null; soon(twins); });
+  const dates = () => { const v = GR.pilot; if (v && v.chart) GR.vues.forEach(o => { if (o !== v) o.follow(v); }); };
+  on('range', v => { if (S.link.date && GR.vues.length > 1 && v === GR.pilot) soon(dates); });
+  addEventListener('keydown', () => { GR.pilot = GR.vue; }, true); addEventListener('pointerdown', e => { if (!(e.target instanceof Element && e.target.closest('.vue'))) GR.pilot = GR.vue; }, true);
+  const addAlert = () => alerts.add(vue());
+
   /* ==================== Légende ==================== */
   function wire(v) {
+    replay.bind(v);
     v.legs.addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, r = b.closest('[data-ind]'), id = r && r.dataset.ind; GR.setActive(v);
       if (a === 'sym') symDialog(''); else if (a === 'fold') { tgl('legOff'); v.legend(); } else if (a === 'eye') ind.change(id, c => { c.hide = !c.hide; }); else if (a === 'set') indSettings(id); else if (a === 'del') { dropInd(id); toast('Indicateur supprimé.', 'Annuler', () => db.undo()); }
@@ -284,14 +322,13 @@
   /* ==================== Démarrage ==================== */
   let wait = 0; const need = new Set(), later = (...f) => { f.forEach(x => need.add(x)); if (!wait) wait = requestAnimationFrame(() => { wait = 0; const l = [...need]; need.clear(); l.forEach(x => x()); }); };
   const crosses = () => GR.vues.forEach(v => { v.crosshair(); v.cur = null; v.cursor(G.tool ? 'cross' : G.cursor); });
-  on('sel', () => later(selbar, objects)); on('live', () => later(selbar)); on('hist', () => later(topbar)); on('tool', () => { crosses(); later(toolbar, banner, favbar); }); on('draft', () => later(banner)); on('sync', () => later(topbar)); on('desk', () => later(topbar)); on('scale', () => later(bottom)); on('modes', () => { draw.redraw(); GR.vues.forEach(v => v.paint()); if (S.magnet) GR.ls.set('gr.mag', S.magnet); later(toolbar); }); on('view', () => later(topbar, bottom, toolbar, objects, selbar));
-  on('rows', ids => { if (ids.some(i => i[0] === 'd')) later(objects, selbar); if (ids.some(i => i[0] === 's')) later(topbar, favbar, toolbar); });
-  GR.ui = { settingsOf, indSettings, settings, symDialog, indDialog, range, selbar, readTf, photo };
+  on('sel', () => later(selbar, objects)); on('live', () => later(selbar)); on('hist', () => later(topbar)); on('tool', () => { crosses(); later(toolbar, banner, favbar); }); on('draft', () => later(banner)); on('sync', () => later(topbar)); on('desk', () => later(topbar)); on('scale', () => later(bottom)); on('modes', () => { draw.redraw(); GR.vues.forEach(v => v.paint()); if (S.magnet) GR.ls.set('gr.mag', S.magnet); later(toolbar); }); on('view', () => { mark(); later(topbar, bottom, toolbar, side, selbar, keepCells); }); on('replay', () => later(topbar, bottom)); on('alerts', () => later(bells)); on('watch', () => later(assets));
+  on('rows', ids => { if (ids.some(i => i[0] === 'd')) later(objects, selbar, bells); if (ids.includes('s:watch')) later(assets); if (ids.some(i => i[0] === 's')) later(topbar, favbar, toolbar); });
+  GR.ui = { settingsOf, indSettings, settings, symDialog, indDialog, range, selbar, readTf, photo, local, panel, setGrid };
   db.convert(); GR.applyTheme();
-  ['legOff', 'panel', 'scale'].forEach(k => { S[k] = GR.ls.get('gr.' + k, k === 'scale' ? 'normal' : false); }); if (phone()) S.panel = false;
-  const v = new Vue($('#grid').appendChild(h('div')), S.sym, S.tf); wire(v);
-  topbar(); toolbar(); bottom(); favbar(); objects(); banner(); crosses();
+  Object.entries({ legOff: false, panel: innerWidth >= 1200, tab: 'watch', scale: 'normal' }).forEach(([k, f]) => { S[k] = ls.get('gr.' + k, f); }); if (phone()) S.panel = false;
+  layout(ls.get('gr.act', 0)); topbar(); toolbar(); bottom(); favbar(); side(); rail(); banner(); crosses();
   $('#last').onclick = () => vue().latest(); $('#unzen').onclick = () => document.body.classList.remove('zen'); $('#unzen').innerHTML = icon('x');
-  let W = innerWidth; addEventListener('resize', () => { later(selbar, favbar, bottom); if (W !== innerWidth) { W = innerWidth; later(topbar, toolbar, banner); } });
+  let W = innerWidth; addEventListener('resize', () => { later(selbar, favbar, bottom); if ($('#grid').className !== 'g' + lay()) layout(); if (W !== innerWidth) { W = innerWidth; later(topbar, toolbar, banner); } });
   setInterval(clock, 1000);
 })();

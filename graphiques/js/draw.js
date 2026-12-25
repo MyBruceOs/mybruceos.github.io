@@ -140,6 +140,11 @@
       const D = G.draft; if (D && D.d.sym === vue.sym && D.pane === pane) paintOne(ctx, vue, pane, { id: '', d: D.d, s: tools.style(D.d), temp: true });
       if (G.mes && G.mes.vue === vue && G.mes.pane === pane) paintOne(ctx, vue, pane, { id: '', d: G.mes.d, s: T.mes.def, temp: true });
       if (G.box && G.box.vue === vue && G.box.pane === pane) { const b = G.box, x = Math.min(b.x0, b.x1), y = Math.min(b.y0, b.y1); ctx.save(); ctx.fillStyle = 'rgba(47,107,255,.12)'; ctx.strokeStyle = tools.BLUE; ctx.setLineDash([4, 3]); ctx.fillRect(x, y, Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); ctx.strokeRect(x + .5, y + .5, Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); ctx.restore(); }
+      if (vue.twin) {   // croix d'un autre graphique
+        const x = Math.round(vue.x(vue.twin.t)) + .5, y = pane === CANDLE && vue.twin.v != null ? Math.round(vue.y(vue.twin.v, pane)) + .5 : NaN; ctx.save(); ctx.strokeStyle = theme().fg; ctx.globalAlpha = .55; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, vue.h(pane)); if (y === y) { ctx.moveTo(0, y); ctx.lineTo(vue.w(), y); } ctx.stroke(); ctx.restore();
+      }
+      if (GR.alerts && pane === CANDLE) GR.alerts.paint(ctx, vue);
       if (G.cursor === 'dot' && !G.tool && vue.cross && vue.cross.pane === pane) { ctx.beginPath(); ctx.arc(vue.cross.x, vue.cross.y, 4, 0, 7); ctx.fillStyle = theme().fg; ctx.fill(); }
     } catch (err) { console.error(err); }
   }
@@ -156,6 +161,8 @@
   function yTags(ctx, vue, pane, w) {
     ctx.save();
     try {
+      if (pane === CANDLE && GR.alerts) GR.alerts.levels(vue).forEach(l => { const y = vue.y(l.v, pane); if (y > -9 && y < vue.h(pane) + 9) tag(ctx, vue.f.price(l.v), 0, Math.round(y) - 9, w, 18, l.c); });
+      if (vue.twin && vue.twin.v != null && pane === CANDLE) { const y = vue.y(vue.twin.v, pane); if (y > 0 && y < vue.h(pane)) tag(ctx, vue.f.price(vue.twin.v), 0, Math.round(y) - 9, w, 18, '#5d6270'); }
       active(vue, pane).forEach(it => {
         const e = env(vue, pane, it), t = T[it.d.k], on = e.sel || it.temp; e.sel = on;
         const l = t.tags ? t.tags(e) : on ? it.d.p.map(p => ({ v: p.v, c: '#2f6bff' })) : [];
@@ -170,6 +177,7 @@
   function xTags(ctx, vue, h) {
     ctx.save();
     try {
+      if (vue.twin) { const str = vue.when(vue.twin.t); ctx.font = '11px ' + FONT; const w = ctx.measureText(str).width + 10; tag(ctx, str, Math.max(0, Math.min(vue.w() - w, vue.x(vue.twin.t) - w / 2)), 0, w, 19, '#5d6270'); }
       active(vue, CANDLE).forEach(it => {
         const e = env(vue, CANDLE, it), t = T[it.d.k], on = e.sel || it.temp; e.sel = on; if (t.free) return;
         const l = t.times ? t.times(e) : on ? it.d.p.map(p => ({ t: p.t, c: '#2f6bff' })) : [];
@@ -367,8 +375,9 @@
       vue.cursor(!a ? '' : G.tool ? 'cross' : h && h.h !== undefined ? 'grab' : id ? 'pointer' : G.cursor);
       if (id !== G.hov) { G.hov = id; redraw(); }
     });
-    el.addEventListener('mouseleave', () => { if (G.hov) { G.hov = ''; redraw(); } });
-    window.addEventListener('mousemove', e => { if (Date.now() - touchAt < 900) return; G.shift = e.shiftKey; const D = G.draft, M = G.drag, o = D && D.vue === vue ? D : M && M.vue === vue && M.kind !== 'pan' ? M : null; if (o) { const p = pos(e, o.pane); moving(p.x, p.y, { ctrl: mod(e) }); } });
+    el.addEventListener('mouseleave', () => { if (Date.now() - touchAt > 1500 && vue.cross) vue.crossAt(null); if (G.hov) { G.hov = ''; redraw(); } });
+    const own = { signal: vue.off.signal };   // retirés avec le graphique
+    window.addEventListener('mousemove', e => { if (Date.now() - touchAt < 900) return; G.shift = e.shiftKey; const D = G.draft, M = G.drag, o = D && D.vue === vue ? D : M && M.vue === vue && M.kind !== 'pan' ? M : null; if (o) { const p = pos(e, o.pane); moving(p.x, p.y, { ctrl: mod(e) }); } }, own);
     window.addEventListener('mouseup', e => {
       if (Date.now() - touchAt < 900) return;
       const D = G.draft, M = G.drag;
@@ -382,7 +391,7 @@
       if (M.kind === 'pan') { G.drag = null; if (Math.hypot(p.x - M.x, p.y - M.y) < 4) select(M.soft ? [M.soft] : []); return; }
       if (M.zoom) { const b = G.box; G.box = null; G.drag = null; useTool(''); if (b && Math.abs(b.x1 - b.x0) > 8) vue.zoomTo(vue.iAt(Math.min(b.x0, b.x1)), vue.iAt(Math.max(b.x0, b.x1))); return redraw(); }
       drop();
-    });
+    }, own);
     el.addEventListener('dblclick', e => {
       const a = at(e); if (!a) return;
       if (G.draft && T[G.draft.d.k].n === Infinity) { stop(e); return cancel(); }
@@ -394,7 +403,7 @@
     });
     function menu(pane, x, y, cx, cy) { const h = find(vue, pane, x, y); if (h && !G.sel.has(h.id)) select([h.id]); emit('menu', { vue, pane, id: h ? h.id : '', x: cx, y: cy, price: pane === CANDLE ? vue.round(vue.vAt(y, pane)) : null }); }
     el.addEventListener('wheel', e => {   // molette : zoom calé à droite ; Ctrl : sur le pointeur ; horizontal ou Maj : défilement
-      const a = at(e); if (!a) return; e.preventDefault(); e.stopPropagation();
+      const a = at(e); if (!a) return; e.preventDefault(); e.stopPropagation(); GR.pilot = vue;
       const k = e.deltaMode === 1 ? 33 : 1, dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k, dy = e.shiftKey ? 0 : e.deltaY * k;
       if (Math.abs(dx) > Math.abs(dy)) return vue.chart.scrollByDistance(-dx); vue.zoom(Math.exp(-Math.max(-120, Math.min(120, dy)) * .0016 * (mod(e) && Math.abs(dy) < 40 ? 4 : 1)), mod(e) ? a.x : vue.w());
     }, { capture: true, passive: false });
