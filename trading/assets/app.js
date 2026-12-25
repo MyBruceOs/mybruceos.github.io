@@ -3,6 +3,7 @@
    1.09 : or (XAUUSD) avec second trade, feu rouge des indices (journal, aujourd'hui, mon compte, suivi).
    1.10 : Desk Key aligne l'exécution sur le graphique (spread) ; règles mises à jour.
    1.16 : FTSE (UK100) ; un actif peut avoir son propre objectif (rules.tpFixe : le FTSE est compté à 2R, les autres à l'objectif choisi).
+   1.20 : Or 3R (XAUUSD3, rules.mode = 'o3'), second graphique de l'or.
    1.17 : FTSE matin (UK100M, London reversal) : objectif « liquidité externe » (rules.tpRef = 'liq'), range asiatique au lieu du pré-marché.
    1.18 : durée de chaque trade dans le journal (data.out : heure de sortie par objectif, envoyée par Desk Key 1.18 ou recalculée sur l'historique M1).
    Onglet Risque (assets/risque.js) : plan de risque choisi, réussite du challenge, mois par actif.
@@ -74,7 +75,9 @@
   const tpKeyOf = tp => tp === 2.5 ? '25' : String(tp);
   const tpName = tp => tp === 'liq' ? 'liquidité' : `${tp}R`;   // FTSE matin : objectif = liquidité externe
   const isLR = p => !!(p && p.rules && p.rules.mode === 'lr');
-  const tpLabel = () => { const f = (PROFILES || []).filter(p => p.rules && p.rules.tpFixe); return `${PREF.tp}R` + (f.length ? ` (${f.map(p => p.id + ' ' + tpName(p.rules.tpRef === 'liq' ? 'liq' : p.rules.tpRef)).join(', ')})` : ''); };
+  const isO3 = p => !!(p && p.rules && p.rules.mode === 'o3');   // 1.20 : Or 3R, second graphique de l'or
+  const nomCourt = p => ({ UK100: 'FTSE', UK100M: 'FTSE matin', XAUUSD: 'Or', XAUUSD3: 'Or 3R' })[p.id] || p.id;
+  const tpLabel = () => { const f = (PROFILES || []).filter(p => p.rules && p.rules.tpFixe && !(isO3(p) && PREF.tp === 3)); return `${PREF.tp}R` + (f.length ? ` (${f.map(p => (isO3(p) ? 'Or 3R' : p.id) + ' ' + tpName(p.rules.tpRef === 'liq' ? 'liq' : p.rules.tpRef)).join(', ')})` : ''); };
 
   /* ================= Service (Supabase) ================= */
   const SB_URL = 'https://xakrdapoxthvvqpyjuji.supabase.co';
@@ -182,7 +185,7 @@
     rempli: ['info', 'Entrée touchée'], ignore: ['off', 'Touché avant le début des entrées · pas de trade'],
     expire: ['off', 'Pas de remplissage dans la fenêtre'], pas_de_setup: ['off', 'Pas de setup']
   };
-  const etatOf = d => ETAT[d.etat] || ['off', d.etat || '—'];
+  const etatOf = d => d.mode === 'o3' && d.etat === 'pret' ? [ETAT.pret[0], 'Trade en place · entrée au 50 %'] : ETAT[d.etat] || ['off', d.etat || '—'];
   const sens = v => v > 0 ? '<span class="tag bull">haussière</span>' : v < 0 ? '<span class="tag bear">baissière</span>' : '<span class="tag range">neutre</span>';
   const dirTag = v => v > 0 ? '<span class="tag bull">Achat</span>' : v < 0 ? '<span class="tag bear">Vente</span>' : '<span class="tag range">—</span>';
   // résultat de la règle au TP choisi ; or : trade 1 avec son stop remonté + second trade (s'il a été rempli)
@@ -303,6 +306,29 @@
       <div class="muted" style="font-size:14px">H4 ${sens(d.h4)} : pas de trade contre lui · le sens vient du côté du range qui est pris${d.dir ? ` → <b class="${d.dir > 0 ? 'bull' : 'bear'}">${d.dir > 0 ? 'ACHAT' : 'VENTE'}</b>` : ''}</div>
       <div class="steps">${steps.join('')}</div>${foot ? `<p style="margin:10px 0 0;font-size:14px">${foot}</p>` : ''}</div>`;
   }
+  // 1.20 Or 3R : liquidité M1 prise, cassure de structure, entrée au marché au retour à 50 %, objectif 3R
+  function profileCardO3(p, d, head, r) {
+    const steps = [], annonce = /^jour d'annonce/.test(d.info || '');
+    if (annonce) steps.push(stepRow(false, 'Jour d\'annonce', `${esc((d.info || '').replace(/^jour d'annonce : /, ''))} : pas de trade aujourd'hui`));
+    else {
+      steps.push(d.judas ? stepRow(true, 'Liquidité prise', `à ${hmP(d.judas.t)}${d.liq ? ` · ${d.dir < 0 ? 'sommet' : 'creux'} de ${hmP(d.liq.t)} à <span class="mono">${fmtP(d.liq.px)}</span>` : ''} · extrême <span class="mono">${fmtP(d.judas.ext)}</span>`)
+        : stepRow(null, 'Liquidité', d.info && d.etat !== 'pas_de_trade' ? esc(d.info) : 'un sommet ou un creux M1 en place depuis 15 minutes au moins doit être dépassé'));
+      steps.push(d.mss ? stepRow(true, 'Cassure de structure M1', `à ${hmP(d.mss.t)} · niveau <span class="mono">${fmtP(d.mss.niveau)}</span>`) : stepRow(null, 'Cassure de structure M1', 'clôture de l\'autre côté du dernier pivot'));
+      if (d.etat === 'pas_de_trade' && d.info) steps.push(stepRow(false, 'Retour à 50 %', esc(d.info)));
+    }
+    if (d.entry && d.etat !== 'pas_de_trade') steps.push(stepRow(d.etat === 'rempli' ? true : null, `${d.dir > 0 ? 'Achat' : 'Vente'} au marché au retour à 50 %`,
+      `entrée <span class="mono">${fmtP(d.entry)}</span> · SL <span class="mono">${fmtP(d.sl)}</span> · TP 3R <span class="mono">${fmtP(d.tp && d.tp['3'])}</span> · risque ${fmtN(d.risk, 2)} ${esc(r.unit || '$')}${d.lot ? ` · lot <b>${fmtN(d.lot, 2)}</b>` : ''} · avant ${hmP(d.fin)} · sortie 22:00 Paris`));
+    let foot = '';
+    const real = realAll(d);
+    if (d.pris) foot += `<span class="tag mt5">Trade pris</span> ${real && !real.open ? `réel ${fmtR(real.r)} · ${fmtM(real.net)}` : 'en cours'}`;
+    if (d.etat === 'rempli') foot += ` <span class="muted">Résultat de la règle (3R) : <b class="${cls(resOf(d))}">${fmtR(resOf(d))}</b>${d.fini ? '' : ' (en cours)'}</span>`;
+    if (d.auto) foot += ' <span class="tag bear">AUTO actif</span>';
+    const t5 = num(d.t5), fort = Math.abs(t5) >= 0.4;
+    return `<div class="card c6">${head}
+      <div class="muted" style="font-size:14px">Tendance H1 (120 bougies) : ${isFinite(t5) ? `<b class="${fort ? (t5 > 0 ? 'bull' : 'bear') : 'muted'}">${t5 > 0 ? 'haussière' : 'baissière'} ${fmtN(Math.abs(t5), 2)}</b>${fort ? ` → ${t5 > 0 ? 'achats' : 'ventes'} uniquement` : ' : trop faible (il faut 0,4)'}` : '—'} · un seul trade d'or à la fois avec l'or de Desk Key</div>
+      <div class="steps">${steps.join('')}</div>${foot ? `<p style="margin:10px 0 0;font-size:14px">${foot}</p>` : ''}
+      <p class="hint">Desk Key ${esc(d.v || '')}</p></div>`;
+  }
   function profileCard(p) {
     const row = todaySetup(p), d = row ? row.data : null, q = quoteFor(p), r = p.rules || {};
     const head = `<h2><span class="dotc" style="background:${pColor(p)}"></span>${esc(p.name)}${q && q.bid ? `<span class="mono muted" style="text-transform:none;letter-spacing:0">${fmtP(q.bid)}</span>` : ''}<span class="spacer"></span>${d ? `<span class="pill ${etatOf(d)[0] === 'live' ? 'live' : etatOf(d)[0] === 'warn' ? 'warn' : etatOf(d)[0] === 'info' ? 'live' : 'off'}"><span class="dot"></span><span>${esc(etatOf(d)[1])}</span></span>` : ''}</h2>`;
@@ -310,6 +336,7 @@
       return `<div class="card c6">${head}<p class="muted" style="margin:0">Desk Key n'a rien envoyé aujourd'hui pour ${esc(p.name)}. Vérifiez qu'il tourne sur un graphique M1 ${esc((p.symbols || [])[0] || '')} (MT5 ouvert, « Autoriser le trading algorithmique » coché)${r.second ? ', en version 1.09 au moins (profil or)' : ''} et que le robot DeskUS_Bridge 1.05 est à jour. <button class="btn small" data-goto="reglages">Installer</button></p></div>`;
     }
     if (isLR(p)) return profileCardLR(p, d, head, r);
+    if (isO3(p)) return profileCardO3(p, d, head, r);
     const trend = `H4 ${sens(d.h4)}${r.trend === 'H4+D1' ? ` · Daily ${sens(d.d1)}` : r.trend === 'H4|H1' ? ` · H1 ${sens(d.h1)} <small class="muted">(H4 ou H1, sans conflit)</small>` : ` · H1 ${sens(d.h1)}`}`;
     const dir = d.dir > 0 ? '<b class="bull">ACHATS uniquement</b>' : d.dir < 0 ? '<b class="bear">VENTES uniquement</b>' : `<b class="muted">Pas de trade : ${esc(d.raison || '')}</b>`;
     const steps = [];
@@ -465,7 +492,7 @@
   }
   function moisCard(trades, init, linked, rob) {
     if (!trades.length) return '<div class="card c12"><h2>Mois par mois</h2><p class="muted" style="margin:0">Le tableau se remplira avec le premier trade clôturé sur ce compte.</p></div>';
-    const cols = PROFILES.map(p => ({ id: p.id, name: p.id === 'UK100' ? 'FTSE' : p.id === 'UK100M' ? 'FTSE matin' : p.id === 'XAUUSD' ? 'Or' : p.id })).concat({ id: '_', name: 'Hors Desk Key' });
+    const cols = PROFILES.map(p => ({ id: p.id, name: nomCourt(p) })).concat({ id: '_', name: 'Hors Desk Key' });
     const M = new Map();
     trades.forEach(t => {
       const k = parisDate(t.tc).slice(0, 7), s = linked.get(String(t.id)), id = s ? s.profile : '_';
@@ -632,10 +659,11 @@
       if (openRow !== key) return main;
       const tr = v => isFinite(v) ? fmtR(v) : '—';
       return main + `<tr class="jdetail"><td colspan="12"><div class="steps">
-        ${stepRow(null, 'Tendance', `H4 ${sens(d.h4)} · Daily ${sens(d.d1)} · H1 ${sens(d.h1)}${d.raison ? ' · ' + esc(d.raison) : ''}`)}
+        ${stepRow(null, 'Tendance', d.mode === 'o3' ? `H1 sur 120 bougies ${sens(d.h1)}` : `H4 ${sens(d.h4)} · Daily ${sens(d.d1)} · H1 ${sens(d.h1)}${d.raison ? ' · ' + esc(d.raison) : ''}`)}
+        ${d.liq ? stepRow(true, 'Liquidité', `${d.dir < 0 ? 'sommet' : 'creux'} de ${hmP(d.liq.t)} · <span class="mono">${fmtP(d.liq.px)}</span>`) : ''}
         ${d.feu ? stepRow(sousRouge(d) ? false : true, 'Feu', feuTag(d, true)) : ''}
         ${d.pre ? stepRow(null, d.mode === 'lr' ? 'Range asiatique' : 'Pré-marché', `haut <span class="mono">${fmtP(d.pre.hi)}</span> · bas <span class="mono">${fmtP(d.pre.lo)}</span>`) : ''}
-        ${d.judas ? stepRow(true, d.mode === 'lr' ? 'Prise de liquidité' : 'Judas', `à ${hmP(d.judas.t)} · extrême <span class="mono">${fmtP(d.judas.ext)}</span> à ${hmP(d.judas.text)}`) : ''}
+        ${d.judas ? stepRow(true, d.mode === 'lr' || d.mode === 'o3' ? 'Prise de liquidité' : 'Judas', `à ${hmP(d.judas.t)} · extrême <span class="mono">${fmtP(d.judas.ext)}</span> à ${hmP(d.judas.text)}`) : ''}
         ${d.mss ? stepRow(true, 'Cassure M1', `à ${hmP(d.mss.t)} · niveau <span class="mono">${fmtP(d.mss.niveau)}</span> · +${fmtN(d.mss.pts, 1)} ${unit}${d.mss.fvg ? ' · FVG' : ''}`) : d.info ? stepRow(false, 'Cassure', esc(d.info)) : ''}
         ${d.entry ? stepRow(d.etat === 'rempli', 'Ordre', `entrée <span class="mono">${fmtP(d.entry)}</span> · SL <span class="mono">${fmtP(d.sl)}</span> · risque ${fmtN(d.risk, 1)} ${unit} · TP 2R <span class="mono">${fmtP(d.tp && d.tp['2'])}</span> · 2,5R <span class="mono">${fmtP(d.tp && d.tp['2.5'])}</span> · 3R <span class="mono">${fmtP(d.tp && d.tp['3'])}</span>${d.tp && d.tp.liq ? ` · liquidité <span class="mono">${fmtP(d.tp.liq)}</span>${d.lr ? ` (${fmtN(d.lr.tgtR, 1)}R)` : ''}` : ''}${d.fill ? ` · touché à ${hmP(d.fill)}${isFinite(delayOf(d)) ? ', ' + delayOf(d) + ' min après la cassure' : ''}` : ''}`) : ''}
         ${d.res ? stepRow(null, 'Résultat de la règle', `${d.res.liq != null ? `liquidité ${tr(num(d.res.liq))} · ` : ''}2R ${tr(num(d.res['2']))} · 2,5R ${tr(num(d.res['2.5']))} · 3R ${tr(num(d.res['3']))}${s2Filled(d) ? ' (trade 1 seul, sans second trade)' : ''}`) : ''}

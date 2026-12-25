@@ -349,5 +349,19 @@ Demande : un 50k financé, de quoi racheter 2 comptes, objectif 400 000 $ (plafo
 - Limites : règles choisies sur ces mêmes 3 ans, tous les comptes gagnent et perdent ensemble ; la colonne avantage ÷ 2 est le repère prudent.
 - Le simulateur de l'application donne les mêmes résultats par un autre calcul (300 et 803 k€ contre 290 et 783 k€ à 1,35 %, Desk Key seul).
 
+### Les six graphiques ensemble, avec le verrou (25/12/2026)
+Desk Key 1.20 rejouée dans un faux MT5, vraies heures d'entrée et de sortie, résultats du backtest pour les indices. Risque 1,35 %, FTSE matin 1,08 %, Or 3R 1 %.
+
+| | Total 3 ans | 2024 | 2025 | 2026 | Pire journée | Jours sous −4 % | Pire cas si tous les stops ouverts sautent |
+|---|---|---|---|---|---|---|---|
+| 5 graphiques (sans Or 3R) | +403,6 % | +129 | +117 | +157 | −4,40 % | 5 | −5,55 % |
+| 6 graphiques, sans garde-fou | +448,9 % | +140 | +132 | +176 | **−4,99 %** (21/05/2026) | 7 | −5,55 % |
+| 6 graphiques, garde-fou 4,6 % | +446,7 % | | | | −4,64 % | 6 | −4,60 % |
+
+- Pourcentages additionnés, sans intérêts composés. Un premier calcul, sans le verrou ni les vraies heures de sortie, donnait −5,06 % : il est remplacé par celui-ci.
+- La limite FTMO est à −5 % : sans garde-fou, il reste 0,01 point sur la pire journée. Le garde-fou coûte 2 points en 3 ans (7 trades réduits).
+- Contrôles : scan de l'Or 3R contre le backtest 150/150, même minute ; 5 profils existants identiques entre 1.18 et 1.20 sur 3 ans (730 trades, mêmes alertes) ; jamais deux trades d'or ouverts ensemble, sur les 36 jours communs des 3 ans dans les deux ordres de graphiques et sur 6 mois complets.
+- Non vérifié : compilation dans MetaEditor et comportement chez FTMO (glissement, refus d'ordre). À faire en démo.
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
