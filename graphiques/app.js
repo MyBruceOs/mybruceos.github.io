@@ -232,7 +232,8 @@
         styles: { style: 'stroke_fill', color: `rgba(${rgb},${d.wait ? .07 : .18})`, borderColor: `rgba(${rgb},.6)`, borderStyle: d.wait ? 'dashed' : 'solid' } });
       return [box(tp, '38,166,154'), box(sl, '239,83,80'),
         { type: 'line', ignoreEvent: true, attrs: { coordinates: [{ x, y: e }, { x: x + w, y: e }] }, styles: { color: '#d6dae1' } },
-        { type: 'text', ignoreEvent: true, attrs: { x, y: Math.min(sl, tp) - 3, text: d.label, baseline: 'bottom' }, styles: { color: d.color, backgroundColor: 'rgba(15,17,21,.75)', size: 11 } }];
+        { type: 'text', ignoreEvent: true, attrs: { x: x + (d.red ? 12 : 0), y: Math.min(sl, tp) - 3, text: d.label, baseline: 'bottom' }, styles: { color: d.color, backgroundColor: 'rgba(15,17,21,.75)', size: 11 } },
+        ...(d.red ? [{ type: 'circle', ignoreEvent: true, attrs: { x: x + 5, y: Math.min(sl, tp) - 11, r: 4.5 }, styles: { style: 'fill', color: '#ff2d3d' } }] : [])];
     }
   });
 
@@ -240,10 +241,10 @@
   function deskTrades(d) {
     const out = [], x = d.out || {}, side = d.dir > 0 ? 'Achat' : 'Vente';
     if (d.profile === 'XAUPB' || !d.entry || !d.tp) return out;                 // robot or en test : à part
-    if (d.feu && d.feu.c === 'rouge' && d.feu.on !== false) return out;         // feu rouge : Desk Key ne prend pas
+    const red = !!(d.feu && d.feu.c === 'rouge' && d.feu.on !== false);         // feu rouge : Desk Key ne prend pas, affiché avec un point rouge
     const ref = TP_REF[d.profile] || (d.tp[String(d.tpR)] ? String(d.tpR) : '3');
     const s2 = d.s2 && d.s2.etat === 'rempli' ? d.s2 : null;
-    const add = (o, r, done) => out.push({ ...o, run: !done, label: o.name + ' · ' + (o.wait ? 'ordre en attente' : done ? fmtR(r) : 'en cours') + (o.real ? ' · pris' : ''), color: o.wait || !done ? '#e4a24a' : r > 0 ? '#26a69a' : r < 0 ? '#ef5350' : '#d6dae1' });
+    const add = (o, r, done) => out.push({ ...o, red, run: !done, label: o.name + ' · ' + (o.wait ? 'ordre en attente' : done ? fmtR(r) : 'en cours') + (o.real ? ' · pris' : ''), color: o.wait || !done ? '#e4a24a' : r > 0 ? '#26a69a' : r < 0 ? '#ef5350' : '#d6dae1' });
     if (d.etat === 'rempli' && d.fill) {
       const end = s2 ? x.t1 || x[ref] : x[ref], r = s2 ? +s2.t1 : +(d.res || {})[ref], done = !!(end || d.fini) && isFinite(r);
       add({ name: side, t: d.fill, end: done ? end || d.fin : 0, e: d.entry, sl: d.sl, tp: d.tp[ref], real: !!d.pris }, r, done);
@@ -251,9 +252,10 @@
     if (s2) add({ name: side + ' 2', t: s2.fill, end: s2.fini ? x.s2 || d.fin : 0, e: s2.e, sl: s2.sl, tp: s2.tp, real: !!d.pris2 }, +s2.r, !!s2.fini);
     return out;
   }
-  function deskButton(n) {
+  function deskButton(n, red) {
     const b = $('#desk');
-    b.hidden = !isFt(); b.setAttribute('aria-pressed', S.desk); b.textContent = 'Desk Key' + (S.desk && n ? ' · ' + n : '');
+    b.hidden = !isFt(); b.setAttribute('aria-pressed', S.desk); b.textContent = 'Desk Key' + (S.desk && n ? ' · ' + n : '') + (S.desk && red ? ' + ' + red + ' 🔴' : '');
+    b.title = 'Afficher ou masquer les positions de Desk Key' + (red ? ' (🔴 : non prises, feu rouge)' : '');
   }
   function deskDraw() {
     if (!chart || !isFt()) return;
@@ -268,10 +270,11 @@
     chart.removeOverlay({ groupId: 'desk' });
     list.forEach(o => {
       const a = Math.max(o.t, first) * 1000, b = Math.min(o.end, last) * 1000;
-      chart.createOverlay({ name: 'deskpos', groupId: 'desk', lock: true, zLevel: -1, extendData: { label: o.label, color: o.color, wait: !!o.wait },
+      chart.createOverlay({ name: 'deskpos', groupId: 'desk', lock: true, zLevel: -1, extendData: { label: o.label, color: o.color, wait: !!o.wait, red: o.red },
         points: [{ timestamp: a, value: o.e }, { timestamp: b, value: o.sl }, { timestamp: b, value: o.tp }] });
     });
-    deskButton(list.length);
+    const red = list.filter(o => o.red).length;
+    deskButton(list.length - red, red);
   }
   async function deskPoll() {
     deskDraw();
