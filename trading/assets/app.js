@@ -76,6 +76,7 @@
   const tpName = tp => tp === 'liq' ? 'liquidité' : `${tp}R`;   // FTSE matin : objectif = liquidité externe
   const isLR = p => !!(p && p.rules && p.rules.mode === 'lr');
   const isO3 = p => !!(p && p.rules && p.rules.mode === 'o3');   // 1.20 : Or 3R, second graphique de l'or
+  const pasInstalle = p => isO3(p) && !SETUPS.some(x => x.profile === p.id);   // Or 3R jamais reçu : Desk Key 1.20 pas encore posée, pas d'alerte
   const nomCourt = p => ({ UK100: 'FTSE', UK100M: 'FTSE matin', XAUUSD: 'Or', XAUUSD3: 'Or 3R' })[p.id] || p.id;
   const tpLabel = () => { const f = (PROFILES || []).filter(p => p.rules && p.rules.tpFixe && !(isO3(p) && PREF.tp === 3)); return `${PREF.tp}R` + (f.length ? ` (${f.map(p => (isO3(p) ? 'Or 3R' : p.id) + ' ' + tpName(p.rules.tpRef === 'liq' ? 'liq' : p.rules.tpRef)).join(', ')})` : ''); };
 
@@ -332,6 +333,7 @@
   function profileCard(p) {
     const row = todaySetup(p), d = row ? row.data : null, q = quoteFor(p), r = p.rules || {};
     const head = `<h2><span class="dotc" style="background:${pColor(p)}"></span>${esc(p.name)}${q && q.bid ? `<span class="mono muted" style="text-transform:none;letter-spacing:0">${fmtP(q.bid)}</span>` : ''}<span class="spacer"></span>${d ? `<span class="pill ${etatOf(d)[0] === 'live' ? 'live' : etatOf(d)[0] === 'warn' ? 'warn' : etatOf(d)[0] === 'info' ? 'live' : 'off'}"><span class="dot"></span><span>${esc(etatOf(d)[1])}</span></span>` : ''}</h2>`;
+    if (!d && pasInstalle(p)) return `<div class="card c6">${head}<p class="muted" style="margin:0">Pas encore installé. Il faut Desk Key 1.20 sur un second graphique M1 ${esc((p.symbols || [])[0] || '')}, profil « Or 3R ». <button class="btn small" data-goto="reglages">Installer</button></p></div>`;
     if (!d) {
       return `<div class="card c6">${head}<p class="muted" style="margin:0">Desk Key n'a rien envoyé aujourd'hui pour ${esc(p.name)}. Vérifiez qu'il tourne sur un graphique M1 ${esc((p.symbols || [])[0] || '')} (MT5 ouvert, « Autoriser le trading algorithmique » coché)${r.second ? ', en version 1.09 au moins (profil or)' : ''} et que le robot DeskUS_Bridge 1.05 est à jour. <button class="btn small" data-goto="reglages">Installer</button></p></div>`;
     }
@@ -733,7 +735,7 @@
     $('#sHist').checked = !!PREF.includeHist;
     if (!LIVE.key) { $('#suiviBody').innerHTML = '<p class="muted">Connectez MT5 (Réglages) pour suivre le test.</p>'; return; }
     const groups = PROFILES.map(p => ({ id: p.id, name: p.name, color: pColor(p), ids: [p.id], ex: p.stats && p.stats.expect, bt: p.stats, tp: tpOfProfile(p.id) }));
-    if (PROFILES.length > 1 && COMBINED) groups.push({ id: '_all', name: 'Ensemble', color: 'var(--fg)', ids: PROFILES.map(p => p.id), ex: COMBINED.expect, bt: COMBINED, tp: PREF.tp });
+    if (PROFILES.length > 1 && COMBINED) groups.push({ id: '_all', name: 'Ensemble', color: 'var(--fg)', ids: PROFILES.filter(p => !isO3(p)).map(p => p.id), ex: COMBINED.expect, bt: COMBINED, tp: PREF.tp });
     const stats = groups.map(g => Object.assign({ g }, seriesFor(g.ids)));
     if (!stats.some(s => s.n)) {
       $('#suiviBody').innerHTML = `<p class="muted" style="margin:0">Le suivi démarre avec la première entrée touchée observée en direct par Desk Key. ${PREF.includeHist ? '' : 'Cochez « inclure l\'historique » pour voir aussi les 7 jours envoyés à l\'installation.'}</p>`;
@@ -882,7 +884,7 @@
       if (MAIN_ERR && (OTHER || store.get('dk.main', ''))) out.push(['warn', 'Suivi du compte principal illisible pour le moment (' + esc(MAIN_ERR) + '). Vérifiez dans MT5 avant de vous fier aux marges.']);
       if (OTHER === '0') out.push(['warn', 'MT5 est ouvert mais pas connecté au courtier : les chiffres affichés sont les derniers connus.']);
       else if (OTHER) out.push(['warn', `MT5 envoie en ce moment un autre compte (n° ${esc(OTHER)}). Le suivi reste sur votre compte ${isFunded() ? 'financé' : 'principal'}, avec sa dernière donnée connue.`]);
-      if (['open', 'entry'].includes(ph.phase)) PROFILES.forEach(p => { if (!todaySetup(p)) out.push(['warn', `Desk Key ne tourne pas sur ${esc(p.name)} : aucun setup reçu aujourd'hui.`]); });
+      if (['open', 'entry'].includes(ph.phase)) PROFILES.forEach(p => { if (!todaySetup(p) && !pasInstalle(p)) out.push(['warn', `Desk Key ne tourne pas sur ${esc(p.name)} : aucun setup reçu aujourd'hui.`]); });
       PROFILES.forEach(p => { const t = todaySetup(p), f = t && feuOf(t.data); if (f && f.rouge) out.push(['warn', `${esc(p.name)} sous feu rouge aujourd'hui (10 derniers setups ${fmtR(f.s)}) : ${f.on ? 'pas de trade, la règle est suivie à blanc' : 'feu désactivé dans Desk Key, prudence'}.`]); });
       const F = ftmoNumbers();
       if (F) {
