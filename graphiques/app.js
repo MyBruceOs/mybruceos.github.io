@@ -70,9 +70,39 @@
         if (last && last.timestamp === ts) { last.high = Math.max(last.high, c.high); last.low = Math.min(last.low, c.low); last.close = c.close; }
         else agg.push({ ...c, timestamp: ts });
       }
+      if (out.length && agg[0].timestamp !== out[0].timestamp) agg.shift();   // première bougie incomplète : l'historique la fournit entière
       out = agg;
     }
     return out;
+  }
+
+  // Historique M1 enregistré par le pont (une ligne par journée), 30 jours, chargé en remontant dans le temps.
+  // Les autres unités (sauf 1d) sont construites avec ces mêmes bougies.
+  const HIST_DAYS = 30, HIST_PAGE = { '1m': 2, '5m': 5 };
+  async function ftHistory(sym, tf, before) {
+    const limit = Math.floor(Date.now() / 86400000 - HIST_DAYS) * 86400, days = HIST_PAGE[tf] || 10, step = TF[tf].s;
+    for (let end = before / 1000, last = end; end > limit;) {
+      const from = Math.max(limit, end - days * 86400);
+      const r = await fetch(SB_URL + '/rest/v1/rpc/desk_hist_read', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ p_key: S.key, p_sym: sym, p_from: from, p_before: end }) });
+      const chunks = await r.json();
+      if (!r.ok) throw new Error(chunks.message || 'HTTP ' + r.status);
+      const by = new Map();
+      chunks.forEach(k => k.forEach(b => { if (b[0] < last) by.set(b[0], b); }));
+      let bars = [...by.values()].sort((a, b) => a[0] - b[0]);
+      // plus de 6 jours sans bougie (au-delà d'un long week-end férié) : données manquantes, on ne colle pas deux périodes éloignées
+      let hole = false;
+      for (let i = bars.length - 1, next = last; i >= 0; next = bars[i--][0]) if (next - bars[i][0] > 6 * 86400) { bars = bars.slice(i + 1); hole = true; break; }
+      if (!bars.length) { if (hole) break; end = from; continue; }   // rien sur ces jours-là : on remonte encore
+      const list = [];
+      for (const b of bars) {
+        const ts = (step === 14400 ? h4Start(b[0]) : Math.floor(b[0] / step) * step) * 1000, c = list[list.length - 1];
+        if (ts >= before) continue;
+        if (c && c.timestamp === ts) { c.high = Math.max(c.high, b[2]); c.low = Math.min(c.low, b[3]); c.close = b[4]; }
+        else list.push({ timestamp: ts, open: b[1], high: b[2], low: b[3], close: b[4] });
+      }
+      return { list, more: !hole && bars[0][0] > limit };
+    }
+    return { list: [], more: false };
   }
 
   // Ajoute le dernier prix reçu à la bougie en cours.
@@ -404,15 +434,22 @@
       getBars: async function getBars({ type, timestamp, callback }) {
         try {
           if (ft) {
+            if (type === 'forward' && tf !== '1d') {
+              const h = await ftHistory(sym, tf, timestamp);
+              if (c !== chart) return;
+              callback(h.list, { forward: h.more, backward: false });
+              if (h.list.length) restore();   // les dessins anciens retrouvent leurs vraies bougies
+              return;
+            }
             if (type !== 'init') return callback([], false);
             const load = () => {
               const list = ftCandles(sym, tf);
               if (!list.length) return false;
-              applyQuote(list, FT.quotes[sym], tf); callback(list, false); message(''); restore(); return true;
+              applyQuote(list, FT.quotes[sym], tf); callback(list, { forward: tf !== '1d', backward: false }); message(''); restore(); return true;
             };
             if (!S.key) { callback([], false); status('late', 'MT5 non connecté'); message('Ouvre les réglages (⚙) et colle ta clé MT5 pour voir tes prix FTMO.'); return; }
             if (!load()) {
-              message(FT.readAt ? tf === '1m' ? 'Pas de bougies 1 minute : installe le pont MT5 1.11 et vérifie que ce symbole est dans « InpSymbols ».' : 'Pas encore de bougies pour cet actif : ajoute son symbole dans « InpSymbols » du pont MT5.' : 'En attente de MT5…');
+              message(FT.readAt ? tf === '1m' ? 'Pas de bougies 1 minute : installe le pont MT5 1.12 et vérifie que ce symbole est dans « InpSymbols ».' : 'Pas encore de bougies pour cet actif : ajoute son symbole dans « InpSymbols » du pont MT5.' : 'En attente de MT5…');
               FT.waiting = () => {
                 if (c !== chart) return;
                 if ((FT.quotes[sym]?.dg ?? dg) !== dg) return build();   // nombre de décimales connu au premier prix reçu
