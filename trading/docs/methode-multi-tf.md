@@ -248,7 +248,7 @@ Règle or 14 h 30 - 20 h (150 trades, 4,3 par mois). `risque.py` : 10 000 année
 - Conseil : 1R à 1,5 % ; 2 % seulement après confirmation en direct ; 2,5 % trop près de la limite (4 pertes de suite, déjà vues, font 10 %).
 
 ### Réussite du challenge FTMO, année par année et mois par mois (25/12/2026)
-`challenge.py`, `challenge_img.py` : deux phases (+10 %, +5 %), perte max 10 %, perte du jour 5 %, 4 jours de trading, 10 000 challenges par case, semaines tirées dans l'année indiquée, horizon 24 mois. Règle or figée (14 h 30 - 20 h). Desk Key = 4 graphiques, FTSE matin × 0,8.
+`challenge.py`, `challenge_img.py` : deux phases (+10 %, +5 %), perte max 10 %, perte du jour 5 %, 4 jours de trading, 10 000 challenges par case, semaines tirées dans l'année indiquée, horizon 24 mois. Règle or figée (14 h 30 - 20 h). Desk Key = 5 graphiques (US100, SP500, or, FTSE après-midi, FTSE matin), FTSE matin × 0,8.
 
 | Plan | 2024 | 2025 | 2026 | 3 ans | Avantage ÷ 2 | Fini en 3 mois | Durée médiane |
 |---|---|---|---|---|---|---|---|
@@ -266,6 +266,24 @@ Règle or 14 h 30 - 20 h (150 trades, 4,3 par mois). `risque.py` : 10 000 année
 - Départs réels au 1er de chaque mois : Desk Key à 1 %, 31 réussis, 2 perdus (sept. 2024, avr. 2026), 2 en cours ; avec l'or 1R à 1,5 %, 35 réussis sur 35. Les départs voisins partagent les mêmes trades : ce ne sont pas 35 preuves indépendantes.
 - Tirages par blocs de 2 ou 4 semaines : résultats identiques à 1 ou 2 points près (4 points de mieux pour les deux ensemble).
 - Réserve : les règles ont été choisies sur ces mêmes 3 ans ; la colonne « avantage ÷ 2 » est la plus prudente.
+
+### Desk Key + or 3R (25/12/2026)
+`duo.py`, `duo_img.py`, 30 000 challenges par case. Desk Key = 5 graphiques (US100, SP500, or, FTSE après-midi, FTSE matin × 0,8) ; les deux FTSE étaient déjà dans les calculs précédents, seul le libellé « 4 graphiques » était faux.
+
+| Desk Key | Or | 2024 | 2025 | 2026 | 3 ans | Avantage ÷ 2 | Perdus par la limite du jour |
+|---|---|---|---|---|---|---|---|
+| 1 % | aucun | 90 % | 99 % | 90 % | 92 % | 81 % | 0 % |
+| 1 % | 1R à 1,5 % | 91 % | 93 % | 95 % | 92 % | 80 % | 0 % |
+| 1 % | 3R à 1 % | 90 % | 97 % | 90 % | 92 % | 79 % | 0 % |
+| 1 % | 3R à 1,25 % | 89 % | 96 % | 89 % | 91 % | 78 % | 0 % |
+| 1,25 % puis 1 % | 3R à 1 % | 82 % | 96 % | 87 % | 88 % | 74 % | 3 % |
+| 1,25 % puis 1 % | 3R à 1,25 % | 82 % | 94 % | 75 % | 82 % | 67 % | 7 % |
+| 1,25 % | 3R à 1,25 % | 78 % | 93 % | 68 % | 78 % | 62 % | 10 % |
+
+- Gain annuel (2024 / 2025 / 2026) : 3R à 1 % + Desk Key 1 % = +113 / +108 / +139 % ; 3R à 1,25 % = +116 / +112 / +145 % ; 1R à 1,5 % = +115 / +93 / +156 %.
+- Départs réels au 1er du mois : 34 réussis, 1 perdu (avril 2026) avec l'or 3R à 1 % ou 1,25 % et Desk Key à 1 %.
+- La chute avec Desk Key à 1,25 % vient de deux journées, 24/04/2024 et 16/03/2026, où les deux systèmes perdent ensemble (plus de 5 % dans la journée, toutes les pertes du jour additionnées).
+- L'or de la nouvelle règle et l'or de Desk Key tradent le même jour 36 fois sur 150.
 
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.
