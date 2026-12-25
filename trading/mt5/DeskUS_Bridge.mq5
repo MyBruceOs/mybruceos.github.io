@@ -5,7 +5,7 @@
 //|  Le robot ne passe AUCUN ordre : il lit et il envoie, c'est tout.|
 //+------------------------------------------------------------------+
 #property copyright   "Desk US"
-#property version     "1.08"
+#property version     "1.09"
 #property description "Pont MT5 -> Desk US. Lecture seule : aucun ordre n'est passé."
 
 //--- paramètres (onglet « Entrées »)
@@ -25,7 +25,7 @@ input bool   InpHistRestart = false;  // Recommencer l'export depuis le début
 input string InpHistUrl     = "https://xakrdapoxthvvqpyjuji.supabase.co/rest/v1/rpc/desk_hist_push"; // Adresse de l'export
 input bool   InpDstUs       = true;   // Le serveur change d'heure avec New York (FTMO : oui)
 
-#define EA_VERSION "1.08"
+#define EA_VERSION "1.09"
 
 string   g_syms[];
 string   g_hsyms[];   // symboles exportés (suivis + export seul)
@@ -289,6 +289,7 @@ string BarsJson()
       string sym = g_syms[k];
       if(k > 0) s += ",";
       s += Q(sym) + ":" + RatesJson(sym, PERIOD_M15, 288);
+      s += "," + Q(sym + "@M1") + ":" + RatesJson(sym, PERIOD_M1, 720);   // 12 h, pour la page Graphiques
       s += "," + Q(sym + "@M5") + ":" + RatesJson(sym, PERIOD_M5, 288);
       s += "," + Q(sym + "@H1") + ":" + RatesJson(sym, PERIOD_H1, 240);
       s += "," + Q(sym + "@D1") + ":" + RatesJson(sym, PERIOD_D1, 120);

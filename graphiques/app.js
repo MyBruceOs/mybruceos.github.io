@@ -21,8 +21,8 @@
     '4h': { s: 14400, p: { type: 'hour', span: 4 } },
     '1d': { s: 86400, p: { type: 'day', span: 1 } }
   };
-  const FT_TFS = ['5m', '15m', '1h', '4h', '1d'];
-  const FT_KEY = { '5m': '@M5', '15m': '', '1h': '@H1', '4h': '@H1', '1d': '@D1' };
+  const FT_TFS = ['1m', '5m', '15m', '1h', '4h', '1d'];
+  const FT_KEY = { '1m': '@M1', '5m': '@M5', '15m': '', '1h': '@H1', '4h': '@H1', '1d': '@D1' };
   const NAMES = { 'US100.cash': 'US100', 'US500.cash': 'SP500', 'US30.cash': 'US30', XAUUSD: 'Or (XAUUSD)', 'DXY.cash': 'Dollar (DXY)', 'USOIL.cash': 'Pétrole', 'GER40.cash': 'DAX', 'UK100.cash': 'FTSE' };
   const DIRECT = [['PAXGUSDT', 'Or (jeton PAXG)', 2], ['BTCUSDT', 'Bitcoin', 2], ['ETHUSDT', 'Ethereum', 2]];
 
@@ -252,7 +252,7 @@
             };
             if (!S.key) { callback([], false); status('late', 'MT5 non connecté'); message('Ouvre les réglages (⚙) et colle ta clé MT5 pour voir tes prix FTMO.'); return; }
             if (!load()) {
-              message(FT.readAt ? 'Pas encore de bougies pour cet actif : ajoute son symbole dans « InpSymbols » du pont MT5.' : 'En attente de MT5…');
+              message(FT.readAt ? tf === '1m' ? 'Pas de bougies 1 minute : installe le pont MT5 1.09 et vérifie que ce symbole est dans « InpSymbols ».' : 'Pas encore de bougies pour cet actif : ajoute son symbole dans « InpSymbols » du pont MT5.' : 'En attente de MT5…');
               FT.waiting = () => { if (c === chart && load()) FT.waiting = null; };
             }
           } else {
