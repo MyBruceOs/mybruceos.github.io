@@ -4,18 +4,18 @@ n;v;raisons
 3;oui;CHoCH, Heure, Zone, Tendance globale : micro-trendline mal tracée
 4;oui;Tendance globale, Zone, Micro-trendline, CHoCH, Confluence
 5;oui;Tendance globale, Zone, Micro-trendline, CHoCH, Heure : accumulation liquidée par le bas puis CHoCH
-6;non;trop en premium sur les HTF, hyper-extension, essoufflement ; grand Fibonacci important
+6;non;trop en premium sur les HTF, hyper-extension, essoufflement , grand Fibonacci important
 7;oui;Micro-trendline, CHoCH, Zone : vise le 50 % du grand Fibonacci pour chercher de l'achat
 8;non;Tendance globale, Micro-trendline
 9;oui;Tendance globale, Trendline, Micro-trendline, CHoCH
-10;non;toujours en achat ; HH / LL posés sur des mèches en LTF
+10;non;toujours en achat , HH / LL posés sur des mèches en LTF
 11;oui;Tendance globale, Zone, Trendline, Micro-trendline, CHoCH, Heure
-12;non;micro-trendline moyenne ; prendrait un achat sur le BOS
-13;non;retracement en MTF et trop premium en HTF ; oui si la cassure était propre en LTF
+12;non;micro-trendline moyenne , prendrait un achat sur le BOS
+13;non;retracement en MTF et trop premium en HTF , oui si la cassure était propre en LTF
 14;oui;CHoCH, Micro-trendline, Trendline, Zone
 15;non;au contraire, achat
 16;oui;Micro-trendline, CHoCH : incertain
-17;oui;vente très courte ; cassure de la zone puis achat recherché
+17;oui;vente très courte , cassure de la zone puis achat recherché
 18;oui;Tendance globale, Zone, Trendline, Micro-trendline, CHoCH, Heure
 19;non;risqué, CHoCH H1 / M15, résistance bientôt cassée, achat
 20;oui;Heure, CHoCH, Micro-trendline, Trendline : bonne figure chartiste
@@ -37,5 +37,5 @@ n;v;raisons
 36;oui;Tendance globale, Zone, Trendline, Micro-trendline, CHoCH
 37;non;
 38;non;
-39;non;attendre le CHoCH avec le creux ; oui si c'est le cas en M1
+39;non;attendre le CHoCH avec le creux , oui si c'est le cas en M1
 40;oui;

@@ -47,5 +47,33 @@ Statut : **théorie validée par l'utilisateur (« franchement c'est ça », 24/
 - Biais signalé par l'utilisateur : le M5 a été jugé comme si c'était du M1. Réponses reçues par copier-coller (enregistrement en ligne en échec) : c'est la réponse finale, pas forcément la première (`v1`).
 - Pour confirmer un écart de 0,5 R il faudrait environ 175 exemples. Proposé à la place : un replay en M1 où l'utilisateur choisit le sens, l'entrée et le stop.
 
+## Méthode v3 : règles tirées des 40 réponses (plan écrit le 25/12/2026 avant tout calcul de gain hors des 40)
+L'utilisateur ne veut plus d'exercice : la stratégie se déduit de ses mots, avec un objectif de 3-4 R selon les liquidités, sinon 3 ou 4 R ou une extension du Fibonacci.
+Réglage fait **sur ses oui / non**, jamais sur les gains.
+1. Setup inchangé : zone ou trendline H4 / H1, micro-tendance contraire, cassure de la micro-ligne + CHoCH, entrée à 50 %, stop 0,50 $ derrière le 0 %. 8:00-20:00, fermeture 22:00. Jours CPI / NFP / Fed exclus.
+2. **Pas trop étendu** (« trop premium », « hyper extension », « c'est de l'achat ici ») : place dans le grand Fibonacci H4 (120 bougies). Achat refusé au-dessus de 87 % ; vente refusée dans les 30 % du bas.
+3. **Pas de couteau qui tombe** (« le plus bas peut être pris par une mèche ») : refus si H4, H1 et M15 sont tous contraires (structure lue sur les clôtures) et qu'aucune liquidité n'a été prise par le creux.
+Accord avec ses réponses : 34 sur 40 (10 non sur 15, 24 oui sur 25). Réglé sur ces 40, donc flatteur.
+4. Objectif **principal** : première liquidité intacte (session, veille, sommets / creux H1 et H4) à au moins 3 R ; si elle est à plus de 4,5 R : 4 R ; s'il n'y en a pas : 3 R. Secondaires : 161,8 (2,2 R), 3 R, 4 R, 261,8 (4,2 R), liquidité sans plafond.
+5. Mesure principale : déclencheur **M1** (ce qu'il dit faire), tous les trades hors des 40, un à la fois, R net moyen, intervalle par semaines. Secondaire : M5. Comparaisons : trades refusés par les règles, entrées au hasard.
+
+### Résultat v3 (25/12/2026, `mt5/tests/methode_fibo/v3/`)
+Janvier 2024 au 27/11/2026, frais 0,35 $, un trade à la fois, R net par trade.
+
+| Version | Trades | Gagnants | R par trade | Intervalle 95 % | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|
+| **v3, M1 (mesure principale)** | 236 | 32 % | −0,07 | −0,25 à +0,13 | −18,8 | +2,7 | +0,3 |
+| v3, M5 | 193 | 32 % | −0,10 | −0,30 à +0,11 | −20,4 | −4,1 | +5,6 |
+| Recodée à l'aveugle 1, liquidité d'abord | 260 | 26 % | −0,11 | −0,34 à +0,11 | −15,1 | −23,9 | +9,5 |
+| Recodée à l'aveugle 2, tendance et premium d'abord | 210 | 20 % | −0,21 | −0,49 à +0,14 | −6,5 | −21,8 | −16,4 |
+
+- **Objectifs (v3, M1)** : 161,8 −0,07 ; 3R −0,08 ; 4R −0,05 ; 261,8 −0,06 ; liquidité sans plafond −0,05. Changer d'objectif ne change rien de mesurable. Avec une entrée à 50 %, 161,8 = 2,2 R, 200 % = 3 R, 261,8 = 4,2 R.
+- 10 % seulement des trades atteignent l'objectif, 58 % touchent le stop, 32 % sont fermés à 22:00.
+- **Hasard** : entrées au hasard (même sens, heure, stop, objectif) −0,04 R ; 59 %, 59 % et 77 % des tirages font aussi bien ou mieux que les trois versions.
+- Les trades refusés par les règles font +0,07 R (117 trades) : le tri déduit des 40 réponses ne tient pas hors de ces 40.
+- Contrôle indépendant : 254 trades rejoués à l'identique, aucune anticipation sur 60 + 60 + 80 setups, aucune erreur qui change la conclusion.
+- Limites : ne juge pas les choix faits à l'œil ; un petit avantage (moins de 0,13 R par trade) n'est pas exclu.
+- **Décision proposée : arrêter de coder cette méthode.** Seule preuve encore utile : l'historique de ses vrais trades manuels sur l'or (5 seulement dans la base au 25/12).
+
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

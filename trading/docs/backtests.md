@@ -2661,6 +2661,9 @@ Théorie : [methode-multi-tf.md](methode-multi-tf.md). Neuf exemples jugés à l
 - **Contrôles indépendants** : 400 trades M5 et 497 M1 rejoués à l'identique, aucune erreur trouvée. Avant frais, 161,8 : −0,11 R par trade ; entrées au hasard (mêmes heures, sens et distances) : environ 0. Le même motif sans zone ni trendline : −0,015 R ; le contexte détecté n'ajoute rien de mesurable (−0,10 R, intervalle −0,25 à +0,07).
 - Conclusion : **les règles codées ne montrent aucun avantage**. Un petit avantage avec 3R ou les niveaux de session n'est pas exclu. Cela ne juge pas les choix faits à l'œil. L'inverse (vendre au lieu d'acheter) ressort positif, mais trouvé après coup, surtout en 2025 et absent du motif sans contexte : à ne pas utiliser.
 
+### Méthode multi-unités de temps v3, objectifs 3-4 R (25/12/2026)
+Règles tirées des 40 réponses de l'utilisateur, plus deux versions recodées à l'aveugle : −0,07, −0,11 et −0,21 R par trade sur 2024-2026, au niveau du hasard, quel que soit l'objectif. Détail : [methode-multi-tf.md](methode-multi-tf.md).
+
 ## 5. Idées testées et rejetées
 
 | Idée | Effet |
