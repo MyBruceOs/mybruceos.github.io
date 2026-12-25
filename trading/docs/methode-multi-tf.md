@@ -318,7 +318,7 @@ Règle or 14 h 30 - 20 h (150 trades, 4,3 par mois). `risque.py` : 10 000 année
 - Sans garde-fou : Desk Key 1,5 % seule 3 443 €, avec or 3R 1 % 3 518 €. L'ajout de l'or n'a presque plus d'effet.
 - **Arrêt à +10 %** (Desk Key 1,5 % + or 3R 1 %) : retrait demandé tout de suite 3 437 € (−6 %) ; en attendant la date du mois 2 670 € (−27 %) ; sans arrêt 3 657 €. Arrêt à +15 % avec retrait immédiat : 3 638 €.
 - Risque en challenge, même plan en financé : 1 % 3 551 €, 1,5 % 3 657 €, 2 % 3 712 €. Un challenge raté coûte 345 €, un mois de retard bien plus. Réussite du premier coup (12 mois, garde-fou) : 1 % 93 % en 1,6 mois ; 1,5 % 81 % en 1,1 mois ; 2 % + or 2 % 70 % en 0,8 mois.
-- Rythme des retraits FTMO : la FAQ, lue par un moteur de recherche seulement, dit « 14e jour après le premier trade ou n'importe quel jour ensuite » ; l'utilisateur avait indiqué 14 jours puis mensuel. À confirmer dans l'espace client.
+- Rythme des retraits FTMO, page officielle lue le 25/12/2026 (ftmo.com/en/faq/how-do-i-withdraw-my-profits) : demande possible « le 14e jour ou n'importe quel jour ensuite, après le premier trade sur le compte », positions et ordres en attente fermés, réponse sous 1 à 2 jours ouvrés, part de 80 % (90 % avec le plan d'évolution). Aucune date mensuelle n'y est imposée ; la page ne détaille pas le délai après un premier retrait, l'utilisateur avait indiqué « puis mensuel » : à regarder dans son espace client.
 - Limites : règles choisies sur ces mêmes 3 ans ; la règle or n'a pas été vérifiée avant 2024.
 
 ## Encore ouvert
