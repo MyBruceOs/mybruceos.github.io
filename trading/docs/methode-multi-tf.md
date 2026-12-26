@@ -385,7 +385,14 @@ Remarque de l'utilisateur : un trade arrivé à +1,5R finit souvent au-delà de 
 - **Compte à 6 graphiques, 1,35 %, garde-fou 4,6 %** : +449 % à 3R, +465 % à 5R en 3 ans ; pire journée inchangée ; l'autre stratégie or n'est pas plus souvent bloquée.
 - **Ce que deviennent les 28 trades qui touchent 3R** (les 122 autres sont identiques) : 84 R avec un objectif à 3R, 99,8 R à 5R. 10 vont à 5R (+20 R), 9 sortent à 22:00 entre 3R et 5R (+7 R), 9 finissent sous 3R (−11,2 R, dont 1 au stop). Autres jours : 77 trades touchent 3R, 3,28R en moyenne à 5R (intervalle 2,89 à 3,64). Moitié à 3R et moitié à 5R : +60,0 R au total.
 - **Contrepartie** : ces 9 trades rendent une partie du gain. Durée médiane 174 minutes au lieu de 108.
-- Desk Key 1.20 n'accepte que 2R, 2,5R et 3R : 5R demande une nouvelle version.
+- **Retenu par l'utilisateur le 26/12 : tout à 5R**, avec une alerte à 3R. Fait dans Desk Key 1.21.
+
+### Desk Key 1.21, contrôles (26/12/2026)
+- Règle à 5R jour par jour contre le backtest : 150 trades sur 150, écart maximal 0,05 R. Alerte à 3R : exactement les 28 jours où 3R est touché, avec AUTO comme avec un trade pris au téléphone.
+- Semaines où l'Europe et les États-Unis n'ont pas la même heure d'été : l'or ferme avant 22:00 Paris, la 1.20 pouvait garder une position la nuit. Sortie à 21:40 ces semaines-là.
+- Cinq autres profils, 1.20 contre 1.21 sur 3 ans : 730 trades identiques.
+- Les deux graphiques d'or ensemble, 3 ans complets, dans les deux ordres : 361 trades, jamais deux positions d'or en même temps, aucune gardée la nuit en fin de période.
+- Risque divisé par deux à −3 %, 12 mois de compte financé à 1,35 % et garde-fou à 4,6 % (Monte Carlo) : compte perdu dans 9,6 % des cas contre 39,9 % sans, total retiré presque pareil (147 % du capital contre 150 %, en médiane).
 
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

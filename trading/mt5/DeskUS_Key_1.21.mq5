@@ -44,6 +44,13 @@
 //|    l'or. Coefficient de risque 0,74 par défaut (1,35 % → 1 %).   |
 //|    Garde-fou du jour en option, seul, sur tous les graphiques.   |
 //|    Les cinq autres profils ne changent pas.                      |
+//|  - 1.21 : ce profil vise 5R (il s'appelle maintenant « Or 5R »), |
+//|    alerte quand le trade touche 3R, numéro de compte joint aux   |
+//|    setups envoyés au site. Réglages d'origine faits pour un      |
+//|    compte FTMO Standard financé : 1,35 % par trade, protection   |
+//|    allumée (risque divisé par deux à -3 %, un seul garde-fou du  |
+//|    jour à 4,6 % qui compte les positions ouvertes).              |
+//|    Sortie à 21:40 Paris quand l'or ferme à 21:50 (mars, fin oct.).|
 //|  - Détecte le setup en direct, exactement comme le backtest :    |
 //|    tendance -> Judas sur le pré-marché -> cassure M1 -> limite   |
 //|    au 50 % (Fibo retracé) -> SL derrière le Judas -> TP en R.    |
@@ -53,12 +60,12 @@
 //|    leur résultat), et envoie les niveaux à l'application.        |
 //+------------------------------------------------------------------+
 #property copyright "Desk US"
-#property version   "1.20"
-#property description "Règle A Desk US (US100 / SP500 / or / FTSE), FTSE matin et Or 3R : détection, dessin, historique, feu rouge et exécution en une touche."
+#property version   "1.21"
+#property description "Règle A Desk US (US100 / SP500 / or / FTSE), FTSE matin et Or 5R : détection, dessin, historique, feu rouge et exécution en une touche."
 
 #include <Trade\Trade.mqh>
 
-#define DK_VERSION "1.20"
+#define DK_VERSION "1.21"
 
 enum ENUM_DK_PROFIL
   {
@@ -68,7 +75,7 @@ enum ENUM_DK_PROFIL
    PROFIL_OR    = 3, // Or (XAUUSD)
    PROFIL_UK100 = 4, // FTSE 100 (UK100), séance de 9:00 NY
    PROFIL_UK100M = 5, // FTSE matin (UK100) : London reversal, second graphique
-   PROFIL_OR3    = 6  // Or 3R (XAUUSD) : liquidité prise, cassure, retour à 50 %, second graphique
+   PROFIL_OR3    = 6  // Or 5R (XAUUSD) : liquidité prise, cassure, retour à 50 %, second graphique
   };
 
 enum ENUM_DK_RISQUE
@@ -80,8 +87,8 @@ enum ENUM_DK_RISQUE
 
 enum ENUM_DK_TYPE
   {
-   UNE_ETAPE   = 1, // Une étape (perte max sous le plus haut solde)
-   DEUX_ETAPES = 2  // Deux étapes (perte max depuis le départ)
+   UNE_ETAPE   = 1, // FTMO une étape (perte max sous le plus haut solde)
+   DEUX_ETAPES = 2  // FTMO Standard, deux étapes (perte max depuis le départ)
   };
 
 enum ENUM_DK_VENTE
@@ -99,13 +106,13 @@ enum ENUM_DK_HEURE
   };
 
 input ENUM_DK_PROFIL InpProfil      = PROFIL_AUTO;     // Profil (un graphique = un actif)
-input ENUM_DK_RISQUE InpRisqueMode  = RISQUE_MONTANT;  // Calcul du lot
-input double         InpRisque      = 1000;            // Risque par trade (montant ou %) ou lot fixe · modifiable dans le panneau
-input double         InpRisqueCoef  = 0;               // Coefficient de risque de ce graphique (0 = celui du profil : 1 ; FTSE matin 0,8 ; Or 3R 0,74)
+input ENUM_DK_RISQUE InpRisqueMode  = RISQUE_POURCENT; // Calcul du lot
+input double         InpRisque      = 1.35;            // Risque par trade (% ou montant) ou lot fixe · commun à tous les graphiques · modifiable dans le panneau
+input double         InpRisqueCoef  = 0;               // Coefficient de risque de ce graphique (0 = celui du profil : 1 ; FTSE matin 0,8 ; Or 5R 0,74)
 input double         InpFtmoJour    = 5;               // FTMO : perte max du jour (% du capital de départ), pour l'avertissement du risque
 input double         InpFtmoMax     = 10;              // FTMO : perte max totale (% du capital de départ)
 input double         InpCapital     = 0;               // Capital de départ (0 = lu dans les dépôts du compte)
-input double         InpTP          = 0;               // Objectif en R (0 = celui du profil : 3R, FTSE 2R, FTSE matin liquidité externe ; ou 2, 2.5, 3)
+input double         InpTP          = 0;               // Objectif en R (0 = celui du profil : 3R, FTSE 2R, FTSE matin liquidité externe, Or 5R 5R ; ou 2, 2.5, 3, et 5 pour Or 5R)
 input string         InpTouche      = "K";             // Touche : placer l'ordre (ou l'armer avant le début des entrées)
 input string         InpToucheAnnul = "X";             // Touche : annuler l'ordre en attente
 input bool           InpAuto        = false;           // Mode automatique (place l'ordre sans vous)
@@ -125,18 +132,17 @@ input string         InpKey         = "";              // Clé Desk US (vide = r
 input ENUM_DK_HEURE  InpHeure       = HEURE_AUTO;      // Heure du serveur
 input bool           InpEteAvance   = true;            // Été américain (mi-mars → début nov.) : séance avancée d'une heure, comme le backtest
 input bool           InpUs100Neuf   = true;            // US100 : séance de 9:00 NY toute l'année (pré-marché 7:00 – 8:30, entrées 9:00 – 10:00, sortie 12:00)
-input int            InpLrMinutes   = 3;               // FTSE matin, Or 3R : minutes pour entrer au marché après la cassure (FTSE) ou le retour à 50 % (or)
-input double         InpLrEcartR    = 0.20;            // FTSE matin, Or 3R : écart maximal accepté avec le prix de la règle, en R
+input int            InpLrMinutes   = 3;               // FTSE matin, Or 5R : minutes pour entrer au marché après la cassure (FTSE) ou le retour à 50 % (or)
+input double         InpLrEcartR    = 0.20;            // FTSE matin, Or 5R : écart maximal accepté avec le prix de la règle, en R
 input int            InpCoin        = 0;               // Coin du panneau (0 = haut gauche, 1 = haut droit)
 input double         InpEchelle     = 0;               // Taille du panneau (0 = selon la mise à l'échelle de l'écran ; sinon 1, 1.25, 1.5…)
-input double         InpGardeJour   = 0;               // Garde-fou du jour (% du capital, 0 = coupé) : réduit ou refuse un trade qui pourrait faire dépasser cette perte sur la journée
-input string         InpOr3Dates    = "";              // Or 3R : jours sans trade à ajouter (CPI, NFP, Fed ; ex. 2027.04.13,2027.05.12)
-input group          "Règles du compte (1.19, communes avec le robot or)"
-input bool           InpRegles      = false;           // Activer : risque divisé par deux en baisse, garde-fou du jour, or sans NFP
-input ENUM_DK_TYPE   InpType        = UNE_ETAPE;       // Type de challenge FTMO
-input double         InpFrein       = 3.0;             // Risque divisé par deux à partir de cette baisse (%, 0 = jamais)
-input double         InpGardeFou    = 0;               // Garde-fou du jour (%, 0 = 2,8 en une étape, 4,6 en deux ; -1 = coupé)
-input bool           InpSansNfp     = true;            // Or : aucun trade les jours de NFP
+input string         InpOr3Dates    = "";              // Or 5R : jours sans trade à ajouter (CPI, NFP, Fed ; ex. 2027.04.13,2027.05.12)
+input group          "Protection du compte (réglée pour un compte FTMO Standard)"
+input bool           InpRegles      = true;            // Protection allumée : risque divisé par deux en baisse + garde-fou du jour
+input ENUM_DK_TYPE   InpType        = DEUX_ETAPES;     // Type de compte
+input double         InpFrein       = 3.0;             // Risque divisé par deux quand le compte a perdu (% du capital de départ, 0 = jamais)
+input double         InpGardeFou    = 4.6;             // Garde-fou du jour : perte maximale visée sur la journée (%, 0 = automatique, -1 = coupé)
+input bool           InpSansNfp     = false;           // Or, première stratégie : aucun trade les jours de NFP
 input string         InpNfpPlus     = "";              // Dates de NFP à ajouter (ex. 2027.05.07,2027.06.04)
 input group          "Notifications"
 input bool           InpNotifPush   = true;            // Notification sur le téléphone (application MT5, MetaQuotes ID)
@@ -169,7 +175,7 @@ struct Profil
    bool              avanceToujours; // 1.15 : séance avancée d'une heure toute l'année (US100, FTSE : séance de 9:00 NY)
    double            tpDef;      // 1.16 : objectif par défaut du profil en R (3 ; FTSE 2 ; FTSE matin 0 = liquidité externe)
    bool              lr;         // 1.17 : London reversal (FTSE matin)
-   bool              o3;         // 1.20 : Or 3R (second graphique de l'or)
+   bool              o3;         // 1.20 : Or 5R (second graphique de l'or)
    double            bufPct;     // 1.17 : marge du stop en % du prix (FTSE matin 0,015 %)
    double            nette;      // 1.17 : cassure nette, clôture au-delà du pivot d'au moins X fois la jambe (0,10)
    double            liqMinR;    // 1.17 : liquidité externe à au moins X R (1)
@@ -219,12 +225,12 @@ struct Setup
    int               fillI;
    bool              fvg;
    double            cassurePts, cassureMinPts;
-   double            r2, r25, r3;  // résultat simulé (R) à 2R, 2,5R, 3R
+   double            r2, r25, r3, r5;  // résultat simulé (R) à 2R, 2,5R, 3R (et 5R, Or 5R)
    double            tpLiq, rLiq, tgtR, nettePct, leg;   // 1.17 FTSE matin : liquidité externe (prix, résultat, distance en R), cassure en % de la jambe
    long              exitT;        // sortie (objectif choisi)
-   long              liqT;         // 1.20 Or 3R : heure du sommet (ou creux) de liquidité
-   bool              retour;       // 1.20 Or 3R : retour en deux temps
-   long              x2, x25, x3, xLiq, xs2, xt1;   // 1.18 : heure de sortie par objectif (0 tant que le trade est ouvert) ; or : second trade, trade 1 au stop remonté
+   long              liqT;         // 1.20 Or 5R : heure du sommet (ou creux) de liquidité
+   bool              retour;       // 1.20 Or 5R : retour en deux temps
+   long              x2, x25, x3, x5, xLiq, xs2, xt1;   // 1.18 : heure de sortie par objectif (0 tant que le trade est ouvert) ; or : second trade, trade 1 au stop remonté
    bool              fini;         // résultat définitif
    // second trade (or) : 0 rien, 1 attente de l'impulsion, 2 attente du repli, 3 attente de la cassure du repli,
    // 4 prêt (limite au 50 % de la nouvelle jambe), 5 rempli, 6 annulé
@@ -742,6 +748,7 @@ void Second(Bar &E[], int n, int k, int d, double e1, double sl1, double far1, C
 double ResRegle(Setup &s)
   {
    if(P.lr && g_tp <= 0) return s.rLiq;   // FTSE matin : objectif = liquidité externe
+   if(P.o3 && g_tp > 4.99) return s.r5;   // 1.21
    double r1 = MathAbs(g_tp - 2.0) < 0.01 ? s.r2 : (MathAbs(g_tp - 2.5) < 0.01 ? s.r25 : s.r3);
    if(s.s2etat == 5) return NormalizeDouble(s.s2t1 + s.s2r, 2);
    return r1;
@@ -753,9 +760,9 @@ double ResRegle(Setup &s)
 void ScanDay(Bar &b[], int n, Ctx &c, long now, Setup &s)
   {
    if(P.lr) { ScanDayLR(b, n, c, now, s); return; }   // 1.17 : FTSE matin
-   if(P.o3) { ScanDayO3(b, n, c, now, s); return; }   // 1.20 : Or 3R
+   if(P.o3) { ScanDayO3(b, n, c, now, s); return; }   // 1.20 : Or 5R
    s.etape = E_AVANT; s.info = ""; s.ok = false; s.fillT = 0; s.fillI = -1; s.mssT = 0; s.sweepT = 0; s.extT = 0; s.swT = 0;
-   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
+   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.r5 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.x5 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
    s.s2etat = 0; s.s2info = ""; s.s2PL = 0; s.s2SH = 0; s.s2e = 0; s.s2sl = 0; s.s2tp = 0; s.s2rr = 0; s.s2r = 0; s.s2t1 = 0;
    s.s2T0 = 0; s.s2fillT = 0; s.s2exitT = 0; s.s2fini = false;
    s.preHi = -DBL_MAX; s.preLo = DBL_MAX;
@@ -876,7 +883,7 @@ bool PivotLR(Bar &b[], int k, int d)   // pivot de 2 bougies : creux (d < 0, ven
 void ScanDayLR(Bar &b[], int n, Ctx &c, long now, Setup &s)
   {
    s.etape = E_AVANT; s.info = ""; s.ok = false; s.fillT = 0; s.fillI = -1; s.mssT = 0; s.sweepT = 0; s.extT = 0; s.swT = 0;
-   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
+   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.r5 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.x5 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
    s.s2etat = 0; s.s2info = ""; s.s2PL = 0; s.s2SH = 0; s.s2e = 0; s.s2sl = 0; s.s2tp = 0; s.s2rr = 0; s.s2r = 0; s.s2t1 = 0;
    s.s2T0 = 0; s.s2fillT = 0; s.s2exitT = 0; s.s2fini = false;
    s.tpLiq = 0; s.rLiq = 0; s.tgtR = 0; s.nettePct = 0; s.leg = 0; s.far = 0; s.farT = 0; s.entry = 0; s.sl = 0; s.L = 0; s.ext = 0; s.sw = 0;
@@ -946,7 +953,7 @@ void ScanDayLR(Bar &b[], int n, Ctx &c, long now, Setup &s)
   }
 
 //+------------------------------------------------------------------+
-//| 1.20 · Or 3R : second graphique de l'or (copie du backtest de     |
+//| 1.20 · Or 5R : second graphique de l'or (copie du backtest de     |
 //| docs/methode-multi-tf.md, réglage figé, 150 trades en 3 ans)      |
 //| 1. Liquidité interne : sommet (ou creux) M1 de 8 bougies de chaque|
 //|    côté, vieux de 15 minutes à 12 heures, dépassé pour la première|
@@ -990,7 +997,7 @@ struct CandO3
    bool              ind;        // retour en deux temps
    bool              bon;        // tendance et frais respectés : ce retour compte comme signal du jour
   };
-Bar      g_h1o[];                // bougies H1 des derniers jours (Or 3R)
+Bar      g_h1o[];                // bougies H1 des derniers jours (Or 5R)
 int      g_nh1o = 0;
 CandO3   g_o3P[];                // cassures en attente de leur retour à 50 % (mises à jour à chaque bougie)
 int      g_o3N = 0;
@@ -1004,7 +1011,7 @@ long     g_o3ET = 0;             // heure de ce retour (UTC)
 double HautO3(Bar &q, int d)  { return d < 0 ? q.h : -q.l; }   // vu comme une vente : côté du stop
 double BasO3(Bar &q, int d)   { return d < 0 ? q.l : -q.h; }   // côté de l'objectif
 void PreparerO3(Bar &m[], int n) { g_nh1o = Aggregate(m, n, 3600, 0, (long)9e15, g_h1o, 10000000); }
-// jours où l'or ferme plus tôt (fériés américains) : l'Or 3R arrête ses entrées à 12:00 NY et sort à 12:45 NY, pour ne rien garder la nuit
+// jours où l'or ferme plus tôt (fériés américains) : l'Or 5R arrête ses entrées à 12:00 NY et sort à 12:45 NY, pour ne rien garder la nuit
 bool FerieUS(int y, int mo, int d)
   {
    MqlDateTime t; TimeToStruct((datetime)NyToUtc(y, mo, d, 12, 0), t);
@@ -1022,7 +1029,7 @@ void HeuresO3(int y, int mo, int d, Ctx &c)
    c.t930 = NyToUtc(y, mo, d, 8, 30); c.t10 = c.t930; c.t800 = c.t930 - 6 * 3600; c.t925 = c.t930 - 300; c.t950 = c.t930; c.tR = c.t930;
    bool court = FerieUS(y, mo, d);
    c.tF = NyToUtc(y, mo, d, court ? 12 : 14, 0); c.t11 = c.tF; c.t12 = c.tF;
-   c.t13 = court ? NyToUtc(y, mo, d, 12, 45) : (long)MathMin((double)ParisToUtc(y, mo, d, 22, 0), (double)NyToUtc(y, mo, d, 16, 55));
+   c.t13 = court ? NyToUtc(y, mo, d, 12, 45) : (long)MathMin((double)ParisToUtc(y, mo, d, 22, 0), (double)NyToUtc(y, mo, d, 16, 40));   // 1.21 : l'or ferme à 16:50 NY, soit 21:50 Paris les semaines de décalage d'heure (sortie 21:40)
    c.h4 = 0; c.d1 = 0; c.h1 = 0; c.dir = 0; c.raison = ""; c.ok = true;
   }
 // dernière bougie H1 finie à l'instant t
@@ -1177,7 +1184,7 @@ void MontrerO3(Bar &b[], CandO3 &q, Ctx &c, Setup &s)
 void ScanDayO3(Bar &b[], int n, Ctx &c, long now, Setup &s)
   {
    s.etape = E_AVANT; s.info = ""; s.ok = false; s.fillT = 0; s.fillI = -1; s.mssT = 0; s.sweepT = 0; s.extT = 0; s.swT = 0;
-   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
+   s.cassurePts = 0; s.cassureMinPts = 0; s.fvg = false; s.r2 = 0; s.r25 = 0; s.r3 = 0; s.r5 = 0; s.exitT = 0; s.fini = false; s.x2 = 0; s.x25 = 0; s.x3 = 0; s.x5 = 0; s.xLiq = 0; s.xs2 = 0; s.xt1 = 0;
    s.s2etat = 0; s.s2info = ""; s.s2PL = 0; s.s2SH = 0; s.s2e = 0; s.s2sl = 0; s.s2tp = 0; s.s2rr = 0; s.s2r = 0; s.s2t1 = 0;
    s.s2T0 = 0; s.s2fillT = 0; s.s2exitT = 0; s.s2fini = false;
    s.tpLiq = 0; s.rLiq = 0; s.tgtR = 0; s.nettePct = 0; s.leg = 0; s.far = 0; s.farT = 0; s.entry = 0; s.sl = 0; s.L = 0; s.ext = 0; s.sw = 0; s.liqT = 0; s.retour = false;
@@ -1211,13 +1218,14 @@ void ScanDayO3(Bar &b[], int n, Ctx &c, long now, Setup &s)
          return;
         }
       s.etape = E_TOUCHE;
-      long ex2, ex25, ex3, exSel; bool f2, f25, f3, fs;
+      long ex2, ex25, ex3, ex5, exSel; bool f2, f25, f3, f5, fs;
       s.r2  = SimR(b, n, k, d, s.entry, s.sl, 2.0, c.t13, ex2, f2);
       s.r25 = SimR(b, n, k, d, s.entry, s.sl, 2.5, c.t13, ex25, f25);
       s.r3  = SimR(b, n, k, d, s.entry, s.sl, 3.0, c.t13, ex3, f3);
-      s.x2 = f2 ? ex2 : 0; s.x25 = f25 ? ex25 : 0; s.x3 = f3 ? ex3 : 0;
+      s.r5  = SimR(b, n, k, d, s.entry, s.sl, 5.0, c.t13, ex5, f5);   // 1.21
+      s.x2 = f2 ? ex2 : 0; s.x25 = f25 ? ex25 : 0; s.x3 = f3 ? ex3 : 0; s.x5 = f5 ? ex5 : 0;
       SimR(b, n, k, d, s.entry, s.sl, g_tp, c.t13, exSel, fs);
-      s.exitT = exSel; s.fini = f2 && f25 && f3;
+      s.exitT = exSel; s.fini = f2 && f25 && f3 && f5;
       return;
      }
    if(now >= c.tF) { s.etape = E_FINI; s.fini = true; s.info = "pas de retour à 50 % valable avant " + Hm(ParisLocal(c.tF)) + " Paris"; return; }
@@ -1315,7 +1323,7 @@ string AnnoncesTexte()
    return s;
   }
 
-//--- 1.20 · Or 3R : jours sans trade (CPI, NFP, décision de la Fed) ---
+//--- 1.20 · Or 5R : jours sans trade (CPI, NFP, décision de la Fed) ---
 string g_o3Jour = "", g_o3AnnLu = "";   // jour lu, annonce trouvée ce jour-là
 bool   g_o3Lu = false, g_o3Cal = false;
 // Dates officielles (New York). 2027 : BLS jusqu'en mars, Fed toute l'année (calendrier révisé le 12/11/2026, pas de décision en octobre).
@@ -1524,7 +1532,7 @@ bool FreinActif(EtatCompte &k, bool uneEtape, double frein)
   {
    return frein > 0 && k.solde <= (uneEtape ? k.haut : k.capital) - k.capital * frein / 100.0 + 0.005;
   }
-double GardePct(bool uneEtape, double saisi) { return saisi < 0 ? 0 : (saisi > 0 ? saisi : (uneEtape ? 2.8 : 4.6)); }
+double GardePct(bool uneEtape, double saisi) { return saisi < 0 ? 0 : (uneEtape ? (saisi > 0 ? MathMin(saisi, 2.8) : 2.8) : (saisi > 0 ? saisi : 4.6)); }   // une étape : jamais plus de 2,8 %
 // place restante aujourd'hui pour un nouveau trade, en argent (10 % de marge pour les frais et le glissement)
 double PlaceJour(EtatCompte &k, double garde)
   {
@@ -1578,8 +1586,8 @@ bool JourNfp(int y, int mo, int d, string plus, string &origine)
   }
 //=== FIN REGLES DU COMPTE ============================================
 EtatCompte g_cpt;
-bool   ReglesOn()  { return InpRegles || InpGardeJour > 0; }                                             // 1.20
-double GardeActif() { return InpRegles ? GardePct(InpType == UNE_ETAPE, InpGardeFou) : InpGardeJour; }   // 1.20
+bool   ReglesOn()  { return InpRegles; }
+double GardeActif() { return InpRegles ? GardePct(InpType == UNE_ETAPE, InpGardeFou) : 0; }   // 1.21 : un seul garde-fou
 // 1.20 : ce que perdraient toutes les positions ouvertes du compte si elles touchaient leur stop
 double RisquePositions()
   {
@@ -1601,11 +1609,7 @@ double RisqueRegle(double r)
    g_regle = "";
    if(!ReglesOn() || r <= 0) return r;
    LireCompte(g_cpt, InpCapital, P.magic, P.magic + 1);
-   if(!InpRegles)   // 1.20 : garde-fou du jour seul
-     {
-      g_cpt.risque = RisquePositions();   // les ordres en attente ne comptent pas : ils sont revus dès qu'une position s'ouvre
-      return RisqueAutorise(g_cpt, r, false, 0, InpGardeJour, g_regle);
-     }
+   g_cpt.risque = RisquePositions();   // les ordres en attente ne comptent pas : ils sont revus dès qu'une position s'ouvre
    bool une = InpType == UNE_ETAPE;
    return RisqueAutorise(g_cpt, r, une, InpFrein, GardePct(une, InpGardeFou), g_regle);
   }
@@ -1738,6 +1742,7 @@ string RisqueAnalyse(color &c)
 #define N_M_FIN    32768
 #define N_M_13H    65536
 #define N_M_DEPART 131072
+#define N_3R      262144    // 1.21 · Or 5R : 3R touché
 string UrlEnc(string s)
   {
    uchar b[]; int n = StringToCharArray(s, b, 0, WHOLE_ARRAY, CP_UTF8);
@@ -1875,7 +1880,7 @@ void SuivreTest()
   }
 void Notifier(string texte, bool fort)
   {
-   string m = "Desk Key " + (P.lr ? "FTSE matin" : (P.o3 ? "Or 3R" : P.nom)) + " · " + texte;
+   string m = "Desk Key " + (P.lr ? "FTSE matin" : (P.o3 ? "Or 5R" : P.nom)) + " · " + texte;
    if(InpNotifPush && !MQLInfoInteger(MQL_TESTER))
      {
       string court = StringLen(m) > 250 ? StringSubstr(m, 0, 250) : m;
@@ -1978,11 +1983,27 @@ void NotifsLR(long now)
    if(S.etape == E_TOUCHE && DejaNotifie(N_PRET) && Manuel() && now >= G.t13 && now < G.t13 + 3600 && S.exitT >= G.t13)
       NotifierUneFois(N_M_13H, "17:30 Paris : ferme ta position FTSE matin si elle est encore ouverte (sortie de la règle)", true);
   }
-// 1.20 Or 3R : marche du jour, trade en place (niveaux), refus, sortie
+// 1.20 Or 5R : marche du jour, trade en place (niveaux), refus, sortie
 string HSortie() { return P.lr || P.o3 ? Hm(ParisLocal(G.t13)) + " Paris" : HnY(G.t13); }
 string TendO3() { return g_o3T == 0 ? "pas encore calculée" : (g_o3T > 0 ? "haussière " : "baissière ") + Fr(MathAbs(g_o3T), 2) + (MathAbs(g_o3T) >= O3_T5 ? (g_o3T > 0 ? " → achats" : " → ventes") : " (trop faible, il faut " + Fr(O3_T5, 1) + ")"); }
+// 1.21 : alerte quand le trade touche 3R (l'objectif est plus loin), en position ou trade passé depuis le téléphone
+void Alerte3R(long now)
+  {
+   if(g_tp < 3.01 || S.etape != E_TOUCHE || !S.ok || now >= G.t13 || DejaNotifie(N_3R)) return;
+   ulong pos = MaPosition();
+   if(pos == 0 && !(Manuel() && DejaNotifie(N_PRET) && S.r3 > -0.99)) return;
+   double n3 = TpPrix(S, G.dir, 3.0), bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   bool bougie = S.r3 > 2.99 && S.x3 > 0;   // touché dans une bougie M1 fermée ; sinon prix du moment
+   if(!bougie && (bid <= 0 || (G.dir > 0 ? bid < n3 : bid > n3))) return;
+   string gain = "";
+   if(pos != 0 && PositionSelectByTicket(pos))
+      gain = " · gain en cours " + (PositionGetDouble(POSITION_PROFIT) >= 0 ? "+" : "") + Fr(PositionGetDouble(POSITION_PROFIT), 0) + " " + AccountInfoString(ACCOUNT_CURRENCY);
+   NotifierUneFois(N_3R, "3R TOUCHÉ à " + Hm(ParisLocal(bougie ? S.x3 : now)) + " Paris (" + Px(n3) + ")" + gain + " · objectif " + TpNom() + " à " + Px(NormPx(TpRegle(S, G.dir)))
+                   + " · la règle laisse courir, stop inchangé, sortie " + HSortie(), true);
+  }
 void NotifsO3(long now)
   {
+   Alerte3R(now);
    if((InpNotifTout || InpAlertesTel) && now >= G.t10 - 600 && now < G.tF)
       NotifierUneFois(N_SENS, g_o3News != "" ? "jour d'annonce (" + g_o3News + ") : pas de trade aujourd'hui"
                       : "en marche · tendance H1 " + TendO3() + " · entrées " + Hm(ParisLocal(G.t10)) + "–" + Hm(ParisLocal(G.tF)) + " Paris · " + (g_auto ? "AUTO" : "touche " + InpTouche + " pour armer")
@@ -2008,7 +2029,7 @@ void NotifsO3(long now)
      }
    if(S.etape == E_PAS_TRADE && g_o3News == "" && now < G.tF + 600) NotifierUneFois(N_AVANT10, S.info, false);
    if(S.etape == E_TOUCHE && DejaNotifie(N_PRET) && Manuel() && now >= G.t13 && now < G.t13 + 3600 && S.exitT >= G.t13)
-      NotifierUneFois(N_M_13H, HSortie() + " : ferme ta position Or 3R si elle est encore ouverte (sortie de la règle)", true);
+      NotifierUneFois(N_M_13H, HSortie() + " : ferme ta position Or 5R si elle est encore ouverte (sortie de la règle)", true);
   }
 void SuivreNotifs()
   {
@@ -2151,8 +2172,8 @@ void SuivreNotifs2(long now, ulong pos1)
 
 //+------------------------------------------------------------------+
 //| 1.20 · Un seul trade d'or à la fois entre les deux graphiques     |
-//| (or de Desk Key et Or 3R). Si les deux partent à la même minute,  |
-//| l'or de Desk Key passe et l'Or 3R laisse. Si l'Or 3R est déjà en  |
+//| (or de Desk Key et Or 5R). Si les deux partent à la même minute,  |
+//| l'or de Desk Key passe et l'Or 5R laisse. Si l'Or 5R est déjà en  |
 //| position, l'ordre de l'or de Desk Key attend qu'il soit fermé.    |
 //+------------------------------------------------------------------+
 #define MAG_OR  7710900
@@ -2189,8 +2210,8 @@ string OrOccupe()
    double age = (double)TimeLocal() - GvLire("dernT"), qui = GvLire("dernM");
    if(P.magic == MAG_OR)
      {
-      if(MaPositionM(MAG_OR3) != 0) return "l'Or 3R est en position";
-      if(qui == MAG_OR3 && age >= 0 && age < 5) return "l'Or 3R vient de partir";
+      if(MaPositionM(MAG_OR3) != 0) return "l'Or 5R est en position";
+      if(qui == MAG_OR3 && age >= 0 && age < 5) return "l'Or 5R vient de partir";
       return "";
      }
    if(MaPositionM(MAG_OR) != 0 || MaPositionM(MAG_OR + 1) != 0) return "l'or de Desk Key est en position";
@@ -2198,8 +2219,8 @@ string OrOccupe()
    if(qui == MAG_OR && age >= 0 && age < 5) return "l'or de Desk Key vient de partir";
    return "";
   }
-// Or 3R sur le point d'entrer : l'ordre en attente de l'or de Desk Key est prioritaire s'il est touché lui aussi, sinon il est retiré
-// (remis par son graphique quand l'Or 3R est fermé). Renvoie la raison de laisser passer, "" si la voie est libre, "?" pour réessayer.
+// Or 5R sur le point d'entrer : l'ordre en attente de l'or de Desk Key est prioritaire s'il est touché lui aussi, sinon il est retiré
+// (remis par son graphique quand l'Or 5R est fermé). Renvoie la raison de laisser passer, "" si la voie est libre, "?" pour réessayer.
 string EcarterOrdreOr(double rk)
   {
    for(int k = 0; k < 2; k++)
@@ -2212,11 +2233,11 @@ string EcarterOrdreOr(double rk)
       if(reste <= 0.10 * rk) return "l'or de Desk Key entre au même prix";
       if(!trade.OrderDelete(tk)) return "?";              // vient d'être exécuté (vu au prochain essai) ou serveur occupé
       GlobalVariableSet(GvOr("retire"), (double)TimeLocal());
-      Msg("ordre de l'or de Desk Key retiré le temps de l'Or 3R");
+      Msg("ordre de l'or de Desk Key retiré le temps de l'Or 5R");
      }
    return "";
   }
-// graphique de l'or de Desk Key : l'ordre attend tant que l'Or 3R est en position ; vrai = rien d'autre à faire pour l'instant
+// graphique de l'or de Desk Key : l'ordre attend tant que l'Or 5R est en position ; vrai = rien d'autre à faire pour l'instant
 bool AttendreOr3(ulong ord, ulong pos)
   {
    if(P.magic != MAG_OR || pos != 0) return false;
@@ -2224,14 +2245,14 @@ bool AttendreOr3(ulong ord, ulong pos)
      {
       double age = (double)TimeLocal() - GvLire("retire");
       GlobalVariableSet(GvOr("retire"), 0);
-      if(ord == 0 && !g_tradeFait && age >= 0 && age < 12 * 3600) { g_arme = true; Msg("ordre retiré : l'Or 3R entre en position · remis après sa sortie s'il est encore valide"); }
+      if(ord == 0 && !g_tradeFait && age >= 0 && age < 12 * 3600) { g_arme = true; Msg("ordre retiré : l'Or 5R entre en position · remis après sa sortie s'il est encore valide"); }
      }
    string oc = OrOccupe();
    if(oc == "") return false;
    if(ord != 0 && trade.OrderDelete(ord)) { g_arme = true; Msg("ordre retiré : " + oc + " · remis après sa sortie s'il est encore valide"); }
    return true;
   }
-//--- 1.20 · Or 3R : entrée au marché dès que le graphique (Bid) touche le 50 % ---
+//--- 1.20 · Or 5R : entrée au marché dès que le graphique (Bid) touche le 50 % ---
 void FinO3(string pourquoi, bool notif)
   {
    g_o3Vu = true; g_o3E.d = 0; g_arme = false; g_o3Info = pourquoi;
@@ -2241,7 +2262,7 @@ void FinO3(string pourquoi, bool notif)
 bool PlacerO3(bool aLaMain)
   {
    long now = NowUtc();
-   if(g_tradeFait || MaPosition() != 0) { Msg("déjà un trade aujourd'hui sur l'Or 3R"); return false; }
+   if(g_tradeFait || MaPosition() != 0) { Msg("déjà un trade aujourd'hui sur l'Or 5R"); return false; }
    if(g_o3E.d == 0)
      {
       if(g_o3News != "") { Msg("jour d'annonce (" + g_o3News + ") : pas de trade"); return false; }
@@ -2620,7 +2641,7 @@ void Gerer()
       return;
      }
    if(P.o3) return;                            // 1.20 : l'entrée se fait dans EntreeO3, à chaque tick
-   if(AttendreOr3(ord, pos)) return;           // 1.20 : l'Or 3R est en position
+   if(AttendreOr3(ord, pos)) return;           // 1.20 : l'Or 5R est en position
    if(ord != 0)
      {
       if(now >= G.tF) { Annuler(HnY(G.tF) + " sans remplissage"); return; }
@@ -2677,6 +2698,7 @@ string OutJson(Setup &s)
    if(s.x2 > 0)   o += (o == "" ? "" : ",") + "\"2\":" + I(s.x2);
    if(s.x25 > 0)  o += (o == "" ? "" : ",") + "\"2.5\":" + I(s.x25);
    if(s.x3 > 0)   o += (o == "" ? "" : ",") + "\"3\":" + I(s.x3);
+   if(s.x5 > 0)   o += (o == "" ? "" : ",") + "\"5\":" + I(s.x5);   // 1.21
    if(s.xLiq > 0) o += (o == "" ? "" : ",") + "\"liq\":" + I(s.xLiq);
    if(s.xs2 > 0)  o += (o == "" ? "" : ",") + "\"s2\":" + I(s.xs2);
    if(s.xt1 > 0)  o += (o == "" ? "" : ",") + "\"t1\":" + I(s.xt1);
@@ -2686,6 +2708,7 @@ string SetupJson(Ctx &c, Setup &s, bool aujourdhui)
   {
    int dg = _Digits;
    string j = "{\"profile\":" + Q(P.nom) + ",\"date\":" + Q(StringFormat("%04d-%02d-%02d", c.y, c.mo, c.d)) + ",\"v\":" + Q(DK_VERSION) + ",\"sym\":" + Q(_Symbol);
+   if(AccountInfoInteger(ACCOUNT_LOGIN) > 0) j += ",\"acc\":" + Q(I(AccountInfoInteger(ACCOUNT_LOGIN)));   // 1.21 : le site range les trades par compte
    j += ",\"dir\":" + I(c.dir) + ",\"h4\":" + I(c.h4) + ",\"d1\":" + I(c.d1) + ",\"h1\":" + I(c.h1) + ",\"raison\":" + Q(c.raison);
    j += ",\"etat\":" + Q(EtapeCode(s.etape)) + ",\"info\":" + Q(s.info) + ",\"fini\":" + (s.fini ? "true" : "false") + ",\"fin\":" + I(c.tF);
    if(s.preHi >= s.preLo) j += ",\"pre\":{\"hi\":" + N(s.preHi, dg) + ",\"lo\":" + N(s.preLo, dg) + "}";
@@ -2695,11 +2718,11 @@ string SetupJson(Ctx &c, Setup &s, bool aujourdhui)
       double r = MathAbs(s.entry - s.sl);
       j += ",\"mss\":{\"t\":" + I(s.mssT) + ",\"niveau\":" + N(s.sw, dg) + ",\"pts\":" + N(s.cassurePts, 2) + ",\"fvg\":" + (s.fvg ? "true" : "false") + "}";
       j += ",\"entry\":" + N(s.entry, dg) + ",\"sl\":" + N(s.sl, dg) + ",\"risk\":" + N(r, 2);
-      j += ",\"tp\":{\"2\":" + N(TpPrix(s, c.dir, 2.0), dg) + ",\"2.5\":" + N(TpPrix(s, c.dir, 2.5), dg) + ",\"3\":" + N(TpPrix(s, c.dir, 3.0), dg) + (P.lr ? ",\"liq\":" + N(s.tpLiq, dg) : "") + "}";
+      j += ",\"tp\":{\"2\":" + N(TpPrix(s, c.dir, 2.0), dg) + ",\"2.5\":" + N(TpPrix(s, c.dir, 2.5), dg) + ",\"3\":" + N(TpPrix(s, c.dir, 3.0), dg) + (P.o3 ? ",\"5\":" + N(TpPrix(s, c.dir, 5.0), dg) : "") + (P.lr ? ",\"liq\":" + N(s.tpLiq, dg) : "") + "}";
       if(P.lr) j += ",\"lr\":{\"tgtR\":" + N(s.tgtR, 2) + ",\"nette\":" + N(s.nettePct, 3) + ",\"leg\":" + N(s.leg, 2) + "}";
      }
    if(s.fillT > 0) j += ",\"fill\":" + I(s.fillT);
-   if(s.etape == E_TOUCHE || (P.lr && s.ok)) j += ",\"res\":{\"2\":" + N(s.r2, 2) + ",\"2.5\":" + N(s.r25, 2) + ",\"3\":" + N(s.r3, 2) + (P.lr ? ",\"liq\":" + N(s.rLiq, 2) : "") + "}";
+   if(s.etape == E_TOUCHE || (P.lr && s.ok)) j += ",\"res\":{\"2\":" + N(s.r2, 2) + ",\"2.5\":" + N(s.r25, 2) + ",\"3\":" + N(s.r3, 2) + (P.o3 ? ",\"5\":" + N(s.r5, 2) : "") + (P.lr ? ",\"liq\":" + N(s.rLiq, 2) : "") + "}";
    string ox = OutJson(s); if(ox != "") j += ",\"out\":{" + ox + "}";   // 1.18 : heure de sortie par objectif (durée du trade dans le journal)
    if(P.o3)   // 1.20
      {
@@ -2871,7 +2894,7 @@ void DessinerSetupLR(string p, Ctx &c, Setup &s, bool complet)
      }
    else { Efface(p + "bw"); Efface(p + "bl"); Efface(p + "res"); }
   }
-// 1.20 Or 3R : liquidité prise, niveau de cassure, entrée à 50 %, stop, objectif
+// 1.20 Or 5R : liquidité prise, niveau de cassure, entrée à 50 %, stop, objectif
 void DessinerSetupO3(string p, Ctx &c, Setup &s, bool complet)
   {
    bool clair = g_clair;
@@ -2887,7 +2910,7 @@ void DessinerSetupO3(string p, Ctx &c, Setup &s, bool complet)
    else { Efface(p + "liq"); Efface(p + "ext"); Efface(p + "sw"); Efface(p + "mss"); }
    if(!s.ok)
      {
-      Efface(p + "entry"); Efface(p + "sl"); Efface(p + "tp0"); Efface(p + "bw"); Efface(p + "bl"); Efface(p + "res");
+      Efface(p + "entry"); Efface(p + "sl"); Efface(p + "tp0"); Efface(p + "tp1"); Efface(p + "bw"); Efface(p + "bl"); Efface(p + "res");
       if(fini && s.entry > 0 && s.mssT > 0) Txt(p + "why", s.mssT, s.entry, " refusé", clrGray, 8, ANCHOR_LEFT_LOWER); else Efface(p + "why");
       return;
      }
@@ -2897,6 +2920,8 @@ void DessinerSetupO3(string p, Ctx &c, Setup &s, bool complet)
    Seg(p + "entry", s.mssT + 60, tEnd, s.entry, cEnt, STYLE_SOLID, 2, complet ? "50 % " + Px(s.entry) : "");
    Seg(p + "sl", s.mssT + 60, tEnd, s.sl, clrRed, STYLE_SOLID, 2, complet ? "SL " + Px(s.sl) : "");
    Seg(p + "tp0", s.mssT + 60, tEnd, tpx, cTp, STYLE_SOLID, 2, complet ? "Objectif " + TpNom() + " " + Px(tpx) : "");
+   if(complet && g_tp > 3.01) Seg(p + "tp1", s.mssT + 60, tEnd, TpPrix(s, c.dir, 3.0), cTp, STYLE_DOT, 1, "3R (alerte) " + Px(TpPrix(s, c.dir, 3.0)));   // 1.21
+   else Efface(p + "tp1");
    if(s.fillT > 0 && s.etape == E_TOUCHE)
      {
       long tx = s.exitT > 0 ? s.exitT : c.t13;
@@ -3230,7 +3255,7 @@ string EtatTexte(color &ce)
      }
    if(ord != 0) { ce = clrDeepSkyBlue; return "ORDRE PLACÉ · annulé à " + HnY(G.tF) + " s'il n'est pas rempli"; }
    if(g_tradeFait) return "TERMINÉ · trade du jour déjà pris";
-   if(P.o3)   // 1.20 Or 3R
+   if(P.o3)   // 1.20 Or 5R
      {
       string arme = g_auto ? " · AUTO" : (g_arme ? " · ARMÉ" : " · " + InpTouche + " pour armer");
       if(g_o3E.d != 0) { ce = clrLimeGreen; return g_auto || g_arme ? "50 % TOUCHÉ · entrée au marché en cours" : "50 % TOUCHÉ · " + InpTouche + " = " + (g_o3E.d > 0 ? "ACHAT" : "VENTE") + " au marché avant " + Hm(ParisLocal(g_o3ET + InpLrMinutes * 60)) + " Paris"; }
@@ -3300,10 +3325,10 @@ void PanneauLR(long now, int d)
      }
    else { Lbl(9, "3. Ordre au marché : à la clôture de la cassure nette", clrSilver); Lbl(10, " ", clrSilver); }
   }
-// 1.20 Or 3R : lignes 0 à 10 du panneau
+// 1.20 Or 5R : lignes 0 à 10 du panneau
 void PanneauO3(long now, int d)
   {
-   Lbl(0, "DESK KEY · OR 3R · liquidité, cassure, 50 %", P.couleur, 11, "Arial Black");
+   Lbl(0, "DESK KEY · OR 5R · liquidité, cassure, 50 %", P.couleur, 11, "Arial Black");
    Lbl(1, "Paris " + Hm(ParisLocal(now)) + " · NY " + Hm(NyLocal(now)) + " · entrées " + Hm(ParisLocal(G.t10)) + "–" + Hm(ParisLocal(G.tF)) + " Paris · sortie " + Hm(ParisLocal(G.t13)), clrSilver);
    Lbl(2, "Tendance H1 (120 bougies) : " + TendO3(), CSens(G.h1));
    if(g_o3News != "") Lbl(3, "→ PAS DE TRADE aujourd'hui : " + g_o3News, clrTomato, 10, "Arial Bold");
@@ -3357,7 +3382,7 @@ void Panneau()
       ObjectDelete(0, PFX + "BRM"); ObjectDelete(0, PFX + "BRMOINS"); ObjectDelete(0, PFX + "BRPLUS"); ObjectDelete(0, PFX + "BRINF"); ObjectDelete(0, PFX + "BNT"); ObjectDelete(0, PFX + "ERV"); g_rvAff = "";
       for(int i = 0; i < 7; i++) ObjectDelete(0, PFX + "BD" + I(i));
       ObjectDelete(0, PFX + "BX"); ObjectDelete(0, PFX + "BAUTO"); ObjectDelete(0, PFX + "BT2"); ObjectDelete(0, PFX + "BT25"); ObjectDelete(0, PFX + "BT3"); ObjectDelete(0, PFX + "BHIS"); ObjectDelete(0, PFX + "BANN");
-      Lbl(0, "DESK KEY · " + (P.o3 ? "OR 3R" : P.nom) + (d > 0 ? " · ACHATS" : (d < 0 ? " · VENTES" : " · pas de trade")), P.couleur, 11, "Arial Black");
+      Lbl(0, "DESK KEY · " + (P.o3 ? "OR 5R" : P.nom) + (d > 0 ? " · ACHATS" : (d < 0 ? " · VENTES" : " · pas de trade")), P.couleur, 11, "Arial Black");
       Lbl(1, etat + (P.feu && g_feuCalc && g_feuRouge ? (g_feuOn ? " · FEU ROUGE" : " · feu rouge désactivé") : "") + " · risque " + RisqueTexte(), ce, 9, "Arial Bold");
       string rs = ""; for(int i = 0; i < nh; i++) rs += (i > 0 ? " · " : "") + g_hLab[i];
       Lbl(2, nh > 0 ? "7 j : " + rs : " ", clrSilver, 8);
@@ -3423,7 +3448,7 @@ void Panneau()
    Lbl(11, "État : " + etat, ce, 10, "Arial Bold");
    Lbl(12, g_msg != "" && TimeLocal() - g_msgT < 120 ? "› " + g_msg : " ", clrLightSkyBlue);
    if(P.lr) Lbl(13, "Profil FTSE matin : stop extrême + " + Fr(P.bufPct, 3) + " % · cassure nette ≥ " + I((int)MathRound(P.nette * 100)) + " % de la jambe · H4 pas contre · objectif " + TpNom() + " · magic " + I(P.magic), clrDimGray, 8);
-   else if(P.o3) Lbl(13, "Profil Or 3R : stop extrême + 0,50 $ · objectif " + TpNom() + " · pas de trade les jours de CPI, NFP et Fed · coefficient de risque " + Fr(g_coef, 2) + " · magic " + I(P.magic), clrDimGray, 8);
+   else if(P.o3) Lbl(13, "Profil Or 5R : stop extrême + 0,50 $ · objectif " + TpNom() + " · pas de trade les jours de CPI, NFP et Fed · coefficient de risque " + Fr(g_coef, 2) + " · magic " + I(P.magic), clrDimGray, 8);
    else
    Lbl(13, "Profil " + P.nom + " : stop Judas ± " + Fr(P.marge, 1) + " " + P.unite + " · " + (P.fvg ? "FVG obligatoire" : "sans FVG") + " · " + (P.tendance == 1 ? "H4 + Daily" : (P.tendance == 2 ? "H4 ou H1" : (P.tendance == 3 ? "H1 + H4" : "H4")))
        + " · entrées jusqu'à " + HnY(G.tF) + (P.feu ? " · feu rouge " + (g_feuOn ? "ON" : "OFF") : "") + (P.second ? " · 2e trade " + (g_second ? "ON" : "OFF") : ""), clrDimGray, 8);
@@ -3447,8 +3472,8 @@ void Panneau()
    Btn("T2", 0, by + 30, 60, "2R", MathAbs(g_tp - 2.0) < 0.01 ? P.couleur : clrDimGray, clrWhite);
    if(P.lr) Btn("T25", 66, by + 30, 60, "LIQ.", g_tp <= 0 ? P.couleur : clrDimGray, clrWhite);
    else
-   Btn("T25", 66, by + 30, 60, "2,5R", MathAbs(g_tp - 2.5) < 0.01 ? P.couleur : clrDimGray, clrWhite);
-   Btn("T3", 132, by + 30, 60, "3R", MathAbs(g_tp - 3.0) < 0.01 ? P.couleur : clrDimGray, clrWhite);
+   Btn("T25", 66, by + 30, 60, P.o3 ? "3R" : "2,5R", MathAbs(g_tp - (P.o3 ? 3.0 : 2.5)) < 0.01 ? P.couleur : clrDimGray, clrWhite);
+   Btn("T3", 132, by + 30, 60, P.o3 ? "5R" : "3R", MathAbs(g_tp - (P.o3 ? 5.0 : 3.0)) < 0.01 ? P.couleur : clrDimGray, clrWhite);
    Btn("ANN", 196, by + 30, 90, g_protect ? "ANNONCES : OUI" : "ANNONCES : NON", g_protect ? clrSteelBlue : clrDimGray, clrWhite);
    Btn("HIS", 292, by + 30, 108, (g_histo ? "MASQUER " : "AFFICHER ") + "HISTO", g_histo ? clrSteelBlue : clrDimGray, clrWhite);
    Btn("PER", 406, by + 30, 134, "PÉRIODE : " + I(g_histN) + " J", clrSlateGray, clrWhite);
@@ -3486,7 +3511,7 @@ bool ChoisirProfil()
    if(pf == PROFIL_SP500 && !isSp) { Alert("Desk Key : le profil SP500 ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_OR && !isAu)    { Alert("Desk Key : le profil or ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_UK100 && !isUk) { Alert("Desk Key : le profil FTSE ne peut pas tourner sur ", _Symbol); return false; }
-   if(pf == PROFIL_OR3 && !isAu)   { Alert("Desk Key : le profil Or 3R ne peut pas tourner sur ", _Symbol); return false; }
+   if(pf == PROFIL_OR3 && !isAu)   { Alert("Desk Key : le profil Or 5R ne peut pas tourner sur ", _Symbol); return false; }
    if(pf == PROFIL_UK100M && !isUk) { Alert("Desk Key : le profil FTSE matin ne peut pas tourner sur ", _Symbol); return false; }
    P.finH = 11; P.finM = 0; P.feu = false; P.second = false; P.unite = "pts"; P.tendance = 0; P.venteSpread = false; P.avanceToujours = false; P.tpDef = 3.0;
    P.lr = false; P.o3 = false; P.bufPct = 0; P.nette = 0; P.liqMinR = 0; P.spreadRef = 0; P.coef = 1.0;
@@ -3501,10 +3526,10 @@ bool ChoisirProfil()
    else if(pf == PROFIL_UK100M) // 1.17 · backtests.md 4 octosexagies à 4 unseptuagies : London reversal, cassure nette ≥ 10 % de la jambe, liquidité externe ≥ 1R, H4 pas contre, risque × 0,8
      { P.nom = "UK100M"; P.lr = true; P.fvg = false; P.marge = 0; P.bufPct = 0.015; P.nette = 0.10; P.liqMinR = 1.0; P.spreadRef = 1.0; P.cassureMin = 0; P.judasMin = 0; P.daily = false;
        P.tendance = 4; P.magic = 7710300; P.couleur = clrHotPink; P.venteSpread = true; P.tpDef = 0; P.coef = 0.8; }
-   else if(pf == PROFIL_OR3)   // 1.20 · methode-multi-tf.md : liquidité prise, cassure, retour à 50 %, 3R, risque × 0,74 (1,35 % → 1 %)
+   else if(pf == PROFIL_OR3)   // 1.20 · methode-multi-tf.md : liquidité prise, cassure, retour à 50 %, 5R (1.21), risque × 0,74 (1,35 % → 1 %)
      { P.nom = "XAUUSD3"; P.o3 = true; P.fvg = false; P.marge = O3_BUF; P.cassureMin = 0; P.judasMin = 0; P.daily = false; P.tendance = 4; P.finH = 14;
-       P.magic = 7711300; P.couleur = clrDarkTurquoise; P.unite = "$"; P.venteSpread = true; P.tpDef = 3.0; P.coef = 0.74; }
-   else { Alert("Desk Key : symbole ", _Symbol, " non reconnu. Choisissez le profil US100, SP500, or, Or 3R, FTSE ou FTSE matin."); return false; }
+       P.magic = 7711300; P.couleur = clrDarkTurquoise; P.unite = "$"; P.venteSpread = true; P.tpDef = 5.0; P.coef = 0.74; }
+   else { Alert("Desk Key : symbole ", _Symbol, " non reconnu. Choisissez le profil US100, SP500, or, Or 5R, FTSE ou FTSE matin."); return false; }
    PFX = "DK_" + P.nom + "_";
    return true;
   }
@@ -3537,7 +3562,7 @@ void Tick()
    if(cur != g_lastBar)
      {
       g_lastBar = cur;
-      g_n = LoadM1(P.o3 ? now - 12 * 86400 : G.t800 - 90 * 60, FromSrv((long)cur) - 1, B);   // 1.20 : 120 bougies H1 pour la tendance de l'Or 3R
+      g_n = LoadM1(P.o3 ? now - 12 * 86400 : G.t800 - 90 * 60, FromSrv((long)cur) - 1, B);   // 1.20 : 120 bougies H1 pour la tendance de l'Or 5R
       if(P.o3) PreparerO3(B, g_n);
       ScanDay(B, g_n, G, now, S);
       EntreeO3();
@@ -3571,7 +3596,7 @@ int OnInit()
    if(!garder)
      {
       g_auto = InpAuto;
-      g_tp = (InpTP == 2.0 || InpTP == 2.5 || InpTP == 3.0) ? InpTP : P.tpDef;   // 0 : objectif du profil (3R ; FTSE 2R)
+      g_tp = (InpTP == 2.0 || InpTP == 2.5 || InpTP == 3.0 || (P.o3 && InpTP == 5.0)) ? InpTP : P.tpDef;   // 0 : objectif du profil (3R ; FTSE 2R ; Or 5R 5R)
       g_histN = MathMax(0, MathMin(250, InpHistJours));
       g_histo = g_histN > 0;
       g_protect = InpProtection;
@@ -3599,7 +3624,7 @@ void OnDeinit(const int reason)
    ChartRedraw();
   }
 void OnTimer() { Tick(); }
-void OnTick()   // 1.10 : le rattrapage réagit à chaque tick ; 1.20 : l'entrée de l'Or 3R aussi
+void OnTick()   // 1.10 : le rattrapage réagit à chaque tick ; 1.20 : l'entrée de l'Or 5R aussi
   {
    if(MQLInfoInteger(MQL_TESTER)) { Tick(); return; }
    if(P.o3) { if(iTime(_Symbol, PERIOD_M1, 0) != g_lastBar) Tick(); else EntreeO3(); return; }
@@ -3682,8 +3707,8 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
          else { g_auto = false; Msg("mode automatique désactivé"); }
         }
       else if(b == "T2")  { g_tp = 2.0; redessiner = true; }
-      else if(b == "T25") { g_tp = P.lr ? 0 : 2.5; redessiner = true; }
-      else if(b == "T3")  { g_tp = 3.0; redessiner = true; }
+      else if(b == "T25") { g_tp = P.lr ? 0 : (P.o3 ? 3.0 : 2.5); redessiner = true; }
+      else if(b == "T3")  { g_tp = P.o3 ? 5.0 : 3.0; redessiner = true; }
       ObjectSetInteger(0, sparam, OBJPROP_STATE, false);
       if(redessiner) { ScanDay(B, g_n, G, NowUtc(), S); DessinerJour(); Historique(false); }
       Panneau();

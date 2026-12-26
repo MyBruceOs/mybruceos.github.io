@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#08090b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2308090b'/%3E%3Cpath d='M5 22 L12 14 L17 18 L27 8' stroke='%23e4a24a' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=20261225a">
+<link rel="stylesheet" href="assets/styles.css?v=20261226a">
 </head>
 <body>
 
@@ -19,6 +19,7 @@
       <div class="clock"><small>Paris</small><b id="clkParis">--:--:--</b></div>
       <div class="clock secondary"><small>New York</small><b id="clkNY">--:--</b></div>
     </div>
+    <label class="acct" id="compteBox" title="Changer de compte" hidden><span class="dotc"></span><small id="compteType"></small><select id="compteSel" aria-label="Compte affiché"></select></label>
     <div class="status">
       <span class="live-q mono" id="liveQuotes"></span>
       <span class="pill off" id="pillMT5" hidden><span class="dot"></span><span>MT5</span></span>
@@ -122,11 +123,12 @@
           <li><b>RISQUE</b> : montant, % du solde ou lot fixe, réglable dans le panneau (– / + ou saisie). <b>TESTER LES NOTIFS</b> : notification sur le téléphone (application MT5), Telegram ou WhatsApp. Mode d'emploi : <a href="docs/regles.md">règles, section Notifications</a>.</li>
         </ol>
         <p class="hint">Desk Key envoie ses setups ici tout seul (même adresse autorisée que le robot DeskUS_Bridge). Le mode automatique est désactivé par défaut.</p>
-        <h3>Desk Key 1.20 : tes deux stratégies sur l'or</h3>
+        <h3>Desk Key 1.21 : tes deux stratégies sur l'or, compte protégé</h3>
         <ul style="padding-left:18px;margin:0;font-size:14px" class="stack">
-          <li><a href="mt5/DeskUS_Key_1.20.mq5" download>Télécharger Desk Key 1.20</a> : la 1.18 avec un sixième graphique, <b>« Or 3R »</b> (second graphique M1 XAUUSD). Les cinq autres profils ne changent pas.</li>
-          <li>Un seul trade d'or à la fois : si les deux partent à la même minute, l'or existant passe et l'Or 3R laisse.</li>
-          <li>Réglages des 6 graphiques, pas à pas : <a href="docs/installation.md">installation, section 14</a>. À essayer d'abord sur un compte de démonstration.</li>
+          <li><a href="mt5/DeskUS_Key_1.21.mq5" download>Télécharger Desk Key 1.21</a> : six graphiques. Le second graphique M1 XAUUSD s'appelle maintenant <b>« Or 5R »</b> : objectif 5R, alerte sur le téléphone à 3R.</li>
+          <li><b>Rien à changer dans les paramètres pour un compte FTMO Standard</b> : 1,35 % par trade, risque divisé par deux à −3 %, garde-fou du jour à 4,6 %. AUTO reste coupé au démarrage.</li>
+          <li>Un seul trade d'or à la fois : si les deux partent à la même minute, l'or existant passe et l'Or 5R laisse.</li>
+          <li>Pas à pas : <a href="docs/installation.md">installation, section 14</a>. À essayer d'abord sur un compte de démonstration.</li>
         </ul>
         <h3>En test : robot or (démo seulement)</h3>
         <ul style="padding-left:18px;margin:0;font-size:14px" class="stack">
@@ -142,16 +144,9 @@
             <input type="number" id="pRisk" min="0" step="50"></label>
         </div>
       </div>
-      <div class="card c6">
-        <h2>Règles FTMO</h2>
-        <div class="fgrid">
-          <label class="f">Phase
-            <select id="fPhase"><option value="challenge">Challenge</option><option value="verification">Vérification</option><option value="funded">Compte financé</option></select></label>
-          <label class="f">Perte max du jour (%)<input type="number" id="fDaily" min="0" step="0.5"></label>
-          <label class="f">Perte max totale (%)<input type="number" id="fMax" min="0" step="0.5"></label>
-          <label class="f">Objectif (%)<input type="number" id="fTarget" min="0" step="0.5"></label>
-          <label class="f">Capital initial (vide = lu dans MT5)<input type="number" id="fInit" min="0" step="1000"></label>
-        </div>
+      <div class="card c6" id="comptesCard">
+        <h2>Mes comptes</h2>
+        <div id="comptesBody"></div>
       </div>
       <div class="card c6">
         <h2>À propos</h2>
@@ -167,6 +162,6 @@
 <script src="assets/risque.js?v=20261202a"></script>
 <script src="assets/ortest-data.js?v=20261222a"></script>
 <script src="assets/ortest.js?v=20261222a"></script>
-<script src="assets/app.js?v=20261225b"></script>
+<script src="assets/app.js?v=20261226a"></script>
 </body>
 </html>
