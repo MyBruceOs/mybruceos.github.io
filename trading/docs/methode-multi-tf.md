@@ -396,7 +396,7 @@ Remarque de l'utilisateur : un trade arrivé à +1,5R finit souvent à 3R ou plu
 - **Les 5 critères fixés d'avance pour 5R** : chaque année oui (2025 de peu, +1,4 R) ; voisins oui au total (4R perd 1,4 R en 2025) ; pire baisse identique ; autres signaux oui (+31,8 R, 2 % de chance par hasard ; 4 % sur les 331 pris d'autres jours) ; **hasard des 84 essais : non**, un réglage aussi bon sort 39 fois sur 100. Donc bon candidat, pas une preuve.
 - Avec le verrou (131 trades) : 3R +10,4 / +19,9 / +20,2, 5R +15,6 / +21,3 / +28,9, aucun trade de l'or existant bloqué en plus.
 - Challenge, Or 3R seul à 1 %, réussi en 12 mois : 3R 42 / 68 / 77 %, 5R 63 / 70 / 87 %.
-- Contrôles : 42 666 comparaisons avec un second calcul, 0 écart ; 5 trades relus bougie par bougie. Prudence : stop compté avant l'objectif dans une même bougie, nouveau stop actif à la bougie suivante, saut de prix sorti à l'ouverture.
+- Contrôles : 42 666 comparaisons avec un second calcul, 0 écart (les 6 suiveurs sous le dernier creux n'ont pas été recalculés) ; 5 trades relus bougie par bougie. Prudence : stop compté avant l'objectif dans une même bougie, nouveau stop actif à la bougie suivante, saut de prix sorti à l'ouverture.
 - Non fait : effet de 5R avec les six graphiques ensemble (pire journée). Desk Key n'accepte aujourd'hui que 2R, 2,5R et 3R : 5R demande une nouvelle version. Rien n'a été changé.
 
 ## Encore ouvert
