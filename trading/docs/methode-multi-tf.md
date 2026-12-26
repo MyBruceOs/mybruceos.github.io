@@ -383,7 +383,8 @@ Remarque de l'utilisateur : un trade arrivé à +1,5R finit souvent au-delà de 
 - **Objectif plus loin : oui.** De 5R à 8R et sans objectif, tout fait mieux que 3R, et 5R fait mieux chaque année. **Stop à zéro et stop suiveur : aucun gain** sur le même objectif sans y toucher.
 - **Solidité** : gain de 5R sur 3R +15,8 R, intervalle à 90 % de +0,8 à +31,4 ; sans ses 3 meilleurs trades, +9,8 R. Après correction pour le nombre d'essais, pas démontré sur les 150 seuls (p 0,52). Même sens sur 411 autres entrées d'or, d'autres jours, même créneau (+0,05 R par trade, intervalle −0,02 à +0,12) et sur les 85 qui ont la qualité demandée (+0,08, de +0,01 à +0,14). Sur les autres actifs, rien de net. Repère prudent : +2 à +4 R par an, pas +5.
 - **Compte à 6 graphiques, 1,35 %, garde-fou 4,6 %** : +449 % à 3R, +465 % à 5R en 3 ans ; pire journée inchangée ; l'autre stratégie or n'est pas plus souvent bloquée.
-- **Contrepartie** : sur les 28 trades qui touchent 3R, 9 finissent sous 3R avec un objectif à 5R, dont 1 au stop. Durée médiane 174 minutes au lieu de 108.
+- **Ce que deviennent les 28 trades qui touchent 3R** (les 122 autres sont identiques) : 84 R avec un objectif à 3R, 99,8 R à 5R. 10 vont à 5R (+20 R), 9 sortent à 22:00 entre 3R et 5R (+7 R), 9 finissent sous 3R (−11,2 R, dont 1 au stop). Autres jours : 77 trades touchent 3R, 3,28R en moyenne à 5R (intervalle 2,89 à 3,64). Moitié à 3R et moitié à 5R : +60,0 R au total.
+- **Contrepartie** : ces 9 trades rendent une partie du gain. Durée médiane 174 minutes au lieu de 108.
 - Desk Key 1.20 n'accepte que 2R, 2,5R et 3R : 5R demande une nouvelle version.
 
 ## Encore ouvert
