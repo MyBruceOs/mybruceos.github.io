@@ -30,7 +30,7 @@
     const tfs = ph ? [h('button.tb', { onclick: e => tfMenu(e.currentTarget), 'aria-label': 'Unité de temps' }, h('b', {}, v.tf), h('i', { html: icon('down') }))]
       : [...[...new Set([...f, v.tf])].sort((a, b) => TF[a].s - TF[b].s).map(k => h('button.tb.tf', { title: TF[k].n, 'aria-pressed': String(k === v.tf), onclick: () => v.setTf(k) }, k)), h('button.tb.nar', { title: 'Toutes les unités', 'aria-label': 'Toutes les unités', html: icon('down'), onclick: e => tfMenu(e.currentTarget) })];
     const sy = GR.sync.state, syncT = sy === 'ok' ? 'Dessins synchronisés' : sy === 'erreur' ? 'Synchronisation en attente : ' + GR.sync.error : 'Dessins gardés sur cet appareil (clé MT5 absente)';
-    const dkB = v.ft ? h('button.tb.dk', { 'aria-pressed': String(!!S.desk), title: 'Afficher ou masquer les positions de Desk Key (lecture seule)' + (v.deskRed ? ' (🔴 : non prises, feu rouge)' : ''), onclick: () => desk.toggle() }, ph ? 'DK' : dk.err ? 'Desk Key · erreur' : 'Desk Key' + (S.desk && v.deskN ? ' · ' + v.deskN : '') + (S.desk && v.deskRed ? ' + ' + v.deskRed + ' 🔴' : '')) : null;
+    const dkOn = desk.active(), dkB = v.ft ? h('button.tb.dk', { 'aria-pressed': String(dkOn), title: 'Afficher ou masquer Desk Key : analyse et positions (lecture seule)' + (v.deskRed ? ' (🔴 : non prises, feu rouge)' : ''), onclick: () => desk.toggle() }, ph ? 'DK' : dk.err ? 'Desk Key · erreur' : 'Desk Key' + (dkOn && v.deskN ? ' · ' + v.deskN : '') + (dkOn && v.deskRed ? ' + ' + v.deskRed + ' 🔴' : '')) : null;
     const typeB = ib(cur, 'Type de graphique', e => typeMenu(e.currentTarget)), indB = ib('inds', 'Indicateurs  ( / )', indDialog, { text: ph || innerWidth < 1250 ? '' : 'Indicateurs' }), alB = ib('alarm', 'Créer une alerte  (' + ALT + 'A)', () => addAlert(), { text: innerWidth < 1450 ? '' : 'Alerte' }), rpB = ib('replay', 'Relecture du marché', () => replay.toggle(), { on: replay.on || replay.state.pick, text: innerWidth < 1450 ? '' : 'Relecture' });
     const un = ib('undo', 'Annuler  (' + CTRL + 'Z)', () => db.undo()), re = ib('redo', 'Rétablir  (' + CTRL + 'Y)', () => db.redo()); un.disabled = !db.canUndo(); re.disabled = !db.canRedo();
     const sep = () => h('i.sep');
@@ -39,7 +39,7 @@
   }
   function moreMenu(b) {
     const v = vue();
-    const ph = phone(), top = ph ? [{ icon: 'watch', label: 'Liste d’actifs', act: () => panel('watch', true) }, { icon: 'alarm', label: 'Alertes', act: () => panel('alerts', true) }, { icon: 'replay', label: replay.on ? 'Quitter la relecture' : 'Relecture du marché', act: () => replay.toggle() }, { icon: 'g' + lay(), label: 'Plusieurs graphiques', sub: gridItems, act() {} }] : [];
+    const ph = phone(), top = ph ? [{ icon: 'watch', label: 'Liste d’actifs', act: () => panel('watch', true) }, { icon: 'key', label: 'Desk Key : ce qu’elle cherche', act: () => panel('desk', true) }, { icon: 'alarm', label: 'Alertes', act: () => panel('alerts', true) }, { icon: 'replay', label: replay.on ? 'Quitter la relecture' : 'Relecture du marché', act: () => replay.toggle() }, { icon: 'g' + lay(), label: 'Plusieurs graphiques', sub: gridItems, act() {} }] : [];
     pop(b, menu([...top, 'Période affichée', { icon: 'calendar', label: 'Période…', sub: () => RANGES.map(r => ({ label: r[1], act: () => range(r) })), act: () => {} }, { icon: 'calendar', label: 'Aller à une date', act: gotoDialog }, '-', { icon: 'refresh', label: 'Échelle automatique', on: v.auto() || undefined, act: () => v.auto(!v.auto()) }, { label: 'Échelle logarithmique', on: v.scale() === 'logarithm' || undefined, act: () => v.scale(v.scale() === 'logarithm' ? 'normal' : 'logarithm') }, { label: 'Échelle en pourcentage', on: v.scale() === 'percentage' || undefined, act: () => v.scale(v.scale() === 'percentage' ? 'normal' : 'percentage') }, '-', draw.clipboard() ? { icon: 'copy', label: 'Coller le dessin copié', act: () => draw.paste(v) } : null,
       { icon: 'layers', label: 'Liste des dessins', act: () => panel('objs', true) }, { icon: conf('theme', 'dark') === 'light' ? 'moon' : 'sun', label: conf('theme', 'dark') === 'light' ? 'Thème sombre' : 'Thème clair', act: setTheme }, { icon: 'camera', label: 'Capture d’écran', act: () => photo() }, { icon: 'full', label: 'Plein écran', act: fullscreen }, { icon: 'gear', label: 'Réglages', act: () => settings() }]));
   }
@@ -105,7 +105,7 @@
     ].filter(Boolean)); box.scrollTop = y; box.scrollLeft = x;
   }
   function wipe(d, i) {
-    const ids = mine().map(x => x.id), ch = []; if (d) ids.forEach(id => ch.push({ id, d: null })); if (i) ch.push({ id: 's:inds', d: { v: [] } });
+    const ids = mine().map(x => x.id), ch = []; if (d) ids.forEach(id => ch.push({ id, d: null })); if (i) ch.push({ id: 's:inds', d: { v: ind.pack([]) } });
     db.commit(ch); draw.select([]); toast(d ? ids.length + ' dessin(s) supprimé(s).' : 'Indicateurs supprimés.', 'Annuler', () => db.undo());
   }
   function favbar() {
@@ -183,27 +183,60 @@
   /* ==================== Indicateurs ==================== */
   function indDialog() {
     const inp = h('input.big', { placeholder: 'Rechercher', 'aria-label': 'Rechercher un indicateur', autocomplete: 'off' }), list = h('.syms');
-    const fill = () => { const s = inp.value.trim().toLowerCase(), v = vue(); list.replaceChildren(...Object.entries(ind.IND).filter(([, t]) => (t.full + t.n).toLowerCase().includes(s)).map(([k, t]) => { const n = ind.list().filter(c => c.k === k).length, off = t.vol && v.ft; return h('button.symr', { type: 'button', disabled: off, onclick: () => { ind.add(k); fill(); toast(t.full + ' ajouté.'); } }, h('b', {}, t.full), h('span.grow'), off ? h('span.mut', {}, 'pas de volume FTMO') : n ? h('span.tag', {}, n + ' sur le graphique') : h('i', { html: icon('plus') })); })); };
-    win({ title: 'Indicateurs', wide: true, body: [inp, list] }); inp.addEventListener('input', fill); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = list.querySelector('button:not(:disabled)'); if (b) b.click(); } }); fill(); if (!phone()) inp.focus();
+    const fill = () => { const s = inp.value.trim().toLowerCase(), v = vue(); list.replaceChildren(...Object.entries(ind.IND).filter(([, t]) => (t.full + t.n).toLowerCase().includes(s)).map(([k, t]) => { const n = ind.list().filter(c => c.k === k).length, off = t.vol && v.ft, two = k === 'dk' && ind.list().some(c => c.id === 'dk'); return h('button.symr', { type: 'button', disabled: off, onclick: () => { const id = ind.add(k); if (two) { w.shut(true); indSettings(id, 1); return; } fill(); toast(t.full + ' ajouté.'); } }, h('b', {}, two ? 'Desk Key : ajouter une variante' : t.full), h('span.grow'), off ? h('span.mut', {}, 'pas de volume FTMO') : n ? h('span.tag', {}, n + ' sur le graphique') : h('i', { html: icon('plus') })); })); };
+    const w = win({ title: 'Indicateurs', wide: true, body: [inp, list] }); inp.addEventListener('input', fill); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = list.querySelector('button:not(:disabled)'); if (b) b.click(); } }); fill(); if (!phone()) inp.focus();
   }
-  function indSettings(id) {
+  // Règles d'une variante : « comme Desk Key » ou une valeur à soi ; celles de la vraie Desk Key se lisent sans se changer
+  function dkRules(c, up, redo) {
+    const v = vue(), ps = desk.profs(v).length ? desk.profs(v) : ['US100'], p = ps[0], R = GR.dk.PROF[p], own = desk.isVar(c), day = GR.dk.dayOf(R, v.clock()), fr = x => String(x).replace('.', ',');
+    const show = (k, q, x) => Array.isArray(q) ? (q.find(o => o[0] === x) || ['', 'H4'])[1] : k === 'tp' && !x ? 'autre côté du range' : fr(+(x * (q.k || 1)).toFixed(2)) + (k === 'tp' ? 'R' : ''), at = m => GR.dk.hm(GR.dk.hours({ ...R, ...desk.rules(c), lr: false }, day).t930 + m * 60);
+    const val = k => c.o.r[k] === 'auto' ? R[k] : c.o.r[k], cap = h('.cap', {}, (own ? 'Desk Key sur ' : 'Règles de Desk Key sur ') + ps.map(desk.nom).join(' et '));
+    const rows = desk.RULES.filter(r => own || !R.lr || r[3]).map(([k, n, q]) => {
+      const base = show(k, q, R[k]), hint = q.h ? h('span.mut', {}, '→ ' + at(val(k))) : null; if (!own) return line(n, [h('b', {}, base), hint]);
+      const put = x => { c.o.r[k] = x; up(); }, auto = 'Comme Desk Key (' + base + ')';
+      if (Array.isArray(q)) return line(n, select([['auto', auto], ...q], () => c.o.r[k], put));
+      const free = c.o.r[k] !== 'auto', z = q.k || 1;
+      return line(n, [select([[false, auto], [true, 'Ma valeur']], () => free, x => { put(x ? R[k] || (k === 'tp' ? 3 : 0) : 'auto'); redo(); }), free ? num(() => +(c.o.r[k] * z).toFixed(4), x => { put(x / z); if (hint) hint.textContent = '→ ' + at(val(k)); }, { min: q.min, max: q.max, step: q.step, w: 64 }) : null, hint]);
+    });
+    if (!own) return [cap, ...rows, h('p.mut', {}, 'Ces règles sont celles de Desk Key dans MT5. Pour en essayer d’autres, crée une variante : elle s’affiche à côté, sans toucher à Desk Key.'), h('button.btn', { type: 'button', onclick: () => { document.querySelector('.modal .whead button').click(); indSettings(ind.add('dk'), 1); } }, 'Créer une variante')];
+    return [cap, ...rows, val('sort') <= val('deb') || val('finE') <= val('deb') ? h('p', {}, '⚠️ La fin des entrées ou la sortie est avant le début des entrées : aucun trade possible.') : null, h('p.mut', {}, 'Minutes comptées après l’ouverture ; à droite, l’heure de Paris. ' + (ps.includes('UK100M') ? 'FTSE matin : stratégie différente, seuls « Aucun » (tendance) et l’objectif changent quelque chose. ' : '') + 'Affichage seulement : rien n’est envoyé à MT5, aucun résultat n’est enregistré. Calcul sur les 30 derniers jours.')].filter(Boolean);
+  }
+  function indSettings(id, tab) {
     const c0 = ind.cfg(id); if (!c0) return; const c = copy(c0), t = ind.IND[c.k], up = () => { ind.live.set(id, copy(c)); GR.vues.forEach(ind.apply); };
     const params = () => t.p.map(([k, n, def, opt]) => line(n, opt ? select(opt, () => c.p[k], x => { c.p[k] = x; up(); }) : num(() => c.p[k], x => { c.p[k] = Number.isInteger(def) && k !== 'k' ? Math.round(x) : c.k === 'sto' ? Math.round(x) : x; up(); }, { min: Number.isInteger(def) && k !== 'k' ? 1 : .001, max: 5000, step: Number.isInteger(def) ? 1 : .01, w: 90 })));
     const g = k => gp(c, k), s = (k, x) => { sp(c, k, x); up(); }, F = { line: (l, k, o) => ({ t: 'line', l, k, on: o }), col: (l, k, o) => ({ t: 'color', l, k, on: o }) };
     const style = () => [...Object.entries(t.l).map(([k, [n]]) => F.line(n, 'l.' + k + '.', 'l.' + k + '.on')), ...(c.fill ? [F.col('Fond', 'fill.c', 'fill.on')] : []), ...(c.b ? [F.col('Limites', 'b.c', 'b.on'), { t: 'num', l: 'Limite haute', k: 'b.hi' }, { t: 'num', l: 'Limite basse', k: 'b.lo' }, F.col('Fond entre les limites', 'b.fc', 'b.bg')] : []), ...(c.h ? t.vol ? [F.col('Volume en hausse', 'h.hu'), F.col('Volume en baisse', 'h.hd')] : [F.col('Barres au-dessus de 0, montantes', 'h.hu'), F.col('Au-dessus de 0, descendantes', 'h.hu2'), F.col('En dessous de 0, descendantes', 'h.hd'), F.col('En dessous de 0, montantes', 'h.hd2')] : [])].map(q => field(q, g, s));
-    const w = win({ title: t.full, cls: 'edit', tabs: [{ name: 'Paramètres', body: params }, { name: 'Style', body: style }], onclose: ok => { ind.live.delete(id); if (ok) ind.change(id, () => c); GR.vues.forEach(ind.apply); }, foot: shut => [ib('trash', 'Supprimer l’indicateur', () => { shut(false); dropInd(id); toast('Indicateur supprimé.', 'Annuler', () => db.undo()); }), ib(c0.hide ? 'eyeoff' : 'eye', c0.hide ? 'Afficher l’indicateur' : 'Masquer l’indicateur', () => { shut(false); ind.change(id, x => { x.hide = !x.hide; }); }), h('button.btn', { title: 'Réglages d’origine', onclick: () => { Object.assign(c, ind.make(c.k, { id })); up(); w.refresh(); } }, 'D’origine'), h('span.grow'), h('button.btn', { onclick: () => shut(false) }, 'Annuler'), h('button.btn.pri', { onclick: () => shut(true) }, 'OK')] });
-    w.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); w.shut(true); } });
+    const mine = () => t.tabs.map(q => ({ name: q.name, body: () => q.rules ? dkRules(c, up, () => { const y = w.main.scrollTop; w.refresh(); w.main.scrollTop = y; }) : q.fields.map(f => field(f, k => gp(c.o, k), (k, x) => { sp(c.o, k, x); up(); })) }));
+    const w = win({ title: c.k === 'dk' && desk.isVar(c) ? 'Desk Key : variante' : t.full, cls: 'edit', wide: c.k === 'dk' && desk.isVar(c), tabs: t.own ? mine() : [{ name: 'Paramètres', body: params }, { name: 'Style', body: style }], onclose: ok => { ind.live.delete(id); if (ok) ind.change(id, () => c); GR.vues.forEach(ind.apply); }, foot: shut => [ib('trash', 'Supprimer l’indicateur', () => { shut(false); dropInd(id); toast('Indicateur supprimé.', 'Annuler', () => db.undo()); }), ib(c0.hide ? 'eyeoff' : 'eye', c0.hide ? 'Afficher l’indicateur' : 'Masquer l’indicateur', () => { shut(false); ind.change(id, x => { x.hide = !x.hide; }); }), h('button.btn', { title: 'Réglages d’origine', onclick: () => { const n = ind.make(c.k, { id }); if (t.born && id !== 'dk') n.o.c = c.o.c; Object.assign(c, n); up(); w.refresh(); } }, 'D’origine'), h('span.grow'), h('button.btn', { onclick: () => shut(false) }, 'Annuler'), h('button.btn.pri', { onclick: () => shut(true) }, 'OK')] });
+    if (tab) w.go(tab); w.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); w.shut(true); } });
   }
-  function dropInd(id) { const l = ind.list().filter(c => c.id !== id), ch = [{ id: 's:inds', d: { v: copy(l) } }]; db.rows.forEach((r, k) => { if (r.d && k[0] === 'd' && r.d.pn === id) ch.push({ id: k, d: null }); }); db.commit(ch); }
+  function dropInd(id) { const l = ind.list().filter(c => c.id !== id), ch = [{ id: 's:inds', d: { v: ind.pack(copy(l)) } }]; db.rows.forEach((r, k) => { if (r.d && k[0] === 'd' && r.d.pn === id) ch.push({ id: k, d: null }); }); db.commit(ch); }
 
-  /* ==================== Panneau de droite : actifs, alertes, dessins ==================== */
-  const TABS = [['watch', 'Actifs', 'watch', 'Liste d’actifs'], ['alerts', 'Alertes', 'alarm', 'Alertes'], ['objs', 'Dessins', 'layers', 'Liste des dessins']];
+  /* ==================== Panneau de droite : actifs, Desk Key, alertes, dessins ==================== */
+  const TABS = [['watch', 'Actifs', 'watch', 'Liste d’actifs'], ['desk', 'Desk Key', 'key', 'Desk Key : ce qu’elle cherche'], ['alerts', 'Alertes', 'alarm', 'Alertes'], ['objs', 'Dessins', 'layers', 'Liste des dessins']];
+  let dkSeen = '';
+  const dkTab = () => { if (S.tab === 'desk' && S.panel && JSON.stringify(desk.model(vue())) !== dkSeen) side(); };
+  function dkPanel() {
+    const v = vue(), m = desk.model(v), out = []; dkSeen = JSON.stringify(m); if (!m.ok) return [h('p.mut', {}, 'Desk Key ne trade pas cet actif. Choisis US100, SP500, l’or ou le FTSE.')]; if (!m.key) return [h('p.mut', {}, 'Ajoute ta clé MT5 dans les réglages.')];
+    const day = d => new Date(d + 'T12:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    if (m.cards.length) out.push(h('.dkn', {}, ib('left', 'Séance d’avant', () => desk.go(v, -1)), h('b', {}, h('button', { type: 'button', title: 'Voir cette séance sur le graphique', onclick: () => desk.pick(v, v.dkDay, true) }, day(m.day))), ib('right', 'Séance d’après', () => desk.go(v, 1)), h('span.grow'), m.last ? h('span.mut', {}, 'dernière séance') : h('button.btn.sm', { type: 'button', onclick: () => desk.go(v, 0) }, 'Dernière')));
+    if (m.far) out.push(h('p.mut', {}, 'Pas de bougies aussi loin en ' + v.tf + '. ', h('button.btn.sm', { type: 'button', onclick: () => { const t = GR.dk.hours(GR.dk.PROF[desk.profs(v)[0]], m.day).t930; v.setTf('1h', { from: t - v.w() / v.bs() * 3600, at: t }); } }, 'Voir ce jour en 1h')));
+    if (m.off) out.push(h('p', {}, h('button.btn.sm', { type: 'button', onclick: () => desk.toggle() }, 'Afficher Desk Key')));
+    const S1 = { ok: '✓', gain: '✓', perte: '✕', no: '✕', wait: '…', info: '·' };
+    m.cards.forEach(c => out.push(h('.dkc', { style: '--k:' + c.c }, h('.dkh', {}, h('b', {}, (c.v ? c.name : 'Desk Key') + ' · ' + desk.nom(c.p)), c.badge ? h('span.dkb.' + c.badge[0], {}, c.badge[1]) : null),
+      c.date !== m.day ? h('p.mut', {}, 'Séance du ' + day(c.date)) : null, c.wait ? h('p.mut', {}, 'Chargement des bougies…') : c.none ? h('p.mut', {}, c.o3 ? 'Rien d’enregistré par MT5 ce jour-là.' : c.old ? c.v ? 'Une variante se calcule sur les 30 derniers jours seulement.' : 'Rien d’enregistré par MT5 ce jour-là.' : 'Pas de séance ce jour-là.') : null,
+      h('ol', {}, c.steps.map(s => h('li.' + s.st, {}, h('i', { 'aria-hidden': 'true' }, S1[s.st]), h('span', {}, s.txt.replace(/ R$/, '\u00a0R')), s.t ? h('time', {}, GR.dk.hm(s.t)) : null))),
+      c.feu && c.feu.red ? h('p.dkw', {}, '🔴 Feu rouge : Desk Key ne prend pas ce trade (' + (c.feu.s > 0 ? '+' : c.feu.s < 0 ? '−' : '') + String(Math.abs(c.feu.s)).replace('.', ',') + ' R sur ses ' + c.feu.n + ' derniers setups).') : null,
+      c.diff ? h('p.dkw', {}, '⚠️ Écart entre MT5 et le calcul de la page. ' + c.diff + '. Le graphique montre MT5.') : null, c.calc ? h('p.mut', {}, 'Calcul de la page : MT5 n’a rien enregistré pour ce jour.') : null, c.o3 ? h('p.mut', {}, 'Stratégie de Desk Key 1.20 : seulement ce que MT5 a enregistré, pas de recalcul ni de variante.') : null, c.row ? h('p.mut', {}, 'Plus de 30 jours : seulement ce que MT5 a enregistré.') : null,
+      h('.dka', {}, h('button.btn.sm', { type: 'button', onclick: () => indSettings(c.id) }, 'Réglages'), c.v ? null : h('button.btn.sm', { type: 'button', onclick: () => indSettings(ind.add('dk'), 1) }, 'Tester une variante')))));
+    out.push(h('p.mut', {}, 'Heures de Paris. Lecture seule : aucun ordre n’est envoyé.')); return out;
+  }
   function panel(tab = 'objs', open = !(S.panel && S.tab === tab)) { keep('tab', tab); keep('panel', open); side(); rail(); }
   function rail() { $('#rail').replaceChildren(...TABS.map(([k, , ic, t]) => { const n = k === 'alerts' ? alerts.count() : 0, b = ib(ic, t, () => panel(k), { on: S.panel && S.tab === k }); if (n) b.append(h('i.cnt', {}, String(n))); return b; })); }
   const objects = () => { if (S.tab === 'objs') side(); }, bells = () => { if (S.tab === 'alerts') side(); rail(); }, assets = () => { if (S.tab === 'watch') side(); };
   function side() {
     const p = $('#side'); p.hidden = !S.panel; if (p.hidden) return; const old = p.querySelector('.plist'), top = old && p.dataset.tab === S.tab ? old.scrollTop : 0; p.dataset.tab = S.tab;
-    const body = S.tab === 'watch' ? watch.list(s => { vue().setSym(s); if (phone()) panel('watch', false); }) : S.tab === 'alerts' ? alerts.list() : objs();
+    const body = S.tab === 'watch' ? watch.list(s => { vue().setSym(s); if (phone()) panel('watch', false); }) : S.tab === 'alerts' ? alerts.list() : S.tab === 'desk' ? dkPanel() : objs();
     p.replaceChildren(h('.whead', {}, h('.tabs', { role: 'tablist' }, TABS.map(([k, n]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === k), onclick: () => panel(k, true) }, n))), h('span.grow'), ib('x', 'Fermer', () => panel(S.tab, false))), h('.plist', {}, body)); p.querySelector('.plist').scrollTop = top;
   }
   function objs() {
@@ -312,7 +345,7 @@
 
   /* ==================== Légende ==================== */
   function wire(v) {
-    replay.bind(v);
+    replay.bind(v); desk.bind(v);
     v.legs.addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, r = b.closest('[data-ind]'), id = r && r.dataset.ind; GR.setActive(v);
       if (a === 'sym') symDialog(''); else if (a === 'fold') { tgl('legOff'); v.legend(); } else if (a === 'eye') ind.change(id, c => { c.hide = !c.hide; }); else if (a === 'set') indSettings(id); else if (a === 'del') { dropInd(id); toast('Indicateur supprimé.', 'Annuler', () => db.undo()); }
@@ -322,7 +355,7 @@
   /* ==================== Démarrage ==================== */
   let wait = 0; const need = new Set(), later = (...f) => { f.forEach(x => need.add(x)); if (!wait) wait = requestAnimationFrame(() => { wait = 0; const l = [...need]; need.clear(); l.forEach(x => x()); }); };
   const crosses = () => GR.vues.forEach(v => { v.crosshair(); v.cur = null; v.cursor(G.tool ? 'cross' : G.cursor); });
-  on('sel', () => later(selbar, objects)); on('live', () => later(selbar)); on('hist', () => later(topbar)); on('tool', () => { crosses(); later(toolbar, banner, favbar); }); on('draft', () => later(banner)); on('sync', () => later(topbar)); on('desk', () => later(topbar)); on('scale', () => later(bottom)); on('modes', () => { draw.redraw(); GR.vues.forEach(v => v.paint()); if (S.magnet) GR.ls.set('gr.mag', S.magnet); later(toolbar); }); on('view', () => { mark(); later(topbar, bottom, toolbar, side, selbar, keepCells); }); on('replay', () => later(topbar, bottom)); on('alerts', () => later(bells)); on('watch', () => later(assets));
+  on('sel', () => later(selbar, objects)); on('live', () => later(selbar)); on('hist', () => later(topbar)); on('tool', () => { crosses(); later(toolbar, banner, favbar); }); on('draft', () => later(banner)); on('sync', () => later(topbar)); on('desk', () => later(topbar)); on('desk-day', () => later(dkTab)); on('scale', () => later(bottom)); on('modes', () => { draw.redraw(); GR.vues.forEach(v => v.paint()); if (S.magnet) GR.ls.set('gr.mag', S.magnet); later(toolbar); }); on('view', () => { mark(); later(topbar, bottom, toolbar, side, selbar, keepCells); }); on('replay', () => later(topbar, bottom)); on('alerts', () => later(bells)); on('watch', () => later(assets));
   on('rows', ids => { if (ids.some(i => i[0] === 'd')) later(objects, selbar, bells); if (ids.includes('s:watch')) later(assets); if (ids.some(i => i[0] === 's')) later(topbar, favbar, toolbar); });
   GR.ui = { settingsOf, indSettings, settings, symDialog, indDialog, range, selbar, readTf, photo, local, panel, setGrid };
   db.convert(); GR.applyTheme();

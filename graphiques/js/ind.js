@@ -1,5 +1,6 @@
 /* Graphiques : indicateurs. Formules à nous (celles de la bibliothèque diffèrent parfois), calcul au fil de l'eau :
-   à chaque prix reçu, seules les dernières bougies sont recalculées. La liste est un réglage synchronisé (« inds »). */
+   à chaque prix reçu, seules les dernières bougies sont recalculées. La liste est un réglage synchronisé (« inds »).
+   Un indicateur « à part » (own : niveaux H4 / H1, Desk Key) garde ses réglages dans « o » et se dessine lui-même. */
 (() => {
   'use strict';
   const { conf, setConf, copy, uid, ls, emit } = GR;
@@ -74,6 +75,7 @@
   /* ---------- Liste de l'utilisateur ---------- */
   const make = (k, o = {}) => {
     const t = IND[k], c = { id: uid(), k, p: {}, l: {}, hide: false };
+    if (t.own) { delete c.l; c.o = copy(t.def); return Object.assign(c, o); }
     t.p.forEach(([key, , def]) => { c.p[key] = def; }); for (const key in t.l) c.l[key] = { ...t.l[key][1] };
     if (t.fill) c.fill = { on: true, c: t.fill[2] }; if (t.hist && !t.vol) c.h = { ...HC }; if (t.vol) c.h = { hu: 'rgba(38,166,154,.5)', hd: 'rgba(239,83,80,.5)' };
     if (t.bands) c.b = { on: true, c: '#787b86', hi: t.bands[0], lo: t.bands[1], bg: true, fc: 'rgba(126,87,194,.08)' };
@@ -86,20 +88,28 @@
     return out;
   }
   let base = null;
-  const okCfg = c => { if (!c || !IND[c.k] || typeof c.id !== 'string' || !c.p) return false; const d = make(c.k); return IND[c.k].p.every(([k, , v]) => typeof c.p[k] === typeof v && (typeof v !== 'number' || (c.p[k] > 0 && c.p[k] <= 5000))) && Object.keys(d.l).every(k => c.l && c.l[k] && GR.tools.okColor(c.l[k].c)); };
-  const list = () => { const l = conf('inds', null); return Array.isArray(l) ? l.filter(okCfg) : base || (base = first()); };
-  const save = l => setConf('inds', l, { undo: true });
-  const add = k => { const c = make(k); if (k === 'ema' || k === 'ma') { const used = list().map(x => x.l.v && x.l.v.c); const free = ['#4c8dff', '#e4a24a', '#c36bd6', '#26a69a', '#ff7a7a', '#9ad1ff'].find(x => !used.includes(x)); if (free) c.l.v.c = free; } save([...copy(list()), c]); return c.id; };
+  const okCfg = c => { if (!c || !IND[c.k] || typeof c.id !== 'string' || !c.p) return false; if (IND[c.k].own) return !c.off; const d = make(c.k); return IND[c.k].p.every(([k, , v]) => typeof c.p[k] === typeof v && (typeof v !== 'number' || (c.p[k] > 0 && c.p[k] <= 5000))) && Object.keys(d.l).every(k => c.l && c.l[k] && GR.tools.okColor(c.l[k].c)); };
+  // La vraie Desk Key (« dk ») est là d'office ; supprimée, elle laisse une marque « off » pour ne pas revenir toute seule.
+  const official = () => make('dk', { id: 'dk', hide: !ls.get('gr.desk', true) }), tidy = new WeakMap();
+  const fix = c => { if (!IND[c.k].own) return c; let z = tidy.get(c); if (!z) { const t = IND[c.k]; z = { ...c, o: t.fix ? t.fix(c.o || {}) : GR.tools.clean(t.def, c.o) }; tidy.set(c, z); } return z; };
+  let seen = null, out = [];
+  const list = () => {
+    let l = conf('inds', null); if (!Array.isArray(l)) l = base || (base = first()); if (l === seen) return out;
+    seen = l; out = l.filter(okCfg).map(fix); if (IND.dk && !l.some(c => c && c.id === 'dk')) out.push(official()); return out;
+  };
+  const pack = l => IND.dk && !l.some(c => c.id === 'dk') ? [...l, { id: 'dk', k: 'dk', p: {}, off: true }] : l;
+  const save = l => setConf('inds', pack(l), { undo: true });
+  const add = (k, o) => { const c = k === 'dk' && !list().some(x => x.id === 'dk') ? make(k, { id: 'dk' }) : make(k, o); if (IND[k].born) IND[k].born(c, list()); if (k === 'ema' || k === 'ma') { const used = list().map(x => x.l && x.l.v && x.l.v.c); const free = ['#4c8dff', '#e4a24a', '#c36bd6', '#26a69a', '#ff7a7a', '#9ad1ff'].find(x => !used.includes(x)); if (free) c.l.v.c = free; } save([...copy(list()), c]); return c.id; };
   const change = (id, fn) => save(copy(list()).map(c => c.id === id ? fn(c) || c : c));
   const remove = id => save(copy(list()).filter(c => c.id !== id));
-  const title = c => IND[c.k].n + ' ' + IND[c.k].p.filter(([k]) => typeof c.p[k] === 'number').map(([k]) => String(c.p[k]).replace('.', ',')).join(' ');
+  const title = c => IND[c.k].title ? IND[c.k].title(c) : IND[c.k].n + ' ' + IND[c.k].p.filter(([k]) => typeof c.p[k] === 'number').map(([k]) => String(c.p[k]).replace('.', ',')).join(' ');
 
   /* ---------- Calcul et dessin dans la bibliothèque ---------- */
   const live = new Map();   // aperçu pendant le réglage : id -> configuration
   const cfg = id => live.get(id) || list().find(c => c.id === id);
   const cache = new WeakMap();   // une série de bougies -> { indicateur: { clé, résultats } }
   function calc(D, id) {
-    const c = cfg(id); if (!c) return [];
+    const c = cfg(id); if (!c || IND[c.k].own) return [];
     const key = c.k + JSON.stringify(c.p); let m = cache.get(D); if (!m) cache.set(D, m = {});
     if (!m[id] || m[id].key !== key) m[id] = { key, R: [] };
     const R = m[id].R; R.length = Math.max(0, Math.min(R.length, D.length) - 8);
@@ -108,7 +118,8 @@
   }
   function draw({ ctx, chart, indicator, bounding: B, xAxis, yAxis }) {
     const c = cfg(indicator.id), vue = GR.vues.find(v => v.chart === chart); if (!c || !vue) return true;
-    const t = IND[c.k], R = indicator.result, r = chart.getVisibleRange(), from = Math.max(0, r.from - 1), to = Math.min(R.length, r.to + 1), bs = chart.getBarSpace(), X = i => xAxis.convertToPixel(i), Y = v => yAxis.convertToPixel(v);
+    const t = IND[c.k]; if (t.own) { ctx.save(); try { t.back(ctx, vue, c, B); } catch (e) { console.error(e); } ctx.restore(); return true; }
+    const R = indicator.result, r = chart.getVisibleRange(), from = Math.max(0, r.from - 1), to = Math.min(R.length, r.to + 1), bs = chart.getBarSpace(), X = i => xAxis.convertToPixel(i), Y = v => yAxis.convertToPixel(v);
     ctx.save();
     try {
       if (c.b && c.b.on) {
@@ -136,18 +147,25 @@
     ctx.restore(); return true;
   }
   // zLevel 0 : au-dessus des bougies, sous les dessins
-  for (const k in IND) {
-    const t = IND[k], fig = [...Object.keys(t.l), ...(t.hist ? [t.hist] : [])].filter((v, i, a) => a.indexOf(v) === i);
+  function register(k, t) {
+    IND[k] = t; if (t.own) return klinecharts.registerIndicator({ name: 'g' + k, shortName: t.n, series: 'price', precision: 2, zLevel: -1, calcParams: [], figures: [], calc: () => [], draw });
+    const fig = [...Object.keys(t.l), ...(t.hist ? [t.hist] : [])].filter((v, i, a) => a.indexOf(v) === i);
     klinecharts.registerIndicator({ name: 'g' + k, shortName: t.n, series: 'normal', precision: 2, calcParams: [], figures: fig.map(key => ({ key, title: '' })), calc: (D, me) => calc(D, me.id), draw, ...(t.zero ? { minValue: 0, maxValue: 0 } : t.bands ? { minValue: Math.min(...t.bands), maxValue: Math.max(...t.bands) } : {}) });
   }
+  Object.entries(IND).forEach(([k, t]) => register(k, t));
+  // Textes des indicateurs « à part » : au-dessus des bougies, sous les dessins
+  function front(ctx, vue) {   // vue.labs : places déjà prises par un texte (légende comprise)
+    vue.labs = (vue.legBox || []).slice(); list().slice().sort((a, b) => !IND[a.k].early - !IND[b.k].early).forEach(c0 => { const c = cfg(c0.id), t = IND[c.k]; if (!t.own || !t.front || c.hide || !shown(c, vue)) return; ctx.save(); try { t.front(ctx, vue, c); } catch (e) { console.error(e); } ctx.restore(); });
+  }
+  const shown = (c, vue) => { const t = IND[c.k]; return !(t.vol && vue.ft) && (!t.only || t.only(vue)); };   // a un sens sur cet actif
 
   /* Met le graphique d'accord avec la liste : crée, retire, recalcule. Les volets gardent leur hauteur. */
   function apply(vue) {
-    const chart = vue.chart, want = list().filter(c => !(IND[c.k].vol && vue.ft)); if (!chart) return;
+    const chart = vue.chart, want = list().filter(c => shown(c, vue)); if (!chart) return;
     const have = new Map(chart.getIndicators().filter(i => i.name !== 'grback').map(i => [i.id, i]));
     have.forEach((i, id) => { if (!want.some(c => c.id === id)) { if (!IND[i.name.slice(1)].main) vue.dropPane(i.paneId); chart.removeIndicator({ id }); const m = cache.get(chart.getDataList()); if (m) delete m[id]; } });
     want.forEach(c0 => {
-      const c = cfg(c0.id), t = IND[c.k], pane = t.main ? 'candle_pane' : 'p_' + c.id, sig = JSON.stringify([c.p, c.hide]), vis = !c.hide;
+      const c = cfg(c0.id), t = IND[c.k], pane = t.main ? 'candle_pane' : 'p_' + c.id, sig = JSON.stringify([c.p, c.hide, c.o && 1]), vis = !c.hide;
       const dg = t.dg ?? (t.vol ? 0 : vue.dg);
       if (!have.has(c.id)) { chart.createIndicator({ name: 'g' + c.k, id: c.id, paneId: pane, precision: dg, visible: vis, extendData: sig }, true); if (!t.main) { chart.setPaneOptions({ id: pane, height: ls.get('gr.h.' + c.id, 110), minHeight: 40 }); vue.addPane(pane); } }
       else if (have.get(c.id).extendData !== sig) chart.overrideIndicator({ id: c.id, visible: vis, extendData: sig, calcParams: [sig] });
@@ -157,7 +175,7 @@
   }
   // Nombre de bougies à charger pour que les moyennes longues soient justes dès le premier affichage
   const SLOW = { ema: 5, macd: 5, rsi: 10, atr: 10 };
-  const need = vue => Math.min(6000, Math.max(0, ...list().filter(c => !c.hide && !(IND[c.k].vol && vue.ft)).map(c => Math.max(0, ...Object.values(c.p).filter(v => typeof v === 'number')) * (SLOW[c.k] || 1))));
+  const need = vue => Math.min(6000, Math.max(0, ...list().filter(c => !c.hide && !IND[c.k].own && shown(c, vue)).map(c => Math.max(0, ...Object.values(c.p).filter(v => typeof v === 'number')) * (SLOW[c.k] || 1))));
   GR.on('rows', ids => { if (ids.includes('s:inds')) { GR.vues.forEach(apply); emit('inds'); } });
-  GR.ind = { need, forget: D => cache.delete(D), IND, list, add, change, remove, save, apply, title, make, live, cfg, SRC };
+  GR.ind = { need, register, front, shown, pack, forget: D => cache.delete(D), IND, list, add, change, remove, save, apply, title, make, live, cfg, SRC };
 })();

@@ -264,9 +264,12 @@
       const far = g && g.from < this.first();
       if (this.more && (far || (k && n < k + this.w() / this.bs()))) setTimeout(() => { const st = this.chart && this.chart.getChartStore(); if (st) st._processDataLoad('forward'); }, 20);
       if (!g || (far && this.more)) return;
-      this.goal = null; if (g.lead) { this.leadTo(this.fidx(g.lead) - .5); return; } if (g.at) { const i = this.idx(g.at), half = this.w() / this.bs() / 2; setTimeout(() => { if (this.chart) { this.show(i - half + .5, i + half - .5); this.auto(true); } }, 0); return; }
-      const a = Math.max(0, this.idx(g.from)), b = g.to ? this.idx(g.to) : n - 1 + Math.max(2, Math.round((n - a) * .06));
-      setTimeout(() => { if (this.chart) { this.show(a, b); this.auto(true); } }, 0);
+      this.goal = null; if (g.lead) { this.leadTo(this.fidx(g.lead) - .5); return; }
+      // Rangs lus au dernier moment : des bougies plus anciennes ont pu arriver entre-temps
+      if (g.at) { setTimeout(() => { if (this.chart) { const i = this.idx(g.at), half = this.w() / this.bs() / 2; this.show(i - half + .5, i + half - .5); this.auto(true); } }, 0); return; }
+      setTimeout(() => {
+        if (!this.chart) return; const n = this.list().length, a = Math.max(0, this.idx(g.from)), b = g.to ? this.idx(g.to) : n - 1 + Math.max(2, Math.round((n - a) * .06)); this.show(a, b); this.auto(true);
+      }, 0);
     }
     goTo(t) { this.goal = { from: t - this.w() / this.bs() * this.step - (this.step < 86400 ? 172800 : 0), at: t }; this.reach(); }   // au milieu de l'écran, même largeur de bougies
     auto(on) { const a = this.axis(CANDLE); if (on === undefined) return a.getAutoCalcTickFlag(); a.setAutoCalcTickFlag(on); this.chart.layout({ measureWidth: true, update: true, buildYAxisTick: true, forceBuildYAxisTick: true }); emit('scale'); }
@@ -290,13 +293,15 @@
       const ohlc = !b ? '' : `<span class="ohlc ${up ? 'up' : 'dn'}">${[['O', b.open], ['H', b.high], ['B', b.low], ['C', b.close]].map(([k, v]) => `<i>${k}</i>${f.price(v)}`).join(' ')} <span>${f.sgn(ch, this.dg)} (${f.sgn(q ? ch / q.close * 100 : 0, 2)}${NB}%)</span></span>`;
       const row = c => {
         const t = GR.ind.IND[c.k], me = this.chart.getIndicators({ id: c.id })[0], r = me && me.result[i], dg = t.dg ?? (t.vol ? 2 : this.dg), S0 = GR.ind.cfg(c.id) || c;
-        const vals = !r || c.hide ? '' : [...(t.hist && c.h ? [[t.hist, r[t.hist] >= 0 ? S0.h.hu : S0.h.hd]] : []), ...Object.keys(t.l).filter(k => S0.l[k].on).map(k => [k, S0.l[k].c])].map(([k, col]) => Number.isFinite(r[k]) ? `<b style="color:${col}">${f.fix(r[k], dg)}</b>` : '').join(' ');
-        return `<div class="ind${c.hide ? ' off' : ''}" data-ind="${esc(c.id)}"><span class="nm" data-a="set">${esc(GR.ind.title(S0))}</span> <button data-a="eye" title="${c.hide ? 'Afficher' : 'Masquer'}">${GR.icon(c.hide ? 'eyeoff' : 'eye')}</button><button data-a="set" title="Réglages">${GR.icon('gear')}</button><button data-a="del" title="Supprimer">${GR.icon('x')}</button> ${vals}</div>`;
+        const vals = t.own ? (t.note && !c.hide ? t.note(this, S0) : '') : !r || c.hide ? '' : [...(t.hist && c.h ? [[t.hist, r[t.hist] >= 0 ? S0.h.hu : S0.h.hd]] : []), ...Object.keys(t.l).filter(k => S0.l[k].on).map(k => [k, S0.l[k].c])].map(([k, col]) => Number.isFinite(r[k]) ? `<b style="color:${col}">${f.fix(r[k], dg)}</b>` : '').join(' ');
+        return `<div class="ind${c.hide ? ' off' : ''}" data-ind="${esc(c.id)}"><span class="nm" data-a="set"${t.tint ? ` style="color:${t.tint(S0)}"` : ''}>${esc(GR.ind.title(S0))}</span> <button data-a="eye" title="${c.hide ? 'Afficher' : 'Masquer'}">${GR.icon(c.hide ? 'eyeoff' : 'eye')}</button><button data-a="set" title="Réglages">${GR.icon('gear')}</button><button data-a="del" title="Supprimer">${GR.icon('x')}</button> ${vals}</div>`;
       };
-      const l = GR.ind.list().filter(c => !(GR.ind.IND[c.k].vol && this.ft)), main = l.filter(c => GR.ind.IND[c.k].main);
+      const l = GR.ind.list().filter(c => GR.ind.shown(c, this)), main = l.filter(c => GR.ind.IND[c.k].main);
       const html = `<div class="leg"><div class="ttl"><b data-a="sym">${esc(data.name(this.sym))}</b> <span class="u">${this.tf}</span> <span class="dot ${this.state.cls}" title="${esc(this.state.text)}"></span> ${ohlc}</div>${S.legOff ? '' : main.map(row).join('')}${main.length ? `<button class="fold" data-a="fold" title="${S.legOff ? 'Afficher' : 'Replier'} les indicateurs">${GR.icon(S.legOff ? 'down' : 'up')}${S.legOff ? ' ' + main.length : ''}</button>` : ''}</div>`
         + l.filter(c => !GR.ind.IND[c.k].main && this.paneId(c.id)).map(c => `<div class="leg sub" style="top:${Math.round(this.size('p_' + c.id, 'root').top) + 4}px">${row(c)}</div>`).join('');
       if (html !== this.legHtml) { this.legHtml = html; this.legs.innerHTML = html; this.legs.style.right = Math.round(this.size(CANDLE, 'yAxis').width) + 'px'; }
+      const k = [this.sym, S.legOff, b ? f.price(b.close).length : 0, this.legs.clientWidth, ...main.map(c => GR.ind.title(GR.ind.cfg(c.id) || c))].join('|');   // place de la légende : les textes dessinés l'évitent
+      if (k !== this.legKey) { this.legKey = k; const z = this.legs.getBoundingClientRect(), box = (q, w) => [...this.legs.querySelectorAll(q)].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => ({ x0: 0, x1: r.right - z.left + w, y0: r.top - z.top, y1: r.bottom - z.top })); this.legBox = [...box('.leg:not(.sub) .ttl .ohlc', 0), ...box('.leg:not(.sub) .nm', 70)]; this.paint(); }
     }
     /* ---------- Image ---------- */
     async picture() {
