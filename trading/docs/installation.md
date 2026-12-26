@@ -228,6 +228,25 @@ Desk Key 1.21 = la 1.20 avec trois changements : la seconde stratégie de l'or v
 | XAUUSD | Automatique | 1,35 % |
 | XAUUSD (second) | **Or 5R** | 1 % |
 
+**Intitulés exacts de la fenêtre (onglet « Paramètres d'entrée »), à contrôler une fois** :
+
+| Intitulé | Valeur |
+|---|---|
+| Profil (un graphique = un actif) | US100, SP500, FTSE après-midi, premier or : « Automatique (d'après le nom du symbole) ». Second UK100 : « FTSE matin (UK100) : London reversal, second graphique ». Second or : « Or 5R (XAUUSD) : liquidité prise, cassure, retour à 50 %, second graphique » |
+| Calcul du lot | Pourcentage du solde |
+| Risque par trade (% ou montant) ou lot fixe | 1.35, sur les six graphiques |
+| Coefficient de risque de ce graphique | 0, sur les six graphiques |
+| Objectif en R | 0 |
+| Mode automatique (place l'ordre sans vous) | false |
+| Envoyer les setups à l'application Desk US | true |
+| Protection allumée : risque divisé par deux en baisse + garde-fou du jour | true |
+| Type de compte | FTMO Standard, deux étapes (perte max depuis le départ) |
+| Risque divisé par deux quand le compte a perdu | 3.0 |
+| Garde-fou du jour : perte maximale visée sur la journée | 4.6 |
+| Or, première stratégie : aucun trade les jours de NFP | false |
+
+Seule la première ligne est à changer, sur deux graphiques. Les autres sont déjà à ces valeurs.
+
 5. **Vérifier les panneaux** : « OR 5R » sur le sixième graphique, et le risque attendu sur chacun. Le risque réglé avec le panneau d'une ancienne version est gardé s'il était déjà à 1,35 dans les paramètres.
 6. **AUTO est coupé à chaque démarrage**, graphique par graphique : le rallumer si voulu. Sans AUTO, K arme le trade ou le prend dans les 3 minutes après le retour à 50 %.
 7. **Une seule fois, sur le graphique Or 5R** : monter **PÉRIODE** jusqu'à 250. Le journal du site reçoit alors l'historique avec l'objectif 5R ; sans cela, les jours envoyés par la 1.20 restent comptés à 3R.
