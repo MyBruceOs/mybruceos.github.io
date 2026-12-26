@@ -70,14 +70,14 @@
   // [clé, nom, jours, unité] : la plus petite unité qui garde des bougies lisibles
   const RANGES = [['1J', '1 jour', 1], ['5J', '5 jours', 7], ['1M', '1 mois', 30.5], ['3M', '3 mois', 91.5], ['6M', '6 mois', 183], ['1A', '1 an', 365], ['3A', '3 ans', 1096]];
   function range([, , days]) {
-    const v = vue(), now = v.clock(), max = v.w() / 2.2, ft = v.ft; let from = now - days * 86400; if (days === 1 && ft) { const L = v.list(), z = L.length ? L[L.length - 1].timestamp / 1000 : now; from = data.barStart(z, '1d', true); }
+    const v = vue(), now = v.clock(), max = v.w() / 2.2, ft = v.ft; let from = now - days * 86400; if (days === 1 && ft) { const L = v.past ? data.ftCandles(v.ticker, v.tf) : v.list(), z = L.length ? L[L.length - 1].timestamp / 1000 : now; from = data.barStart(z, '1d', true); }
     const n = k => days * (ft ? 23 / 24 * (days > 3 ? 5 / 7 : 1) : 1) * 86400 / TF[k].s, k = Object.keys(TF).find(x => n(x) <= max && !(ft && days > 29 && TF[x].s < 3600)) || '1w'; v.setTf(k, { from });
   }
   function bottom() {
     const v = vue(), b = $('#bot'), sc = v.scale(), mode = (n, k, t) => h('button.tb', { 'aria-pressed': String(sc === k), title: t, onclick: () => v.scale(sc === k ? 'normal' : k) }, n);
     b.replaceChildren(...RANGES.map(r => h('button.tb', { title: r[1], onclick: () => range(r) }, r[0])), h('i.sep'), ib('calendar', 'Aller à une date  (' + ALT + 'G)', gotoDialog), h('span.grow'), h('span.mut', { id: 'clock' }), h('i.sep'), mode('%', 'percentage', 'Échelle en pourcentage'), mode('log', 'logarithm', 'Échelle logarithmique'), h('button.tb', { id: 'auto', 'aria-pressed': String(v.auto()), title: 'Échelle ajustée aux prix visibles', onclick: () => v.auto(!v.auto()) }, 'auto')); clock();
   }
-  function clock() { const e = $('#clock'); if (e) { const d = db.now(); e.textContent = GR.part('Europe/Paris', { hour: '2-digit', minute: '2-digit', second: '2-digit' }, d) + ' (Paris)'; } const a = $('#auto'); if (a && vue().chart) a.setAttribute('aria-pressed', String(vue().auto())); const l = $('#last'); if (l && vue().chart) l.hidden = vue().list().length === 0 || vue().chart.getVisibleRange().to >= vue().list().length; if (l && !l.hidden) { const a = $('#area'), o = vue().host; l.style.right = a.clientWidth - o.offsetLeft - o.offsetWidth + 76 + 'px'; l.style.bottom = a.clientHeight - o.offsetTop - o.offsetHeight + 34 + 'px'; } }
+  function clock() { const e = $('#clock'); if (e) { const d = db.now(); e.textContent = GR.part('Europe/Paris', { hour: '2-digit', minute: '2-digit', second: '2-digit' }, d) + ' (Paris)'; } const a = $('#auto'); if (a && vue().chart) a.setAttribute('aria-pressed', String(vue().auto())); const l = $('#last'); if (l && vue().chart) l.hidden = vue().list().length === 0 || (!vue().past && vue().chart.getVisibleRange().to >= vue().list().length); if (l && !l.hidden) { const a = $('#area'), o = vue().host; l.style.right = a.clientWidth - o.offsetLeft - o.offsetWidth + 76 + 'px'; l.style.bottom = a.clientHeight - o.offsetTop - o.offsetHeight + 34 + 'px'; } }
 
   /* ==================== Barre des outils ==================== */
   const lastOf = {}; GR.tools.GROUPS.forEach(([g, , l]) => { const s = GR.ls.get('gr.last.' + g, l[0]); lastOf[g] = l.includes(s) ? s : l[0]; });

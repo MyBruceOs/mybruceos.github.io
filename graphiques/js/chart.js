@@ -2,7 +2,7 @@
    Chaque dessin garde sa vraie heure : ici on la traduit en rang de bougie, week-ends et pauses compris. */
 (() => {
   'use strict';
-  const { S, ls, keep, conf, emit, on, data } = GR, { TF, FT, srvOffset, barStart } = data, CANDLE = 'candle_pane';
+  const { S, ls, keep, conf, emit, on, data } = GR, { TF, FT, srvOffset, barStart } = data, CANDLE = 'candle_pane', CAP = 40000;   // CAP : bougies gardées par graphique
   const NB = '\u202f', group = s => { const [a, b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g, NB) + (b ? ',' + b : ''); };
   const num = (v, d) => (v < 0 && +v.toFixed(d) !== 0 ? '−' : '') + group(Math.abs(v).toFixed(d)), trim = s => s.includes(',') ? s.replace(/,?0+$/, '') : s;
   const plural = (n, a) => n + ' ' + a + (n > 1 ? 's' : '');
@@ -66,7 +66,7 @@
       const my = ++this.n, sym = this.sym, tf = this.tf = TF[this.tf] ? this.tf : '5m', ft = this.ft = data.isFt(sym), ticker = this.ticker = data.ticker(sym);
       if (this.stop) this.stop(); if (this.chart) klinecharts.dispose(this.box);
       this.step = TF[tf].s; this.dg = data.digits(sym); this.tick = 1 / 10 ** this.dg; this.tz = this.step < 86400 ? 'Europe/Paris' : ft ? 'Asia/Riyadh' : 'UTC';   // séance FTMO : minuit serveur = 21 h ou 22 h UTC, donc même date à UTC+3
-      Object.assign(this, { chart: null, stop: null, waiting: null, feed: null, more: false, items: null, tracks: null, fut: [], futFrom: 0, panes: [], cross: null, deskSig: '', f: formats(this.dg, this.tick) }); this.spots.clear(); this.zooms = []; this.fails = 0;
+      Object.assign(this, { chart: null, stop: null, waiting: null, feed: null, more: false, items: null, tracks: null, fut: [], futFrom: 0, panes: [], cross: null, deskSig: '', past: null, right: false, f: formats(this.dg, this.tick) }); this.spots.clear(); this.zooms = []; this.fails = 0;
       this.say(''); this.status('', 'Chargement…');
       const c = this.chart = klinecharts.init(this.box, { locale: 'en-US', timezone: this.tz, hotkey: { enabled: false }, layout: { barSpaceLimit: { min: .5, max: 100 }, yAxis: { gap: { top: .12, bottom: .08 } } },
         thousandsSeparator: { sign: NB, format: v => { const s = String(v); return /^-?\d+(\.\d+)?%?$/.test(s) ? (s[0] === '-' ? '−' : '') + group(s.replace(/[-%]/g, '')) + (s.endsWith('%') ? NB + '%' : '') : s; } } });
@@ -88,17 +88,30 @@
       const c = this.chart, live = t => my === this.n && t === this.turn;
       const getBars = async ({ type, timestamp, callback }) => {
         const t = type === 'init' ? ++this.turn : this.turn; if (type === 'init') { this.host.classList.toggle('wait', !!this.replay); if (this.replay) this.say('Chargement…'); }   // la suite du marché reste cachée jusqu'aux bougies de la relecture
-        const give = (list, forward) => { callback(list, { forward, backward: false }); this.more = forward; this.fails = 0; this.spots.clear(); this.tracks = null; if (list.length) this.say(''); this.reach(); this.legend(); };
+        const give = (list, forward, backward = false) => { callback(list, { forward, backward }); if (type !== 'backward') this.more = forward; this.right = !!this.past && (type === 'forward' ? this.right : backward); this.fails = 0; this.spots.clear(); this.tracks = null; if (list.length) this.say(''); this.reach(); this.legend(); };
         try {
-          if (type === 'backward') return callback([], false);
+          if (type !== 'init' && ft && !this.replay && this.step < 3600 && c.getDataList().length > CAP) {   // trop de bougies en mémoire : la fenêtre se recentre sur ce qui est regardé
+            const a = this.iAt(0), b = this.iAt(this.w()); if (b - a < CAP / 2) return this.window({ from: this.timeAt(a + .5), to: this.timeAt(b - .5) });
+          }
+          if (type === 'backward') {   // vers la droite, seulement dans une période passée
+            if (!this.past || this.replay) return callback([], false);
+            const r = await data.ftNext(ticker, tf, timestamp); if (!live(t)) return;
+            if (r.live) { this.past = null; this.theme(); } give(r.list, this.more, r.more); if (r.live) emit('range', this); GR.desk.draw(this); return;
+          }
           if (type === 'init' && this.replay) {   // relecture : rien après l'heure jouée
             const l = await GR.replay.start(this); if (!live(t)) return;
-            if (l.list.length) give(l.list, l.more); else { callback([], false); this.say('Pas de bougies ' + tf + ' à cette date.' + (ft && this.step < 3600 ? ' Sous une heure, l’historique FTMO remonte à 30 jours : choisis 1h ou plus.' : '')); }
+            if (l.list.length) give(l.list, l.more); else { callback([], false); this.say('Pas de bougies ' + tf + ' à cette date.' + (ft && this.step < 3600 ? ' Choisis 1h ou plus, ou une autre date.' : '')); }
             GR.desk.draw(this); GR.replay.ready(this); return;
           }
           if (ft && type === 'forward') { const h = await data.ftHistory(ticker, tf, timestamp); if (live(t)) give(h.list, h.more); return; }
           if (ft) {
             if (!S.key) { callback([], false); this.status('late', 'MT5 non connecté'); this.say('Ouvre les réglages (⚙) et colle ta clé MT5 pour voir tes prix FTMO.'); return; }
+            if (type === 'init') this.aim();
+            if (this.past) {   // période passée ouverte directement, sans charger tout ce qui la sépare d'aujourd'hui
+              this.say('Chargement…'); this.theme(); const h = await data.ftHistory(ticker, tf, this.past.to * 1000); if (!live(t)) return;
+              if (h.list.length) { give(h.list, h.more, true); emit('range', this); GR.desk.draw(this); return; }
+              this.past = this.goal = null; this.theme(); GR.kit.toast('Pas de bougies ' + tf + ' à cette date pour ' + data.name(sym) + '.');
+            }
             const load = () => { const list = data.ftCandles(ticker, tf); if (!list.length) return false; data.applyQuote(list, FT.quotes[ticker], tf); give(list, true); GR.desk.draw(this); return true; };
             if (load()) return;
             this.say(FT.readAt ? 'Pas encore de bougies pour cet actif : ajoute son symbole dans « InpSymbols » du pont MT5.' : 'En attente de MT5…');
@@ -109,7 +122,7 @@
           }
         } catch (e) {
           if (!live(t)) return;
-          if (type === 'forward') { setTimeout(() => { if (live(t)) { callback([], { forward: true, backward: false }); this.reach(); } }, Math.min(60000, 3000 * 2 ** this.fails++)); return; }
+          if (type !== 'init') { setTimeout(() => { if (live(t)) { callback([], { forward: true, backward: true }); this.reach(); } }, Math.min(60000, 3000 * 2 ** this.fails++)); return; }
           setTimeout(() => { if (live(t)) getBars({ type, timestamp, callback }); }, 5000);
           this.status('late', 'Source injoignable'); this.say('Impossible de charger les prix (' + e.message + '). Nouvel essai…');
         }
@@ -132,7 +145,7 @@
     }
     quote(fresh) {   // prix FTMO reçu
       if (!this.ft || this.replay) return;
-      if (this.waiting) this.waiting(); else if (this.feed) data.ftUpdate(this.feed, fresh);
+      if (this.waiting) this.waiting(); else if (this.feed && !this.past) data.ftUpdate(this.feed, fresh);   // jamais de prix en direct collé à une période passée
       this.pulse(); GR.desk.draw(this);
     }
     pulse() {   // âge du dernier prix, revu chaque seconde même si plus rien n'arrive
@@ -142,8 +155,9 @@
     }
     others(k, fn) { if (S.link[k]) GR.vues.forEach(v => { if (v !== this) fn(v); }); }   // graphiques liés
     setSym(sym, alone) { if (!alone) this.others('sym', v => v.setSym(sym, true)); if (sym === this.sym) return; GR.draw.cancel(true); GR.draw.select([]); this.sym = sym; if (this === GR.vue) keep('sym', sym); this.goal = null; this.build(); }
-    setTf(tf, goal, alone) { if (!TF[tf]) return; if (!alone) this.others('tf', v => v.setTf(tf, null, true)); if (tf === this.tf && !goal) return; const same = tf === this.tf; GR.draw.cancel(true); this.tf = tf; if (this === GR.vue) keep('tf', tf); this.goal = goal || null; if (same) this.reach(); else this.build(); }
-    theme() { const c = this.chart; if (!c) return; const type = conf('type', 'candle'); this.closeOnly = type === 'line' || type === 'area'; c.setStyles(light() ? 'light' : 'dark'); c.setStyles(styles(type)); this.paint(); }
+    setTf(tf, goal, alone) { if (!TF[tf]) return; if (!alone) this.others('tf', v => v.setTf(tf, null, true)); if (tf === this.tf && !goal) return; const same = tf === this.tf, z = this.seen(); GR.draw.cancel(true); this.tf = tf; if (this === GR.vue) keep('tf', tf); this.goal = goal || (z ? { at: z } : null); if (same) this.reach(); else this.build(); }
+    seen() { const n = this.list().length; if (!n || this.replay) return 0; const b = this.iAt(this.w()); return (this.past || b < n - 1) ? this.timeAt((Math.max(0, this.iAt(0)) + Math.min(n - 1, b)) / 2) : 0; }   // date au milieu de l'écran quand on est remonté dans le passé
+    theme() { const c = this.chart; if (!c) return; const type = conf('type', 'candle'); this.closeOnly = type === 'line' || type === 'area'; c.setStyles(light() ? 'light' : 'dark'); c.setStyles(styles(type)); if (this.past) c.setStyles({ candle: { priceMark: { last: { show: false } } } }); this.paint(); }
     say(t) { this.msg.hidden = !t; this.msg.textContent = t; }
     status(cls, text) { if (this.state.cls === cls && this.state.text === text) return; this.state = { cls, text }; emit('status', this); this.legend(); }
 
@@ -248,7 +262,8 @@
     edge() { const l = this.lead(), i = Math.round(l); return this.timeAt(i) + (l - i + .5) * this.step; }   // heure au bord droit
     follow(v) {   // même date au bord droit que l'autre graphique ; même largeur aussi si l'unité est la même
       if (!this.chart || !this.list().length || !v.list().length) return; const t = v.edge();
-      const past = v.lead() - v.list().length + .5; if (past >= 0 && v.ft === this.ft) {   // l'autre montre la dernière bougie : ici aussi, avec la même marge
+      const past = v.lead() - v.list().length + .5; if (past >= 0 && v.ft === this.ft && !v.past) {   // l'autre montre la dernière bougie : ici aussi, avec la même marge
+        if (this.past) this.live();
         this.goal = null; this.leadTo(this.list().length - .5 + Math.min(past * v.bs() / v.w(), .5) * this.w() / this.bs()); return;
       }
       if (v.tf === this.tf) { const b = Math.max(.5, Math.min(100, this.w() / (v.w() / v.bs()))); if (Math.abs(b - this.bs()) > .01) this.chart.setBarSpace(b); }
@@ -256,11 +271,27 @@
     }
     zoomTo(a, b) { const r = [this.iAt(0), this.iAt(this.w())]; (this.zooms = this.zooms || []).push(r); this.show(a, b); }
     unzoom() { const r = (this.zooms || []).pop(); if (r) this.show(r[0] + .5, r[1] - .5); }
-    latest() { this.goal = null; this.chart.scrollToRealTime(250); }
-    reset() { const c = this.chart; this.goal = null; c.setBarSpace(8); c.scrollToRealTime(); this.auto(true); }
+    live(g = null) { this.past = null; this.goal = g; this.theme(); this.chart.resetData(); }   // quitte une période passée
+    latest() { this.goal = null; if (this.past) { this.live(); this.auto(true); } else this.chart.scrollToRealTime(250); }
+    reset() { const c = this.chart; this.goal = null; if (this.past) this.live(); c.setBarSpace(8); c.scrollToRealTime(); this.auto(true); }
     /* goal : { from, to } en secondes. Charge l'historique jusque-là, puis cadre. */
+    far() { return Math.max(10, 8 * ({ '1m': 1, '3m': 2, '5m': 3 }[this.tf] || 5)) * 86400; }   // au-delà, la période est ouverte directement
+    end(g) { return g.at || g.lead || g.to || Infinity; }
+    frame(g) { this.past = { g, to: Math.ceil((this.end(g) + (g.at ? .8 * this.w() / this.bs() * this.step : 0) + 86400) / 172800) * 172800 }; }   // période à charger : jusqu'un peu après la date visée
+    window(g) { this.goal = g; this.frame(g); this.chart.resetData(); }
+    aim() {   // avant le premier chargement : la date visée est-elle loin des bougies en direct ?
+      const g = this.goal; if (!g || this.past || this.replay || this.step >= 3600 || this.end(g) === Infinity) return; const l = data.ftCandles(this.ticker, this.tf);
+      if (l.length && this.end(g) < l[0].timestamp / 1000 - this.far()) this.frame(g);
+    }
     reach() {
-      const g = this.goal, n = this.list().length, k = GR.ind.need(this); if (!n) return;
+      const g = this.goal, L = this.list(), n = L.length, k = GR.ind.need(this); if (!n) return;
+      if (g && g.from === undefined) g.from = g.at - this.w() / this.bs() * this.step - (this.step < 86400 ? 172800 : 0);
+      if (g && this.ft && this.step < 3600 && !this.replay) {
+        const to = this.end(g), z = L[n - 1].timestamp / 1000;
+        if (this.past && to === Infinity) return this.live(g);
+        if (!this.past || this.past.g !== g) if ((this.past && to > z + this.far()) || to < this.first() - this.far()) return this.window(g);
+        if (this.past && this.right && to > z) return void setTimeout(() => { const st = this.chart && this.chart.getChartStore(); if (st) st._processDataLoad('backward'); }, 20);
+      }
       const far = g && g.from < this.first();
       if (this.more && (far || (k && n < k + this.w() / this.bs()))) setTimeout(() => { const st = this.chart && this.chart.getChartStore(); if (st) st._processDataLoad('forward'); }, 20);
       if (!g || (far && this.more)) return;
@@ -271,7 +302,7 @@
         if (!this.chart) return; const n = this.list().length, a = Math.max(0, this.idx(g.from)), b = g.to ? this.idx(g.to) : n - 1 + Math.max(2, Math.round((n - a) * .06)); this.show(a, b); this.auto(true);
       }, 0);
     }
-    goTo(t) { this.goal = { from: t - this.w() / this.bs() * this.step - (this.step < 86400 ? 172800 : 0), at: t }; this.reach(); }   // au milieu de l'écran, même largeur de bougies
+    goTo(t) { if (this.ft && this.step < 3600 && t < data.HIST0 + 86400) { t = data.HIST0 + 2.5 * 86400; GR.kit.toast('Les bougies de moins d’une heure commencent le 27 novembre 2023.'); } this.goal = { at: t }; this.reach(); }   // au milieu de l'écran, même largeur de bougies
     auto(on) { const a = this.axis(CANDLE); if (on === undefined) return a.getAutoCalcTickFlag(); a.setAutoCalcTickFlag(on); this.chart.layout({ measureWidth: true, update: true, buildYAxisTick: true, forceBuildYAxisTick: true }); emit('scale'); }
     scale(name) { if (name) { keep('scale', name); this.chart.overrideYAxis({ paneId: CANDLE, name }); this.auto(true); } return this.axis(CANDLE).name; }
 
@@ -279,7 +310,7 @@
     when(t) { const d = t * 1000, day = part(this.tz, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' }, d).replace(/ (\d\d)$/, " '$1"); return this.step >= 86400 ? day : day + '  ' + part(this.tz, { hour: '2-digit', minute: '2-digit' }, d); }
     tickText(ts, tpl) { return tpl === 'YYYY' ? part(this.tz, { year: 'numeric' }, ts) : tpl === 'YYYY-MM' ? part(this.tz, { month: 'short' }, ts) : tpl === 'MM-DD' || tpl === 'YYYY-MM-DD' ? part(this.tz, { day: 'numeric' }, ts) : part(this.tz, { hour: '2-digit', minute: '2-digit' }, ts); }
     countdown(bar) {
-      const L = this.list(); if (this.replay || !bar || !L.length || bar !== L[L.length - 1]) return '';
+      const L = this.list(); if (this.replay || this.past || !bar || !L.length || bar !== L[L.length - 1]) return '';
       const s = Math.floor(bar.timestamp / 1000 + this.step - GR.db.now() / 1000), p = v => String(v).padStart(2, '0'); if (s <= 0 || (this.ft && data.age() > 90)) return '';
       return s >= 86400 ? Math.floor(s / 86400) + ' j ' + p(Math.floor(s % 86400 / 3600)) + ' h' : (s >= 3600 ? p(Math.floor(s / 3600)) + ':' : '') + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
     }
@@ -288,7 +319,7 @@
     /* ---------- Légende ---------- */
     legend() { if (this.legWait) return; this.legWait = true; requestAnimationFrame(() => { this.legWait = false; if (this.chart) this.drawLegend(); }); }
     drawLegend() {
-      const L = this.list(), n = L.length, f = this.f, esc = GR.esc, i = !n ? -1 : this.twin ? Math.max(0, Math.min(n - 1, this.idx(this.twin.t))) : this.cross && this.cross.pane !== 'x_axis_pane' ? Math.max(0, Math.min(n - 1, Math.round(this.iAt(this.cross.x)))) : n - 1, b = L[i], q = L[i - 1];
+      const L = this.list(), n = L.length, f = this.f, esc = GR.esc, i = !n ? -1 : this.twin ? Math.max(0, Math.min(n - 1, this.idx(this.twin.t))) : this.cross && this.cross.pane !== 'x_axis_pane' ? Math.max(0, Math.min(n - 1, Math.round(this.iAt(this.cross.x)))) : this.past ? Math.max(0, Math.min(n - 1, Math.floor(this.iAt(this.w())))) : n - 1, b = L[i], q = L[i - 1];
       const up = b && b.close >= (this.closeOnly && q ? q.close : b.open), ch = b && q ? b.close - q.close : 0;
       const ohlc = !b ? '' : `<span class="ohlc ${up ? 'up' : 'dn'}">${[['O', b.open], ['H', b.high], ['B', b.low], ['C', b.close]].map(([k, v]) => `<i>${k}</i>${f.price(v)}`).join(' ')} <span>${f.sgn(ch, this.dg)} (${f.sgn(q ? ch / q.close * 100 : 0, 2)}${NB}%)</span></span>`;
       const row = c => {
