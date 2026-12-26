@@ -54,6 +54,25 @@ main{max-width:1400px;margin:0 auto;padding:16px}
 section.tab{display:none}
 section.tab.active{display:block}
 
+/* ---------- Compte affiché ---------- */
+.acct{--cc:var(--range);display:inline-flex;align-items:center;gap:7px;padding:4px 6px 4px 11px;border:1px solid var(--cc);border-radius:8px;background:var(--panel2);max-width:100%;min-width:0}
+.acct[hidden]{display:none}
+.acct .dotc{background:var(--cc);margin:0;flex:none}
+.acct small{font-size:12px;color:var(--muted);white-space:nowrap}
+.acct select{background:transparent;border:0;font-weight:600;font-size:14px;padding:3px 2px;min-width:0;max-width:230px;cursor:pointer;text-overflow:ellipsis}
+.acct select option{background:var(--panel2);color:var(--fg)}
+.acct:focus-within{outline:2px solid var(--cc);outline-offset:1px}
+.acct small:empty{display:none}
+.comptes{display:flex;flex-direction:column;gap:8px}
+.cpt{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:4px 14px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-left:4px solid var(--cc);border-radius:8px;font-size:14px}
+.cpt.on{background:var(--panel2)}
+.cpt .r{text-align:right}
+.cpt .btn{justify-self:end}
+.cpt>.muted{text-align:right;font-size:12px}
+input[type=date]{color-scheme:dark}
+.alert.compte{border-left-color:var(--info);display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+body.autre-compte .top{border-bottom:2px solid var(--info)}
+
 /* ---------- Layout ---------- */
 .grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
@@ -202,7 +221,7 @@ footer{max-width:1400px;margin:0 auto;padding:16px 16px 40px;font-size:12px;colo
 code.mono{font-size:12px;background:var(--panel2);padding:1px 5px;border-radius:4px;word-break:break-all}
 input:disabled,select:disabled{opacity:.6}
 @media (max-width:600px){.status{max-width:100%}.pill{white-space:normal;max-width:100%}}
-@media (max-width:600px){.live-q{display:none}}
+@media (max-width:600px){.live-q{display:none}#pillSession{display:none}.top-inner{gap:8px 14px}.acct select{max-width:170px}}
 @media (max-width:600px){.tl-block{font-size:0;padding:0}}
 
 /* ---------- Refonte « Règle A » ---------- */

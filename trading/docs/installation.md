@@ -210,47 +210,80 @@ Deux programmes sur le même compte : le **robot or** (pullback de tendance, aut
 
 **À surveiller pendant la démo** : environ 6 trades par mois pour le robot et 7 pour l'or de Desk Key, autour de 49 % et 51 % de gagnants. Comparer les prix d'entrée réels avec ceux du rejeu : c'est le glissement, que le backtest compte à 0,35 $ par trade, spread compris.
 
-## 14. Les deux stratégies sur l'or (Desk Key 1.20)
+## 14. Les deux stratégies sur l'or (Desk Key 1.21)
 
-Desk Key 1.20 = la 1.18 avec un **sixième graphique**, « Or 3R ». Les cinq autres profils prennent les mêmes trades qu'avant. Règle : regles.md, « Or 3R ».
+Desk Key 1.21 = la 1.20 avec trois changements : la seconde stratégie de l'or vise **5R** (elle s'appelle maintenant « **Or 5R** »), une **alerte à 3R**, et les réglages d'un **compte FTMO Standard financé** déjà en place. Les cinq autres profils prennent les mêmes trades qu'avant. Règle : regles.md, « Or 5R ».
 
-**À faire d'abord sur un compte de démonstration**, puis sur le compte financé.
+1. **Copier et compiler** : télécharger `DeskUS_Key_1.21.mq5`, le mettre dans **MQL5 → Experts**, l'ouvrir dans MetaEditor (F4), puis F7. Il faut **0 erreur**.
+2. **Retirer l'ancienne version de chaque graphique** (clic droit → Liste des experts → Supprimer), puis glisser la 1.21. **Jamais deux versions en même temps sur le même compte** : elles prendraient le même trade deux fois. Les deux graphiques d'or doivent être en 1.21.
+3. **Six graphiques, tous en M1** : US100.cash, US500.cash, UK100.cash, un second UK100.cash, XAUUSD, un second XAUUSD.
+4. **Un seul paramètre à choisir, sur deux graphiques** : « Profil ». Tout le reste se laisse tel quel.
 
-1. **Copier et compiler** : télécharger `DeskUS_Key_1.20.mq5`, le mettre dans **MQL5 → Experts**, l'ouvrir dans MetaEditor (F4), puis F7. Il faut **0 erreur**. Il porte un autre nom : la 1.18 reste en place.
-2. **Remplacer la 1.18 sur chaque graphique** : retirer l'ancienne (clic droit → Liste des experts → Supprimer), puis glisser la 1.20. Jamais les deux versions en même temps sur le même compte : elles prendraient le même trade deux fois. Les **deux graphiques d'or doivent être en 1.20**, sinon ils ne se voient pas.
-3. **Ouvrir le sixième graphique** : Fichier → Nouveau graphique → **XAUUSD**, unité de temps **M1**. Garder le premier graphique d'or.
-4. **Paramètres d'entrée** :
+| Graphique (M1) | Profil à choisir | Risque réel |
+|---|---|---|
+| US100.cash | Automatique | 1,35 % |
+| US500.cash | Automatique | 1,35 % |
+| UK100.cash (après-midi) | Automatique | 1,35 % |
+| UK100.cash (matin) | **FTSE matin** | 1,08 % |
+| XAUUSD | Automatique | 1,35 % |
+| XAUUSD (second) | **Or 5R** | 1 % |
 
-| Graphique (M1) | Profil | Calcul du lot | Risque par trade | Coefficient | Risque réel | Garde-fou du jour |
-|---|---|---|---|---|---|---|
-| US100.cash | US100 | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
-| US500.cash | SP500 | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
-| UK100.cash (après-midi) | FTSE 100 | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
-| UK100.cash (matin) | FTSE matin | Pourcentage du solde | 1,35 | 0 (= 0,8) | **1,08 %** | 4,6 |
-| XAUUSD | Or | Pourcentage du solde | 1,35 | 0 | 1,35 % | 4,6 |
-| XAUUSD (second) | **Or 3R** | Pourcentage du solde | 1,35 | 0 (= 0,74) | **1 %** | 4,6 |
+**Intitulés exacts de la fenêtre (onglet « Paramètres d'entrée »), à contrôler une fois** :
 
-- **Saisir 1,35 partout, même sur le FTSE matin et l'Or 3R.** Le risque est commun à tous les graphiques : une valeur différente sur l'un change aussi les autres. C'est le coefficient qui réduit.
-- **Coefficient 0** = celui du profil. Pour mettre le FTSE matin à 1,35 % aussi, écrire 1 sur ce graphique.
-- **Garde-fou du jour** : coupé par défaut (0). À 4,6, un trade qui pourrait faire dépasser 4,6 % de perte sur la journée est réduit ou refusé.
-- Laisser « Règles du compte » sur non et « Objectif en R » sur 0.
-- **En démo : « Envoyer les setups à l'application » = non**, pour ne pas mélanger la démo avec le journal du compte financé.
-5. **Vérifier les panneaux** : « OR 3R » sur le sixième graphique, ligne Risque « × 0,74 sur ce graphique ».
-6. **AUTO** est coupé au démarrage, graphique par graphique. Sans AUTO, K arme le trade ou le prend dans les 3 minutes après le retour à 50 %.
+| Intitulé | Valeur |
+|---|---|
+| Profil (un graphique = un actif) | US100, SP500, FTSE après-midi, premier or : « Automatique (d'après le nom du symbole) ». Second UK100 : « FTSE matin (UK100) : London reversal, second graphique ». Second or : « Or 5R (XAUUSD) : liquidité prise, cassure, retour à 50 %, second graphique » |
+| Calcul du lot | Pourcentage du solde |
+| Risque par trade (% ou montant) ou lot fixe | 1.35, sur les six graphiques |
+| Coefficient de risque de ce graphique | 0, sur les six graphiques |
+| Objectif en R | 0 |
+| Mode automatique (place l'ordre sans vous) | false |
+| Envoyer les setups à l'application Desk US | true |
+| Protection allumée : risque divisé par deux en baisse + garde-fou du jour | true |
+| Type de compte | FTMO Standard, deux étapes (perte max depuis le départ) |
+| Risque divisé par deux quand le compte a perdu | 3.0 |
+| Garde-fou du jour : perte maximale visée sur la journée | 4.6 |
+| Or, première stratégie : aucun trade les jours de NFP | false |
+
+Seule la première ligne est à changer, sur deux graphiques. Les autres sont déjà à ces valeurs.
+
+5. **Vérifier les panneaux** : « OR 5R » sur le sixième graphique, et le risque attendu sur chacun. Le risque réglé avec le panneau d'une ancienne version est gardé s'il était déjà à 1,35 dans les paramètres.
+6. **AUTO est coupé à chaque démarrage**, graphique par graphique : le rallumer si voulu. Sans AUTO, K arme le trade ou le prend dans les 3 minutes après le retour à 50 %.
+7. **Une seule fois, sur le graphique Or 5R** : monter **PÉRIODE** jusqu'à 250. Le journal du site reçoit alors l'historique avec l'objectif 5R ; sans cela, les jours envoyés par la 1.20 restent comptés à 3R.
+
+**Protection du compte, allumée par défaut**
+
+| Réglage | Valeur | Effet |
+|---|---|---|
+| Protection allumée | oui | Active les deux lignes suivantes |
+| Type de compte | FTMO Standard, deux étapes | En une étape, le garde-fou descend à 2,8 % |
+| Risque divisé par deux | à −3 % | Sous 48 500 $ sur un 50 000 $, chaque nouveau trade risque la moitié. Au-dessus, le risque normal revient tout seul |
+| Garde-fou du jour | 4,6 % | Pertes du jour + stops ouverts + nouveau trade ne dépassent pas 4,6 % : le trade est réduit, ou refusé s'il ne reste plus de place |
+
+Il n'y a plus qu'**un seul garde-fou** (celui du haut de la fenêtre a disparu). Il ne ferme aucune position et ne peut rien contre un prix qui saute par-dessus le stop. Il compte les positions de tout le compte, trades à la main compris.
+
+**Changer de compte sur le site (financé, démo, prochain compte)**
+
+1. Sur le second ordinateur, ouvrir MT5 sur l'autre compte, avec **DeskUS_Bridge** et la **même clé Desk US** (application → Réglages → « Copier la clé »).
+2. Le compte apparaît tout seul en haut du site. Le choisir dans la liste, puis Réglages → **Mes comptes** : lui donner un nom, un type (financé, challenge, vérification, démo, personnel) et son capital de départ.
+3. Chaque compte garde ses trades, son journal, ses mois et ses limites. Le compte principal (★) s'ouvre par défaut partout ; un bandeau prévient quand un autre est affiché.
+4. Pour un nouveau compte principal (prochain challenge financé) : l'afficher, puis « En faire mon compte principal ». L'ancien reste consultable.
+
+Il faut **Desk Key 1.21 sur les deux ordinateurs** : les versions d'avant n'indiquent pas le compte, leurs trades seraient rangés dans le compte principal. Avec une ancienne version en démo, mettre « Envoyer les setups à l'application » sur non.
 
 **Un seul trade d'or à la fois**
 
 | Situation | Ce qui se passe |
 |---|---|
-| Les deux partent à la même minute | L'or existant passe, l'Or 3R laisse |
-| L'or existant est déjà en position | L'Or 3R ne prend pas son trade |
-| L'Or 3R est déjà en position | L'or existant attend ; son ordre est posé après la fermeture, si l'heure le permet |
+| Les deux partent à la même minute | L'or existant passe, l'Or 5R laisse |
+| L'or existant est déjà en position | L'Or 5R ne prend pas son trade |
+| L'Or 5R est déjà en position | L'or existant attend ; son ordre est posé après la fermeture, si l'heure le permet |
 | L'un des deux est fermé | L'autre peut trader |
-| Un trade d'or pris à la main est ouvert | L'Or 3R ne prend rien |
+| Un trade d'or pris à la main est ouvert | L'Or 5R ne prend rien |
 
 Ce verrou marche dans **un seul MT5**. Avec deux ordinateurs sur le même compte, garder Algo Trading allumé sur un seul.
 
-**L'Or 3R ne trade pas** les jours de CPI, de NFP et de Fed. Les dates sont dans le robot jusqu'en mars 2027 ; ensuite il lit le calendrier de MT5, et une date peut s'ajouter dans « Or 3R : jours sans trade à ajouter ». Il sort à 22:00 Paris, à 18:45 les jours fériés américains.
+**L'Or 5R ne trade pas** les jours de CPI, de NFP et de Fed. Les dates sont dans le robot jusqu'en mars 2027 ; ensuite il lit le calendrier de MT5, et une date peut s'ajouter dans « Or 5R : jours sans trade à ajouter ». Il sort à 22:00 Paris, à 21:40 les semaines où l'Europe et les États-Unis n'ont pas la même heure d'été (l'or ferme à 22:00 Paris), à 18:45 les jours fériés américains.
 
 ## 15. En cas de problème
 
@@ -267,7 +300,7 @@ Ce verrou marche dans **un seul MT5**. Avec deux ordinateurs sur le même compte
 | Robot or : « garde-fou du jour : plus de place aujourd'hui » | La perte du jour et les stops ouverts atteignent la limite : nouveau départ demain à minuit |
 | Robot or : « une position du compte n'a pas de stop » | Une position manuelle sans stop bloque les nouveaux trades : lui mettre un stop, ou la fermer |
 | Robot or : « historique incomplet » | Saisir « Capital de départ » dans les paramètres du robot et de Desk Key |
-| Or 3R : « l'or de Desk Key est en position (un seul trade d'or à la fois) » | Normal : un seul trade d'or à la fois (section 14) |
+| Or 5R : « l'or de Desk Key est en position (un seul trade d'or à la fois) » | Normal : un seul trade d'or à la fois (section 14) |
 | Le risque a changé tout seul sur tous les graphiques | Un graphique a une autre valeur dans « Risque par trade » ou « Calcul du lot » : mettre la même sur les six (section 14) |
 | Erreurs à la compilation | Capture d'écran de l'onglet Erreurs de MetaEditor, à m'envoyer |
 | Autre | Boîte à outils (Ctrl+T) → onglets **Experts** et **Journal** : capture d'écran |
