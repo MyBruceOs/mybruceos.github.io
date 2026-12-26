@@ -397,7 +397,38 @@ Remarque de l'utilisateur : un trade arrivé à +1,5R finit souvent à 3R ou plu
 - Avec le verrou (131 trades) : 3R +10,4 / +19,9 / +20,2, 5R +15,6 / +21,3 / +28,9, aucun trade de l'or existant bloqué en plus.
 - Challenge, Or 3R seul à 1 %, réussi en 12 mois : 3R 42 / 68 / 77 %, 5R 63 / 70 / 87 %.
 - Contrôles : 42 666 comparaisons avec un second calcul, 0 écart (les 6 suiveurs sous le dernier creux n'ont pas été recalculés) ; 5 trades relus bougie par bougie. Prudence : stop compté avant l'objectif dans une même bougie, nouveau stop actif à la bougie suivante, saut de prix sorti à l'ouverture.
-- Non fait : effet de 5R avec les six graphiques ensemble (pire journée). Desk Key n'accepte aujourd'hui que 2R, 2,5R et 3R : 5R demande une nouvelle version. Rien n'a été changé.
+- Non fait : effet de 5R avec les six graphiques ensemble (pire journée). Desk Key n'accepte aujourd'hui que 2R, 2,5R et 3R : 5R demande une nouvelle version. Fait ensuite dans Desk Key 1.21 (section suivante, calcul séparé d'une autre session : mêmes conclusions).
+
+### Or 3R : objectif plus loin, stop à zéro, stop suiveur (26/12/2026)
+Remarque de l'utilisateur : un trade arrivé à +1,5R finit souvent au-delà de 3R, en tout cas pas au stop. Scripts : `mt5/tests/methode_fibo/liquidite_bms/sorties/`. Mêmes 150 entrées, 246 façons de sortir, stop vérifié avant l'objectif, stop déplacé à partir de la bougie M1 suivante, sortie à 22:00 Paris, frais déduits.
+
+- **64 trades sur 150 atteignent +1,5R** : 28 vont à 3R (44 %), 25 finissent à 22:00 à +1,3R en moyenne (39 %), 11 reviennent au stop (17 %). Sur les 28, 16 touchent 4R et 10 touchent 5R.
+
+| Sortie | 2024 | 2025 | 2026 | 3 ans | Gagnants | Pire baisse |
+|---|---|---|---|---|---|---|
+| **3R (actuel)** | +12,4 | +17,7 | +22,1 | +52,1 | 46 % | −8,2 |
+| 4R | +15,6 | +16,3 | +26,3 | +58,1 | 45 % | −8,2 |
+| **5R** | +19,6 | +19,1 | +29,3 | **+67,9** | 45 % | −8,2 |
+| 6R | +13,5 | +22,1 | +29,8 | +65,4 | 45 % | −8,2 |
+| Sans objectif | +15,8 | +27,6 | +25,4 | +68,8 | 44 % | −8,2 |
+| Stop à zéro dès +1,5R, 5R | +18,1 | +12,1 | +35,3 | +65,5 | 41 % | −9,5 |
+| Suiveur à 1R dès +1,5R | +11,3 | +5,7 | +29,3 | +46,2 | 55 % | −8,9 |
+| Suiveur derrière les pivots M15 dès +1,5R, 5R | +12,5 | +19,0 | +33,5 | +65,0 | 49 % | −7,2 |
+| Moitié à 3R, reste 5R | +16,0 | +18,4 | +25,7 | +60,0 | 46 % | −8,2 |
+
+- **Objectif plus loin : oui.** De 5R à 8R et sans objectif, tout fait mieux que 3R, et 5R fait mieux chaque année. **Stop à zéro et stop suiveur : aucun gain** sur le même objectif sans y toucher.
+- **Solidité** : gain de 5R sur 3R +15,8 R, intervalle à 90 % de +0,8 à +31,4 ; sans ses 3 meilleurs trades, +9,8 R. Après correction pour le nombre d'essais, pas démontré sur les 150 seuls (p 0,52). Même sens sur 411 autres entrées d'or, d'autres jours, même créneau (+0,05 R par trade, intervalle −0,02 à +0,12) et sur les 85 qui ont la qualité demandée (+0,08, de +0,01 à +0,14). Sur les autres actifs, rien de net. Repère prudent : +2 à +4 R par an, pas +5.
+- **Compte à 6 graphiques, 1,35 %, garde-fou 4,6 %** : +449 % à 3R, +465 % à 5R en 3 ans ; pire journée inchangée ; l'autre stratégie or n'est pas plus souvent bloquée.
+- **Ce que deviennent les 28 trades qui touchent 3R** (les 122 autres sont identiques) : 84 R avec un objectif à 3R, 99,8 R à 5R. 10 vont à 5R (+20 R), 9 sortent à 22:00 entre 3R et 5R (+7 R), 9 finissent sous 3R (−11,2 R, dont 1 au stop). Autres jours : 77 trades touchent 3R, 3,28R en moyenne à 5R (intervalle 2,89 à 3,64). Moitié à 3R et moitié à 5R : +60,0 R au total.
+- **Contrepartie** : ces 9 trades rendent une partie du gain. Durée médiane 174 minutes au lieu de 108.
+- **Retenu par l'utilisateur le 26/12 : tout à 5R**, avec une alerte à 3R. Fait dans Desk Key 1.21.
+
+### Desk Key 1.21, contrôles (26/12/2026)
+- Règle à 5R jour par jour contre le backtest : 150 trades sur 150, écart maximal 0,05 R. Alerte à 3R : exactement les 28 jours où 3R est touché, avec AUTO comme avec un trade pris au téléphone.
+- Semaines où l'Europe et les États-Unis n'ont pas la même heure d'été : l'or ferme avant 22:00 Paris, la 1.20 pouvait garder une position la nuit. Sortie à 21:40 ces semaines-là.
+- Cinq autres profils, 1.20 contre 1.21 sur 3 ans : 730 trades identiques.
+- Les deux graphiques d'or ensemble, 3 ans complets, dans les deux ordres : 361 trades, jamais deux positions d'or en même temps, aucune gardée la nuit en fin de période.
+- Risque divisé par deux à −3 %, 12 mois de compte financé à 1,35 % et garde-fou à 4,6 % (Monte Carlo) : compte perdu dans 9,6 % des cas contre 39,9 % sans, total retiré presque pareil (147 % du capital contre 150 %, en médiane).
 
 ## Encore ouvert
 - EMA : période non précisée, pas utilisée. Breaker block : à noter, pas obligatoire. Objectif après 161,8 % : liquidité ou niveau de session, sortie avant la nuit.

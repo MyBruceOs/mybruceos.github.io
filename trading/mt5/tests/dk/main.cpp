@@ -24,26 +24,33 @@ void Marche(){for(size_t i=ORD.size();i-->0;){Ord o=ORD[i];if(o.sym!=_Symbol)con
 struct EA{std::function<int()> init;std::function<void()> tick,timer;};
 #define REGLE(N,prof) [&]{N::InpProfil=(N::ENUM_DK_PROFIL)(prof);N::InpAuto=true;N::InpRisqueMode=N::RISQUE_POURCENT;N::InpRisque=1.35;N::InpNotifPush=true;N::InpAlertePC=false;N::InpHistJours=HIST;}()
 int HIST=7;
-int main(int c,char**v){ // banc <mode> <profils> <symbole> <fichier> <debut> <fin> ; mode : ancien | nouveau | deux (or + Or 3R) | scan | plages
+int main(int c,char**v){ // banc <mode> <profils> <symbole> <fichier> <debut> <fin> ; mode : ancien | nouveau | deux (or + Or 5R) | scan | plages
  string mode=v[1];int prof=atoi(v[2]);string sy=v[3];long d0=atol(v[5]),d1=atol(v[6]);if(getenv("LOG"))g_log=true;if(getenv("HIST"))HIST=atoi(getenv("HIST"));if(getenv("WEB"))WEB=fopen(getenv("WEB"),"w");if(getenv("NOTIF"))NOTIF=fopen(getenv("NOTIF"),"w");
  bool au=sy=="XAUUSD",uk=sy=="UK100.cash";charge(sy,v[4],2,.01,au?100:uk?1.3:1,getenv("SPR")?atof(getenv("SPR")):au?.35:uk?1:sy=="US100.cash"?1.5:.5);sym(sy);double pas=getenv("PAS")?atof(getenv("PAS")):au?.05:uk?.5:sy=="US100.cash"?1:.25;
- std::vector<EA> E;REGLE(A,prof);REGLE(B,6);REGLE(V,prof);if(getenv("GARDE")){A::InpGardeJour=B::InpGardeJour=atof(getenv("GARDE"));}
+ std::vector<EA> E;REGLE(A,prof);REGLE(B,6);REGLE(V,prof);if(getenv("MANUEL"))A::InpAuto=B::InpAuto=false;if(getenv("GARDE")){double g=atof(getenv("GARDE"));A::InpRegles=B::InpRegles=g>0;A::InpGardeFou=B::InpGardeFou=g;V::InpGardeJour=g;}if(getenv("FREIN"))A::InpFrein=B::InpFrein=atof(getenv("FREIN"));
  if(mode=="ancien")E.push_back({V::OnInit,V::OnTick,V::OnTimer});if(mode=="nouveau"||mode=="deux")E.push_back({A::OnInit,A::OnTick,A::OnTimer});if(mode=="deux"||mode=="or3")E.push_back({B::OnInit,B::OnTick,B::OnTimer});
  if(getenv("INV"))std::reverse(E.begin(),E.end());   // le second graphique reçoit le prix en premier
  Mkt&m=*CM;m.cur=std::lower_bound(m.M.begin(),m.M.end(),(double)d0,[](const Bar5&b,double t){return b.t<t;})-m.M.begin();NOW=(long)m.M[m.cur].t;prix(m.M[m.cur].o);DEALS.push_back({1,TimeTradeServer()-86400*30,BAL,2,0,0,0,0,0,""});
- if(mode=="garde"){ // garde-fou du jour seul (InpGardeJour)
-  A::OnInit();A::InpGardeJour=4.6;auto essai=[&](const char*t){double r=A::RisqueRegle(675);printf("%-58s demandé 675 -> autorisé %7.2f  %s\n",t,r,A::g_regle.c_str());};
+ if(mode=="garde"){ // protection du compte avec les réglages d'origine : garde-fou du jour, puis risque divisé par deux
+  A::OnInit();auto essai=[&](const char*t){double r=A::RisqueRegle(675);printf("%-62s demandé 675 -> autorisé %7.2f  %s\n",t,r,A::g_regle.c_str());};
+  printf("réglages : protection %d, type %d, frein %.1f, garde-fou %.1f (actif %.1f), or sans NFP %d\n",(int)A::InpRegles,(int)A::InpType,A::InpFrein,A::InpGardeFou,A::GardeActif(),(int)A::InpSansNfp);
   essai("rien aujourd'hui");
   DEALS.push_back({2,TimeTradeServer()-60,-1350,1,7710100,5,0,0,1,"US100.cash",4});BAL-=1350;essai("2 pertes de 1,35 % fermées");
   POS.push_back({77,7710500,0,1,4000,3999,4003,TimeTradeServer(),"XAUUSD",""});essai("+ une position ouverte, 100 de risque");
   POS.back().vol=6.75;essai("+ la position ouverte a 675 de risque (1,35 %)");
   ORD.push_back({88,7710200,ORDER_TYPE_BUY_LIMIT,1,4000,3990,4030,"XAUUSD","",0,0});essai("+ un ordre en attente (ne compte pas)");
   DEALS.push_back({3,TimeTradeServer()-60,-675,1,7710200,6,0,0,1,"UK100.cash",4});BAL-=675;essai("3 pertes et une position ouverte");
-  A::InpGardeJour=0;essai("garde-fou coupé");return 0;}
- if(mode=="scan"){ // règle Or 3R jour par jour sur l'historique complet
-  B::ChoisirProfil();B::g_tp=3;m.cur=m.M.size()-1;Arr<B::Bar> b;b.v.resize(m.M.size());for(size_t i=0;i<m.M.size();i++)b.v[i]={(long)m.M[i].t,m.M[i].o,m.M[i].h,m.M[i].l,m.M[i].c};B::PreparerO3(b,b.v.size());
-  for(long j=d0/86400;j<d1/86400;j++){MqlDateTime t;TimeToStruct(j*86400,t);if(t.day_of_week==0||t.day_of_week==6)continue;B::Ctx c;B::HeuresO3(t.year,t.mon,t.day,c);if(getenv("S22"))c.t13=B::ParisToUtc(t.year,t.mon,t.day,22,0);B::Setup s;B::ScanDayO3(b,b.v.size(),c,c.t13+60,s);printf("%04d-%02d-%02d,%s,%d,%ld,%.3f,%.3f,%.2f,%ld,%s\n",t.year,t.mon,t.day,B::EtapeCode(s.etape).c_str(),c.dir,s.fillT,s.entry,s.sl,s.r3,s.exitT,s.info.c_str());}return 0;}
- // scénarios provoqués (SCEN) : le graphique A tient un ordre d'or fixe pendant que B joue l'Or 3R réel
+  A::InpGardeFou=-1;A::InpFrein=0;essai("garde-fou et frein coupés");A::InpGardeFou=4.6;A::InpFrein=3;
+  // risque divisé par deux : pertes des jours précédents, rien aujourd'hui
+  POS.clear();ORD.clear();while(DEALS.size()>1)DEALS.pop_back();BAL=50000;int id=10;
+  auto solde=[&](double b){DEALS.push_back({id++,TimeTradeServer()-86400*3+id,b-BAL,1,7710100,id,0,0,1,"US100.cash",4});BAL=b;};
+  solde(52000);essai("solde 52 000 (gagnant)");solde(50400);essai("solde 50 400, 3 % sous le plus haut (pas de frein en 2 étapes)");
+  solde(48501);essai("solde 48 501");solde(48500);essai("solde 48 500");solde(47000);essai("solde 47 000");solde(48600);essai("solde remonté à 48 600");
+  A::InpType=A::UNE_ETAPE;printf("une étape, garde-fou saisi 4,6 : actif %.1f\n",A::GardeActif());A::InpRegles=false;essai("protection éteinte");return 0;}
+ if(mode=="scan"){ // règle Or 5R jour par jour sur l'historique complet
+  B::ChoisirProfil();B::g_tp=getenv("TP")?atof(getenv("TP")):5;m.cur=m.M.size()-1;Arr<B::Bar> b;b.v.resize(m.M.size());for(size_t i=0;i<m.M.size();i++)b.v[i]={(long)m.M[i].t,m.M[i].o,m.M[i].h,m.M[i].l,m.M[i].c};B::PreparerO3(b,b.v.size());
+  for(long j=d0/86400;j<d1/86400;j++){MqlDateTime t;TimeToStruct(j*86400,t);if(t.day_of_week==0||t.day_of_week==6)continue;B::Ctx c;B::HeuresO3(t.year,t.mon,t.day,c);if(getenv("S22"))c.t13=B::ParisToUtc(t.year,t.mon,t.day,22,0);B::Setup s;B::ScanDayO3(b,b.v.size(),c,c.t13+60,s);printf("%04d-%02d-%02d,%s,%d,%ld,%.3f,%.3f,%.2f,%.2f,%ld,%ld,%ld,%s\n",t.year,t.mon,t.day,B::EtapeCode(s.etape).c_str(),c.dir,s.fillT,s.entry,s.sl,s.r3,s.r5,s.x3,s.x5,s.exitT,s.info.c_str());}return 0;}
+ // scénarios provoqués (SCEN) : le graphique A tient un ordre d'or fixe pendant que B joue l'Or 5R réel
  int sc=getenv("SCEN")?atoi(getenv("SCEN")):0;double niv=getenv("NIV")?atof(getenv("NIV")):0;static bool fait=false;static long t1=0;
  if(sc){B::InpAuto=sc!=5&&sc!=6&&sc!=7;if(sc==9){CAL.push_back({TimeTradeServer()+16*3600,"consumer-price-index-mm",3});}
   E.insert(E.begin(),EA{[&]{int k=A::OnInit();return k;},[&,sc,niv]{A::S=A::Setup();A::S.etape=A::E_PRET;A::S.ok=true;A::S.entry=niv;A::S.sl=niv-5;A::S.sw=niv+5;A::G.ok=true;A::G.dir=1;long j=NOW/86400*86400;A::G.t10=j+13*3600;A::G.tF=j+21*3600;A::G.t12=A::G.t13=j+22*3600;
