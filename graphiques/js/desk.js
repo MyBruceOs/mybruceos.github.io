@@ -7,13 +7,13 @@
   const DK = { rows: new Map(), since: 0, at: 0, busy: false, err: false, ver: 0 };
   const TP_REF = { UK100: '2', UK100M: 'liq' };   // objectif propre au profil, 3R pour les autres
   const fmtR = r => (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' R', virg = v => String(v).replace('.', ',');
-  const NOM = { UK100: 'FTSE', UK100M: 'FTSE matin', XAUUSD: 'Or', XAUUSD3: 'Or 3R' }, nom = p => NOM[p] || p;
+  const NOM = { UK100: 'FTSE', UK100M: 'FTSE matin', XAUUSD: 'Or', XAUUSD3: 'Or 5R' }, nom = p => NOM[p] || p;
 
-  // Or 3R (Desk Key 1.20, second graphique de l'or) : pas recalculé ici, seulement ce que MT5 a enregistré
-  const XP = { XAUUSD3: { sym: 'XAUUSD', o3: true, tend: 'h1', tp: 3, part: 50, unite: '$' } };
+  // Or 5R (Desk Key 1.21, « Or 3R » en 1.20, second graphique de l'or ; objectif de chaque jour : celui envoyé par MT5) : pas recalculé ici, seulement ce que MT5 a enregistré
+  const XP = { XAUUSD3: { sym: 'XAUUSD', o3: true, tend: 'h1', tp: 5, part: 50, unite: '$' } };
   const hours = (R, date) => {
     if (!R.o3) return dk.hours(R, date); const [y, m, d] = date.split('-').map(Number), o = dk.nyToUtc(y, m, d, 8, 30), r = DK.rows.get('XAUUSD3' + date), z = dk.nyToUtc(y, m, d, 12), court = r && r.fin === z;   // férié américain : tout finit plus tôt
-    const tF = court ? z : dk.nyToUtc(y, m, d, 14); return { t800: o - 21600, tR: o, t930: o, t925: o - 300, t950: o, t10: o, t11: tF, t12: tF, tF, t13: court ? dk.nyToUtc(y, m, d, 12, 45) : Math.min(dk.parisToUtc(y, m, d, 22), dk.nyToUtc(y, m, d, 16, 55)) };
+    const tF = court ? z : dk.nyToUtc(y, m, d, 14); return { t800: o - 21600, tR: o, t930: o, t925: o - 300, t950: o, t10: o, t11: tF, t12: tF, tF, t13: court ? dk.nyToUtc(y, m, d, 12, 45) : Math.min(dk.parisToUtc(y, m, d, 22), dk.nyToUtc(y, m, d, 16, 40)) };
   };
 
   /* ==================== Réglages ==================== */
