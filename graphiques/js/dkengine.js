@@ -1,4 +1,4 @@
-/* Graphiques : moteur Desk Key. Copie du calcul de trading/mt5/DeskUS_Key_1.20.mq5 (Or 3R compris), sans affichage ni ordre.
+/* Graphiques : moteur Desk Key. Copie du calcul de trading/mt5/DeskUS_Key_1.21.mq5 (Or 5R compris), sans affichage ni ordre.
    Entrées : bougies [heure, ouverture, haut, bas, clôture] terminées. Rien de ce qui suit « now » n'est utilisé.
    Les règles sont des paramètres : sans changement, le résultat est celui de Desk Key ; sinon c'est une variante. */
 (() => {
@@ -14,7 +14,7 @@
     XAUUSD: { ...NY, sym: 'XAUUSD', nom: 'Or', marge: 1, tend: 'h4ouh1', finE: 150, second: true, unite: '$' },
     UK100: { ...NY, sym: 'UK100.cash', nom: 'FTSE', marge: 3, judasMin: 20, tend: 'h1eth4', adv: 1, tp: 2 },
     UK100M: { ...NY, sym: 'UK100.cash', nom: 'FTSE matin', lr: true, marge: 0, tend: 'h4pas', tp: 0, buf: .015, nette: .1, liqMin: 1, spread: 1, coef: .8 },
-    XAUUSD3: { ...NY, sym: 'XAUUSD', nom: 'Or 3R', o3: true, marge: .5, tend: 'reg', unite: '$', part: 50, tp: 3, t5: .4, fv: .05, frais: .35, fraisMax: .15 }
+    XAUUSD3: { ...NY, sym: 'XAUUSD', nom: 'Or 5R', o3: true, marge: .5, tend: 'reg', unite: '$', part: 50, tp: 5, t5: .4, fv: .05, frais: .35, fraisMax: .15 }
   };
   const profiles = sym => Object.keys(PROF).filter(k => PROF[k].sym === sym);
 
@@ -44,7 +44,7 @@
     const [y, m, d] = date.split('-').map(Number);
     if (R.o3) {   // entrées de 8:30 à 14:00 à New York, sortie à 22:00 Paris ; jours fériés américains : 12:00 et 12:45
       const o = nyToUtc(y, m, d, 8, 30), court = ferie(y, m, d), f = nyToUtc(y, m, d, court ? 12 : 14);
-      return { t800: o - 6 * H, tR: o, t930: o, t925: o - 300, t950: o, t10: o, t11: f, t12: f, tF: f, t13: court ? nyToUtc(y, m, d, 12, 45) : Math.min(parisToUtc(y, m, d, 22), nyToUtc(y, m, d, 16, 55)), court };
+      return { t800: o - 6 * H, tR: o, t930: o, t925: o - 300, t950: o, t10: o, t11: f, t12: f, tF: f, t13: court ? nyToUtc(y, m, d, 12, 45) : Math.min(parisToUtc(y, m, d, 22), nyToUtc(y, m, d, 16, 40)), court };
     }
     if (R.lr) { const p = (h, mi) => parisToUtc(y, m, d, h, mi), t930 = p(8, 0), t11 = p(12, 0); return { t800: p(0, 0), tR: p(6, 0), t930, t925: p(7, 55), t950: t930, t10: t930, t11, t12: t11, tF: t11, t13: p(17, 30) }; }
     const adv = R.adv === 1 || (R.adv === 2 && usSummer(utc(y, m, d, 12))) ? H : 0, o = nyToUtc(y, m, d, 9, 30) - adv, a = n => o + n * 60;
@@ -234,7 +234,7 @@
     if (now >= c.tF) { s.etat = 'pas_de_setup'; s.fini = true; s.dir = 0; if (s.judas) s.info = 'pas de cassure valide avant ' + hm(c.tF) + ' Paris'; }
   }
 
-  /* ---------- Or 3R : liquidité prise, cassure de structure, premier retour à 50 % de la jambe (DeskUS_Key 1.20) ---------- */
+  /* ---------- Or 5R : liquidité prise, cassure de structure, premier retour à 50 % de la jambe (DeskUS_Key 1.21) ---------- */
   const NEWS = {
     CPI: '20240111 20240213 20240312 20240410 20240515 20240612 20240711 20240814 20240911 20241010 20241113 20241211 20250115 20250212 20250312 20250410 20250513 20250611 20250715 20250812 20250911 20251024 20251218 20260113 20260213 20260311 20260410 20260512 20260610 20260714 20260812 20260911 20261014 20261110 20261210 20270113 20270211 20270310 20270714 20270811',
     NFP: '20240105 20240202 20240308 20240405 20240503 20240607 20240705 20240802 20240906 20241004 20241101 20241206 20250110 20250207 20250307 20250404 20250502 20250606 20250703 20250801 20250905 20251120 20251216 20260109 20260211 20260306 20260403 20260508 20260605 20260702 20260807 20260904 20261002 20261106 20261204 20270108 20270205 20270305 20270402 20270702 20270806',
@@ -360,6 +360,7 @@
      s : résultat de day() pour la même séance, aux mêmes bougies et à la même heure. */
   function refused(s, h1, m1, now, rules) {
     if (!s || !s.fini && s.etat !== 'pas_de_trade' || s.res && !s.refuse) return null; const R = s.R, p = s.profile, go = x => day(p, s.date, h1, m1, now, { ...rules, ...x }), pick = (z, why) => z && z.mss && z.entry !== undefined ? { ...z, why, refuse: true } : null;
+    if (s.etat === 'ignore') return pick(go({ deb: 0 }), 'entrée touchée avant ' + hm(s.T.t10));
     if (R.o3) { if (s.refuse) return s.mss ? { ...s, why: s.pourquoi || s.raison.replace(/^premier retour à \S+ Paris refusé : /, '') } : null; const z = /^jour d'annonce/.test(s.info) ? go({ news: false }) : null; return pick(z, s.info); }
     if (R.lr) return s.etat === 'pas_de_trade' ? pick(go({ tend: 'aucun', nette: 0, liqMin: 0 }), s.raison) : null;
     if (s.etat === 'pas_de_trade') return pick(go({ tend: 'aucun' }), s.raison);
