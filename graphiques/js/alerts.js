@@ -39,7 +39,7 @@
     if (!a.ref) return a.v;
     const d = db.get(a.ref); if (!d || d.sym !== a.sym || !LINES.includes(d.k)) return null;
     const p = d.p; if (d.k === 'hline') return p[0].v; if (d.k === 'hray') return t >= p[0].t ? p[0].v : null;
-    const from = Math.min(p[0].t, p[1].t), shown = GR.vues.find(v => v.sym === a.sym && v.tf === a.tf && !v.replay && v.list().length && (!v.ft || v.first() <= from)), g = shown || grid(a, from); if (!shown && !g.sure) return undefined;
+    const from = Math.min(p[0].t, p[1].t), shown = GR.vues.find(v => v.sym === a.sym && v.tf === a.tf && !v.replay && !v.past && v.list().length && (!v.ft || v.first() <= from)), g = shown || grid(a, from); if (!shown && !g.sure) return undefined;
     let [i, j] = [g.idx(p[0].t), g.idx(p[1].t)], [x, y] = [p[0].v, p[1].v], [L, R] = ends(d); const n = g.idx(t); if (i === j) return null;
     if (i > j) { [i, j, x, y] = [j, i, y, x]; [L, R] = [R, L]; } if ((n < i && !L) || (n > j && !R)) return null;
     const k = (n - i) / (j - i); return a.log && x > 0 && y > 0 ? x * (y / x) ** k : x + (y - x) * k;

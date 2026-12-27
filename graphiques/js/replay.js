@@ -1,5 +1,5 @@
 /* Graphiques : relecture du marché. Une seule heure jouée pour tous les graphiques à l'écran.
-   Chaque bougie se construit minute par minute (au-delà de 30 jours : heure par heure). Rien de ce qui suit
+   Chaque bougie se construit minute par minute (avant le 26/11/2023 : heure par heure). Rien de ce qui suit
    l'heure jouée n'est donné au graphique : ni bougie, ni prix en direct, ni position de Desk Key. */
 (() => {
   'use strict';
@@ -38,7 +38,7 @@
     if (!v.replay || !v.tape) return; v.tape.ready = true; v.host.classList.remove('wait'); if (R.fresh.delete(v) && v.list().length) v.leadTo(v.list().length + .25 * v.w() / v.bs());   // de la place à droite pour la suite
     sync(v); fill(v); paint();
   }
-  const none = v => !v.list().length && v.ft && v.step < 3600 && R.t < minute() - data.HIST_DAYS * 86400;   // unité sans bougies à cette date
+  const none = v => !v.list().length && v.ft && v.step < 3600 && R.t < minute() - 30 * 86400;   // unité sans bougies à cette date
   const rate = v => R.speed * v.step / 60, atNow = v => v.tape.to >= minute();   // minutes de marché par seconde ; tout est chargé jusqu'au présent
   async function fill(v) {   // garde quelques secondes d'avance
     const p = v.tape; if (p && p.ready && none(v)) { p.to = Math.max(p.to, R.t); return; }
@@ -88,9 +88,9 @@
 
   /* ---------- Entrer, sortir ---------- */
   R.fresh = new Set();
-  function each(on) { GR.vues.forEach(v => { v.replay = on ? R : null; v.tape = null; v.goal = null; v.waiting = null; v.twin = null; if (on) R.fresh.add(v); v.status('', on ? 'Relecture' : 'Chargement…'); v.chart.resetData(); }); }
+  function each(on) { GR.vues.forEach(v => { v.replay = on ? R : null; v.tape = null; v.goal = null; v.past = null; v.waiting = null; v.theme(); v.twin = null; if (on) R.fresh.add(v); v.status('', on ? 'Relecture' : 'Chargement…'); v.chart.resetData(); }); }
   function go(t) {
-    const now = minute(); t = Math.floor(t / 60) * 60; if (GR.vue.ft && t < now - data.HIST_DAYS * 86400) t = Math.floor(t / 3600) * 3600;
+    const now = minute(); t = Math.floor(t / 60) * 60; if (GR.vue.ft && t < data.HIST0) t = Math.floor(t / 3600) * 3600;
     if (t > now - 120) return toast('Choisis un départ plus ancien.');
     draw.cancel(true); draw.useTool(''); Object.assign(R, { on: true, pick: false, play: false, wait: false, step: false, t }); each(true); emit('replay'); paint();
   }
@@ -117,7 +117,7 @@
   }
   function dateDialog() {
     const i = h('input', { type: 'datetime-local', value: GR.ui.local(R.on ? R.t : db.now() / 1000 - 5 * 86400), 'aria-label': 'Départ de la relecture' });
-    win({ title: 'Départ de la relecture', body: [h('label.fl', {}, 'Date et heure', i), h('p.mut', {}, 'FTMO : minute par minute sur 30 jours ; avant, heure par heure, à partir de l’unité 1h.')], foot: s => [h('span.grow'), h('button.btn', { onclick: () => s() }, 'Annuler'), h('button.btn.pri', { onclick: () => { const t = Date.parse(i.value) / 1000; s(true); if (t) go(t); } }, 'Démarrer')] }); i.focus();
+    win({ title: 'Départ de la relecture', body: [h('label.fl', {}, 'Date et heure', i), h('p.mut', {}, 'FTMO : minute par minute depuis le 27 novembre 2023 ; avant, heure par heure, à partir de l’unité 1h.')], foot: s => [h('span.grow'), h('button.btn', { onclick: () => s() }, 'Annuler'), h('button.btn.pri', { onclick: () => { const t = Date.parse(i.value) / 1000; s(true); if (t) go(t); } }, 'Démarrer')] }); i.focus();
   }
 
   /* ---------- Barre ---------- */

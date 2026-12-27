@@ -363,6 +363,42 @@ Desk Key 1.20 rejouée dans un faux MT5, vraies heures d'entrée et de sortie, r
 - Contrôles : scan de l'Or 3R contre le backtest 150/150, même minute ; 5 profils existants identiques entre 1.18 et 1.20 sur 3 ans (730 trades, mêmes alertes) ; jamais deux trades d'or ouverts ensemble, sur les 36 jours communs des 3 ans dans les deux ordres de graphiques et sur 6 mois complets.
 - Non vérifié : compilation dans MetaEditor et comportement chez FTMO (glissement, refus d'ordre). À faire en démo.
 
+### Or 3R : que faire quand le trade est à +1,5R ? (26/12/2026)
+Remarque de l'utilisateur : un trade arrivé à +1,5R finit souvent à 3R ou plus, rarement au stop. Il demande de tester stop suiveur, stop à l'entrée, objectifs 4R et 5R. `gestion_or3.py` (84 réglages, liste fixée avant de voir les résultats) et `gestion_or3_controles.py`. Bougies M1 relues dans `desk_hist`, heure d'été corrigée ; référence retrouvée : 150 trades, 46,7 %, +12,4 / +17,7 / +22,1 R, pire baisse 8,2 R.
+
+**La remarque.** 64 trades sur 150 arrivent à +1,5R.
+
+| Fin du trade (règle 3R) | 2024 | 2025 | 2026 | Total |
+|---|---|---|---|---|
+| 3R touché | 7 | 9 | 12 | 28 (44 %) |
+| Fermé à 22:00, en moyenne vers +1,3R | 9 | 10 | 6 | 25 (39 %) |
+| Stop | 2 | 1 | 8 | 11 (17 %) |
+
+- Vrai pour le stop (17 %), moins pour les 3R (44 %). Depuis +1,5R, la suite rapporte +0,14 R en moyenne, intervalle −0,23 à +0,51 : pas distinct du hasard.
+- Un trade arrivé à 3R continue plutôt : +0,57 R de plus en visant 5R (intervalle −0,03 à +1,11) ; sur les 28, 10 touchent 5R, 1 revient au stop, 17 finissent à 22:00.
+
+**Les gestions** (R net par an ; « autres signaux » = 397 signaux or dans la tendance refusés par la règle, jamais utilisés pour choisir, écart avec 3R)
+
+| Réglage | 2024 | 2025 | 2026 | Gagnants | Pire baisse | Autres signaux |
+|---|---|---|---|---|---|---|
+| **3R, stop fixe (aujourd'hui)** | +12,4 | +17,7 | +22,1 | 47 % | 8,2 | |
+| 4R, stop fixe | +15,6 | +16,3 | +26,3 | 46 % | 8,2 | +15,9 |
+| **5R, stop fixe** | **+19,6** | **+19,1** | **+29,3** | 46 % | 8,2 | +31,8 |
+| 6R, stop fixe | +13,5 | +22,1 | +29,8 | 45 % | 8,2 | +26,1 |
+| 3R, stop à l'entrée dès +1,5R | +10,2 | +15,5 | +28,1 | 43 % | 8,4 | +16,9 |
+| 5R, stop à l'entrée dès +2R | +16,5 | +17,4 | +29,9 | 43 % | 7,2 | +40,3 |
+| 3R, stop à l'entrée dès +1R | +7,7 | +5,8 | +30,5 | 35 % | 8,6 | +23,1 |
+| 5R, suiveur à 1R dès +1,5R | +11,2 | +5,7 | +29,8 | 56 % | 8,9 | +18,6 |
+| 5R, moitié sortie à +1,5R | +14,1 | +9,5 | +30,6 | 56 % | 7,2 | +30,8 |
+
+- **Stops suiveurs à distance fixe** : les 36 variantes perdent en 2025 par rapport au stop fixe. **Stop à l'entrée** : gagne en 2026, perd en 2024 et 2025 avec un objectif 3R. Dès +1,5R, il sort 20 trades : 11 allaient au stop, 2 à 3R, 7 à 22:00.
+- **Objectif plus loin** : de 3,5R à 10R et sans objectif, tout fait mieux que 3R au total. 5R est mieux chaque année ; 28 trades changent, 19 en mieux, 9 en moins bien. Par semestre : +5,3 / +1,9 / −5,2 / +6,6 / −0,2 / +7,3 R.
+- **Les 5 critères fixés d'avance pour 5R** : chaque année oui (2025 de peu, +1,4 R) ; voisins oui au total (4R perd 1,4 R en 2025) ; pire baisse identique ; autres signaux oui (+31,8 R, 2 % de chance par hasard ; 4 % sur les 331 pris d'autres jours) ; **hasard des 84 essais : non**, un réglage aussi bon sort 39 fois sur 100. Donc bon candidat, pas une preuve.
+- Avec le verrou (131 trades) : 3R +10,4 / +19,9 / +20,2, 5R +15,6 / +21,3 / +28,9, aucun trade de l'or existant bloqué en plus.
+- Challenge, Or 3R seul à 1 %, réussi en 12 mois : 3R 42 / 68 / 77 %, 5R 63 / 70 / 87 %.
+- Contrôles : 42 666 comparaisons avec un second calcul, 0 écart (les 6 suiveurs sous le dernier creux n'ont pas été recalculés) ; 5 trades relus bougie par bougie. Prudence : stop compté avant l'objectif dans une même bougie, nouveau stop actif à la bougie suivante, saut de prix sorti à l'ouverture.
+- Non fait : effet de 5R avec les six graphiques ensemble (pire journée). Desk Key n'accepte aujourd'hui que 2R, 2,5R et 3R : 5R demande une nouvelle version. Fait ensuite dans Desk Key 1.21 (section suivante, calcul séparé d'une autre session : mêmes conclusions).
+
 ### Or 3R : objectif plus loin, stop à zéro, stop suiveur (26/12/2026)
 Remarque de l'utilisateur : un trade arrivé à +1,5R finit souvent au-delà de 3R, en tout cas pas au stop. Scripts : `mt5/tests/methode_fibo/liquidite_bms/sorties/`. Mêmes 150 entrées, 246 façons de sortir, stop vérifié avant l'objectif, stop déplacé à partir de la bougie M1 suivante, sortie à 22:00 Paris, frais déduits.
 

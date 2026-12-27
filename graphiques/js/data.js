@@ -61,25 +61,31 @@
   }
 
   /* Historique enregistré par le pont, chargé en remontant dans le temps et gardé en mémoire.
-     Moins d'une heure : bougies M1, 30 jours. À partir d'une heure : bougies 1h ou jour regroupées par la base, environ 3 ans. */
-  const HIST_DAYS = 30, SHORT = 2 * 86400, LONG = 9 * WEEK, LONG0 = MON - 43200;   // tranches longues : coupées le dimanche midi, jamais dans une semaine
+     Moins d'une heure : bougies M1, depuis le 26/11/2023. À partir d'une heure : bougies 1h ou jour regroupées par la base, environ 3 ans. */
+  const HIST0 = Date.UTC(2023, 10, 26) / 1000, KEEP = 160, SHORT = 2 * 86400, LONG = 9 * WEEK, LONG0 = MON - 43200;   // tranches longues : coupées le dimanche midi, jamais dans une semaine
   const cache = new Map();
   let gen = 0;   // change à chaque tranche reçue
+  function trim() {   // tranches M1 au-delà du plafond : les moins récemment lues sont oubliées
+    if (cache.size <= KEEP) return; const l = [...cache].filter(([k, c]) => c.bars && since(c.used || 0) > 60000).sort((a, b) => a[1].used - b[1].used);
+    l.slice(0, cache.size - KEEP).forEach(([k]) => cache.delete(k));
+  }
   function chunk(sym, step, i, newer = 0) {   // newer : une lecture plus ancienne que cette heure est refaite
     const k = sym + step + ':' + i, c = cache.get(k), nowS = Date.now() / 1000;
     const from = step === 60 ? i * SHORT : LONG0 + i * LONG, to = from + (step === 60 ? SHORT : LONG);
+    if (c) c.used = Date.now();
     if (c && c.at >= newer && (c.at > to * 1000 + 3 * 864e5 || since(c.at) < 36e5)) return c.p;
     const p = (step === 60 ? rpc('desk_hist_read', { p_key: S.key, p_sym: sym, p_from: from, p_before: to }, null, 20000).then(r => r.flat())
       : rpc('desk_hist_agg', { p_key: S.key, p_sym: sym, p_step: step, p_from: from, p_before: to }, null, 20000))
-      .then(l => { const by = new Map(); l.forEach(b => by.set(b[0], b)); const bars = [...by.values()].sort((a, b) => a[0] - b[0]); const e = cache.get(k); if (e && e.p === p) e.bars = bars; gen++; return bars; });
-    cache.set(k, { at: from > nowS ? 0 : Date.now(), p, bars: c ? c.bars : null });
+      .then(l => { const by = new Map(); l.forEach(b => by.set(b[0], b)); const bars = [...by.values()].sort((a, b) => a[0] - b[0]); const e = cache.get(k); if (e && e.p === p) { e.bars = bars; e.v = (e.v || 0) + 1; } gen++; return bars; });
+    cache.set(k, { at: from > nowS ? 0 : Date.now(), p, bars: c ? c.bars : null, used: Date.now(), v: c ? c.v : 0 }); trim();
     p.catch(() => setTimeout(() => { if ((cache.get(k) || {}).p === p) cache.delete(k); }, 2500));   // pas de rafale de demandes si la base ne répond pas
     return p;
   }
+  const MANY = { '1m': 1, '3m': 2, '5m': 3, '15m': 5, '30m': 5, '1h': 1, '2h': 1, '4h': 2 };   // tranches lues d'un coup
   async function ftHistory(sym, tf, before) {
     const long = TF[tf].s >= 3600, step = !long ? 60 : TF[tf].s >= 86400 ? 86400 : 3600;
-    const size = long ? LONG : SHORT, base = long ? LONG0 : 0, many = { '1m': 1, '3m': 2, '5m': 3, '15m': 5, '30m': 5, '1h': 1, '2h': 1, '4h': 2 }[tf] || 3;
-    const limit = long ? before / 1000 - 5 * 366 * 86400 : Math.floor(Date.now() / 86400000 - HIST_DAYS) * 86400;
+    const size = long ? LONG : SHORT, base = long ? LONG0 : 0, many = MANY[tf] || 3;
+    const limit = long ? before / 1000 - 5 * 366 * 86400 : HIST0;
     for (let end = before / 1000, last = end, empty = 0; end > limit;) {
       const top = Math.floor((end - 1 - base) / size), ids = [];
       for (let i = top; i > top - many && base + (i + 1) * size > limit; i--) ids.unshift(i);
@@ -88,12 +94,24 @@
       // plus de 6 jours sans bougie (au-delà d'un long week-end férié) : données manquantes, on ne colle pas deux périodes éloignées
       let hole = false;
       for (let i = bars.length - 1, next = last; i >= 0; next = bars[i--][0]) if (next - bars[i][0] > (step === 86400 ? 8 : 6) * 86400) { bars = bars.slice(i + 1); hole = true; break; }
-      if (!bars.length) { if (hole || (long && ++empty > 1)) break; end = low; continue; }   // rien sur ces jours-là : on remonte encore
+      if (!bars.length) { if (hole || (long && ++empty > 1) || (!long && last - low > 9 * 86400)) break; end = low; continue; }   // rien sur ces jours-là : on remonte encore
       const list = group(bars, tf).filter(c => c.timestamp < before);
       if (list.length) return { list, more: !hole && low > limit };
       end = low;
     }
     return { list: [], more: false };
+  }
+  // Suite d'une période passée, vers la droite (moins d'une heure). live : on a rejoint les bougies en direct
+  async function ftNext(sym, tf, after) {
+    const s = TF[tf].s, a = after / 1000 + s, now = Date.now() / 1000, many = MANY[tf], cur = ftCandles(sym, tf), l0 = cur.length ? cur[0].timestamp / 1000 : Infinity;
+    for (let i = Math.floor((a - 86400) / SHORT); ; i += many) {
+      const ids = []; for (let k = i; k < i + many && k * SHORT < now; k++) ids.push(k);
+      let bars = (await Promise.all(ids.map(k => chunk(sym, 60, k, (k + 1) * SHORT + 4 * 86400 > now ? Date.now() - 3e5 : 0)))).flat().filter(b => b[0] >= a && b[0] < l0), hole = false;   // les derniers jours grandissent encore dans la base
+      for (let k = 0, prev = a; k < bars.length; prev = bars[k++][0]) if (bars[k][0] - prev > 6 * 86400) { bars = bars.slice(0, k); hole = true; break; }
+      const end = (i + many) * SHORT, list = group(bars, tf);
+      if (!hole && (end >= l0 || end > now)) return { list: list.concat(cur.filter(c => c.timestamp > after && (!list.length || c.timestamp > list[list.length - 1].timestamp))), more: false, live: true };
+      if (hole || end - a > 9 * 86400 || list.length) return { list, more: !hole && list.length > 0, live: false };
+    }
   }
   // Bougies 1 minute d'une bougie [from, to[, contrôlées : elles doivent redonner son plus haut et son plus bas.
   // null = en cours de chargement, absentes ou incomplètes.
@@ -101,13 +119,13 @@
     const live = FT.bars[sym + '@M1'] || [], l0 = live.length ? live[0][0] : Infinity, old = [];
     let out = live.filter(b => b[0] >= from && b[0] < to), wait = false;
     if (from < l0) {
-      if (!S.key || from < Date.now() / 1000 - (HIST_DAYS + 1) * 86400) return null;
+      if (!S.key || from < HIST0) return null;
       const end = Math.min(to, l0); let hist = [];
       for (let i = Math.floor((from - 86400) / SHORT); i * SHORT < end; i++) {
         const c = cache.get(sym + 60 + ':' + i);
         if (!c || !c.bars) { wait = true; chunk(sym, 60, i).then(ready, () => {}); continue; }
         hist = hist.concat(c.bars.filter(b => b[0] >= from && b[0] < end));
-        if (since(c.at) > 3e5 && c.at < ((i + 1) * SHORT + 4 * 86400) * 1000) old.push(i);
+        c.used = Date.now(); if (since(c.at) > 3e5 && c.at < ((i + 1) * SHORT + 4 * 86400) * 1000) old.push(i);
       }
       out = hist.concat(out);
     }
@@ -127,7 +145,7 @@
       const by = new Map(); (await Promise.all(ids.map(i => chunk(sym, step, i)))).flat().concat(FT.bars[sym + src] || []).forEach(x => { if (x[0] >= from && x[0] + step <= t1) by.set(x[0], x); });
       return by;
     };
-    const lim = (Math.floor(Date.now() / 86400000) - HIST_DAYS - 1) * 86400, h0 = Math.ceil(a / 3600) * 3600;
+    const lim = HIST0, h0 = Math.ceil(a / 3600) * 3600;
     const [M, H] = await Promise.all([t1 > lim ? get(60, '@M1', SHORT, 0, 86400, Math.max(a, lim)) : new Map(), gros ? get(3600, '@H1', LONG, LONG0, 0, h0) : new Map()]);
     const hours = new Map(); M.forEach(x => { const h = Math.floor(x[0] / 3600) * 3600; if (!hours.has(h)) hours.set(h, []); hours.get(h).push([x[0], x[1], x[2], x[3], x[4], 60]); });
     H.forEach((x, h) => {
@@ -155,7 +173,7 @@
       }
     } else if (S.key) {
       const m = step === 60, live = FT.bars[sym + (m ? '@M1' : '@H1')] || [], l0 = live.length ? live[0][0] : Infinity, size = m ? SHORT : LONG, base = m ? 0 : LONG0;
-      if (m) a = Math.max(a, (Math.floor(Date.now() / 86400000) - HIST_DAYS) * 86400);
+      if (m) a = Math.max(a, HIST0);
       if (a < l0) for (let i = Math.floor((a - (m ? 86400 : 0) - base) / size); base + i * size < Math.min(b, l0); i++) { const p = chunk(sym, step, i), c = cache.get(sym + step + ':' + i); told(p); if (c && c.bars) c.bars.forEach(put); else wait = true; }
       live.forEach(put);
     } else wait = true;
@@ -275,7 +293,7 @@
     mini.onmessage = ev => { const d = JSON.parse(ev.data).data; if (!d || !d.s) return; miniAt = Date.now(); BN.quotes[d.s] = { p: +d.c, o: +d.o, t: d.E / 1000 }; emit('bn-quotes', d.s); };
   }, 1000);
 
-  GR.data = { BN, fine, bars, HIST_DAYS, TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, age, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
+  GR.data = { BN, fine, bars, HIST0, ftNext, TF, NAMES, DIRECT, isFt, ticker, name, srvOffset, barStart, group, FT, ftCandles, ftHistory, applyQuote, ftUpdate, ftPoll, age, m1, bnHistory, bnStream, gen: () => gen + ':' + FT.barsAt,
     watchAlways(fn) { always = fn; },
     symbols: () => [...new Set([...Object.keys(NAMES).slice(0, 2), ...Object.keys(FT.quotes)])].map(s => 'ft:' + s).concat(DIRECT.map(d => 'bn:' + d[0])),
     digits: sym => isFt(sym) ? (FT.quotes[ticker(sym)] || {}).dg ?? 2 : (DIRECT.find(d => d[0] === ticker(sym)) || [])[2] ?? 2,
