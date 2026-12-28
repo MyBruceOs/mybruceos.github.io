@@ -137,6 +137,13 @@ h3{font-weight:600;font-size:21px;line-height:1.25;letter-spacing:-.012em}.bloc 
 .pli>button{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:12px;align-items:center;width:100%;min-height:62px;font-weight:600;font-size:17px}.pli>button .v{font-weight:500;font-size:16px;color:var(--lum);text-align:end}
 .pli>.regl{padding:2px 0 24px}
 .bulle{white-space:pre-line;overflow-wrap:anywhere}
+/* la discussion libre : dans l'onglet Agent et dans le simulateur */
+.ia{display:grid;gap:12px;scroll-margin-top:110px}.ia[hidden],.ia [hidden],.z-ia:has(>.ia[hidden]),.actes:has(>#parler[hidden]){display:none}.ia h3{margin:0}.ia .bulle.attend{color:var(--doux)}.ia .plus{justify-self:start}.ia .fil>.bouton{justify-self:start;min-height:44px}
+.dequi{display:flex;align-items:center;gap:12px;color:var(--doux);font-size:14px;margin-top:8px}.dequi:after{content:"";flex:1;height:1px;background:var(--trait)}
+.poser{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}.poser textarea{display:block;width:100%;font:inherit;font-size:17px;line-height:1.35;color:var(--ink);background:#0f1118;border:1px solid var(--champ,#6b7185);border-radius:24px;min-height:48px;padding:11px 18px;resize:none;overflow-y:auto}.poser textarea::placeholder{color:var(--doux);opacity:1}
+.ia .note{margin:0;font-size:14px}.ia .note .plus{font-size:14px}.ia .questions{margin:0;padding:0}
+.carte{width:100%;max-width:520px;display:grid;gap:12px;background:var(--sol);border:1px solid var(--trait);border-radius:18px;padding:16px}.carte h4{font-weight:600;font-size:17px;margin:0}.carte .lignes>*{padding:9px 0}.carte .actes{margin-top:2px;justify-content:start}.carte .bouton:disabled{opacity:.5}
+
 .mois{width:100%;border-collapse:separate;border-spacing:4px;margin:0 -4px;width:calc(100% + 8px);font-size:15px;table-layout:fixed}
 .mois th{font-weight:400;color:var(--doux);font-size:14px;text-align:end;padding:4px 7px}.mois tbody th,.mois tfoot th{text-align:start;padding-left:0}
 .mois td{text-align:end;padding:7px;border-radius:9px;white-space:nowrap}.mois td.gain{background:color-mix(in srgb,var(--gain) var(--f),#0b0c12);color:#fff}.mois td.perte{background:color-mix(in srgb,var(--perte) var(--f),#0b0c12);color:#fff}
@@ -201,7 +208,7 @@ h3{font-weight:600;font-size:21px;line-height:1.25;letter-spacing:-.012em}.bloc 
  .agent{max-width:760px;margin:auto}.agent .dit{max-width:none;font-size:46px}
  .sim{grid-template-rows:auto auto 1fr}.sim .g,.sim .g2{grid-column:1}.sim .d{grid-column:2;grid-row:2/4}.gt,.gest>button{grid-template-columns:minmax(0,1fr) 84px 92px;gap:12px}
  .ecran{padding:30px 36px 44px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px}.ecran>header{grid-column:1/-1}.ecran .dit{max-width:none;font-size:46px}
- .monplan{display:grid;grid-template-rows:auto auto auto auto auto 1fr}.monplan>.z-tir,.monplan>.z-reg,.monplan>.z-src{grid-column:1}.monplan>.z-bil{grid-column:2;grid-row:2/7;align-self:start;margin:0;padding:12px 0 14px;border:0;border-bottom:1px solid var(--trait)}.monplan .fixe b{font-size:34px}.monplan>.z-moi{grid-column:2;grid-row:2/7;align-content:start;margin-top:150px}.monplan .lit{min-height:1.6em}
+ .monplan{display:grid;grid-template-rows:auto auto auto auto auto 1fr}.monplan>.z-tir,.monplan>.z-ia,.monplan>.z-reg,.monplan>.z-src{grid-column:1}.monplan>.z-bil{grid-column:2;grid-row:2/7;align-self:start;margin:0;padding:12px 0 14px;border:0;border-bottom:1px solid var(--trait)}.monplan .fixe b{font-size:34px}.monplan>.z-moi{grid-column:2;grid-row:2/7;align-content:start;margin-top:150px}.monplan .lit{min-height:1.6em}
  .cal button,.cal i{min-height:70px}.pose{display:block;max-width:720px;margin:auto}.pose>*+*{margin-top:26px}
 }
 
