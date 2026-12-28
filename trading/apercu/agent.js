@@ -16,6 +16,10 @@
   const cl = v => v < 0 ? 'perte' : 'gain';
   const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
   const NB = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'], nb = v => NB[v] || String(v), pl = (v, a, b) => (v > 1 ? nb(v) : NB[v] || v) + ' ' + (v > 1 ? b : a);
+  // Relief. Les deux fonctions reçoivent un texte déjà protégé (échappé) et n'y changent aucun mot.
+  // val : dans une valeur, l'unité passe derrière le chiffre. relief : dans une phrase, les montants, les R, les % , les heures et les prix ressortent.
+  const val = s => String(s).replace(/(\d)([\u00a0\u202f ])(k€|M€|k\$|M\$|[$€%R])(?![\wà-ÿ])/g, '$1<i class="u">$2$3</i>');
+  const relief = s => String(s).replace(/(^|[^\w&#,\u202f−+])([+−]?\d{1,3}(?:\u202f\d{3})*(?:,\d+)?(?:\u00a0(?:k€|M€|[$€%R])(?![\wà-ÿ])|\u00a0h(?:\u00a0\d\d)?(?![\wà-ÿ]))|[+−]?\d{1,3}(?:\u202f\d{3})+(?:,\d+)?)/g, (_, x, y) => x + '<b class="c">' + y + '</b>');
   const liste = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' et ' + L[L.length - 1];
   // « à 14 h 30 », « demain à 8 h », « lundi à 8 h », « lundi 4 janvier à 8 h »
   const jourMot = (j, auj) => { const e = Math.round((Date.parse(j) - Date.parse(auj)) / 864e5); return e === 0 ? '' : e === 1 ? 'demain' : e < 7 ? JOURS[semaine(j)] : JOURS[semaine(j)] + ' ' + dateFr(j); };
@@ -224,7 +228,7 @@
     return Q;
   }
 
-  AP.f = { f, n, sg, dec, pz, pts, cl, maj, nb, pl, liste, quand, passe, jourMot };
+  AP.f = { f, n, sg, dec, pz, pts, cl, maj, nb, pl, liste, quand, passe, jourMot, val, relief };
   AP.phrase = phrase; AP.agent = agent; AP.questions = questions; AP.recit = recit; AP.etape = etape; AP.suivante = suivante;
   AP.finJour = finJour; AP.risquePct = risquePct; AP.programme = programme;
   if (typeof module !== 'undefined' && module.exports) module.exports = AP;
