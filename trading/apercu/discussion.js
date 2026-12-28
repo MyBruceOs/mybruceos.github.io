@@ -1,5 +1,6 @@
 /* Desk US · aperçu : la discussion avec l'agent.
-   Les questions toutes prêtes sont calculées ici. Une question libre part vers le service « desk-agent » avec ce que la page affiche (jamais le numéro de compte) ;
+   Les questions toutes prêtes sont calculées ici. Une question libre part vers le service « desk-agent » avec ce que la page affiche (jamais le numéro de compte)
+   et ce que MT5 envoie du marché : tendance, prix, niveaux ;
    Claude répond, et demande au besoin des calculs que cette page fait elle-même. Rien n'est enregistré : tout s'efface à la fermeture.
    La discussion envoyée ne fait que s'allonger : l'API refuse qu'un message passé soit modifié. */
 (function () {
@@ -12,7 +13,7 @@
   /* ================= Ce que Claude reçoit ================= */
   const sens = d => d > 0 ? 'achat' : 'vente', SORTIE = { objectif: 'objectif touché', stop: 'stop touché', autre: 'fermé avant' }, GENRE = { refus: 'refusé par la règle', manque: 'manqué : valable, mais aucun trade parti', rien: 'rien ne s\'est présenté' };
   const robotDe = t => t.robot ? D.robot(t.robot).nom : 'sans robot';
-  const ligneTrade = t => ({ jour: t.date, de: heure(t.to), a: heure(t.tc), duree: duree(t.tc - t.to), actif: D.actif(t.sym).nom, robot: robotDe(t), sens: sens(t.dir), R: r2(t.r), resultat: r2(t.net), sortie: SORTIE[t.sortie] });
+  const ligneTrade = t => ({ jour: t.date, de: heure(t.to), a: heure(t.tc), duree: duree(t.tc - t.to), actif: D.actif(t.sym).nom, robot: robotDe(t), sens: sens(t.dir), entree: t.pi, stop: t.sl > 0 ? t.sl : 'aucun', sortie: t.px, R: r2(t.r), resultat: r2(t.net), fin: SORTIE[t.sortie] });
   const bilan = T => { const b = D.bilan(T); return { trades: b.n, gagnants: b.gagnants, perdants: b.perdants, resultat: r2(b.net), total_R: r2(b.r), R_moyen: r2(b.moyR), sans_stop_donc_sans_R: b.sansR || undefined }; };
   const groupe = (T, cle) => { const G = {}; for (const t of T) (G[cle(t)] = G[cle(t)] || []).push(t); return G; };
   function unCompte(x) {
@@ -42,6 +43,7 @@
   function parties() {
     const C = AP.contexte(), S = C.S, j = S.jour, T = S.trades, R = S.refus.filter(x => x.genre !== 'rien'), P = {}, carte = [...fil].reverse().find(x => x.carte);
     P.moment = { maintenant: `${nomJour(j, true)}, ${heure(S.now)} à Paris`, date: j, ecran: C.ecran, compte_affiche: C.propre ? 'Compte propre, pas encore ouvert' : S.nom, message_affiche: C.propre ? undefined : (C.A.dit + ' ' + C.A.suite).trim() };
+    P.tendances = AP.marche.tendances(S); P.marche = AP.marche.prix(S);
     P.comptes = E.ordre.map(l => D.vue(l, S.now)).filter(Boolean).map(unCompte);
     P.robots = { compte: S.nom, liste: S.robots.map(r => { const x = C.etat(r); return { nom: r.nom, cherche_aujourd_hui: r.ferme ? 'non : ' + r.ferme : `de ${heure(r.f.deb)} à ${heure(r.f.fin)}`, etat: x[0] + (x[1] ? ', ' + x[1] : ''), AUTO: r.auto === null ? 'inconnu' : r.auto ? 'allumé' : 'éteint', risque_en_pourcent: r2(r.pct), risque_en_argent: r2(r.usd), protection_annonces: r.protection === null || r.protection === undefined ? undefined : !!r.protection, feu_rouge: r.feu && r.feu.rouge && r.feu.actif || undefined }; }) };
     P.derniers_trades = { compte: S.nom, liste: T.slice(-12).map(ligneTrade), par_mois: Object.fromEntries(Object.entries(groupe(T, t => t.date.slice(0, 7))).map(([m, L]) => [m, bilan(L)])) };
@@ -87,13 +89,14 @@
     }
     throw new Error('quoi : trades ou setups_sans_trade');
   }
-  const ATTENTE = { essayer: 'Je lance le simulateur…', historique: 'Je relis ton historique…', proposer: 'Je prépare une proposition…' };
+  const ATTENTE = { essayer: 'Je lance le simulateur…', historique: 'Je relis ton historique…', bougies: 'Je regarde les bougies…', proposer: 'Je prépare une proposition…' };
   function execute(b, it) {
     const x = b.input && typeof b.input === 'object' ? b.input : {};
     try {
       let r;
       if (b.name === 'essayer') r = bilanSimu({ ...SIM, ...traduit(x.reglages) }, x.mois_par_mois === true);
       else if (b.name === 'historique') r = historique(x);
+      else if (b.name === 'bougies') r = AP.marche.bougies(x, AP.contexte().S.now);
       else if (b.name === 'proposer') {
         const o = traduit(x.reglages); for (const c in o) if (JSON.stringify(o[c]) === JSON.stringify(SIM[c])) delete o[c]; if (!Object.keys(o).length) throw new Error('ces réglages sont déjà ceux du plan');
         it.carte = { o, fait: false }; r = 'Proposition affichée. Il décide.';
@@ -124,6 +127,8 @@
     if (!fin) throw panne('service'); return fin;
   }
   async function tour(it, c) {
+    await Promise.race([AP.marche.charge(15000), new Promise(ok => setTimeout(ok, 8000))]);   // les prix du moment ; sans eux, l'agent répond quand même et le dit
+    if (c.signal.aborted) throw new DOMException('', 'AbortError');
     if (api.length > 60 || JSON.stringify(api).length > 2e5) neuve();
     const P = parties(), neufs = {}, dits = passes.slice(); for (const k in P) { const t = JSON.stringify(P[k]); if (k === 'moment' || vus[k] !== t) neufs[k] = P[k]; }
     const texte = `<etat>\n${JSON.stringify(neufs)}\n</etat>\n${dits.length ? `<deja_dit>\n${dits.map(x => `${x.compte} · Lui : ${x.q}\nToi : ${x.r}`).join('\n')}\n</deja_dit>\n` : ''}<question>\n${it.q}\n</question>`;
@@ -156,7 +161,7 @@
 
   /* ================= À l'écran ================= */
   const nomVu = () => { const C = AP.contexte(); return C.propre ? 'Compte propre' : C.S ? C.S.nom : ''; };
-  const joli = t => t.replace(/\*\*|`/g, '').replace(/\d{4,}(?=[ \u00a0\u202f]?[€$])/g, x => x.replace(/\B(?=(\d{3})+$)/g, ' ')).trim();
+  const joli = t => t.replace(/\*\*|`/g, '').replace(/\d{5,}|\d{4}(?=[ \u00a0\u202f]?[€$])/g, x => x.replace(/\B(?=(\d{3})+$)/g, ' ')).trim();
   const el = (t, c, h) => { const x = document.createElement(t); if (c) x.className = c; if (h !== undefined) x.innerHTML = h; return x; };
   const noeud = el('div', 'ia', '<h3>Demande à l\'agent</h3><div class="fil"></div><div class="questions"></div><div class="sans"><p>Pour me poser tes propres questions, il me faut ta clé Claude.</p><button type="button" class="bouton plein">Brancher l\'agent</button></div><form class="poser"><textarea id="ia-q" rows="1" maxlength="1000" placeholder="Ta question" aria-label="Ta question" enterkeyhint="send"></textarea><button class="bouton plein" id="ia-ok"></button></form><p class="note"><span></span> <button type="button" class="plus" id="vider">Effacer la discussion</button></p>');
   const [titre, zone, sugg, sans, poser, note] = noeud.children, champ = poser.firstChild, envoi = poser.lastChild, vider = note.lastChild;
@@ -221,7 +226,7 @@
   }
   AP.discussion = {
     monte(z, vue) { ou = vue; if (noeud.parentNode !== z) z.append(noeud); dessineFil(); taille(); verifie(); },
-    dejaDit: q => { const c = nomVu(); return fil.some(x => x.q === q && x.compte === c); },
+    dejaDit: (q, r) => { const c = nomVu(); return fil.some(x => x.q === q && x.compte === c && (x.r === r || !/tendance/.test(q))); },   // la tendance se redemande dès qu'elle a changé
     ajoute(q, r) { const it = { q, r, compte: nomVu() }; fil.push(it); passes.push(it); dessineFil(); vise(it); },
     montre() { poser.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); champ.focus({ preventScroll: true }); },
     info: () => info, muet: () => muet, service, recu, verifie,
