@@ -16,7 +16,7 @@
   const NAV = [['accueil', 'Accueil'], ['trades', 'Trades'], ['agent', 'Agent'], ['compte', 'Compte'], ['simuler', 'Simuler'], ['reglages', 'Réglages']];
 
   /* ================= Ce que tu regardes ================= */
-  const V = { vue: 'accueil', propre: false, detail: !!D.garde.lire('ap.detail', false), ouvert: false, tout: false, fil: [], periode: 'jours', filtre: 'tous', jour: '', zoom: '', long: false, etape: 0, aide: false, pose: '', essaye: false };
+  const V = { vue: 'accueil', propre: false, detail: !!D.garde.lire('ap.detail', false), ouvert: false, tout: false, periode: 'jours', filtre: 'tous', jour: '', zoom: '', long: false, etape: 0, aide: false, pose: '', essaye: false };
   let S = null, A = null, AUTRES = [], dernier = '', anim = 0, soleil = null, appui = false, attente = false;
   const phrases = () => { AUTRES = E.ordre.filter(l => l !== E.login).map(l => { const c = E.V[l], t = D.typeDe(c); return { login: l, nom: D.nomDe(c), le: (D.TYPES[t] || [])[2] || 'l\'autre compte', demo: t === 'demo', souci: E.err ? '' : D.souci(l, D.maintenant()) }; }); };
   const finance = () => E.ordre.find(l => D.typeDe(E.V[l]) === 'funded') || E.ordre.find(l => E.V[l].main) || E.ordre[0];
@@ -138,9 +138,11 @@
 
   /* ================= Agent ================= */
   function agent() {
-    const Q = AP.questions(S, A).filter(q => !V.fil.some(x => x[0] === q[0])); V.q = Q;
-    return `<div class="agent"><header>${tete(A.dit, A.suite)}</header><div class="fil">${V.fil.map(([q, r]) => `<div class="bulle moi">${e(q)}</div><div class="bulle lui num">${enRelief(r)}</div>`).join('')}</div>
- <div class="questions">${Q.length ? '<h3>Demande-moi</h3>' : ''}${Q.map((q, i) => `<button data-q="${i}">${e(q[0])}</button>`).join('')}<small>${Q.length ? 'Chaque réponse est calculée sur ce compte.' : 'Tu as fait le tour. '}${V.fil.length ? ` <button class="plus" id="vider">Effacer la discussion</button>` : ''}</small></div></div>`;
+    // la discussion garde ce que tu écris : seuls la phrase et les questions se redessinent autour d'elle
+    const Q = V.q = AP.questions(S, A).filter(q => !AP.discussion.dejaDit(q[0]));
+    if (dernier !== 'agent') { dernier = 'agent'; $('vue').innerHTML = '<div class="agent"><header id="adit"></header><div id="parle"></div><div class="questions" id="toutes"></div></div>'; ro.disconnect(); AP.discussion.monte($('parle'), 'agent'); }
+    pose($('adit'), tete(A.dit, A.suite));
+    pose($('toutes'), `${Q.length ? '<h3>Réponses toutes prêtes</h3>' : ''}${Q.map((q, i) => `<button data-q="${i}">${e(q[0])}</button>`).join('')}<small>${Q.length ? 'Chaque réponse est calculée sur ce compte.' : 'Tu as fait le tour des réponses toutes prêtes.'}</small>`);
   }
 
   /* ================= Compte ================= */
@@ -248,16 +250,21 @@
     if ($('nav').dataset.v !== V.vue) { $('nav').dataset.v = V.vue; $('nav').innerHTML = nav; }
     const titre = V.vue === 'tous' ? 'Tous mes comptes' : (NAV.find(x => x[0] === V.vue) || ['', 'Réglages'])[1]; document.title = titre + ' · Desk US, aperçu';
   }
-  const VUES = { accueil, trades, agent, compte, reglages, installer, tous };
+  // remplace le contenu d'une zone, seulement s'il change, sans perdre l'endroit où tu es
+  function pose(z, h) {
+    if (z.dernier === h) return;
+    const a = document.activeElement, sel = a && z.contains(a) ? a.id ? '#' + a.id : ['cpt', 'per', 'j', 'f', 't', 'q'].map(k => a.dataset[k] !== undefined ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : '').find(Boolean) : '';
+    z.dernier = h; z.innerHTML = h; if (sel) { const x = z.querySelector(sel); if (x) x.focus({ preventScroll: true }); }
+  }
+  const VUES = { accueil, trades, compte, reglages, installer, tous };
   function dessine(force) {
     if (appui && !force) { attente = true; return; }
     phrases(); S = E.login ? D.vue(E.login) : null; A = S ? AP.agent(S, AUTRES) : null; entete();
     if (V.vue === 'simuler') { if (dernier !== 'simuler') { dernier = 'simuler'; AP.simu.simuler(); } return; }   // le simulateur se redessine lui-même
+    if (V.vue === 'agent' && S && !V.propre) return agent();
     const html = !S ? sansCle() : V.propre && V.vue !== 'tous' ? propre() : VUES[V.vue]();
     if (html !== dernier) {
-      const a = document.activeElement, sel = a && $('vue').contains(a) ? a.id ? '#' + a.id : ['cpt', 'per', 'j', 'f', 't', 'q'].map(k => a.dataset[k] !== undefined ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : '').find(Boolean) : '';
-      dernier = html; $('vue').innerHTML = html;
-      if (sel) { const x = $('vue').querySelector(sel); if (x) x.focus({ preventScroll: true }); }
+      dernier = html; $('vue').dernier = ''; pose($('vue'), html);
       ro.disconnect(); if ($('ciel')) ro.observe($('ciel'));
     }
     if (S && V.vue === 'accueil' && !V.propre) { const t = hd(S.now); if (soleil === null) soleil = t; if (Math.abs(t - soleil) > .01) glisse(t); else { soleil = t; ciel(); } courbe(); }
@@ -273,13 +280,13 @@
   /* ================= Gestes ================= */
   const vise = s => { const x = document.querySelector(s); if (x) x.focus({ preventScroll: true }); };
   function haut() { window.scrollTo(0, 0); }
-  function neuf() { Object.assign(V, { ouvert: V.detail, tout: false, fil: [], filtre: 'tous', jour: '', zoom: '', long: false }); }
+  function neuf() { Object.assign(V, { ouvert: V.detail, tout: false, filtre: 'tous', jour: '', zoom: '', long: false }); }
   function va(q) {
     if (q === 'tous') V.vue = 'tous';
     else {
       const p = q === PROPRE; V.propre = p; if (V.vue === 'tous') V.vue = 'accueil'; if (V.vue === 'installer') V.vue = 'reglages';
       if (!p) { D.choisir(q); const i = D.capital(E.V[q]), t = [10000, 25000, 50000, 100000, 200000].includes(i) ? i : 50000; AP.simu.repart({ ftmo: 1, taille: t, depart: 'finance' }); } else AP.simu.repart({ ftmo: 0 });
-      D.garde.noter('ap.propre', p); if (dernier === 'simuler') dernier = '';
+      D.garde.noter('ap.propre', p); if (dernier === 'simuler' || dernier === 'agent') dernier = '';
     }
     neuf(); soleil = null; dessine(true); haut();
   }
@@ -299,14 +306,13 @@
     if (V.vue === 'simuler') { if (SIMU.clicPlan(b)) return; if (b.dataset.s) { const c = b.dataset.s, v = b.dataset.val; SIMU.choisir(c, isNaN(+v) ? v : +v); vise(`[data-s="${c}"][data-val="${v}"]`); } return; }
     if (b.dataset.cpt) { va(b.dataset.cpt); vise('#qui'); }
     else if (b.dataset.per) { V.periode = b.dataset.per; dessine(true); }
-    else if (b.dataset.q) { V.fil.push(V.q[+b.dataset.q]); dessine(true); const m = [...document.querySelectorAll('.bulle.moi')].pop(); $('annonce').textContent = V.fil[V.fil.length - 1][1]; m.scrollIntoView({ block: 'center' }); vise('.questions button'); }
+    else if (b.dataset.q) { const [q, r] = V.q[+b.dataset.q]; AP.discussion.ajoute(q, r); $('annonce').textContent = r; dessine(true); vise('#toutes button'); }
     else if (b.dataset.j) { V.jour = V.jour === b.dataset.j ? '' : b.dataset.j; V.zoom = ''; V.filtre = 'tous'; dessine(true); }
     else if (b.dataset.f) { V.filtre = b.dataset.f; V.jour = V.zoom = ''; V.long = false; dessine(true); }
     else if (b.dataset.t) { V.zoom = V.zoom === b.dataset.t ? '' : b.dataset.t; dessine(true); }
     else if (i === 'pq') { V.ouvert = !V.ouvert; dessine(true); }
     else if (i === 'plus') { V.tout = !V.tout; dessine(true); }
     else if (i === 'long') { V.long = !V.long; dessine(true); }
-    else if (i === 'vider') { V.fil = []; dessine(true); vise('.questions button'); }
     else if (i === 'detail') { V.detail = V.ouvert = !V.detail; D.garde.noter('ap.detail', V.detail); dessine(true); }
     else if (i === 'brancher') { versVue('compte'); vise('#qui'); }
     else if (i === 'essayer') { versVue('simuler'); vise('#qui'); }
@@ -328,6 +334,11 @@
   // la page ne se redessine pas sous ton doigt
   addEventListener('pointerdown', () => { appui = true; }, true);
   for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => { setTimeout(() => { appui = false; if (attente) { attente = false; dessine(); } }, 0); }, true);
+
+  /* ================= Pour la discussion ================= */
+  AP.contexte = () => ({ S, A, propre: V.propre, ecran: V.vue === 'tous' ? 'Tous mes comptes' : (NAV.find(x => x[0] === V.vue) || ['', 'Installer les robots'])[1], etat, BT });
+  AP.versVue = versVue;
+  AP.surDiscussion = () => { if (V.vue === 'agent') { dessine(true); if (!document.activeElement || document.activeElement === document.body) vise('#toutes button'); } };
 
   /* ================= Le vrai compte dans le simulateur ================= */
   AP.simu.compte = () => {

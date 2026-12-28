@@ -230,6 +230,6 @@
 
   AP.f = { f, n, sg, dec, pz, pts, cl, maj, nb, pl, liste, quand, passe, jourMot, val, relief };
   AP.phrase = phrase; AP.agent = agent; AP.questions = questions; AP.recit = recit; AP.etape = etape; AP.suivante = suivante;
-  AP.finJour = finJour; AP.risquePct = risquePct; AP.programme = programme;
+  AP.finJour = finJour; AP.risquePct = risquePct; AP.gagneDe = gagneDe; AP.programme = programme;
   if (typeof module !== 'undefined' && module.exports) module.exports = AP;
 })(typeof window !== 'undefined' ? window : globalThis);
