@@ -264,7 +264,7 @@
       const der = d && d.rUsd > 0 ? d : (([...c.setups.values()].filter(y => y.profile === b.id && y.data.rUsd > 0).sort((p, q) => p.date < q.date ? 1 : -1)[0]) || {}).data || null;
       const auto = d ? (d.live ? !!d.auto : null) : null, solde = (c.account || {}).bal || 0;
       const pct = der ? der.rUsd / solde * 100 : NaN;
-      return { ...b, f, d, ferme: non, auto, dernier: der, version: (d || der || {}).v || '', pct: L && L.moitie ? pct / 2 : pct, usd: der ? der.rUsd / (L && L.moitie ? 2 : 1) : NaN, protection: der ? der.protection : null, feu: feu(d || der),
+      return { ...b, f, d, recu: x && x.at || 0, ferme: non, auto, dernier: der, version: (d || der || {}).v || '', pct: L && L.moitie ? pct / 2 : pct, usd: der ? der.rUsd / (L && L.moitie ? 2 : 1) : NaN, protection: der ? der.protection : null, feu: feu(d || der),
         avant: now < f.deb, dedans: now >= f.deb && now < f.fin, fini: now >= f.fin || !!(d && d.fini), positions: ici, trades: faits, installe: [...c.setups.values()].some(y => y.profile === b.id && y.data.live), muet };
     });
   }

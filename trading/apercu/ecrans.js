@@ -24,7 +24,7 @@
   /* ================= Morceaux ================= */
   const lg = (a, b, c = '') => `<div class="ligne"><span>${e(a)}</span><b class="${rangV(b)} ${c}">${W(b)}</b></div>`;
   // une ligne de robot : m = la marque de son état (cherche, position, gain, perte, alerte, fini, ou rien)
-  const ligne = (nom, etat, v, c = '', m = '', p = false) => `<li${p ? ' class="passe"' : ''}><i class="et ${m}"></i><b>${e(nom)}</b><span class="dit2 num">${enRelief(etat)}</span>${v ? `<span class="v ${rangV(v)} ${c}">${W(v)}</span>` : ''}</li>`;
+  const ligne = (nom, etat, v, c = '', m = '', p = false, t = '') => `<li${p ? ' class="passe"' : ''}><i class="et ${m}"></i><b>${e(nom)}</b><span class="dit2 num">${enRelief(etat)}${t ? `<em>${enRelief(t)}</em>` : ''}</span>${v ? `<span class="v ${rangV(v)} ${c}">${W(v)}</span>` : ''}</li>`;
   const tete = (dit, suite) => `<p class="dit num">${e(dit)}</p>${suite ? `<p class="suite num">${enRelief(suite)}</p>` : ''}`;
   const borne = v => Math.max(0, Math.min(100, v));
   function rail(p, prix) {
@@ -50,7 +50,7 @@
     const w = semaine(S.jour) % 6 === 0, s = S.prochaines[0];
     if (A.semaine) return { titre: 'La semaine', L: S.semaine.slice().reverse().map(t => ligne(t.nom, `${maj(JOURS[semaine(t.date)])}, ${heure(t.tc)}${isFinite(t.r) ? ', ' + dec(t.r) + ' R' : ''}`, sg(t.net, S.devise), cl(t.net), cl(t.net))) };
     if ((w || S.robots.every(r => r.ferme)) && s) return { titre: maj(nomJour(s.date)), L: D.ROBOTS.map(r => { const x = D.ferme(r.id, s.date), q = D.fenetre(r.id, s.date); return { k: x ? 1e15 : +q.deb, h: ligne(r.nom, x || `${heure(q.deb)} à ${heure(q.fin)}`, '', '', x ? 'fini' : '', !!x) }; }).sort((a, b) => a.k - b.k).map(x => x.h) };
-    return { titre: 'La journée', L: S.robots.map(r => ({ r, x: etat(r) })).sort((a, b) => a.x[3] - b.x[3] || (a.x[3] < 3 ? a.r.f.deb - b.r.f.deb : b.r.f.fin - a.r.f.fin)).map(({ r, x }) => ligne(r.nom, x[0], x[1], x[2], r.positions[0] ? 'position' : x[2] || (x[3] === 1 ? 'cherche' : x[3] >= 5 ? 'fini' : ''), x[3] >= 5)) };
+    return { titre: 'La journée', L: S.robots.map(r => ({ r, x: etat(r) })).sort((a, b) => a.x[3] - b.x[3] || (a.x[3] < 3 ? a.r.f.deb - b.r.f.deb : b.r.f.fin - a.r.f.fin)).map(({ r, x }) => ligne(r.nom, x[0], x[1], x[2], r.positions[0] ? 'position' : x[2] || (x[3] === 1 ? 'cherche' : x[3] >= 5 ? 'fini' : ''), x[3] >= 5, r.installe && !r.fini && !r.positions.length && !r.trades.length ? AP.marche.ligne(AP.marche.robot(r, S.now)) : '')) };
   }
 
   /* ================= Accueil ================= */
@@ -139,7 +139,7 @@
   /* ================= Agent ================= */
   function agent() {
     // la discussion garde ce que tu écris : seuls la phrase et les questions se redessinent autour d'elle
-    const Q = V.q = AP.questions(S, A).filter(q => !AP.discussion.dejaDit(q[0]));
+    const Q = V.q = AP.questions(S, A).filter(q => !AP.discussion.dejaDit(q[0], q[1]));
     if (dernier !== 'agent') { dernier = 'agent'; $('vue').innerHTML = '<div class="agent"><header id="adit"></header><div id="parle"></div><div class="questions" id="toutes"></div></div>'; ro.disconnect(); AP.discussion.monte($('parle'), 'agent'); }
     pose($('adit'), tete(A.dit, A.suite));
     pose($('toutes'), `${Q.length ? '<h3>Réponses toutes prêtes</h3>' : ''}${Q.map((q, i) => `<button data-q="${i}">${e(q[0])}</button>`).join('')}<small>${Q.length ? 'Chaque réponse est calculée sur ce compte.' : 'Tu as fait le tour des réponses toutes prêtes.'}</small>`);
@@ -352,7 +352,7 @@
 
   /* ================= Départ ================= */
   function lireCle() { const c = D.garde.lire('td.mt5key', '') || ''; if (c !== E.cle) { E.cle = c; E.gen++; E.occupe = false; E.err = ''; if (!c) { E.login = ''; E.V = {}; E.ordre = []; E.trades = new Map(); E.tDepuis = 0; E.pret = false; } E.n = 0; } }
-  AP.surLecture = () => dessine();
+  AP.surLecture = () => { dessine(); if (E.pret && !E.err && !document.hidden && !V.propre && ['accueil', 'agent'].includes(V.vue)) AP.marche.suis().then(x => { if (x) dessine(); }); };   // la tendance, sur les deux écrans qui la montrent
   addEventListener('storage', ev => { if (ev.key === 'td.mt5key' || ev.key === null) { lireCle(); D.tour(true); dessine(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { lireCle(); D.tour(true); dessine(); } });
   V.ouvert = V.detail; V.propre = !!D.garde.lire('ap.propre', false); lireCle(); E.login = String(D.garde.lire('ap.compte', '') || '');

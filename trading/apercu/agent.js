@@ -1,6 +1,6 @@
 /* Desk US · aperçu : ce que dit l'agent.
    phrase(S) reçoit l'état d'un compte (AP.d.vue) et rend UNE phrase, la plus importante. Aucun affichage, aucun appel : tout se teste dans Node.
-   Règles du ton : l'info, puis ce que ça change ; un chiffre ou une heure ; les mots du trader ; le même ton pour un gain et une perte ; jamais d'avis sur le marché. */
+   Règles du ton : l'info, puis ce que ça change ; un chiffre ou une heure ; les mots du trader ; le même ton pour un gain et une perte ; une tendance se dit avec la règle qui la calcule, jamais comme une certitude. */
 (function (racine) {
   'use strict';
   const AP = racine.AP = racine.AP || {}, D = AP.d, T = AP.t, { heure, duree, plus, semaine, JOURS, dateFr, jourParis } = T;
@@ -158,8 +158,7 @@
     if (avantTout && s && s.auj) {
       const nbP = prets.length, bj = T.parts(T.TZP, now).h < 12 ? 'Bonjour. ' : '', dit = nbP && nbP === actifs.length ? `${bj}${nbP === 6 ? 'Les six robots sont prêts' : nbP === 1 ? `${maj(prets[0].le)} est prêt` : `${maj(nb(nbP))} robots sont prêts`}.` : bj.trim() || 'Rien à signaler.';
       const x = L && L.moitie ? `Le risque reste divisé par deux, sous ${$(L.seuil)}.` : lon ? 'Londres est fermé, donc pas de FTSE.' : annonceClef(S) || (D.NEWYORK.includes(S.jour) ? 'Wall Street est fermé aujourd\'hui, mais les robots cherchent quand même.' : '');
-      return { id: 'matin', alerte: false, dit, suite: `${maj(s.noms)} ${/ et /.test(s.noms) ? 'commencent' : 'commence'} à ${heure(s.f.deb)}. ${coupe ? coupe.trim() : x}`.trim(), court: 'Prêt', b: annonceClef(S) && !L.moitie ? 'Je dois faire quelque chose ?' : 'La journée, heure par heure ?', d: annonceClef(S) && !L.moitie ? consigneAnnonce(S) : programme(S),
-        q: ['Le marché va monter aujourd\'hui ?', 'Aucune idée, et je me méfie de ceux qui savent. Ce que je sais, c\'est à quelle heure je cherche, et combien je risque.'] };
+      return { id: 'matin', alerte: false, dit, suite: `${maj(s.noms)} ${/ et /.test(s.noms) ? 'commencent' : 'commence'} à ${heure(s.f.deb)}. ${coupe ? coupe.trim() : x}`.trim(), court: 'Prêt', b: annonceClef(S) && !L.moitie ? 'Je dois faire quelque chose ?' : 'La journée, heure par heure ?', d: annonceClef(S) && !L.moitie ? consigneAnnonce(S) : programme(S) };
     }
     if (chercheurs.length) return { id: 'cherche', alerte: false, dit: 'Rien à signaler.', suite: `${chercheurs.length > 3 ? `${maj(nb(chercheurs.length))} robots cherchent` : `Je cherche sur ${nomsDe(chercheurs)}`}, jusqu'à ${heure(Math.max(...chercheurs.map(r => +r.f.fin)) / 1000)}.`, court: 'Rien à signaler', b: 'Où ça en est ?', d: chercheurs.map(r => `${maj(r.le)} : ${etape(r)}`).join(' '), q: ['Pourquoi tu ne dis rien ?', 'Parce qu\'il n\'y a rien à dire. Si ça change, ça s\'affiche ici.'] };
     if (s && s.auj) return { id: 'rien', alerte: false, dit: 'Rien à signaler.', suite: `Prochaine fenêtre : ${s.noms}, ${s.qd}.`, court: 'Rien à signaler', b: R.some(r => r.fini && !r.ferme) ? 'Qu\'est-ce que j\'ai raté ?' : '', d: resumeJour(S), q: ['Pourquoi tu ne dis rien ?', 'Parce qu\'il n\'y a rien à dire. Si ça change, ça s\'affiche ici.'] };
@@ -214,6 +213,7 @@
   function questions(S, A) {
     const $ = v => n(v, S.devise), $$ = v => sg(v, S.devise), L = S.L, Q = [], add = (q, r) => { if (q && r && !Q.some(x => x[0] === q)) Q.push([q, r]); }, now = S.now, s = suivante(S);
     if (A.q) add(A.q[0], A.q[1]);
+    if (AP.marche) add('Quelle est la tendance ?', AP.marche.reponse(S));
     if (L && L.R.daily > 0) add('Combien je peux encore perdre aujourd\'hui ?', S.marge <= 0 ? `Plus rien : le garde-fou bloque tout nouveau trade jusqu'à minuit. La limite de FTMO est ${$(L.resteJour)} plus loin.` : `${$(S.marge)}${S.eng > 0 ? `, en plus des ${$(S.eng)} déjà risqués sur ${liste([...new Set(S.positions.map(p => p.court))])}` : ''}. ${Math.round(L.place - L.garde) > 0 ? `La journée a commencé à ${$(L.garde)}, plus ce que tu as gagné.` : Math.round(L.place - L.garde) < 0 ? `La journée a commencé à ${$(L.garde)}, moins ce que tu as perdu.` : S.eng > 0 ? `Ça fait ${$(L.garde)} en tout, comme chaque jour.` : 'C\'est ta marge de chaque matin.'} Après, Desk Key refuse tout nouveau trade jusqu'à minuit.`);
     // les robots qui ont fini sans rien prendre, du plus récent au plus ancien
     S.robots.filter(r => r.fini && !r.ferme && r.d && !r.trades.length && !r.positions.length && S.jour >= S.debut).sort((a, b) => b.f.fin - a.f.fin).slice(0, 2).forEach(r => add(`Pourquoi rien sur ${r.le} ?`, D.pourquoi(r.d) + (r.d.etat === 'rempli' && !D.bloque(r.d) ? ' Le setup était valable, mais ce compte n\'a pas pris le trade.' : '')));
