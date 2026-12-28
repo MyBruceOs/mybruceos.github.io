@@ -104,9 +104,9 @@
 
   /* ================= L'échange avec le service ================= */
   // fil = ce qui est affiché ; api = la discussion envoyée ; vus = l'état déjà transmis ; passes = échanges affichés que Claude n'a pas encore lus
-  let fil = [], api = [], vus = {}, passes = [], enCours = null, pret = !!D.garde.lire('ap.parler', false), cleVue = '', luA = 0;
-  const PANNES = { cle: 'Ta clé MT5 n\'est pas reconnue. Vérifie-la dans les réglages de ton site.', pret: 'La discussion n\'est pas branchée pour l\'instant.', reglages: 'La discussion n\'est pas branchée pour l\'instant.', jour: 'Tu as atteint la limite du jour : 60 questions. Ça repart à minuit, et les questions toutes prêtes marchent toujours.', mois: 'Le plafond de 10 $ du mois est atteint. Ça repart le 1er, et les questions toutes prêtes marchent toujours.',
-    credits: 'Ton crédit Claude est épuisé. Il se recharge sur la console Claude.', cle_ia: 'Claude refuse la clé du service. Elle se vérifie dans les secrets de Supabase.', charge: 'Claude reçoit trop de demandes en ce moment. Réessaie dans une minute.', refus: 'Claude n\'a pas voulu répondre à ça. Pose ta question autrement.', long: 'Je n\'ai pas réussi à finir ce calcul. Pose ta question plus simplement.', vide: 'La réponse est arrivée vide.', service: 'La réponse n\'est pas arrivée. Regarde ta connexion, puis réessaie.' };
+  let fil = [], api = [], vus = {}, passes = [], enCours = null, pret = !!D.garde.lire('ap.parler', false), cleVue = '', luA = 0, info = null, muet = false;
+  const PANNES = { cle: 'Ta clé MT5 n\'est pas reconnue. Vérifie-la dans les réglages de ton site.', pret: 'L\'agent n\'a pas de clé Claude. Elle se pose dans Réglages.', reglages: 'La discussion n\'est pas branchée pour l\'instant.', jour: 'Tu as atteint la limite du jour : 60 questions. Ça repart à minuit, et les questions toutes prêtes marchent toujours.', mois: 'Le plafond de 10 $ du mois est atteint. Ça repart le 1er, et les questions toutes prêtes marchent toujours.',
+    credits: 'Ton crédit Claude est épuisé. Il se recharge sur la console Claude.', cle_ia: 'Claude refuse ta clé. Change-la dans Réglages.', charge: 'Claude reçoit trop de demandes en ce moment. Réessaie dans une minute.', refus: 'Claude n\'a pas voulu répondre à ça. Pose ta question autrement.', long: 'Je n\'ai pas réussi à finir ce calcul. Pose ta question plus simplement.', vide: 'La réponse est arrivée vide.', service: 'La réponse n\'est pas arrivée. Regarde ta connexion, puis réessaie.' };
   const REJOUER = ['charge', 'vide', 'service'], panne = m => Object.assign(new Error(m), { motif: PANNES[m] ? m : 'service' });
   const neuve = () => { api = []; vus = {}; passes = fil.filter(x => x.r && !x.err && x !== (enCours || {}).it).slice(-4); };
   async function appel(messages, it, c) {
@@ -158,8 +158,8 @@
   const nomVu = () => { const C = AP.contexte(); return C.propre ? 'Compte propre' : C.S ? C.S.nom : ''; };
   const joli = t => t.replace(/\*\*|`/g, '').replace(/\d{4,}(?=[ \u00a0\u202f]?[€$])/g, x => x.replace(/\B(?=(\d{3})+$)/g, ' ')).trim();
   const el = (t, c, h) => { const x = document.createElement(t); if (c) x.className = c; if (h !== undefined) x.innerHTML = h; return x; };
-  const noeud = el('div', 'ia', '<h3>Demande à l\'agent</h3><div class="fil"></div><div class="questions"></div><form class="poser"><textarea id="ia-q" rows="1" maxlength="1000" placeholder="Ta question" aria-label="Ta question" enterkeyhint="send"></textarea><button class="bouton plein" id="ia-ok"></button></form><p class="note"><span></span> <button type="button" class="plus" id="vider">Effacer la discussion</button></p>');
-  const [titre, zone, sugg, poser, note] = noeud.children, champ = poser.firstChild, envoi = poser.lastChild, vider = note.lastChild;
+  const noeud = el('div', 'ia', '<h3>Demande à l\'agent</h3><div class="fil"></div><div class="questions"></div><div class="sans"><p>Pour me poser tes propres questions, il me faut ta clé Claude.</p><button type="button" class="bouton plein">Brancher l\'agent</button></div><form class="poser"><textarea id="ia-q" rows="1" maxlength="1000" placeholder="Ta question" aria-label="Ta question" enterkeyhint="send"></textarea><button class="bouton plein" id="ia-ok"></button></form><p class="note"><span></span> <button type="button" class="plus" id="vider">Effacer la discussion</button></p>');
+  const [titre, zone, sugg, sans, poser, note] = noeud.children, champ = poser.firstChild, envoi = poser.lastChild, vider = note.lastChild;
   let ou = '';
   const IDEES = () => SIM.ftmo ? ['Je veux 2 000 € par mois, c\'est jouable ?', 'Et si je perds mes comptes au 3e mois ?', 'Plutôt 50 % ou 70 % vers mon compte propre ?'] : ['Avec 200 € ajoutés chaque mois, ça change quoi ?', 'Je retire tout, ou la moitié ?', 'Quel est le pire creux à prévoir ?'];
   function montre(it) { if (!it.el) return; it.el.className = 'bulle lui num' + (it.r && !it.err ? '' : ' attend'); it.el.innerHTML = relief(e(it.r ? joli(it.r) : it.attente || '')); }
@@ -171,9 +171,10 @@
       zone.append(el('div', 'bulle moi', e(it.q))); it.el = el('div'); montre(it); zone.append(it.el); if (it.carte) zone.append(carte(it));
       if (REJOUER.includes(it.motif) && !enCours && it === fil[fil.length - 1]) { const b = el('button', 'bouton', 'Réessayer'); b.onclick = () => { fil = fil.filter(x => x !== it); demande(it.q); }; zone.append(b); }
     }
+    if (['pret', 'cle_ia'].includes((fil[fil.length - 1] || {}).motif) && !enCours) { const b = el('button', 'bouton', 'Voir la clé'); b.type = 'button'; b.onclick = versCle; zone.append(b); }
     const libre = fil.some(x => x.libre); titre.hidden = !court; sugg.hidden = !(court && !libre);
     sugg.innerHTML = sugg.hidden ? '' : IDEES().map(t => `<button type="button">${e(t)}</button>`).join('');
-    poser.hidden = !pret; envoi.textContent = enCours ? 'Arrêter' : 'Envoyer'; envoi.classList.toggle('plein', !enCours);
+    poser.hidden = !pret; sans.hidden = pret || court || !info; envoi.textContent = enCours ? 'Arrêter' : 'Envoyer'; envoi.classList.toggle('plein', !enCours);
     note.firstChild.textContent = pret ? 'C\'est Claude qui répond, avec les chiffres de cette page. Il peut se tromper : vérifie avant de décider.' : ''; vider.hidden = !fil.length || court; note.hidden = !pret && vider.hidden;
     noeud.hidden = court && !pret; const p = document.getElementById('parler'); if (p) p.hidden = !pret;
   }
@@ -204,17 +205,26 @@
   sugg.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) demande(b.textContent); });
   vider.addEventListener('click', () => { if (enCours) enCours.abort(); fil = []; api = []; vus = {}; passes = []; dessineFil(); AP.surDiscussion(); if (pret) champ.focus({ preventScroll: true }); });
 
-  // le service est-il branché ? Le champ n'apparaît que si oui
+  // le service est-il branché, et avec quelle clé ? Le champ n'apparaît que si oui. info = ce que le service en dit (jamais la clé elle-même)
+  const versCle = () => { AP.versVue('reglages'); AP.cle.montre(); };
+  sans.lastChild.addEventListener('click', versCle);
   function branche(v) { pret = v; D.garde.noter('ap.parler', v); }
-  async function verifie() {
-    if (!E.cle || (cleVue === E.cle && Date.now() - luA < (pret ? 36e5 : 6e4))) return; cleVue = E.cle; luA = Date.now();
-    try { const r = await fetch(SERVICE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle: E.cle, verifie: true }) }), x = await r.json(), v = r.ok && x.pret === true; if (v !== pret) { branche(v); dessineFil(); } } catch (x) { luA = 0; }   // pas de réseau : on garde le dernier état connu
+  function recu(x, change) { info = x; muet = false; luA = Date.now(); cleVue = E.cle; branche(x.pret === true); if (change) { if (enCours) enCours.abort(); neuve(); } dessineFil(); AP.cle.dessine(); }   // clé changée : Claude ne reconnaît pas la discussion d'une autre clé, elle repart à neuf
+  async function service(corps) {
+    const k = E.cle, r = await fetch(SERVICE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle: k, ...corps }) }), x = await r.json();
+    if (E.cle !== k) throw new Error('la clé MT5 a changé'); if (!r.ok) throw Object.assign(new Error(x.erreur), { motif: x.erreur }); return x;
+  }
+  async function verifie(force) {
+    if (!E.cle) return; if (cleVue !== E.cle) { if (cleVue) { fil = []; neuve(); } info = null; cleVue = E.cle; luA = 0; }   // une autre clé MT5, une autre personne : rien de l'ancienne ne reste
+    if (Date.now() - luA < (force ? 3e3 : pret ? 36e5 : 6e4)) return; luA = Date.now();
+    try { recu(await service({ verifie: true })); } catch (x) { if (x.motif === 'cle') { info = null; branche(false); dessineFil(); } else { muet = true; luA = Date.now() - (pret ? 36e5 : 6e4) + 2e4; } AP.cle.dessine(); }   // pas de réseau : on garde le dernier état connu, et on réessaie 20 s plus tard
   }
   AP.discussion = {
     monte(z, vue) { ou = vue; if (noeud.parentNode !== z) z.append(noeud); dessineFil(); taille(); verifie(); },
     dejaDit: q => { const c = nomVu(); return fil.some(x => x.q === q && x.compte === c); },
     ajoute(q, r) { const it = { q, r, compte: nomVu() }; fil.push(it); passes.push(it); dessineFil(); vise(it); },
     montre() { poser.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); champ.focus({ preventScroll: true }); },
+    info: () => info, muet: () => muet, service, recu, verifie,
     essais: { parties, historique, traduit, etat: () => ({ fil, api, vus, passes, pret }) }
   };
 })();
