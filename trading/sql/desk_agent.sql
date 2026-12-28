@@ -20,6 +20,7 @@ alter table public.desk_agent_usage enable row level security;
 alter table public.desk_agent_reglages enable row level security;
 revoke all on public.desk_agent_usage, public.desk_agent_reglages from public, anon, authenticated;
 
+-- Depuis le 28/12/2026 au soir, le compteur est par personne : desk_agent_cles.sql, à passer ensuite, remplace les deux fonctions ci-dessous.
 -- avant chaque appel : refuse si un plafond est atteint, sinon bloque la réserve.
 -- p_suite : l'agent continue la même question après un calcul de la page, elle n'est pas recomptée.
 create or replace function public.desk_agent_reserve(p_suite boolean) returns jsonb

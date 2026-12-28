@@ -182,19 +182,21 @@
 
   /* ================= Réglages ================= */
   const frais = () => S.age <= 120;
-  function reglages() {
+  function morceaux() {
     const L = S.L, o = L.init, d = S.devise, n$ = v => n(v, d), R = S.robots, off = R.filter(r => r.installe && r.auto === false), on = R.filter(r => r.auto), prot = R.filter(r => r.protection).length, ftmo = L.R.max > 0, abs = R.filter(r => !r.installe), vers = [...new Set(R.map(r => r.version).filter(Boolean))];
     const li = (a, b, c, x = '', pt = '') => `<li><div class="rang"><b>${e(a)}</b><span class="num">${enRelief(b)}</span><span class="v num ${rangV(c)} ${pt ? '' : x}">${W(c)}${pt ? `<small class="${x}">${e(pt)}</small>` : ''}</span></div></li>`;
     const vu = S.age < 60 ? 'à l\'instant' : 'il y a ' + T.duree(S.age);
     const dit = !frais() ? 'MT5 ne répond plus.' : off.length ? `AUTO est éteint sur ${off.length === 6 ? 'les six robots' : liste(off.map(r => r.le))}.` : L.moitie ? 'Le risque est à la moitié.' : on.length ? 'Rien à régler.' : 'Aucun robot branché.';
     const suite = !frais() ? `Dernière donnée ${vu}. Ce qui suit peut avoir changé.` : off.length ? 'Rien ne partira sur ces graphiques tant qu\'il n\'est pas rallumé dans MT5.' : L.moitie ? `Il remonte tout seul quand le solde repasse au-dessus de ${n$(L.seuil)}.` : on.length ? `AUTO est allumé sur ${on.length === 6 ? 'les six robots' : pl(on.length, 'robot', 'robots')}.${abs.length ? ` ${maj(pl(abs.length, 'robot n\'est', 'robots ne sont'))} pas sur ce compte.` : ''}` : 'Desk Key n\'a encore rien envoyé pour ce compte.';
-    return `<div class="ecran"><header>${tete(dit, suite)}</header>
- <section class="g"><div><h3>Tes robots, et le risque par trade</h3><ul class="liste">${R.map(r => { const j = r.f; return li(r.nom, `${heure(j.deb)} à ${heure(j.fin)}`, r.installe && isFinite(r.pct) ? pz(r.pct) + ' %' : '—', r.auto === false ? 'alerte' : r.auto === true ? 'allume' : '', !r.installe ? 'Pas installé' : r.auto === true ? 'AUTO allumé' : r.auto === false ? 'AUTO éteint' : 'Pas vu aujourd\'hui'); }).join('')}</ul>
+    return { tete: tete(dit, suite), g: `<div><h3>Tes robots, et le risque par trade</h3><ul class="liste">${R.map(r => { const j = r.f; return li(r.nom, `${heure(j.deb)} à ${heure(j.fin)}`, r.installe && isFinite(r.pct) ? pz(r.pct) + ' %' : '—', r.auto === false ? 'alerte' : r.auto === true ? 'allume' : '', !r.installe ? 'Pas installé' : r.auto === true ? 'AUTO allumé' : r.auto === false ? 'AUTO éteint' : 'Pas vu aujourd\'hui'); }).join('')}</ul>
  <button class="bouton" id="pose" style="margin-top:14px">${off.length ? 'Rallumer AUTO avec moi' : 'Installer un robot avec moi'}</button></div>
- <div><h3>La liaison avec MT5</h3><ul class="liste">${li('Dernière donnée reçue', S.age < 60 ? 'La page se met à jour toutes les 5 secondes' : 'MT5 est peut-être fermé', maj(vu), S.age > 120 ? 'alerte' : '')}${vers.length ? li('Desk Key', 'Version vue sur tes graphiques', vers.join(', ')) : ''}</ul></div></section>
- <section class="d">${ftmo ? `<div><h3>Tes protections</h3><ul class="liste">${li('Risque divisé par deux', 'Sous ' + n$(L.seuil), L.moitie ? 'Actif' : 'En veille', L.moitie ? 'alerte' : '')}${li('Garde-fou du jour', `${pz(D.GARDE)} %, soit ${n$(L.garde)}`, S.marge < o * .0025 ? 'Atteint' : 'En veille', S.marge < o * .0025 ? 'alerte' : '')}${li('Protection annonces', prot ? 'Aucun ordre 2 min avant et après' : 'Tu vérifies les annonces toi-même', prot === R.length ? 'Allumée' : prot ? `Sur ${prot} robots` : 'Éteinte')}${li('Second palier, à la main', `Sous ${n$(o * (1 - D.PALIER2 / 100))}, passe à 0,65 %`, S.bal <= o * (1 - D.PALIER2 / 100) ? 'À faire' : 'Rappel', S.bal <= o * (1 - D.PALIER2 / 100) ? 'alerte' : '')}</ul><p class="note">Les deux premières suivent les réglages d'origine de Desk Key 1.21. Si tu les as changés dans MT5, je ne le vois pas.</p></div>` : ''}
- <div><h3>Ma façon de parler</h3><ul class="liste"><li><button class="inter" role="switch" id="detail" aria-checked="${V.detail}">Montrer le détail sans que tu le demandes<i></i></button></li></ul><p class="note">Sur ton téléphone, c'est toujours Desk Key qui t'écrit. Cet aperçu n'envoie aucun message.</p></div>
- <div><h3>Le reste</h3><ul class="liste"><li><a class="rang seul" href="../"><b>Ton site actuel</b><span>Journal complet, règles, simulateur détaillé</span></a></li><li><a class="rang seul" href="../../graphiques/"><b>Graphiques</b><span>Les bougies et les setups</span></a></li></ul></div></section></div>`;
+ <div><h3>La liaison avec MT5</h3><ul class="liste">${li('Dernière donnée reçue', S.age < 60 ? 'La page se met à jour toutes les 5 secondes' : 'MT5 est peut-être fermé', maj(vu), S.age > 120 ? 'alerte' : '')}${vers.length ? li('Desk Key', 'Version vue sur tes graphiques', vers.join(', ')) : ''}</ul></div>`, d: `${ftmo ? `<div><h3>Tes protections</h3><ul class="liste">${li('Risque divisé par deux', 'Sous ' + n$(L.seuil), L.moitie ? 'Actif' : 'En veille', L.moitie ? 'alerte' : '')}${li('Garde-fou du jour', `${pz(D.GARDE)} %, soit ${n$(L.garde)}`, S.marge < o * .0025 ? 'Atteint' : 'En veille', S.marge < o * .0025 ? 'alerte' : '')}${li('Protection annonces', prot ? 'Aucun ordre 2 min avant et après' : 'Tu vérifies les annonces toi-même', prot === R.length ? 'Allumée' : prot ? `Sur ${prot} robots` : 'Éteinte')}${li('Second palier, à la main', `Sous ${n$(o * (1 - D.PALIER2 / 100))}, passe à 0,65 %`, S.bal <= o * (1 - D.PALIER2 / 100) ? 'À faire' : 'Rappel', S.bal <= o * (1 - D.PALIER2 / 100) ? 'alerte' : '')}</ul><p class="note">Les deux premières suivent les réglages d'origine de Desk Key 1.21. Si tu les as changés dans MT5, je ne le vois pas.</p></div>` : ''}`, fin: `<div><h3>Ma façon de parler</h3><ul class="liste"><li><button class="inter" role="switch" id="detail" aria-checked="${V.detail}">Montrer le détail sans que tu le demandes<i></i></button></li></ul><p class="note">Sur ton téléphone, c'est toujours Desk Key qui t'écrit. Cet aperçu n'envoie aucun message.</p></div>
+ <div><h3>Le reste</h3><ul class="liste"><li><a class="rang seul" href="../"><b>Ton site actuel</b><span>Journal complet, règles, simulateur détaillé</span></a></li><li><a class="rang seul" href="../../graphiques/"><b>Graphiques</b><span>Les bougies et les setups</span></a></li></ul></div>` };
+  }
+  function reglages() {
+    // la case de la clé garde ce que tu colles : le reste se redessine autour d'elle
+    if (dernier !== 'reglages') { dernier = 'reglages'; $('vue').innerHTML = '<div class="ecran"><header id="rdit"></header><section class="g" id="rg"></section><section class="d"><div class="suiv" id="rd"></div><div id="rcle"></div><div class="suiv" id="rfin"></div></section></div>'; ro.disconnect(); }
+    const h = morceaux(); pose($('rdit'), h.tete); pose($('rg'), h.g); pose($('rd'), h.d); pose($('rfin'), h.fin); AP.cle.monte($('rcle'));
   }
 
   /* ================= Installer un robot, pas à pas ================= */
@@ -218,7 +220,7 @@
   const PAS = [['Choisis un courtier avec MT5', 'Il doit avoir l\'US100, le SP500, le FTSE et l\'or, avec des spreads proches de ceux de FTMO.'], ['Installe un MT5 à part', 'Un MT5 par compte. Mets-y DeskUS_Bridge avec la même clé que tes autres comptes.'], ['Il arrive tout seul ici', 'Dès la première donnée reçue, il s\'ajoute à la liste. Son type et ses limites se règlent sur ton site actuel.']];
   function propre() {
     const A2 = { accueil: ['Ton compte propre n\'est pas encore ouvert.', 'Il s\'affichera ici tout seul, dès que MT5 m\'enverra sa première donnée.'], trades: ['Aucun trade.', 'Ceux du compte propre s\'afficheront ici, à part de ceux des autres comptes.'], agent: ['Je n\'ai rien à te dire sur ce compte.', 'Il n\'est pas encore ouvert. Pose-moi tes questions depuis le financé ou la démo.'], compte: ['Trois étapes pour le brancher.', 'Rien ne change sur tes autres comptes pendant ce temps.'], reglages: ['Aucun robot branché.', 'Le compte n\'est pas encore ouvert.'] }[V.vue === 'installer' ? 'reglages' : V.vue], c = V.vue === 'compte';
-    return `<div class="ecran pose"><header>${tete(A2[0], A2[1])}${c ? '' : '<div class="actes"><button class="bouton" id="brancher">Comment le brancher</button></div>'}</header>${c ? `<ol class="liste pas" style="list-style:none;margin:0;padding:0">${PAS.map(x => `<li><div><b>${e(x[0])}</b><span>${e(x[1])}</span></div></li>`).join('')}</ol><div><h3>Ce qui reste à décider</h3><p class="doux">Le risque par trade, et quand tu retires. Tant que ce n'est pas décidé, je n'affiche aucun palier.</p><button class="bouton" id="essayer" style="margin-top:16px">Essayer dans le simulateur</button></div>` : ''}</div>`;
+    return `<div class="ecran pose"><header>${tete(A2[0], A2[1])}${c ? '' : '<div class="actes"><button class="bouton" id="brancher">Comment le brancher</button></div>'}</header>${c ? `<ol class="liste pas" style="list-style:none;margin:0;padding:0">${PAS.map(x => `<li><div><b>${e(x[0])}</b><span>${e(x[1])}</span></div></li>`).join('')}</ol><div><h3>Ce qui reste à décider</h3><p class="doux">Le risque par trade, et quand tu retires. Tant que ce n'est pas décidé, je n'affiche aucun palier.</p><button class="bouton" id="essayer" style="margin-top:16px">Essayer dans le simulateur</button></div>` : ''}${V.vue === 'reglages' ? '<div id="rcle"></div>' : ''}</div>`;
   }
   const aPropre = () => E.ordre.some(l => D.typeDe(E.V[l]) === 'perso');
   function etatCompte(l) { const s = E.err ? '' : D.souci(l, D.maintenant()); if (s) return [s, 'alerte']; const X = D.vue(l); if (!X) return ['Rien reçu', '']; const on = X.robots.filter(r => r.auto).length; return [`${X.demo ? 'Argent fictif, ' : ''}${on ? on + ' robots sur 6' : 'aucun robot allumé'}`, '']; }
@@ -256,17 +258,18 @@
     const a = document.activeElement, sel = a && z.contains(a) ? a.id ? '#' + a.id : ['cpt', 'per', 'j', 'f', 't', 'q'].map(k => a.dataset[k] !== undefined ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : '').find(Boolean) : '';
     z.dernier = h; z.innerHTML = h; if (sel) { const x = z.querySelector(sel); if (x) x.focus({ preventScroll: true }); }
   }
-  const VUES = { accueil, trades, compte, reglages, installer, tous };
+  const VUES = { accueil, trades, compte, installer, tous };
   function dessine(force) {
     if (appui && !force) { attente = true; return; }
     phrases(); S = E.login ? D.vue(E.login) : null; A = S ? AP.agent(S, AUTRES) : null; entete();
     if (V.vue === 'simuler') { if (dernier !== 'simuler') { dernier = 'simuler'; AP.simu.simuler(); } return; }   // le simulateur se redessine lui-même
-    if (V.vue === 'agent' && S && !V.propre) return agent();
+    if (V.vue === 'agent' && S && !V.propre) return agent(); if (V.vue === 'reglages' && S && !V.propre) return reglages();
     const html = !S ? sansCle() : V.propre && V.vue !== 'tous' ? propre() : VUES[V.vue]();
     if (html !== dernier) {
       dernier = html; $('vue').dernier = ''; pose($('vue'), html);
       ro.disconnect(); if ($('ciel')) ro.observe($('ciel'));
     }
+    if ($('rcle')) AP.cle.monte($('rcle'));
     if (S && V.vue === 'accueil' && !V.propre) { const t = hd(S.now); if (soleil === null) soleil = t; if (Math.abs(t - soleil) > .01) glisse(t); else { soleil = t; ciel(); } courbe(); }
     // une phrase nouvelle est lue à voix haute une seule fois
     const p = A ? A.dit + ' ' + A.suite : ''; if (A && V.vue === 'accueil' && $('annonce').dataset.id !== A.id + A.dit) { $('annonce').dataset.id = A.id + A.dit; $('annonce').textContent = p; }

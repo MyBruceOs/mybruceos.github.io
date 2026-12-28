@@ -1,6 +1,8 @@
 // Desk US : discuter librement avec l'agent, depuis l'aperçu (service Supabase « desk-agent »).
-// La page envoie la clé MT5, et la discussion telle qu'elle est. Le service garde la clé Anthropic, la consigne, les outils et les plafonds.
-// - DESK_ANTHROPIC_KEY : à poser dans les secrets de Supabase. Sans elle, le service répond « pas prêt » et la page cache le champ.
+// La page envoie la clé MT5, et la discussion telle qu'elle est. Le service garde la consigne, les outils et les plafonds.
+// - Une clé Claude par espace, posée depuis la page (« pose », « retire ») et chiffrée en base (trading/sql/desk_agent_cles.sql).
+//   Elle n'est jamais renvoyée ni écrite dans les journaux : la page n'a que ses 4 derniers caractères.
+// - DESK_ANTHROPIC_KEY (secrets de Supabase) ne sert qu'à l'espace du propriétaire, et seulement s'il n'a pas posé de clé dans la page.
 // - Modèle, effort, prix et plafonds : table desk_agent_reglages (trading/sql/desk_agent.sql).
 // - verify_jwt est coupé : la page n'a pas de session, c'est la clé MT5 qui identifie (desk_space_for).
 // Rien de la discussion n'est écrit dans la base ni dans les journaux.
@@ -68,6 +70,20 @@ function motif(e: unknown): string {
   return "service";
 }
 
+// ce que la page peut savoir de la clé d'un espace
+async function etat(espace: string) {
+  const x = await base("desk_agent_etat", { p_space: espace }) || {}, service = !!(x.service && Deno.env.get("DESK_ANTHROPIC_KEY"));
+  return { pret: !!x.fin || service, source: x.fin ? "page" : service ? "supabase" : null, fin: x.fin || null, posee_le: x.posee_le || null, service, cout_mois: Number(x.cout_mois || 0), max_mois: Number(x.max_mois || 0), max_questions: Number(x.max_questions || 0) };
+}
+
+// une nouvelle clé est essayée chez Claude avant d'être enregistrée : lire la fiche du modèle ne coûte rien
+async function essai(cle: string, modele: string): Promise<string> {
+  try { await new Anthropic({ apiKey: cle, timeout: 15_000, maxRetries: 1 }).models.retrieve(modele); return ""; } catch (e) {
+    const s = e instanceof Anthropic.APIError ? e.status : 0;
+    return s === 401 ? "cle_refusee" : s === 403 || s === 404 ? "cle_modele" : "cle_essai";
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return dit({ erreur: "methode" }, 405);
@@ -80,16 +96,27 @@ Deno.serve(async (req: Request) => {
     corps = JSON.parse(t);
   } catch { return dit({ erreur: "forme" }, 400); }
 
-  const secret = Deno.env.get("DESK_ANTHROPIC_KEY") || "";
-  let resa: Objet, fil: Objet[] | null;
+  let resa: Objet, fil: Objet[] | null, secret = "", espace = "";
   try {
-    if (typeof corps?.cle !== "string" || corps.cle.length > 200 || !(await base("desk_space_for", { p_key: corps.cle }))) return dit({ erreur: "cle" }, 401);
-    if (corps.verifie) return dit({ pret: !!secret });
+    if (typeof corps?.cle === "string" && corps.cle.length <= 200) espace = await base("desk_space_for", { p_key: corps.cle }) || "";
+    if (!espace) return dit({ erreur: "cle" }, 401);
+    if (corps.verifie) return dit(await etat(espace));
+    if (corps.retire) { await base("desk_agent_cle_retire", { p_space: espace }); return dit(await etat(espace)); }
+    if (corps.pose !== undefined) {
+      const neuve = typeof corps.pose === "string" ? corps.pose.trim() : "";
+      if (!/^sk-ant-[A-Za-z0-9_-]{20,300}$/.test(neuve)) return dit({ erreur: "cle_forme" }, 400);
+      const refus = await essai(neuve, (await base("desk_agent_etat", { p_space: espace }))?.modele || "");
+      if (refus) return dit({ erreur: refus }, refus === "cle_essai" ? 503 : 400);
+      await base("desk_agent_cle_pose", { p_space: espace, p_cle: neuve });
+      return dit(await etat(espace));
+    }
+    const c = await base("desk_agent_cle", { p_space: espace }) || {};
+    secret = c.cle || (c.service && Deno.env.get("DESK_ANTHROPIC_KEY")) || "";
     if (!secret) return dit({ erreur: "pret" }, 503);
     fil = controle(corps.fil);
     if (!fil) return dit({ erreur: "forme" }, 400);
     const suite = fil[fil.length - 1].content[0].type === "tool_result";
-    resa = await base("desk_agent_reserve", { p_suite: suite });
+    resa = await base("desk_agent_reserve", { p_space: espace, p_suite: suite });
   } catch (e) { console.error(String(e)); return dit({ erreur: "service" }, 500); }
   if (!resa.ok) return dit({ erreur: resa.motif }, resa.motif === "reglages" ? 503 : 429);
 
@@ -130,7 +157,7 @@ Deno.serve(async (req: Request) => {
           if (lu) cout = coutDe(lu, resa.prix) + 0.02;
           if (!parti) { const k = motif(e); console.error(k, (e as Objet)?.status ?? "", String((e as Error)?.message || e).slice(0, 200)); envoie({ t: "erreur", motif: k }); }
         }
-        try { await base("desk_agent_note", { p_jour: resa.jour, p_reserve: resa.reserve, p_cout: cout }); } catch (e) { console.error(String(e)); }
+        try { await base("desk_agent_note", { p_space: espace, p_jour: resa.jour, p_reserve: resa.reserve, p_cout: cout }); } catch (e) { console.error(String(e)); }
         if (!parti) try { c.close(); } catch { /* déjà fermé */ }
       })();
       // deno-lint-ignore no-explicit-any
