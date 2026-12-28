@@ -2,8 +2,10 @@
    Mêmes calculs que la maquette, vérifiés contre « Rejouer l'histoire » du site (assets/sim.js), dont on reprend aussi les séances du backtest. */
 (function(){
 'use strict';
-const AP=window.AP,{f,n,sg,dec,cl}=AP.f,$=i=>document.getElementById(i),SEANCES=window.DeskSimEngine.MONTHS;
+const AP=window.AP,{f,n,sg,dec,cl,val,relief}=AP.f,$=i=>document.getElementById(i),SEANCES=window.DeskSimEngine.MONTHS;
 AP.simu={};
+// écrire en relief : R pour une phrase, W pour une valeur seule
+const R_=s=>relief(f(s)),W=s=>val(f(s)),DIV=(a,v,c='')=>`<div class="ligne"><span>${R_(a)}</span><b class="${/\d/.test(v)?'val':'mot'} ${c}">${W(v)}</b></div>`;
 // ---- simulateur : vraies séances du backtest, tirées par mois entiers. DN = résultat du jour, DG = plus bas du jour, en R
 const DN=[],DG=[],MS=[];SEANCES.forEach(m=>{MS.push([DN.length,m.length]);m.forEach(([a,b])=>{DN.push(a);DG.push(b)})});
 const GAINS=DN.reduce((a,v)=>a+(v>0?v:0),0),NET=DN.reduce((a,v)=>a+v,0);
@@ -158,14 +160,14 @@ function calculeC(){
  const r=R[SIM.g],m=SIM.avantage===.5?r:simule(SP({avantage:.5}),SIM.g),an=SIM.duree+' mois';
  $('sdit').textContent=f(!F?`${DEBUT[SIM.g]}, ${s$(r.med)} en ${an}.`:ch?`${DEBUT[SIM.g]}, le challenge passe ${sur10(r.reussi)}.`:`${DEBUT[SIM.g]}, le compte tient ${sur10(r.garde)}.`);
  const moitie=SIM.avantage===.5?'C\'est avec la moitié de l\'avantage du backtest.':`Si ton avantage est de moitié en réel : ${F?$$(m.med):s$(m.med)}${F?', et '+sur10(ch?m.reussi:m.garde):''}.`;
- $('ssuite').textContent=f((!F?`C'est le milieu des parcours, avec un creux de ${dec(r.creux,0)} %. `:ch?`En ${r.delai} séances, puis ${$$(r.med)} versés sur ${an}, au milieu des parcours. `:`Sur ${an}, ${$$(r.med)} versés au milieu des parcours. `)+moitie);
+ $('ssuite').innerHTML=R_((!F?`C'est le milieu des parcours, avec un creux de ${dec(r.creux,0)} %. `:ch?`En ${r.delai} séances, puis ${$$(r.med)} versés sur ${an}, au milieu des parcours. `:`Sur ${an}, ${$$(r.med)} versés au milieu des parcours. `)+moitie);
  // les stratégies, côte à côte
  const rg2=v=>pz(S.risque*v)+' %';
- $('gest').innerHTML=`<div class="gt"><span></span><span>${F?ch?'Challenge réussi':'Compte gardé':'Gros creux'}</span><span>${F?'Versé':'Gain'}</span></div>`+GESTION.map(([i,nom,regle])=>`<button data-s="g" data-val="${i}" aria-pressed="${SIM.g===i}"><span><b>${nom}</b><small>${f(i==='perso'?`Divisé par ${SIM.div} sous −${SIM.seuil} %`:i==='fixe'?'Toujours '+rg2(1):regle)}</small></span><span class="num">${F?pct0(ch?R[i].reussi:R[i].garde):f(dec(R[i].creuxBas,0)+' %')}</span><span class="num">${F?$$(R[i].med):s$(R[i].med)}</span></button>`).join('')+(SIM.g==='perso'?`<div class="perso"><p class="petit">Baisser le risque sous</p>${choix2('seuil',[[2,'−2 %'],[3,'−3 %'],[4,'−4 %'],[5,'−5 %']],'Seuil')}<p class="petit">Le diviser par</p>${choix2('div',[[2,'2'],[3,'3'],[4,'4']],'Diviseur')}</div>`:'');
+ $('gest').innerHTML=`<div class="gt"><span></span><span>${F?ch?'Challenge réussi':'Compte gardé':'Gros creux'}</span><span>${F?'Versé':'Gain'}</span></div>`+GESTION.map(([i,nom,regle])=>`<button data-s="g" data-val="${i}" aria-pressed="${SIM.g===i}"><span><b>${nom}</b><small>${f(i==='perso'?`Divisé par ${SIM.div} sous −${SIM.seuil} %`:i==='fixe'?'Toujours '+rg2(1):regle)}</small></span><span class="num">${F?W(pct0(ch?R[i].reussi:R[i].garde)):W(dec(R[i].creuxBas,0)+' %')}</span><span class="num">${W(F?$$(R[i].med):s$(R[i].med))}</span></button>`).join('')+(SIM.g==='perso'?`<div class="perso"><p class="petit">Baisser le risque sous</p>${choix2('seuil',[[2,'−2 %'],[3,'−3 %'],[4,'−4 %'],[5,'−5 %']],'Seuil')}<p class="petit">Le diviser par</p>${choix2('div',[[2,'2'],[3,'3'],[4,'4']],'Diviseur')}</div>`:'');
  $('gnote').textContent=f(F?`Sur ${an}. Versé : la moitié des parcours fait mieux, l'autre moins bien.`:`Sur ${an}. Gros creux : dépassé une fois sur dix. Gain : la moitié des parcours fait mieux.`);
  // projection
  proj={C:r.courbe.map(q=>q.map(v=>v*b)),F};moisLu=SIM.duree;trace();
- const lg=(a,v,c='')=>`<div class="ligne"><span>${f(a)}</span><b class="${c}" style="font-weight:500;white-space:nowrap">${f(v)}</b></div>`;
+ const lg=DIV;
  $('chif').innerHTML=F?(ch?lg('Durée du challenge, au milieu',r.delai+' séances'):'')+lg('Rien touché en '+an,pct0(r.rien))+lg('Creux du compte, au milieu',dec(r.creux)+' %')+(ch?lg('Compte encore en vie à la fin',pct0(r.garde)):lg('Creux, une fois sur dix',dec(r.creuxBas)+' %')):lg('Finir en perte sur '+an,pct0(r.rouge))+lg('Creux, au milieu',dec(r.creux)+' %')+lg('Creux, une fois sur dix',dec(r.creuxBas)+' %');
  // toi, contre la projection : toujours avec tes vrais réglages
  if($('moip')){
@@ -175,7 +177,7 @@ function calculeC(){
  }
  // backtest rejoué, année par année
  const Y=[0,1,2].map(a=>rejoue(S,SIM.g,a)),NM=['Janv.','Févr.','Mars','Avril','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
- const cel=(y,i)=>{const v=y.M[i];return y.mort>=0&&i>y.mort?'<td class="doux">perdu</td>':v===undefined?'<td></td>':`<td class="${cl(v)}" style="--f:${Math.round(18+Math.min(1,Math.abs(v)/25)*50)}%">${dec(v)}</td>`};
+ const cel=(y,i)=>{const v=y.M[i];return y.mort>=0&&i>y.mort?'<td class="doux">perdu</td>':v===undefined?'<td></td>':`<td class="${cl(v)}" style="--f:${Math.round(14+Math.min(1,Math.abs(v)/25)*42)}%">${dec(v)}</td>`};
  $('rej').innerHTML=`<h3>Ton backtest rejoué, en %</h3><table class="mois num"><thead><tr><th></th><th>2024</th><th>2025</th><th>2026</th></tr></thead><tbody>${NM.map((x,i)=>`<tr><th scope="row">${x}</th>${Y.map(y=>cel(y,i)).join('')}</tr>`).join('')}</tbody><tfoot>${ch?`<tr><th scope="row">Financé en</th>${Y.map(y=>`<td>${y.finance<0?'Raté':f(y.finance+1+' j')}</td>`).join('')}</tr>`:''}<tr><th scope="row">${F?'Versé':'Gain'}</th>${Y.map(y=>`<td>${F?$$(y.verse):s$(y.verse)}</td>`).join('')}</tr></tfoot></table><p class="note">Un compte neuf chaque 1er janvier, avec la gestion choisie. 2026 s'arrête en novembre.${ch?' « j » : jours de bourse.':''}</p>`;
 }
 // où en serait le compte après j séances, avec la règle d'origine
@@ -189,14 +191,14 @@ function trace(){
 function lit(i){
  const q=proj.C[i],x=i/proj.H*100;$('cur').style.left=$('bil').style.left=x+'%';$('bil').style.top=proj.Y(q[1])+'%';$('scrub').setAttribute('aria-valuetext','Mois '+i);
  const v=proj.F?w=>n(rond(w)):w=>dev(sg(rond(w)));
- $('lit').textContent=f(i===0?'Glisse sur la courbe pour lire chaque mois.':`Mois ${i} : ${v(q[1])} au milieu. Une fois sur dix, moins de ${v(q[0])}. Une fois sur dix, plus de ${v(q[2])}.`);
+ $('lit').innerHTML=R_(i===0?'Glisse sur la courbe pour lire chaque mois.':`Mois ${i} : ${v(q[1])} au milieu. Une fois sur dix, moins de ${v(q[0])}. Une fois sur dix, plus de ${v(q[2])}.`);
 }
 // ---- écran « Mon plan »
 Object.assign(SIM,{mode:'plan',dep:0,graine:1,melange:0,scaling:1,rachat:1,nouveaux:1,reserve:COTE,part:50,ajout:0,mois:{}});
 const eu=v=>n(Math.round(v)).replace('$','€'),seu=v=>(Math.round(v)<0?'−':'+')+eu(v),reu=v=>eu(rond(v));
 const NOMS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],histo=i=>NOMS[i%12]+' '+(2024+Math.floor(i/12));
 const RESET=['duree','ftmo','melange','dep','capital'];
-let PL=null,ref=null,cle='',mOuvert=-1,mTous=false,cleListe='',attR=0,neuf=false;
+let PL=null,ref=null,cle='',mOuvert=-1,anOuverts=new Set([0]),cleListe='',attR=0,neuf=false;
 const lesMois=()=>SIM.melange?melange(SIM.graine,SIM.duree):suite(SIM.dep,SIM.duree);
 // un réglage bouge : je garde le résultat d'avant, pour montrer l'écart
 function changer(c){if(RESET.includes(c)){ref=null;cle=''}else if(cle!==c){ref=PL&&PL.r;cle=c}}
@@ -206,22 +208,33 @@ function calcule(){SIM.mode==='plan'?calculePlan():calculeC()}
 const entree=()=>`<div class="seg mode" role="group" aria-label="Vue du simulateur">${[['plan','Mon plan'],['comparer','Comparer']].map(([v,l])=>`<button data-s="mode" data-val="${v}" aria-pressed="${SIM.mode===v}">${l}</button>`).join('')}</div>`;
 const bascule=(c,l,d)=>`<li><button class="inter" role="switch" data-o="${c}" aria-checked="${!!SIM[c]}"><span>${l}<small>${f(d)}</small></span><i></i></button></li>`;
 const glisseur=(c,l,a,b,p)=>`<label class="curseur"><span>${l}</span><b class="num" id="v-${c}"></b><input type="range" data-r="${c}" min="${a}" max="${b}" step="${p}" value="${SIM[c]}"></label>`;
+// les réglages se plient ; leur valeur reste écrite sur la ligne. Ouverts d'office quand il y a la place
+let plis=null;const CHEV='<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+const pli=(i,t,h)=>`<div class="pli"><button data-pli="${i}" aria-expanded="${!!plis[i]}" aria-controls="pl-${i}"><span>${t}</span><span class="v num" id="pv-${i}"></span>${CHEV}</button><div class="regl" id="pl-${i}" ${plis[i]?'':'hidden'}>${h}</div></div>`;
+const PT=c=>`<i class="pt" style="--c:var(--${c})"></i>`;
 function monPlan(){
- const F=SIM.ftmo,dt=SIM.depart+'-'+SIM.taille;
+ const F=SIM.ftmo,dt=SIM.depart+'-'+SIM.taille;if(!plis){const g=innerWidth>=760;plis={comptes:g,risque:g,argent:g}}
  $('vue').innerHTML=`<div class="ecran sim monplan"><header>${entree()}<p class="dit num" id="sdit"></p><p class="suite num" id="ssuite"></p></header>
  <section class="z-tir regl"><h3>Le tirage</h3><div class="deuxb"><button class="bouton plein" id="hasard">Au hasard</button>${SIM.melange?'<p class="note">Mois tirés dans le désordre</p>':`<select data-r="dep" aria-label="Mois de départ">${MS.map((_,i)=>`<option value="${i}" ${i===SIM.dep?'selected':''}>${histo(i)}</option>`).join('')}</select>`}</div>
  ${choix2('melange',[[0,'Mois dans l\'ordre'],[1,'Mélangés']],'Ordre des mois')}${choix2('duree',[[12,'1 an'],[24,'2 ans'],[36,'3 ans']],'Durée')}</section>
- <section class="z-bil fixe num"><div><span>${F?'Pour toi':'Retiré pour toi'}</span><b id="k-poche"></b><small id="d-poche"></small></div><div><span>Compte propre</span><b id="k-solde"></b><small id="d-solde"></small></div></section>
- <section class="z-reg"><div class="regl"><h3>Ce que tu actives</h3>${choix2('ftmo',[[1,'Avec FTMO'],[0,'Sans FTMO']],'Règles FTMO')}${F?`<label class="champ"><span>Au départ</span><select data-r="dt" class="large">${[50000,100000,200000,25000,10000].flatMap(t=>[['finance','financé'],['challenge','en challenge']].map(([d,l])=>`<option value="${d}-${t}" ${dt===d+'-'+t?'selected':''}>${t/1000}k ${l}</option>`)).join('')}</select></label>
- <ul class="liste">${bascule('scaling','Scaling','+25 % tous les 4 mois si le compte a pris 10 %, et 90 % pour toi')}${bascule('rachat','Racheter un compte perdu','Avec la réserve')}${bascule('nouveaux','Ajouter des comptes','Avec les versements, jusqu\'à 400 000 $')}</ul>`:''}</div>
- <div class="regl"><h3>Ton risque</h3><label class="champ"><span>Gestion</span><select data-r="g" class="large">${GESTION.map(([i,l])=>`<option value="${i}" ${i===SIM.g?'selected':''}>${f(i==='perso'?`La tienne (÷${SIM.div} sous −${SIM.seuil} %)`:l)}</option>`).join('')}</select></label>${F?glisseur('risque','Par trade, chez FTMO',.5,2.5,.05):''}${glisseur('risqueP','Par trade, sur ton compte propre',.25,2.5,.05)}</div>
- <div class="regl"><h3>Où va l'argent</h3>${F?`<div id="b-res" ${SIM.rachat||SIM.nouveaux?'':'hidden'}>${glisseur('reserve','Réserve pour les challenges',0,10000,SIM.reserve%100?20:100)}</div>${glisseur('part','Vers le compte propre',0,100,5)}`:`<label class="champ"><span>Ton capital, en €</span><input type="number" inputmode="numeric" data-r="capital" min="500" max="1000000" step="500" value="${SIM.capital}"></label>${glisseur('ajout','Tu ajoutes chaque mois',0,3000,50)}`}${glisseur('retrait','Tu retires de ses gains',0,100,5)}
- <p class="petit" style="margin:8px 0 -6px">Ton avantage en réel</p>${choix2('avantage',[[1,'Backtest'],[.75,'75 %'],[.5,'La moitié']],'Avantage gardé en réel')}</div></section>
- <section class="z-moi"><div><h3>Mois par mois</h3><p class="leg num">${F?'<span><i style="background:var(--ink)"></i>Pour toi</span><span><i style="background:var(--propre)"></i>Vers ton compte propre</span><span><i class="ray"></i>Challenges</span>':'<span><i style="background:var(--propre)"></i>Ton compte propre, à la fin du mois</span>'}</p><div class="proj" id="barres"></div><p class="lit num" id="lm"></p></div>
- <div><div class="gt3 num" id="autres"></div><p class="note num" id="anote"></p></div>
- <div><div class="tete"><h3>Le détail</h3><button class="plus" id="mefface" hidden></button></div><ul class="liste" id="mliste"></ul></div></section>
- <section class="z-src"><h3>D'où viennent ces chiffres</h3><p class="note" style="margin:0">Les vrais mois de ton backtest, de janvier 2024 à novembre 2026, frais déduits. Après novembre 2026, on reprend à janvier 2024. Cinq graphiques, sans l'Or 5R.</p><p class="note">Montants avant impôts, à 1 € pour 1,15 $. ${F?'Tes comptes prennent les mêmes trades : ils gagnent ensemble, et peuvent se perdre ensemble.':''} C'est le passé rejoué, pas une promesse.</p></section></div>`;
+ <section class="z-bil fixe num"><div><span>${PT('gainb')}${F?'Pour toi':'Retiré pour toi'}</span><b id="k-poche"></b><small id="d-poche"></small></div><div><span>${PT('propreb')}Compte propre</span><b id="k-solde"></b><small id="d-solde"></small></div></section>
+ <section class="z-moi"><div><div class="tete"><h3>Mois par mois</h3><button class="plus" id="mefface" hidden></button></div><p class="leg num">${F?'<span><i style="background:var(--gainb)"></i>Pour toi</span><span><i style="background:var(--propreb)"></i>Vers ton compte propre</span><span><i class="ray"></i>Challenges</span>':'<span><i style="background:var(--propreb)"></i>Ton compte propre, à la fin du mois</span>'}</p><div class="proj" id="barres"></div><p class="lit num" id="lm"></p>
+ <div class="num" id="mliste"></div><p class="note">${F?'En gros, ce qui est pour toi. En violet, ton compte propre à la fin du mois.':'En gros, ce que le mois a rapporté. En violet, ton compte à la fin du mois.'}</p></div>
+ <div><h3>Face aux autres tirages</h3><div class="gt3 num" id="autres"></div><p class="note num" id="anote"></p></div></section>
+ <section class="z-reg"><h3>Tes réglages</h3><div>${pli('comptes','Tes comptes',`${choix2('ftmo',[[1,'Avec FTMO'],[0,'Sans FTMO']],'Règles FTMO')}${F?`<label class="champ"><span>Au départ</span><select data-r="dt" class="large">${[50000,100000,200000,25000,10000].flatMap(t=>[['finance','financé'],['challenge','en challenge']].map(([d,l])=>`<option value="${d}-${t}" ${dt===d+'-'+t?'selected':''}>${t/1000}k ${l}</option>`)).join('')}</select></label>
+ <ul class="liste">${bascule('scaling','Scaling','+25 % tous les 4 mois si le compte a pris 10 %, et 90 % pour toi')}${bascule('rachat','Racheter un compte perdu','Avec la réserve')}${bascule('nouveaux','Ajouter des comptes','Avec les versements, jusqu\'à 400 000 $')}</ul>`:`<label class="champ"><span>Ton capital, en €</span><input type="number" inputmode="numeric" data-r="capital" min="500" max="1000000" step="500" value="${SIM.capital}"></label>`}`)}
+ ${pli('risque','Ton risque',`<label class="champ"><span>Gestion</span><select data-r="g" class="large">${GESTION.map(([i,l])=>`<option value="${i}" ${i===SIM.g?'selected':''}>${f(i==='perso'?`La tienne (÷${SIM.div} sous −${SIM.seuil} %)`:l)}</option>`).join('')}</select></label>${F?glisseur('risque','Par trade, chez FTMO',.5,2.5,.05):''}${glisseur('risqueP','Par trade, sur ton compte propre',.25,2.5,.05)}
+ <div><p class="petit">Ton avantage en réel</p>${choix2('avantage',[[1,'Backtest'],[.75,'75 %'],[.5,'La moitié']],'Avantage gardé en réel')}</div>`)}
+ ${pli('argent','Où va l\'argent',`${F?`<div id="b-res" ${SIM.rachat||SIM.nouveaux?'':'hidden'}>${glisseur('reserve','Réserve pour les challenges',0,10000,SIM.reserve%100?20:100)}</div>${glisseur('part','Vers le compte propre',0,100,5)}`:glisseur('ajout','Tu ajoutes chaque mois',0,3000,50)}${glisseur('retrait','Tu retires de ses gains',0,100,5)}`)}</div></section>
+ <section class="z-src"><h3>D'où viennent ces chiffres</h3><p class="note" style="margin:0">Les vrais mois de ton backtest, de janvier 2024 à novembre 2026, frais déduits. Après novembre 2026, on reprend à janvier 2024. Cinq graphiques, sans l'Or 5R.</p><p class="note">Montants avant impôts, à 1 € pour 1,15 $. ${F?'Tes comptes prennent les mêmes trades : ils gagnent ensemble, et peuvent se perdre ensemble.':''} C'est le passé rejoué, pas une promesse.</p></section></div>`;
  cleListe='';etiq();calculePlan(true);
+}
+// la valeur écrite sur chaque réglage plié
+function enBref(){
+ if(!$('pv-comptes'))return;const F=SIM.ftmo;
+ $('pv-comptes').textContent=f(F?`${SIM.taille/1000}k ${SIM.depart==='challenge'?'en challenge':'financé'}`:eu(SIM.capital));
+ $('pv-risque').textContent=f(pz(F?SIM.risque:SIM.risqueP)+' %'+(SIM.avantage<1?', avantage '+(SIM.avantage===.5?'moitié':'75 %'):''));
+ $('pv-argent').textContent=f(F?`${100-SIM.part} % pour toi`:SIM.ajout?`${eu(SIM.ajout)} par mois`:'Rien à ajouter');
 }
 function etiqPlan(){
  const T={risque:v=>pz(v)+' %',risqueP:v=>pz(v)+' %',reserve:v=>eu(v),part:v=>v+' %, toi '+(100-v)+' %',retrait:v=>v?v+' %':'Rien',ajout:v=>v?eu(v):'Rien'};
@@ -230,7 +243,7 @@ function etiqPlan(){
 function calculePlan(tout){
  if(!$('barres'))return;
  const Z=SP({risque:SIM.risque}),r=jouerPlan(Z),m=SIM.avantage===.5?null:jouerPlan({...Z,avantage:.5},0),F=SIM.ftmo;PL={...PL,r,m,Z};
- $('k-poche').textContent=reu(r.poche);$('k-solde').textContent=reu(r.solde);
+ $('k-poche').innerHTML=W(reu(r.poche));$('k-solde').innerHTML=W(reu(r.solde));enBref();
  for(const c of ['poche','solde']){const d=ref?r[c]-ref[c]:0,x=$('d-'+c);x.textContent=Math.abs(d)>=1?seu(Math.abs(d)<1000?d:Math.sign(d)*rond(Math.abs(d))):'';}
  const an=SIM.duree+' mois';
  $('sdit').textContent=f(F?r.poche>0?`${reu(r.poche)} pour toi en ${an}.`:`Rien pour toi en ${an}.`:`${reu(r.solde)} sur ton compte propre en ${an}.`);
@@ -240,20 +253,20 @@ function calculePlan(tout){
 const chance=p=>p>=.95?'c\'est un des meilleurs tirages':p<.05?'c\'est un des pires tirages':'ce tirage fait mieux que '+Math.round(p*10)+'\u00a0sur\u00a010';
 function rangPlan(){
  if(!$('autres'))return;const {r,m,Z}=PL,F=SIM.ftmo,q=PL.q=rangTirage(Z,SIM.duree,avec(SIM.avantage),r.gagne);
- $('ssuite').textContent=f((F?`Ton compte propre finit à ${reu(r.solde)}, et `:r.ajout||r.poche?`${r.ajout?`Tu y as ajouté ${reu(r.ajout)}`:'Tu n\'as rien ajouté'}, retiré ${reu(r.poche)}, et `:'Sans rien ajouter ni retirer, ')+chance(q.mieux)+(m?`. Avec la moitié de ton avantage : ${reu(F?m.poche:m.solde)}${F?' pour toi':''}.`:'.'));
+ $('ssuite').innerHTML=R_((F?`Ton compte propre finit à ${reu(r.solde)}, et `:r.ajout||r.poche?`${r.ajout?`Tu y as ajouté ${reu(r.ajout)}`:'Tu n\'as rien ajouté'}, retiré ${reu(r.poche)}, et `:'Sans rien ajouter ni retirer, ')+chance(q.mieux)+(m?`. Avec la moitié de ton avantage : ${reu(F?m.poche:m.solde)}${F?' pour toi':''}.`:'.'));
  const L=[[F?'Pour toi':'Retiré pour toi',reu(r.poche),reu(q.poche[1])],['Compte propre à la fin',reu(r.solde),reu(q.solde[1])],...(F?[]:[['Plus gros creux',dec(r.creux,0)+' %',dec(q.creux[1],0)+' %']]),...(F?[['Mois sans rien pour toi',r.vide+' sur '+SIM.duree,q.vide[1]+' sur '+SIM.duree],['Comptes financés perdus',r.perdus,q.perte<.005?'Jamais':q.perte<.05?'Très rare':Math.round(q.perte*10)+' fois sur 10']]:[])];
- $('autres').innerHTML=`<span></span><span>Ce tirage</span><span>Au milieu des tirages</span>`+L.map(([a,b,c])=>`<b>${a}</b><span>${f(b)}</span><span>${f(c)}</span>`).join('');
- const c=F?q.poche:q.solde;$('anote').textContent=f(`Sur ${NT} tirages avec tes réglages, 1 sur 10 finit sous ${reu(c[0])} ${F?'pour toi':'sur ton compte'}, et 1 sur 10 au-dessus de ${reu(c[2])}.`);
+ $('autres').innerHTML=`<span></span><span>Ce tirage</span><span>Au milieu des tirages</span>`+L.map(([a,b,c])=>`<b>${a}</b><span>${W(b)}</span><span>${W(c)}</span>`).join('');
+ const c=F?q.poche:q.solde;$('anote').innerHTML=R_(`Sur ${NT} tirages avec tes réglages, 1 sur 10 finit sous ${reu(c[0])} ${F?'pour toi':'sur ton compte'}, et 1 sur 10 au-dessus de ${reu(c[2])}.`);
 }
 const nice=v=>{if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v)));return [1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=v-1e-9)},ke=v=>f(v>=1e6?pz(v/1e6,2)+' M€':v>=1000?pz(v/1000,1)+' k€':Math.round(v)+' €').replace(/ (?=k€|M€|€)/,'\u00a0');
 function barres(){
  const M=PL.r.M,F=SIM.ftmo,H=M.length,up=M.map(x=>F?x.moi+x.retrait:x.solde),bas=M.map(x=>F?x.propre:0),ch=M.map(x=>F?x.achats:0),a=nice(Math.max(...up,1)),b=nice(Math.max(...M.map((_,i)=>bas[i]+ch[i]))),T=a+b,z=a/T*100,P=v=>(v/T*100).toFixed(2)+'%';
- $('barres').innerHTML=`<div class="plan bar${neuf?' neuf':''}" id="bzone" role="img" aria-label="${f(F?`Par mois, au-dessus : pour toi, jusqu'à ${eu(Math.max(...up))}. En dessous : vers ton compte propre et challenges. Le détail est dans la liste.`:'Solde de ton compte propre à la fin de chaque mois. Le détail est dans la liste.')}">${[[0,a],[z,0],...(b?[[100,b]]:[])].filter(([y],i)=>!i||y>9).map(([y,v])=>`<i class="gr" style="top:${y}%"><span>${v?ke(v):'0'}</span></i>`).join('')}${M.map((_,i)=>`<i class="co${i===mOuvert?' on':''}" style="left:${i/H*100}%;width:${100/H}%"><u class="${F?'h':'h p'}" style="bottom:${100-z}%;height:${P(up[i])}"></u>${bas[i]>0?`<u class="b" style="top:calc(${z}% + 2px);height:${P(bas[i])}"></u>`:''}${ch[i]>0?`<u class="c ray" style="top:calc(${z}% + ${P(bas[i])} + 4px);height:${P(ch[i])}"></u>`:''}</i>`).join('')}</div><div class="axe"><span>Mois 1</span><span>${H/2}</span><span>${H}</span></div>`;
+ $('barres').innerHTML=`<div class="plan bar${neuf?' neuf':''}" id="bzone" role="img" aria-label="${f(F?`Par mois, au-dessus : pour toi, jusqu'à ${eu(Math.max(...up))}. En dessous : vers ton compte propre et challenges. Le détail est dans les cases.`:'Solde de ton compte propre à la fin de chaque mois. Le détail est dans les cases.')}">${[[0,a],[z,0],...(b?[[100,b]]:[])].filter(([y],i)=>!i||y>9).map(([y,v])=>`<i class="gr" style="top:${y}%"><span>${v?ke(v):'0'}</span></i>`).join('')}${M.map((_,i)=>`<i class="co${i===mOuvert?' on':''}" style="left:${i/H*100}%;width:${100/H}%"><u class="${F?'h':'h p'}" style="bottom:${100-z}%;height:${P(up[i])}"></u>${bas[i]>0?`<u class="b" style="top:calc(${z}% + 2px);height:${P(bas[i])}"></u>`:''}${ch[i]>0?`<u class="c ray" style="top:calc(${z}% + ${P(bas[i])} + 4px);height:${P(ch[i])}"></u>`:''}</i>`).join('')}</div><div class="axe"><span>Mois 1</span><span>${H/2}</span><span>${H}</span></div>`;
  neuf=false;lireMois(-1);
 }
 function lireMois(i){
  const x=$('lm');if(!x)return;if(i<0||!PL.r.M[i]){x.textContent='Touche un mois pour voir le détail, ou pour changer seulement celui-là.';return}
- const y=PL.r.M[i];x.textContent=f(`Mois ${i+1}, comme ${histo(lesMois()[i])} : `+(SIM.ftmo?`${eu(y.moi+y.retrait)} pour toi, ${eu(y.propre)} vers ton compte propre${y.achats>0?`, ${eu(y.achats)} de challenges`:''}.`:`${eu(y.solde)} sur ton compte${y.retrait>0?`, ${eu(y.retrait)} retirés`:''}.`));
+ const y=PL.r.M[i];x.innerHTML=R_(`Mois ${i+1}, comme ${histo(lesMois()[i])} : `+(SIM.ftmo?`${eu(y.moi+y.retrait)} pour toi, ${eu(y.propre)} vers ton compte propre${y.achats>0?`, ${eu(y.achats)} de challenges`:''}.`:`${eu(y.solde)} sur ton compte${y.retrait>0?`, ${eu(y.retrait)} retirés`:''}.`));
 }
 // ce qui s'est passé dans le mois, en mots courts
 function faits(y){
@@ -262,22 +275,39 @@ function faits(y){
  if(c('rate'))L.push(pl(c('rate'),'Challenge raté','challenges ratés'));if(c('finance'))L.push(pl(c('finance'),'Compte financé','comptes financés'));if(c('verse'))L.push(pl(c('verse'),'1 versement','versements'));
  if(c('scale'))L.push('Scaling');if(c('achat'))L.push(pl(c('achat'),'1 challenge acheté','challenges achetés'));return L;
 }
+const COURT=['Janv.','Févr.','Mars','Avril','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'],moisCourt=i=>COURT[i%12]+' '+(24+Math.floor(i/12));
+// ce que le mois t'a rapporté : versements chez FTMO, gain du compte sans FTMO
+const rapporte=i=>{const M=PL.r.M,y=M[i];return SIM.ftmo?y.moi+y.retrait:y.solde-(i?M[i-1].solde:SIM.capital)-y.ajout+y.retrait};
+// un seul mot par case, le plus important
+const MOTS=[['perdu','Perdu',1],['rate','Raté',1],['scale','Scaling'],['finance','Financé'],['achat','Challenge']],motDuMois=y=>MOTS.find(([k])=>y.ev.some(e=>e[0]===k));
 function majMois(){
- const M=PL.r.M,F=SIM.ftmo,H=M.length,mo=lesMois(),nb=mTous?H:Math.min(H,Math.max(12,mOuvert+1)),k2=[nb,H,mOuvert,F,mo[0],SIM.graine,SIM.melange].join();
+ const M=PL.r.M,F=SIM.ftmo,H=M.length,mo=lesMois(),ans=H/12;if(mOuvert>=0)anOuverts.add(Math.floor(mOuvert/12));
+ const k2=[H,mOuvert,F,[...anOuverts].sort()].join();
  if(cleListe!==k2){cleListe=k2;
-  $('mliste').innerHTML=M.slice(0,nb).map((_,i)=>`<li><button class="rang" data-mo="${i}" aria-expanded="${i===mOuvert}"><b id="mn-${i}"></b><span id="me-${i}"></span><span class="v num" id="mv-${i}"></span></button>${i===mOuvert?unMois(i):''}</li>`).join('')+(nb<H?`<li><button class="plus" id="mtous">Voir les ${H-nb} autres mois</button></li>`:'')}
- for(let i=0;i<nb;i++){const y=M[i],L=faits(y),x=SIM.mois[i],v=F?y.moi+y.retrait:y.solde,g=F?0:y.solde-(i?M[i-1].solde:SIM.capital)-y.ajout+y.retrait;
-  $('mn-'+i).textContent=f(`Mois ${i+1}${x?', changé par toi':''}`);$('me-'+i).textContent=f(`Comme ${histo(mo[i])}.${L.length?' '+L[0]+(L.length>1?', '+L.slice(1,3).join(', ').toLowerCase():'')+'.':F?' Pas de versement.':''}`);
-  $('mv-'+i).innerHTML=`${v>=1?eu(v):'0\u00a0€'}<small${F||Math.abs(g)<1?'':` class="${cl(g)}"`}>${F?'Propre : '+eu(y.solde):seu(g)}</small>`;$('mv-'+i).style.color=v>=1?'var(--ink)':'var(--doux)'}
+  $('mliste').innerHTML=Array.from({length:ans},(_,a)=>{const o=ans===1||anOuverts.has(a);return (ans>1?`<button class="an" data-an="${a}" aria-expanded="${o}"><span>Année ${a+1}${CHEV}</span><b class="val" id="at-${a}"></b></button>`:'')+(o?`<div class="mg">${Array.from({length:12},(_,k)=>{const i=a*12+k;return `<button class="cm" data-mo="${i}" id="cm-${i}" aria-expanded="${i===mOuvert}"></button>${i===mOuvert?unMois(i):''}`}).join('')}</div>`:'')}).join('')}
+ const G=M.map((_,i)=>rapporte(i)),mx=Math.max(1,...G.map(Math.abs));
+ for(let a=0;a<ans;a++)if($('at-'+a)){const t=G.slice(a*12,a*12+12).reduce((x,v)=>x+v,0);$('at-'+a).innerHTML=W(F?eu(t):seu(t));$('at-'+a).className='val '+(Math.abs(t)<1?'doux':cl(t))}
+ for(let i=0;i<H;i++){const b=$('cm-'+i);if(!b)continue;const y=M[i],g=G[i],nul=Math.abs(g)<1,m=motDuMois(y),x=SIM.mois[i],L=faits(y);
+  b.className='cm num '+(nul?'zero':cl(g));b.style.setProperty('--f',Math.round(10+Math.sqrt(Math.abs(g)/mx)*34)+'%');
+  b.innerHTML=`<span class="m">${moisCourt(mo[i])}</span><b>${nul?W('0 €'):W(F?eu(g):seu(g))}</b><span class="p"><i></i>${f(eu(y.solde))}</span>${m?`<span class="tag${m[2]?' non':''}">${m[1]}</span>`:''}${x?'<i class="chg"></i>':''}`;
+  b.setAttribute('aria-label',f(`${moisCourt(mo[i])}, mois ${i+1} : ${F?eu(g)+' pour toi':seu(g)}, compte propre ${eu(y.solde)}${L.length?', '+L.join(', ').toLowerCase():''}${x?', changé par toi':''}`))}
  if(mOuvert>=0&&M[mOuvert]&&$('ml'))detailMois(mOuvert);
  const c=Object.keys(SIM.mois).filter(i=>i<H).length;$('mefface').hidden=!c;$('mefface').textContent=c>1?`Effacer mes ${c} changements`:'Effacer mon changement';
 }
 const valM=(i,c)=>SIM.mois[i]&&SIM.mois[i][c]!==undefined?SIM.mois[i][c]:SIM[c];
 const glisseM=(i,c,l,b,p)=>`<label class="curseur"><span>${l}</span><b class="num" id="vm-${c}"></b><input type="range" data-mr="${c}" min="0" max="${b}" step="${p}" value="${valM(i,c)}"></label>`;
-const unMois=i=>`<div class="zoom unmois"><div class="lignes num" id="ml"></div><div class="fiche"><h4>Changer seulement ce mois</h4>${SIM.ftmo?glisseM(i,'part','Vers le compte propre',100,5):glisseM(i,'ajout','Tu ajoutes',3000,50)}${glisseM(i,'retrait','Tu retires de ses gains',100,5)}${SIM.ftmo?`<button class="inter" role="switch" id="perte" aria-checked="${!!(SIM.mois[i]&&SIM.mois[i].perte)}"><span>Et si je perdais mes comptes financés ce mois-ci ?</span><i></i></button>`:''}<button class="plus" id="mregle" ${SIM.mois[i]?'':'hidden'}>Revenir à la règle du plan</button></div></div>`;
+const unMois=i=>`<div class="pm"><h4 id="mt"></h4><div class="duo num" id="md"></div><div class="lignes num" id="ml"></div><div class="change"><h4>Changer seulement ce mois</h4>${SIM.ftmo?glisseM(i,'part','Vers le compte propre',100,5):glisseM(i,'ajout','Tu ajoutes',3000,50)}${glisseM(i,'retrait','Tu retires de ses gains',100,5)}${SIM.ftmo?`<button class="inter" role="switch" id="perte" aria-checked="${!!(SIM.mois[i]&&SIM.mois[i].perte)}"><span>Et si je perdais mes comptes financés ce mois-ci ?</span><i></i></button>`:''}<button class="plus" id="mregle" ${SIM.mois[i]?'':'hidden'}>Revenir à la règle du plan</button></div></div>`;
 function detailMois(i){
- const y=PL.r.M[i],l=(a,v,c='')=>v===null?'':`<div class="ligne"><span>${f(a)}</span><b style="font-weight:500;white-space:nowrap" class="${c}">${f(v)}</b></div>`,q=(v,s='')=>Math.abs(v)<.5?null:s+eu(v),MOT={achat:e=>['Challenge acheté','−'+eu(e[3])],finance:()=>['Compte financé',''],verse:e=>['Versement',eu(e[3])],scale:e=>['Scaling','Passe à '+n(e[2])],perdu:e=>['Compte perdu',e[3]==='jour'?'Perte du jour':e[3]==='essai'?'Ton essai':'Perte totale'],rate:e=>['Challenge raté',e[3]==='jour'?'Perte du jour':'Perte totale']};
- $('ml').innerHTML=y.ev.map(e=>{const [a,b]=MOT[e[0]](e);return l(`${a}, compte ${e[1]+1}${e[0]==='scale'?'':' ('+pz(e[2]/1000)+'k)'}`,b,e[0]==='perdu'||e[0]==='rate'?'perte':'')}).join('')+l('Pour toi',q(y.moi))+l('Vers ton compte propre',q(y.propre))+l('Tu ajoutes',q(y.ajout))+l('Retiré du compte propre, pour toi',q(y.retrait))+l('Réserve à la fin du mois',SIM.ftmo?eu(y.caisse):null)+l('Compte propre à la fin du mois',eu(y.solde));
+ const y=PL.r.M[i],F=SIM.ftmo,g=rapporte(i),l=(a,v,c='')=>v===null?'':DIV(a,v,c),q=(v,s='')=>Math.abs(v)<.5?null:s+eu(v),MOT={achat:e=>['Challenge acheté','−'+eu(e[3])],finance:()=>['Compte financé',''],verse:e=>['Versement',eu(e[3])],scale:e=>['Scaling','Passe à '+n(e[2])],perdu:e=>['Compte perdu',e[3]==='jour'?'Perte du jour':e[3]==='essai'?'Ton essai':'Perte totale'],rate:e=>['Challenge raté',e[3]==='jour'?'Perte du jour':'Perte totale']};
+ // plusieurs fois la même chose dans le mois : une seule ligne, avec le total, et les comptes en petit
+ const GR={achat:['challenges achetés',1,'−'],finance:['comptes financés'],verse:['versements',1,''],scale:['comptes en scaling'],perdu:['comptes perdus'],rate:['challenges ratés']},taille=e=>pz(e[2]/1000)+'k';
+ const groupe=k=>{const E=y.ev.filter(e=>e[0]===k),mal=k==='perdu'||k==='rate';if(!E.length)return '';
+  if(E.length===1){const e=E[0],[a,b]=MOT[k](e);return l(`${a}, compte ${e[1]+1}${k==='scale'?'':` (${taille(e)})`}`,b,mal?'perte':'')}
+  const [nom,som,sg0]=GR[k],T=k==='scale'?'Ils passent à '+E.map(taille).join(', '):k==='perdu'||k==='rate'?[...new Set(E.map(e=>MOT[k](e)[1]))].join(', '):E.map(taille).join(', ');
+  return `<div class="ligne"><span>${E.length} ${nom}<small>${f(T)}</small></span><b class="val ${mal?'perte':''}">${som?W(sg0+eu(E.reduce((x,e)=>x+e[3],0))):''}</b></div>`};
+ $('mt').textContent=f(`Mois ${i+1}, comme ${histo(lesMois()[i])}`);
+ $('md').innerHTML=`<div><span>${PT('gainb')}${F?'Pour toi':'Ce mois-ci'}</span><b class="${Math.abs(g)<1?'doux':cl(g)}">${W(F||Math.abs(g)<1?eu(g):seu(g))}</b></div><div><span>${PT('propreb')}Compte propre</span><b>${W(eu(y.solde))}</b></div>`;
+ $('ml').innerHTML=['perdu','rate','achat','finance','verse','scale'].map(groupe).join('')+(y.moi>=.5&&y.retrait>=.5?l('Pour toi, des versements',q(y.moi)):'')+l('Vers ton compte propre',q(y.propre))+l('Tu ajoutes',q(y.ajout))+l(F?'Pour toi, retiré du compte propre':'Retiré, pour toi',q(y.retrait))+l('Réserve à la fin du mois',F?eu(y.caisse):null);
  for(const [c,t] of [['part',v=>v+' %, toi '+(100-v)+' %'],['retrait',v=>v?v+' %':'Rien'],['ajout',v=>v?eu(v):'Rien']])if($('vm-'+c))$('vm-'+c).textContent=f(t(valM(i,c)));
  $('mregle').hidden=!SIM.mois[i];
 }
@@ -287,7 +317,8 @@ function clicPlan(b){
  if(b.id==='hasard'){ref=null;cle='';neuf=true;mOuvert=-1;if(SIM.melange)SIM.graine=1+Math.floor(Math.random()*1e6);else{let d;do d=Math.floor(Math.random()*MS.length);while(d===SIM.dep);SIM.dep=d;const s=document.querySelector('[data-r=dep]');if(s)s.value=d}calculePlan()}
  else if(b.dataset.o){const c=b.dataset.o;changer(c);SIM[c]=SIM[c]?0:1;b.setAttribute('aria-checked',!!SIM[c]);if($('b-res'))$('b-res').hidden=!(SIM.rachat||SIM.nouveaux);calculePlan()}
  else if(b.dataset.mo)ouvreMois(+b.dataset.mo);
- else if(b.id==='mtous'){mTous=true;majMois();document.querySelector('[data-mo="12"]').focus({preventScroll:true})}
+ else if(b.dataset.an){const a=+b.dataset.an;if(anOuverts.has(a)){anOuverts.delete(a);if(Math.floor(mOuvert/12)===a){mOuvert=-1;barres()}}else anOuverts.add(a);majMois();document.querySelector(`[data-an="${a}"]`).focus({preventScroll:true})}
+ else if(b.dataset.pli){const c=b.dataset.pli;plis[c]=!plis[c];b.setAttribute('aria-expanded',plis[c]);$('pl-'+c).hidden=!plis[c]}
  else if(b.id==='perte'){changer('perte'+mOuvert);const v=b.getAttribute('aria-checked')!=='true';noteMois(mOuvert,'perte',v||undefined);b.setAttribute('aria-checked',v);calculePlan()}
  else if(b.id==='mregle'||b.id==='mefface'){changer(b.id);if(b.id==='mregle')SIM.mois=Object.fromEntries(Object.entries(SIM.mois).filter(([i])=>+i!==mOuvert));else SIM.mois={};cleListe='';calculePlan();const x=document.querySelector(`[data-mo="${Math.max(0,mOuvert)}"]`);if(x)x.focus({preventScroll:true})}
  else return false;
@@ -300,7 +331,7 @@ function glissePlan(x){
  changer(c);if(c==='dt'){const [d,t]=x.value.split('-');SIM.depart=d;SIM.taille=+t}else SIM[c]=c==='g'?x.value:+x.value;etiq();calculePlan();return true;
 }
 Object.assign(AP.simu,{SIM,PL:()=>PL,simuler,calcule,changer,etiq,lit,clicPlan,glissePlan,lireMois,ouvreMois,
- choisir(c,v){changer(c);SIM[c]=v;if(c==='duree'){mTous=false;mOuvert=-1}if(['g','seuil','div'].includes(c))calcule();else simuler()},
+ choisir(c,v){changer(c);SIM[c]=v;if(c==='duree'){anOuverts=new Set([0]);mOuvert=-1}if(['g','seuil','div'].includes(c))calcule();else simuler()},
  // on change de compte : le simulateur repart de sa taille
  repart(x){Object.assign(SIM,x);ref=null;cle='';mOuvert=-1}});
 })();

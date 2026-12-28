@@ -1,6 +1,6 @@
 # Progress · Desk US
 
-*Mis à jour le 27/12/2026. Fichier tenu à jour à chaque étape du projet.*
+*Mis à jour le 28/12/2026. Fichier tenu à jour à chaque étape du projet.*
 
 ## Où on en est
 
@@ -18,6 +18,12 @@
 | (ancien) moteur | v11 | — | Séance paramétrable (Londres / New York) ; structure M5 avec exécution M1 (`tf=5`) ; historique M5 sur 3 ans (`src=M5`). Vérifié : redonne les trades de référence. |
 
 ## Fait
+- **Aperçu : relief et couleurs, écran par écran (28/12, plan validé par l'utilisateur)** : même DA, seul l'habillage change. Niveaux fixes partout : titre de partie 21, chiffre d'une ligne 19 gras, unité plus petite et grise, chiffres d'une phrase en blanc sur un texte plus doux.
+  - Une couleur, un sens : vert = gagné, rouge = perdu, ambre = à faire, violet = compte propre, bleu pâle = réglage allumé ou choisi. Toujours un signe ou un mot avec la couleur.
+  - Simulateur : le détail mois par mois passe en cases colorées, trois par ligne, avec un titre et un total par année ; le détail s'ouvre sous la case touchée ; sur téléphone, les résultats passent avant les réglages, repliés en trois lignes. Moteur de calcul inchangé.
+  - Accueil : « Entrée » passe au-dessus de la barre, une marque d'état par robot. Trades : groupés par semaine avec leur total. Agent : même en-tête que les autres écrans. Compte : trois limites en jauges, échelle plus haute, part du versement en grand. Réglages : risque et AUTO de chaque robot en relief.
+  - Contrôles : 160 plans du simulateur rejoués, aucun écart avec la version d'avant ; mêmes chiffres que le site (même écart voulu sous −3 %) ; 51 situations de l'agent ; 704 clics à 360, 390, 1045 et 1360 px sans erreur ni débordement ; contraste mesuré sur 48 écrans, 4,5 au moins (3 pour les grands textes), aucun texte sous 13 px.
+  - Reste : la discussion libre avec l'agent (service et compteur en base, puis la clé posée par l'utilisateur).
 - **Aperçu du nouvel accueil sur les vraies données (27/12, plan validé par l'utilisateur)** : page à part, https://mybruceos.github.io/trading/apercu/. Accueil (une phrase de l'agent, arc de la journée, solde, marge du jour, trade ouvert, six robots), Trades (R et dollars, calendrier, setups refusés et pourquoi, mois à côté du backtest), Agent (questions toutes prêtes, réponses calculées sur le compte), Compte (échelle des limites, versement, démo contre financé, toi contre ta règle), Simuler (« Mon plan » et « Comparer »), Réglages (état de chaque robot, pose pas à pas dont l'étape AUTO se valide seule). Le site actuel, la base et Desk Key ne changent pas.
   - Fichiers : `donnees.js` (lecture et calculs), `agent.js` (phrases et réponses), `ecrans.js`, `simu.js`, `apercu.css`, police Hanken Grotesk hébergée sur place (licence SIL OFL jointe). `assets/sim.js` est chargé tel quel pour les séances du backtest.
   - Priorité des phrases : un problème, un trade ouvert, le risque, le résultat du jour, la suite. Une seule à la fois.
