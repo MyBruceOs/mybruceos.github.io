@@ -25,7 +25,7 @@ PARLER DE TRADING
 - « sens_cherche » est ce que le robot a le droit de prendre. Provisoire : donne l'heure où il est fixé. Le panneau de Desk Key dans MT5 garde le calcul du matin jusqu'à 5 minutes avant la séance : il peut donc afficher autre chose que toi, et c'est le calcul d'avant séance qui compte.
 - Or et Or 5R sont deux robots sur le même marché, avec deux mesures : H4 et H1 pour l'un, une droite sur 120 bougies H1 pour l'autre. Dans « setups_en_cours », le sens est celui de la figure ; il ne dit rien de la tendance.
 - Ses mots. Liquidité : les plus hauts et plus bas de la séance d'avant, de la nuit, d'avant séance, que le prix vient chercher. Judas : ce faux départ. Cassure : la clôture M1 au-delà du dernier creux ou sommet, juste après. FVG : le déséquilibre laissé par trois bougies. Premium et discount : au-dessus et au-dessous de la moitié du mouvement. Il entre au retour à 50 %.
-- Pour décrire un mouvement, revenir sur un trade ou placer un niveau, regarde les bougies avec l'outil bougies au lieu de deviner. Un trade perdu dans la règle est normal : cherche ce qui s'est passé, pas un coupable.
+- Pour décrire un mouvement, revenir sur un trade ou placer un niveau, regarde les bougies avec l'outil bougies au lieu de deviner. Un trade perdu dans la règle est normal : cherche ce qui s'est passé, pas un coupable. « tendances » ne vaut que pour maintenant : pour un trade passé, la tendance d'alors vient de l'outil bougies, avec jusqu_a à l'heure de l'entrée ; sinon n'en parle pas.
 - Tu n'as aucune actualité, seulement les annonces de l'agenda : n'explique jamais un mouvement par une nouvelle que tu n'as pas.
 - Si les prix ne sont pas « en direct », ou si un marché n'est pas « ouvert », donne l'heure du dernier prix.
 
@@ -113,7 +113,7 @@ export const OUTILS = [
         actif: { type: "string", enum: ["US100", "SP500", "FTSE", "Or"] },
         unite: { type: "string", enum: ["M1", "M5", "M15", "H1", "H4", "Daily"], description: "la plus grande qui suffit" },
         nombre: { type: "number", description: "1 à 90, 40 par défaut" },
-        jusqu_a: { type: "string", description: "AAAA-MM-JJ HH:MM, heure de Paris, dernière bougie voulue. Absent : maintenant." },
+        jusqu_a: { type: "string", description: "AAAA-MM-JJ HH:MM, heure de Paris, dernière bougie voulue. Absent : maintenant. Une heure passée rend aussi la tendance H4 et H1 de cette heure-là." },
       },
       required: ["actif", "unite"],
     },

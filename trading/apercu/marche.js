@@ -193,13 +193,16 @@
   function bougies(x, now) {
     const m = marche(x.actif), U = Object.hasOwn(UNITES, x.unite) && UNITES[x.unite], t = t0(now); if (!m) throw new Error('actif : ' + MARCHES.map(y => y.nom).join(', ')); if (!U) throw new Error('unite : ' + Object.keys(UNITES).join(', '));
     let b = M.b[m.sym + U[0]] || []; if (x.unite === 'H4') b = h4De(b); if (!b.length) throw new Error('MT5 n\'a pas envoyé ces bougies');
-    const deb = b[0][0], fin = x.jusqu_a ? instant(x.jusqu_a) : Infinity, n = Math.min(MAX, Math.max(1, Math.round(+x.nombre) || 40)); if (fin < deb) throw new Error(`rien avant le ${moment(deb, x.unite)} en ${x.unite}. Essaie une unité plus grande`);
-    const L = b.filter(y => y[0] <= fin).slice(-n), p = v => v.toFixed(m.k + 1), haut = L.reduce((a, y) => y[HI] > a[HI] ? y : a), bas = L.reduce((a, y) => y[LO] < a[LO] ? y : a); let jour = '';
+    const deb = b[0][0], fin = x.jusqu_a ? instant(x.jusqu_a) : Infinity, n = Math.min(MAX, Math.max(1, Math.round(+x.nombre) || 40)), jusquA = String(x.jusqu_a || '').trim().slice(0, 10);
+    const L = b.filter(y => x.unite === 'Daily' && jusquA ? moment(y[0], 'Daily') <= jusquA : y[0] <= fin).slice(-n); if (!L.length) throw new Error(`rien avant le ${moment(deb, x.unite)} en ${x.unite}. Essaie une unité plus grande`);
+    const p = v => v.toFixed(m.k + 1), haut = L.reduce((a, y) => y[HI] > a[HI] ? y : a), bas = L.reduce((a, y) => y[LO] < a[LO] ? y : a); let jour = '';
     // déséquilibres (FVG) : trois bougies finies, la première et la troisième ne se touchent pas. ouvert = le prix n'y est pas revenu en entier
     const tr = [], ok = L.filter(y => y[0] + U[1] <= t);
     for (let i = 1; i < ok.length - 1; i++) { const a = ok[i - 1], c = ok[i + 1], h = c[LO] > a[HI], v = c[HI] < a[LO]; if (!h && !v) continue; const z = h ? [a[HI], c[LO]] : [c[HI], a[LO]], reste = L.filter(y => y[0] > c[0]); if (!(h ? reste.some(y => y[LO] <= z[0]) : reste.some(y => y[HI] >= z[1]))) tr.push({ sens: h ? 'haussier' : 'baissier', de: +p(z[0]), a: +p(z[1]), bougie: moment(ok[i][0], x.unite) }); }
+    // la tendance telle qu'elle était à l'heure demandée ; rien s'il n'y a pas assez de bougies avant pour la même mesure qu'aujourd'hui
+    const avant = x.jusqu_a && fin < t && x.unite !== 'Daily' ? finies(m.sym, '@H1', H, fin) : [], h4 = h4De(avant), alors = (a, s, n) => a.length >= n ? MOT(tendance(a, s, fin).s) : 'pas assez de bougies pour la dire';
     return {
-      actif: m.nom, unite: x.unite, disponible_depuis: moment(deb, x.unite), plus_haut: { prix: +p(haut[HI]), bougie: moment(haut[0], x.unite) }, plus_bas: { prix: +p(bas[LO]), bougie: moment(bas[0], x.unite) }, FVG_encore_ouverts: tr.slice(-5),
+      actif: m.nom, unite: x.unite, tendance_a_cette_heure: avant.length ? { heure: moment(fin, x.unite), H4: alors(h4, H4, 60), H1: alors(avant, H, 60) } : undefined, disponible_depuis: moment(deb, x.unite), plus_haut: { prix: +p(haut[HI]), bougie: moment(haut[0], x.unite) }, plus_bas: { prix: +p(bas[LO]), bougie: moment(bas[0], x.unite) }, FVG_encore_ouverts: tr.slice(-5),
       colonnes: 'heure de Paris du début, ouverture, haut, bas, clôture', bougies: L.map(y => { const [d, h] = moment(y[0], x.unite).split(' '), tete = h ? (d !== jour ? d + ' ' : '') + h : d; jour = d; return `${tete} ${p(y[O])} ${p(y[HI])} ${p(y[LO])} ${p(y[C])}${y[0] + U[1] > t ? ' (en cours)' : ''}`; })
     };
   }
